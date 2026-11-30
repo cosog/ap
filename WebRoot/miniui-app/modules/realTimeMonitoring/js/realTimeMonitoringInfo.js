@@ -135,32 +135,130 @@ function initRealTimeMonitoringPage() {
 }
 
 // ★ P0-4：场景画布 resize 监听（用 ResizeObserver，resize 后同步 canvas 尺寸并 fit）
+var _rmSceneLastW = 0;
+var _rmSceneLastH = 0;
+
 function _bindSceneResizeListener() {
-    var canvasEl = document.getElementById('realtimeSceneCanvas');
-    if (!canvasEl || canvasEl._rmResizeBound) return;
-    canvasEl._rmResizeBound = true;
+    // 监听外层容器，它随 Splitter 拖拽必触发
+    var containerEl = document.getElementById('middle_SceneModel_body');
+    if (!containerEl || containerEl._rmResizeBound) return;
+    containerEl._rmResizeBound = true;
 
     if (!window.ResizeObserver) return;
+
+    _rmSceneLastW = containerEl.clientWidth;
+    _rmSceneLastH = containerEl.clientHeight;
 
     var ro = new ResizeObserver(function () {
         if (_rmSceneResizeTimer) clearTimeout(_rmSceneResizeTimer);
         _rmSceneResizeTimer = setTimeout(function () {
             _rmSceneResizeTimer = null;
-            if (!_rmSceneCS) return;
-            var rect = canvasEl.getBoundingClientRect();
-            var cssW = Math.round(rect.width);
-            var cssH = Math.round(rect.height);
-            if (cssW < 20 || cssH < 20) return;
-            if (canvasEl.width  !== cssW) canvasEl.width  = cssW;
-            if (canvasEl.height !== cssH) canvasEl.height = cssH;
-            try { if (typeof _rmSceneCS.resize === 'function')  _rmSceneCS.resize(); } catch (e) {}
-            try { if (typeof _rmSceneCS.fitZoom === 'function') _rmSceneCS.fitZoom(); } catch (e) {}
-            _nudgeRealtimeCanvas();
-            updateRealtimeSceneOrigin(true);
-            renderRealtimeSceneLabels();
+            
+            if (currentMiddleTab !== 'middle_SceneModel' || !_rmSceneCS) return;
+
+            // 用外层容器的宽高来判断
+            var cssW = containerEl.clientWidth;
+            var cssH = containerEl.clientHeight;
+            
+            if (cssW < 20 || cssH < 20) {
+                _rmSceneLastW = cssW;
+                _rmSceneLastH = cssH;
+                return;
+            }
+
+            // 切标签从 0 恢复时跳过
+            if (_rmSceneLastW < 20 || _rmSceneLastH < 20) {
+                _rmSceneLastW = cssW;
+                _rmSceneLastH = cssH;
+                return;
+            }
+
+            // 尺寸真正发生变化
+            if (cssW !== _rmSceneLastW || cssH !== _rmSceneLastH) {
+                _rmSceneLastW = cssW;
+                _rmSceneLastH = cssH;
+
+                var oldCanvas = document.getElementById('realtimeSceneCanvas');
+                if (!oldCanvas) return;
+
+                // 1. 深拷贝提取静态图形数据，防止实例销毁时被清空
+                var oldShapes = [];
+                if (_rmSceneCS.dataset) {
+                    _rmSceneCS.dataset.forEach(function(s) {
+                        oldShapes.push({
+                            uuid: s.uuid, type: s.type, coor: s.coor,
+                            strokeStyle: s.strokeStyle, fillStyle: s.fillStyle,
+                            lineWidth: s.lineWidth, ctrlRadius: s.ctrlRadius,
+                            _userStrokeStyle: s._userStrokeStyle, _userLineWidth: s._userLineWidth
+                        });
+                    });
+                }
+                var currentImg = _rmSceneImageUrl || (context + '/sceneModelController/getSceneImage?name=__blank__.svg&_v=2');
+
+                // 2. 销毁旧实例
+                try { if (typeof _rmSceneCS.destroy === 'function') _rmSceneCS.destroy(); } catch(e){}
+                _rmSceneCS = null;
+
+                // 3. 克隆替换 DOM，彻底斩断旧尺寸的牵连
+                var newCanvas = oldCanvas.cloneNode(false);
+                newCanvas.width = cssW;
+                newCanvas.height = cssH;
+                newCanvas.style.width = cssW + 'px';
+                newCanvas.style.height = cssH + 'px';
+                oldCanvas.parentNode.replaceChild(newCanvas, oldCanvas);
+
+                // 清空标签层
+                var labelEl = document.getElementById('realtimeSceneLabelLayer');
+                if (labelEl) labelEl.innerHTML = '';
+
+                // 4. 重新实例化
+                _rmSceneCS = new CanvasSelect(newCanvas, currentImg);
+                _rmSceneCS.createType = 0;
+                _rmSceneCS.scrollZoom = true;
+                _rmSceneCS.hideLabel = true;
+                try { _rmSceneCS.readonly = true; _rmSceneCS.locked = true; } catch(e){}
+
+                // 5. 注入数据
+                if (oldShapes.length > 0) {
+                    _rmSceneCS.setData(oldShapes);
+                }
+
+                // 6. 重新绑定双击事件
+                newCanvas._rmDblClickBound = false;
+                newCanvas._rmDblClickBound = true;
+                newCanvas.addEventListener('mousedown', function (e) {
+                    if (!_rmSceneCS) return;
+                    var now = Date.now();
+                    if (now - _rmSceneLastClickTime < 300) {
+                        var info = _rmSceneCS.activeShape;
+                        if (!info) return;
+                        var uuid = info.uuid;
+                        if (!uuid && info.index !== undefined && _rmSceneCS.dataset[info.index]) {
+                            uuid = _rmSceneCS.dataset[info.index].uuid;
+                        }
+                        if (!uuid) return;
+                        var binding = _rmSceneBindingMap.get(uuid);
+                        if (!binding) return;
+                        e.stopPropagation();
+                        e.preventDefault();
+                        openRealtimeBindingItemHistory(binding);
+                    }
+                    _rmSceneLastClickTime = now;
+                });
+
+                // 7. 延迟 200ms，等底图渲染完毕再自适应并贴标签
+                setTimeout(function() {
+                    if (!_rmSceneCS) return;
+                    try { _rmSceneCS.fitZoom(); } catch(e){}
+                    _nudgeRealtimeCanvas();
+                    updateRealtimeSceneOrigin(true);
+                    if (typeof _rmSceneRafPending !== 'undefined') _rmSceneRafPending = false;
+                    renderRealtimeSceneLabels();
+                }, 200);
+            }
         }, 200);
     });
-    ro.observe(canvasEl);
+    ro.observe(containerEl);
 }
 
 // ★ P1-9：页面可见性监听（隐藏时停止 timer，显示时恢复）
@@ -1440,6 +1538,16 @@ function onMiddleTabChanged(e) {
     currentMiddleTab = tab.name;
     console.log('中间Tab切换:', currentMiddleTab);
 
+    if (currentMiddleTab === 'middle_SceneModel') {
+        setTimeout(function () {
+            var containerEl = document.getElementById('middle_SceneModel_body');
+            if (containerEl) {
+                _rmSceneLastW = containerEl.clientWidth;
+                _rmSceneLastH = containerEl.clientHeight;
+            }
+        }, 300);
+    }
+
     if (currentDeviceId > 0) refreshMiddleTabs();
 }
 
@@ -1647,6 +1755,12 @@ function initRealtimeSceneCanvas(cfg, deviceId) {
 
     _rmSceneCS.setData(pureShapes);
     try { _rmSceneCS.locked = true; _rmSceneCS.readonly = true; } catch (e) {}
+    
+    // ★ 新增：仅将静态图形坐标挂在 DOM 上，方便拖拽重绘，绝不干涉 WebSocket
+    var canvasEl = document.getElementById('realtimeSceneCanvas');
+    if (canvasEl) {
+        canvasEl._rmScenePureShapes = pureShapes;
+    }
 
     // ★ P0-3：mousedown 监听器只绑一次，避免切设备累积导致双击弹多窗
     if (!canvasEl._rmDblClickBound) {

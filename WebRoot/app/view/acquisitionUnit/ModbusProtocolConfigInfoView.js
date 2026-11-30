@@ -2,6 +2,11 @@
 //var protocolPropertiesHandsontableHelper=null;
 //var protocolItemsMeaningConfigHandsontableHelper=null;
 //var protocolSwitchingValueBitStatusConfigHandsontableHelper=null;
+// ===== 表格引擎开关 =====
+// true  → 使用 jSpreadsheet CE v5
+// false → 使用 Handsontable
+var USE_JSPREADSHEET_FOR_PROTOCOL_ITEMS = true;
+var protocolItemsConfigJspreadsheetHelper = null;
 Ext.define('AP.view.acquisitionUnit.ModbusProtocolConfigInfoView', {
     extend: 'Ext.panel.Panel',
     alias: 'widget.modbusProtocolConfigInfoView',
@@ -199,24 +204,28 @@ Ext.define('AP.view.acquisitionUnit.ModbusProtocolConfigInfoView', {
                         	layout: 'fit',
                         	header:false,
                         	id:'ModbusProtocolAddrMappingItemsConfigTabPanel_Id',
-                            html:'<div class="ModbusProtocolAddrMappingItemsConfigTableInfoContainer" style="width:100%;height:100%;"><div class="con" id="ModbusProtocolAddrMappingItemsConfigTableInfoDiv_id"></div></div>',
+                            html:'<div id="ModbusProtocolAddrMappingItemsConfigTableInfoDiv_id" style="width:100%;height:100%;"></div>',
                             listeners: {
                                 resize: function (thisPanel, width, height, oldWidth, oldHeight, eOpts) {
-                                	if(protocolItemsConfigHandsontableHelper!=null 
-                                			&& protocolItemsConfigHandsontableHelper.hot!=undefined
-                                			&& typeof protocolItemsConfigHandsontableHelper.hot.updateSettings === 'function'){
-//                                		protocolItemsConfigHandsontableHelper.hot.refreshDimensions();
-                                		var newWidth=width;
-                                		var newHeight=height;
-                                		var header=thisPanel.getHeader();
-                                		if(header){
-                                			newHeight=newHeight-header.lastBox.height-2;
-                                		}
-                                		protocolItemsConfigHandsontableHelper.hot.updateSettings({
-                                			width:newWidth,
-                                			height:newHeight
-                                		});
-                                	}
+                                	if (protocolItemsConfigJspreadsheetHelper && protocolItemsConfigJspreadsheetHelper.sheet) {
+                                        protocolItemsConfigJspreadsheetHelper.syncViewport();
+                                    }
+                                	
+//                                	if(protocolItemsConfigHandsontableHelper!=null 
+//                                			&& protocolItemsConfigHandsontableHelper.hot!=undefined
+//                                			&& typeof protocolItemsConfigHandsontableHelper.hot.updateSettings === 'function'){
+////                                		protocolItemsConfigHandsontableHelper.hot.refreshDimensions();
+//                                		var newWidth=width;
+//                                		var newHeight=height;
+//                                		var header=thisPanel.getHeader();
+//                                		if(header){
+//                                			newHeight=newHeight-header.lastBox.height-2;
+//                                		}
+//                                		protocolItemsConfigHandsontableHelper.hot.updateSettings({
+//                                			width:newWidth,
+//                                			height:newHeight
+//                                		});
+//                                	}
                                 }
                             }
                         },{
@@ -590,76 +599,128 @@ function CreateModbusProtocolAddrMappingItemsConfigInfoTable(protocolName,classe
 				}
 			}
 			
-			if(protocolItemsConfigHandsontableHelper==null || protocolItemsConfigHandsontableHelper.hot==undefined){
-				protocolItemsConfigHandsontableHelper = ProtocolItemsConfigHandsontableHelper.createNew("ModbusProtocolAddrMappingItemsConfigTableInfoDiv_id");
-				var colHeaders="[" 
-					+"['','',{label: '"+loginUserLanguageResource.lowerComputer+"', colspan: 6},{label: '"+loginUserLanguageResource.upperComputer+"', colspan: 5}]," 
-					+"['"+loginUserLanguageResource.idx+"','"+loginUserLanguageResource.name+"','"+loginUserLanguageResource.startAddress+"','"+loginUserLanguageResource.highLowByte+"','"+loginUserLanguageResource.storeDataType+"','"+loginUserLanguageResource.quantity+"','"+loginUserLanguageResource.RWType+"','"+loginUserLanguageResource.acqMode+"','"+loginUserLanguageResource.IFDataType+"','"+loginUserLanguageResource.prec+"','"+loginUserLanguageResource.ratio+"','"+loginUserLanguageResource.unit+"','"+loginUserLanguageResource.resolutionMode+"']" 
-					+"]";
-				var columns="[{data:'id'},{data:'title'},"
-					 	+"{data:'addr',type:'text',allowInvalid: true, validator: function(val, callback){return handsontableDataCheck_Num(val, callback,this.row, this.col,protocolItemsConfigHandsontableHelper);}},"
-					 	+"{data:'highLowByte',type:'dropdown',strict:true,allowInvalid:false,source:['', '"+loginUserLanguageResource.highByte+"', '"+loginUserLanguageResource.lowByte+"']}," 
-					 	+"{data:'storeDataType',type:'dropdown',strict:true,allowInvalid:false,source:['bit','byte','int16','uint16','int32','uint32','float32','float64','bcd']}," 
-					 	+"{data:'quantity',type:'text',allowInvalid: true, validator: function(val, callback){return handsontableDataCheck_Num(val, callback,this.row, this.col,protocolItemsConfigHandsontableHelper);}}," 
-					 	+"{data:'RWType',type:'dropdown',strict:true,allowInvalid:false,source:['"+loginUserLanguageResource.readOnly+"', '"+loginUserLanguageResource.writeOnly+"', '"+loginUserLanguageResource.readWrite+"']}," 
-					 	+"{data:'acqMode',type:'dropdown',strict:true,allowInvalid:false,source:['"+loginUserLanguageResource.activeAcqModel+"', '"+loginUserLanguageResource.passiveAcqModel+"']}," 
-						+"{data:'IFDataType',type:'dropdown',strict:true,allowInvalid:false,source:['bool','int','float32','float64','string']}," 
-						+"{data:'prec',type:'text',allowInvalid: true, validator: function(val, callback){return handsontableDataCheck_Num_Nullable(val, callback,this.row, this.col,protocolItemsConfigHandsontableHelper);}}," 
-						+"{data:'ratio',type:'text',allowInvalid: true, validator: function(val, callback){return handsontableDataCheck_Num(val, callback,this.row, this.col,protocolItemsConfigHandsontableHelper);}}," 
-						+"{data:'unit'}," 
-						+"{data:'resolutionMode',type:'dropdown',strict:true,allowInvalid:false,source:['"+loginUserLanguageResource.switchingValue+"', '"+loginUserLanguageResource.enumValue+"','"+loginUserLanguageResource.numericValue+"']}" 
+			// ========== 并行分支：根据开关选择引擎 ==========
+			if (USE_JSPREADSHEET_FOR_PROTOCOL_ITEMS) {
+			    // ---------- jSpreadsheet 分支 ----------
+			    if (protocolItemsConfigJspreadsheetHelper == null || protocolItemsConfigJspreadsheetHelper.sheet == null) {
+			        protocolItemsConfigJspreadsheetHelper = ProtocolItemsConfigJspreadsheetHelper.createNew(
+			            "ModbusProtocolAddrMappingItemsConfigTableInfoDiv_id"
+			        );
+			    }
+
+			    if (dataLength === 0) {
+			        protocolItemsConfigJspreadsheetHelper.Data = defultNullData;
+			        protocolItemsConfigJspreadsheetHelper.createTable(defultNullData);
+			    } else {
+			        protocolItemsConfigJspreadsheetHelper.Data = result.totalRoot;
+			        if (protocolItemsConfigJspreadsheetHelper.sheet) {
+			            protocolItemsConfigJspreadsheetHelper.sheet.setData(
+			                protocolItemsConfigJspreadsheetHelper.to2DArray(result.totalRoot)
+			            );
+			        } else {
+			            protocolItemsConfigJspreadsheetHelper.createTable(result.totalRoot);
+			        }
+			    }
+
+			    // 选中行 & 联动含义表
+			    if (dataLength === 0) {
+			        Ext.getCmp("ModbusProtocolAddrMappingItemsSelectRow_Id").setValue('');
+			        CreateModbusProtocolAddrMappingItemsMeaningConfigInfoTable('', '', '', '', '', '', true);
+			    } else {
+			        var selectedRow = Ext.getCmp("ModbusProtocolAddrMappingItemsSelectRow_Id").getValue();
+			        var targetRow = dataLength > parseInt(selectedRow) ? parseInt(selectedRow) : 0;
+			        protocolItemsConfigJspreadsheetHelper.sheet.updateSelectionFromCoords(1, targetRow, 1, targetRow);
+			        Ext.getCmp("ModbusProtocolAddrMappingItemsSelectRow_Id").setValue(targetRow);
+
+			        var d = protocolItemsConfigJspreadsheetHelper.sheet.getData();
+			        var itemTitle = d[targetRow][1];
+			        var itemAddr = d[targetRow][2];
+			        var highLowByte = d[targetRow][3];
+			        var resolutionMode = d[targetRow][12];
+			        var quantity = d[targetRow][5];
+			        var protocolCode = protocolItemsConfigJspreadsheetHelper.getSelectedProtocolCode();
+			        CreateModbusProtocolAddrMappingItemsMeaningConfigInfoTable(
+			            protocolCode, itemTitle, itemAddr, highLowByte, resolutionMode, quantity, true
+			        );
+			    }
+
+			    // 初始化重复映射
+			    protocolItemsConfigJspreadsheetHelper.initTitleDataMap(protocolItemsConfigJspreadsheetHelper.Data);
+			    protocolItemsConfigJspreadsheetHelper.initAddressDataMap(protocolItemsConfigJspreadsheetHelper.Data);
+
+			} else {
+			    // ---------- 原 Handsontable 分支（原封不动） ----------
+				if(protocolItemsConfigHandsontableHelper==null || protocolItemsConfigHandsontableHelper.hot==undefined){
+					protocolItemsConfigHandsontableHelper = ProtocolItemsConfigHandsontableHelper.createNew("ModbusProtocolAddrMappingItemsConfigTableInfoDiv_id");
+					var colHeaders="[" 
+						+"['','',{label: '"+loginUserLanguageResource.lowerComputer+"', colspan: 6},{label: '"+loginUserLanguageResource.upperComputer+"', colspan: 5}]," 
+						+"['"+loginUserLanguageResource.idx+"','"+loginUserLanguageResource.name+"','"+loginUserLanguageResource.startAddress+"','"+loginUserLanguageResource.highLowByte+"','"+loginUserLanguageResource.storeDataType+"','"+loginUserLanguageResource.quantity+"','"+loginUserLanguageResource.RWType+"','"+loginUserLanguageResource.acqMode+"','"+loginUserLanguageResource.IFDataType+"','"+loginUserLanguageResource.prec+"','"+loginUserLanguageResource.ratio+"','"+loginUserLanguageResource.unit+"','"+loginUserLanguageResource.resolutionMode+"']" 
 						+"]";
-				protocolItemsConfigHandsontableHelper.colHeaders=Ext.JSON.decode(colHeaders);
-				protocolItemsConfigHandsontableHelper.columns=Ext.JSON.decode(columns);
-				if(result.totalRoot.length==0){
-					protocolItemsConfigHandsontableHelper.Data=defultNullData;
-					protocolItemsConfigHandsontableHelper.createTable(defultNullData);
+					var columns="[{data:'id'},{data:'title'},"
+						 	+"{data:'addr',type:'text',allowInvalid: true, validator: function(val, callback){return handsontableDataCheck_Num(val, callback,this.row, this.col,protocolItemsConfigHandsontableHelper);}},"
+						 	+"{data:'highLowByte',type:'dropdown',strict:true,allowInvalid:false,source:['', '"+loginUserLanguageResource.highByte+"', '"+loginUserLanguageResource.lowByte+"']}," 
+						 	+"{data:'storeDataType',type:'dropdown',strict:true,allowInvalid:false,source:['bit','byte','int16','uint16','int32','uint32','float32','float64','bcd']}," 
+						 	+"{data:'quantity',type:'text',allowInvalid: true, validator: function(val, callback){return handsontableDataCheck_Num(val, callback,this.row, this.col,protocolItemsConfigHandsontableHelper);}}," 
+						 	+"{data:'RWType',type:'dropdown',strict:true,allowInvalid:false,source:['"+loginUserLanguageResource.readOnly+"', '"+loginUserLanguageResource.writeOnly+"', '"+loginUserLanguageResource.readWrite+"']}," 
+						 	+"{data:'acqMode',type:'dropdown',strict:true,allowInvalid:false,source:['"+loginUserLanguageResource.activeAcqModel+"', '"+loginUserLanguageResource.passiveAcqModel+"']}," 
+							+"{data:'IFDataType',type:'dropdown',strict:true,allowInvalid:false,source:['bool','int','float32','float64','string']}," 
+							+"{data:'prec',type:'text',allowInvalid: true, validator: function(val, callback){return handsontableDataCheck_Num_Nullable(val, callback,this.row, this.col,protocolItemsConfigHandsontableHelper);}}," 
+							+"{data:'ratio',type:'text',allowInvalid: true, validator: function(val, callback){return handsontableDataCheck_Num(val, callback,this.row, this.col,protocolItemsConfigHandsontableHelper);}}," 
+							+"{data:'unit'}," 
+							+"{data:'resolutionMode',type:'dropdown',strict:true,allowInvalid:false,source:['"+loginUserLanguageResource.switchingValue+"', '"+loginUserLanguageResource.enumValue+"','"+loginUserLanguageResource.numericValue+"']}" 
+							+"]";
+					protocolItemsConfigHandsontableHelper.colHeaders=Ext.JSON.decode(colHeaders);
+					protocolItemsConfigHandsontableHelper.columns=Ext.JSON.decode(columns);
+					if(result.totalRoot.length==0){
+						protocolItemsConfigHandsontableHelper.Data=defultNullData;
+						protocolItemsConfigHandsontableHelper.createTable(defultNullData);
+					}else{
+						protocolItemsConfigHandsontableHelper.Data=result.totalRoot;
+						protocolItemsConfigHandsontableHelper.createTable(result.totalRoot);
+					}
 				}else{
-					protocolItemsConfigHandsontableHelper.Data=result.totalRoot;
-					protocolItemsConfigHandsontableHelper.createTable(result.totalRoot);
+					protocolItemsConfigHandsontableHelper.hot.deselectCell();
+					
+					if(result.totalRoot.length==0){
+						protocolItemsConfigHandsontableHelper.Data=defultNullData;
+						protocolItemsConfigHandsontableHelper.hot.loadData(defultNullData);
+					}else{
+						protocolItemsConfigHandsontableHelper.Data=result.totalRoot;
+						protocolItemsConfigHandsontableHelper.hot.loadData(result.totalRoot);
+					}
 				}
-			}else{
-				protocolItemsConfigHandsontableHelper.hot.deselectCell();
-				
-				if(result.totalRoot.length==0){
-					protocolItemsConfigHandsontableHelper.Data=defultNullData;
-					protocolItemsConfigHandsontableHelper.hot.loadData(defultNullData);
-				}else{
-					protocolItemsConfigHandsontableHelper.Data=result.totalRoot;
-					protocolItemsConfigHandsontableHelper.hot.loadData(result.totalRoot);
-				}
-			}
-			if(dataLength==0){
-				protocolItemsConfigHandsontableHelper.hot.selectCell(0,'title');
-				Ext.getCmp("ModbusProtocolAddrMappingItemsSelectRow_Id").setValue('');
-				CreateModbusProtocolAddrMappingItemsMeaningConfigInfoTable('','','','','','',true);
-			}else{
-				var selectedRow=Ext.getCmp("ModbusProtocolAddrMappingItemsSelectRow_Id").getValue();
-				if(dataLength>parseInt(selectedRow)){
-					protocolItemsConfigHandsontableHelper.hot.selectCell(parseInt(selectedRow),'title');
-				}else{
+				if(dataLength==0){
 					protocolItemsConfigHandsontableHelper.hot.selectCell(0,'title');
-					Ext.getCmp("ModbusProtocolAddrMappingItemsSelectRow_Id").setValue(0);
+					Ext.getCmp("ModbusProtocolAddrMappingItemsSelectRow_Id").setValue('');
+					CreateModbusProtocolAddrMappingItemsMeaningConfigInfoTable('','','','','','',true);
+				}else{
+					var selectedRow=Ext.getCmp("ModbusProtocolAddrMappingItemsSelectRow_Id").getValue();
+					if(dataLength>parseInt(selectedRow)){
+						protocolItemsConfigHandsontableHelper.hot.selectCell(parseInt(selectedRow),'title');
+					}else{
+						protocolItemsConfigHandsontableHelper.hot.selectCell(0,'title');
+						Ext.getCmp("ModbusProtocolAddrMappingItemsSelectRow_Id").setValue(0);
+					}
+					
+					var protocolTreeGridPanelSelectRow= Ext.getCmp("ModbusProtocolAddrMappingConfigSelectRow_Id").getValue();
+					var protocolCode="";
+	        		if(protocolTreeGridPanelSelectRow!=''){
+	        			var selectedProtocol=Ext.getCmp("ModbusProtocolAddrMappingConfigTreeGridPanel_Id").getStore().getAt(protocolTreeGridPanelSelectRow);
+	            		if(selectedProtocol.data.classes==1){//选中的是协议
+	            			protocolCode=selectedProtocol.data.code;
+	            		}
+	            		
+	            		var itemTitle=protocolItemsConfigHandsontableHelper.hot.getDataAtRowProp(0,'title');
+	            		var itemAddr=protocolItemsConfigHandsontableHelper.hot.getDataAtRowProp(0,'addr');
+	            		var highLowByte=protocolItemsConfigHandsontableHelper.hot.getDataAtRowProp(0,'highLowByte');
+	            		var resolutionMode=protocolItemsConfigHandsontableHelper.hot.getDataAtRowProp(0,'resolutionMode');
+	            		var quantity=protocolItemsConfigHandsontableHelper.hot.getDataAtRowProp(0,'quantity');
+	            		CreateModbusProtocolAddrMappingItemsMeaningConfigInfoTable(protocolCode,itemTitle,itemAddr,highLowByte,resolutionMode,quantity,true);
+	        		}
 				}
-				
-				var protocolTreeGridPanelSelectRow= Ext.getCmp("ModbusProtocolAddrMappingConfigSelectRow_Id").getValue();
-				var protocolCode="";
-        		if(protocolTreeGridPanelSelectRow!=''){
-        			var selectedProtocol=Ext.getCmp("ModbusProtocolAddrMappingConfigTreeGridPanel_Id").getStore().getAt(protocolTreeGridPanelSelectRow);
-            		if(selectedProtocol.data.classes==1){//选中的是协议
-            			protocolCode=selectedProtocol.data.code;
-            		}
-            		
-            		var itemTitle=protocolItemsConfigHandsontableHelper.hot.getDataAtRowProp(0,'title');
-            		var itemAddr=protocolItemsConfigHandsontableHelper.hot.getDataAtRowProp(0,'addr');
-            		var highLowByte=protocolItemsConfigHandsontableHelper.hot.getDataAtRowProp(0,'highLowByte');
-            		var resolutionMode=protocolItemsConfigHandsontableHelper.hot.getDataAtRowProp(0,'resolutionMode');
-            		var quantity=protocolItemsConfigHandsontableHelper.hot.getDataAtRowProp(0,'quantity');
-            		CreateModbusProtocolAddrMappingItemsMeaningConfigInfoTable(protocolCode,itemTitle,itemAddr,highLowByte,resolutionMode,quantity,true);
-        		}
+				protocolItemsConfigHandsontableHelper.initTitleDataMap(protocolItemsConfigHandsontableHelper.Data);
+				protocolItemsConfigHandsontableHelper.initAddressDataMap(protocolItemsConfigHandsontableHelper.Data);
 			}
-			protocolItemsConfigHandsontableHelper.initTitleDataMap(protocolItemsConfigHandsontableHelper.Data);
-			protocolItemsConfigHandsontableHelper.initAddressDataMap(protocolItemsConfigHandsontableHelper.Data);
 		},
 		failure:function(){
 			if(Ext.getCmp("ModbusProtocolAddrMappingItemsConfigTabPanel_Id")!=undefined){
@@ -1198,6 +1259,370 @@ var ProtocolItemsConfigHandsontableHelper = {
 };
 
 
+var ProtocolItemsConfigJspreadsheetHelper = {
+	    createNew: function (divid) {
+	        var helper = {};
+	        helper.divid = divid;
+	        helper.sheet = null;
+	        helper.Data = [];
+	        helper.titleDataMap = new Map();
+	        helper.addressDataMap = new Map();
+	        helper.validresult = true;
+
+	        // 用于暂存被剥离出来的隐藏字段（id 和 highLowByte）
+	        helper.extraData = []; 
+
+	        // ---------- 列索引 ↔ 字段名（已剔除隐藏列，完美对应 11 列） ----------
+	        helper.COL = {
+	            title: 0, addr: 1, storeDataType: 2, quantity: 3,
+	            RWType: 4, acqMode: 5, IFDataType: 6, prec: 7,
+	            ratio: 8, unit: 9, resolutionMode: 10
+	        };
+
+	        helper.getPropByColumnIndex = function (col) {
+	            for (var k in helper.COL) if (helper.COL[k] == col) return k;
+	            return null;
+	        };
+
+	        // 提取隐藏字段
+	        helper.extractExtraData = function (data) {
+	            helper.extraData = data.map(function (row) {
+	                return { id: row.id, highLowByte: row.highLowByte };
+	            });
+	        };
+	        
+	        helper.getRowExtra = function (rowIndex) {
+	            return helper.extraData[rowIndex] || { id: '', highLowByte: '' };
+	        };
+
+	        // ---------- 标题重复映射 ----------
+	        helper.initTitleDataMap = function (data) {
+	            helper.titleDataMap.clear();
+	            data.forEach(function (row, index) {
+	                var value = row.title;
+	                if (value === undefined || !value) return;
+	                if (!helper.titleDataMap.has(value)) {
+	                    helper.titleDataMap.set(value, [index]);
+	                } else {
+	                    helper.titleDataMap.get(value).push(index);
+	                }
+	            });
+	        };
+
+	        helper.getDuplicateRowList = function () {
+	            var list = [];
+	            helper.titleDataMap.forEach(function (indexes) {
+	                if (indexes.length > 1) indexes.forEach(function (i) { list.push(i); });
+	            });
+	            return list;
+	        };
+
+	        // ---------- 地址+高低字节重复映射 ----------
+	        helper.initAddressDataMap = function (data) {
+	            helper.addressDataMap.clear();
+	            data.forEach(function (row, index) {
+	                var addr = (row.addr || '') + '';
+	                var highLowByte = (row.highLowByte || '') + '';
+	                var value = '';
+	                if (addr || highLowByte) value = addr + '_' + highLowByte;
+	                if (!value) return;
+	                if (!helper.addressDataMap.has(value)) {
+	                    helper.addressDataMap.set(value, [index]);
+	                } else {
+	                    helper.addressDataMap.get(value).push(index);
+	                }
+	            });
+	        };
+
+	        helper.getAddrDuplicateRowList = function () {
+	            var list = [];
+	            helper.addressDataMap.forEach(function (indexes) {
+	                if (indexes.length > 1) indexes.forEach(function (i) { list.push(i); });
+	            });
+	            return list;
+	        };
+
+	        // ---------- 对象数组 → 11列二维数组 ----------
+	        helper.to2DArray = function (data) {
+	            return data.map(function (row) {
+	                return [
+	                    row.title || '',
+	                    row.addr || '',
+	                    row.storeDataType || '',
+	                    row.quantity || '',
+	                    row.RWType || '',
+	                    row.acqMode || '',
+	                    row.IFDataType || '',
+	                    row.prec || '',
+	                    row.ratio || '',
+	                    row.unit || '',
+	                    row.resolutionMode || ''
+	                ];
+	            });
+	        };
+
+	        // ---------- 供保存时调用的完整数据获取方法 ----------
+	        helper.getData = function() {
+	            if (!helper.sheet) return [];
+	            var sheetData = helper.sheet.getData();
+	            return sheetData.map(function(row, i) {
+	                var extra = helper.getRowExtra(i);
+	                return {
+	                    id: extra.id,
+	                    title: row[0],
+	                    addr: row[1],
+	                    storeDataType: row[2],
+	                    quantity: row[3],
+	                    RWType: row[4],
+	                    acqMode: row[5],
+	                    IFDataType: row[6],
+	                    prec: row[7],
+	                    ratio: row[8],
+	                    unit: row[9],
+	                    resolutionMode: row[10],
+	                    highLowByte: extra.highLowByte // 保存时把高低字节带上
+	                };
+	            });
+	        };
+
+	        // ---------- 构建列配置（仅 11 列） ----------
+	        helper.buildJspreadsheetColumns = function () {
+	            return [
+	                { type: 'text', title: loginUserLanguageResource.name, width: 200 },
+	                { type: 'text', title: loginUserLanguageResource.startAddress, width: 90 },
+	                { type: 'dropdown', title: loginUserLanguageResource.storeDataType, width: 100, source: ['bit', 'byte', 'int16', 'uint16', 'int32', 'uint32', 'float32', 'float64', 'bcd'] },
+	                { type: 'text', title: loginUserLanguageResource.quantity, width: 80 },
+	                { type: 'dropdown', title: loginUserLanguageResource.RWType, width: 90, source: [loginUserLanguageResource.readOnly, loginUserLanguageResource.writeOnly, loginUserLanguageResource.readWrite] },
+	                { type: 'dropdown', title: loginUserLanguageResource.acqMode, width: 90, source: [loginUserLanguageResource.activeAcqModel, loginUserLanguageResource.passiveAcqModel] },
+	                { type: 'dropdown', title: loginUserLanguageResource.IFDataType, width: 100, source: ['bool', 'int', 'float32', 'float64', 'string'] },
+	                { type: 'text', title: loginUserLanguageResource.prec, width: 80 },
+	                { type: 'text', title: loginUserLanguageResource.ratio, width: 80 },
+	                { type: 'text', title: loginUserLanguageResource.unit, width: 80 },
+	                { type: 'dropdown', title: loginUserLanguageResource.resolutionMode, width: 130, source: [loginUserLanguageResource.switchingValue, loginUserLanguageResource.enumValue, loginUserLanguageResource.numericValue] }
+	            ];
+	        };
+
+	        // ---------- 多级表头（完美 11 列对齐） ----------
+	        helper.buildNestedHeaders = function () {
+	            return [
+	                [
+	                    { title: '', colspan: 1 }, // 对应第一列名称，占1列
+	                    { title: loginUserLanguageResource.lowerComputer, colspan: 5 },
+	                    { title: loginUserLanguageResource.upperComputer, colspan: 5 }
+	                ]
+	            ];
+	        };
+
+	        // ---------- 统一刷新样式、重建 Map（绝不污染撤销栈） ----------
+	        helper.updateStylesAndMap = function (instance) {
+	            if (!instance) return;
+	            setTimeout(function () {
+	                var data = instance.getData();
+	                var editFlag = parseInt(Ext.getCmp("ProtocolConfigModuleEditFlag").getValue());
+	                
+	                // 从额外数据里把 highLowByte 取出来一起参与查重
+	                var objData = data.map(function (r, i) {
+	                    var extra = helper.getRowExtra(i);
+	                    return { title: r[0], addr: r[1], highLowByte: extra.highLowByte };
+	                });
+	                helper.initTitleDataMap(objData);
+	                helper.initAddressDataMap(objData);
+
+	                var dupTitleRows = helper.getDuplicateRowList();
+	                var dupAddrRows = helper.getAddrDuplicateRowList();
+
+	                // 遍历 11 列涂色
+	                for (var r = 0; r < data.length; r++) {
+	                    for (var c = 0; c < 11; c++) {
+	                        var cell = instance.getCell(c, r);
+	                        if (!cell) continue;
+
+	                        cell.style.whiteSpace = 'nowrap';
+	                        cell.style.overflow = 'hidden';
+	                        cell.style.textOverflow = 'ellipsis';
+
+	                        // 没权限时的灰色背景
+	                        if (editFlag !== 1) {
+	                            cell.style.backgroundColor = 'rgb(245, 245, 245)';
+	                        } else {
+	                            cell.style.backgroundColor = '';
+	                        }
+
+	                        // 高亮覆盖
+	                        if (c === 0 && dupTitleRows.indexOf(r) > -1) {
+	                            cell.style.backgroundColor = '#FF4C42';
+	                        }
+	                        if (c === 1 && dupAddrRows.indexOf(r) > -1) {
+	                            cell.style.backgroundColor = '#FF4C42';
+	                        }
+	                    }
+	                }
+	            }, 50);
+	        };
+
+	        // ---------- 右键菜单 ----------
+	        helper.contextMenuHandler = function (instance, x, y, e, items, section) {
+	            if (section !== 'cell' && section !== 'row') return items;
+	            var newItems = [];
+	            newItems.push({ title: loginUserLanguageResource.contextMenu_insertRowAbove, onclick: function () { instance.insertRow(1, y); } });
+	            newItems.push({ title: loginUserLanguageResource.contextMenu_insertRowBelow, onclick: function () { instance.insertRow(1, y + 1); } });
+	            newItems.push({ type: 'line' });
+	            newItems.push({ title: loginUserLanguageResource.contextMenu_removeRow, onclick: function () { instance.deleteRow(y, 1); } });
+	            newItems.push({ type: 'line' });
+	            newItems.push({ title: loginUserLanguageResource.contextMenu_copy, onclick: function () { instance.copy(); } });
+	            newItems.push({ title: loginUserLanguageResource.contextMenu_cut, onclick: function () { instance.cut(); } });
+	            newItems.push({ title: loginUserLanguageResource.contextMenu_paste, onclick: function () { instance.paste(); } });
+	            return newItems;
+	        };
+	        
+	        // ---------- 联动右侧含义表 ----------
+	        helper.onselectionHandler = function (instance, x1, y1, x2, y2, origin) {
+	            if (y1 < 0 && y2 < 0) {
+	                Ext.getCmp("ModbusProtocolAddrMappingItemsSelectRow_Id").setValue('');
+	                CreateModbusProtocolAddrMappingItemsMeaningConfigInfoTable('', '', '', '', '', '', true);
+	                return;
+	            }
+	            var startRow = Math.min(y1, y2);
+	            var selectedRow = Ext.getCmp("ModbusProtocolAddrMappingItemsSelectRow_Id").getValue();
+	            if (String(selectedRow) === String(startRow)) return;
+
+	            Ext.getCmp("ModbusProtocolAddrMappingItemsSelectRow_Id").setValue(startRow);
+
+	            var d = instance.getData();
+	            var extra = helper.getRowExtra(startRow);
+	            CreateModbusProtocolAddrMappingItemsMeaningConfigInfoTable(
+	                helper.getSelectedProtocolCode(), 
+	                d[startRow][0], // title
+	                d[startRow][1], // addr
+	                extra.highLowByte, // highLowByte
+	                d[startRow][10], // resolutionMode
+	                d[startRow][3],  // quantity
+	                true
+	            );
+	        };
+
+	        // ---------- onchange 逐格触发 ----------
+	        helper.onchangeHandler = function (instance, cell, col, row, newValue, oldValue) {
+	            var prop = helper.getPropByColumnIndex(col);
+	            if (!prop) return;
+
+	            // 1. 查重与样式刷新
+	            if (prop === 'title' || prop === 'addr') {
+	                helper.updateStylesAndMap(instance);
+	            }
+
+	            // 2. 联动右侧含义表
+	            var selectedRow = Ext.getCmp("ModbusProtocolAddrMappingItemsSelectRow_Id").getValue();
+	            if (String(selectedRow) === String(row)) {
+	                if (prop === 'resolutionMode' || prop === 'quantity') {
+	                    var d = instance.getData();
+	                    var resolutionMode = d[row][10];
+	                    var extra = helper.getRowExtra(row);
+	                    CreateModbusProtocolAddrMappingItemsMeaningConfigInfoTable(
+	                        helper.getSelectedProtocolCode(), 
+	                        d[row][0], d[row][1], extra.highLowByte, 
+	                        resolutionMode, d[row][3], true
+	                    );
+	                }
+	            }
+	        };
+
+	        helper.getSelectedProtocolCode = function () {
+	            var row = Ext.getCmp("ModbusProtocolAddrMappingConfigSelectRow_Id").getValue();
+	            if (row !== '') {
+	                var selected = Ext.getCmp("ModbusProtocolAddrMappingConfigTreeGridPanel_Id").getStore().getAt(row);
+	                if (selected && selected.data.classes === 1) return selected.data.code;
+	            }
+	            return "";
+	        };
+	        
+	        helper.syncViewport = function () {
+	            if (!helper.sheet) return;
+
+	            var panel = Ext.getCmp("ModbusProtocolAddrMappingItemsConfigTabPanel_Id");
+	            if (!panel || !panel.body) return;
+
+	            var realWidth = panel.body.getWidth();
+	            var realHeight = panel.body.getHeight();
+
+	            if (realHeight < 151) realHeight = 500;
+	            
+	            if (realWidth < 200) realWidth = 1000;
+
+	            helper.sheet.setViewport(realWidth, realHeight);
+	        };
+
+	        // ---------- 创建表格 ----------
+	        helper.createTable = function (data) {
+	            $('#' + helper.divid).empty();
+	            var element = document.getElementById(helper.divid);
+	            if (!element) return;
+
+	            var editFlag = parseInt(Ext.getCmp("ProtocolConfigModuleEditFlag").getValue());
+	            helper.Data = data;
+	            helper.extractExtraData(data);
+	            var sheetData = helper.to2DArray(data);
+
+	            var worksheets = jspreadsheet(element, {
+	                tableOverflow: true,
+	                tableHeight: '500px', 
+	                columnHeaderHeight: [35, 30],
+	                
+	                onchange: function (instance, cell, col, row, newValue, oldValue) {
+	                    helper.onchangeHandler(instance, cell, col, row, newValue, oldValue);
+	                },
+	                onselection: function (instance, x1, y1, x2, y2, origin) {
+	                    helper.onselectionHandler(instance, x1, y1, x2, y2, origin);
+	                },
+	                onundo: function (instance) { helper.updateStylesAndMap(instance); },
+	                onredo: function (instance) { helper.updateStylesAndMap(instance); },
+	                onload: function () {
+	                    helper.updateStylesAndMap(worksheets[0]);
+	                    helper.syncViewport();
+	                },
+
+	                worksheets: [{
+	                    data: sheetData,
+	                    columns: helper.buildJspreadsheetColumns(),
+	                    nestedHeaders: helper.buildNestedHeaders(),
+	                    minDimensions: [11, Math.max(sheetData.length, 100)],
+	                    allowInsertRow: editFlag === 1,
+	                    allowInsertColumn: editFlag === 1,
+	                    allowDeleteRow: editFlag === 1,
+	                    allowDeleteColumn: editFlag === 1,
+	                    columnSort: true,
+	                    columnResize: true,
+	                    rowResize: true,
+	                    contextMenu: helper.contextMenuHandler,
+	                    cells: function (cell, col, row, prop) {
+	                        if (editFlag !== 1) {
+	                            return { readOnly: true };
+	                        }
+	                        return {};
+	                    }
+	                }]
+	            });
+
+	            helper.sheet = worksheets[0];
+	            helper.syncViewport();
+	            helper.updateStylesAndMap(helper.sheet);
+	        };
+
+	        helper.clearContainer = function () { helper.Data = []; };
+	        helper.saveData = function () {};
+	        helper.destroy = function () {
+	            if (helper.sheet) {
+	                jspreadsheet.destroy(helper.sheet);
+	                helper.sheet = null;
+	            }
+	        };
+
+	        return helper;
+	    }
+	};
+
+
+
 function CreateProtocolConfigAddrMappingPropertiesInfoTable(data){
 	var root=[];
 	if(data.classes==0){
@@ -1400,6 +1825,16 @@ var ProtocolPropertiesHandsontableHelper = {
 	    }
 };
 
+function getItemsRowProp(rowIndex, prop) {
+    if (USE_JSPREADSHEET_FOR_PROTOCOL_ITEMS) {
+        var d = protocolItemsConfigJspreadsheetHelper.sheet.getData();
+        var col = protocolItemsConfigJspreadsheetHelper.COL[prop];
+        return d[rowIndex] ? d[rowIndex][col] : '';
+    } else {
+        return protocolItemsConfigHandsontableHelper.hot.getDataAtRowProp(rowIndex, prop);
+    }
+}
+
 function SaveModbusProtocolAddrMappingConfigTreeData(){
 	var protocolTreeGridPanelSelectRow= Ext.getCmp("ModbusProtocolAddrMappingConfigSelectRow_Id").getValue();
 	var AddrMappingItemsSelectRow= Ext.getCmp("ModbusProtocolAddrMappingItemsSelectRow_Id").getValue();
@@ -1442,10 +1877,10 @@ function SaveModbusProtocolAddrMappingConfigTreeData(){
 							if(isNotVal(itemTitle)){
 								var item={};
 								
-								item.Title=protocolItemsConfigHandsontableHelper.hot.getDataAtRowProp(i,'title');
-								item.Addr=parseInt(protocolItemsConfigHandsontableHelper.hot.getDataAtRowProp(i,'addr'));
+								item.Title=getItemsRowProp(i,'title');
+								item.Addr=parseInt(getItemsRowProp(i,'addr'));
 								
-								var itemHighLowByte=protocolItemsConfigHandsontableHelper.hot.getDataAtRowProp(i,'highLowByte');
+								var itemHighLowByte=getItemsRowProp(i,'highLowByte');
 								item.HighLowByte='';
 								if(itemHighLowByte==loginUserLanguageResource.highByte){
 									item.HighLowByte='high';
@@ -1453,24 +1888,24 @@ function SaveModbusProtocolAddrMappingConfigTreeData(){
 									item.HighLowByte='low';
 								}
 								
-								item.StoreDataType=protocolItemsConfigHandsontableHelper.hot.getDataAtRowProp(i,'storeDataType');
-								item.Quantity=parseInt(protocolItemsConfigHandsontableHelper.hot.getDataAtRowProp(i,'quantity'));
-								item.RWType=protocolItemsConfigHandsontableHelper.hot.getDataAtRowProp(i,'RWType');
-								item.AcqMode=protocolItemsConfigHandsontableHelper.hot.getDataAtRowProp(i,'acqMode');
-								item.IFDataType=protocolItemsConfigHandsontableHelper.hot.getDataAtRowProp(i,'IFDataType');
+								item.StoreDataType=getItemsRowProp(i,'storeDataType');
+								item.Quantity=parseInt(getItemsRowProp(i,'quantity'));
+								item.RWType=getItemsRowProp(i,'RWType');
+								item.AcqMode=getItemsRowProp(i,'acqMode');
+								item.IFDataType=getItemsRowProp(i,'IFDataType');
 								
-								var Prec=protocolItemsConfigHandsontableHelper.hot.getDataAtRowProp(i,'prec')+"";
+								var Prec=getItemsRowProp(i,'prec')+"";
 								Prec=Prec!=''?Prec.replace(/\s/g, ""):Prec;
 								item.Prec=(item.IFDataType!=null && item.IFDataType.toLowerCase().indexOf('float')>=0)?(isNumber(parseFloat(Prec))?parseFloat(Prec):0):0;
 								
-								var Ratio=protocolItemsConfigHandsontableHelper.hot.getDataAtRowProp(i,'ratio');
+								var Ratio=getItemsRowProp(i,'ratio');
 								item.Ratio=(isNumber(parseFloat(Ratio))?parseFloat(Ratio):1);
 								
-								var Unit=protocolItemsConfigHandsontableHelper.hot.getDataAtRowProp(i,'unit')+"";
+								var Unit=getItemsRowProp(i,'unit')+"";
 								Unit=Unit!=''?Unit.replace(/\s/g, ""):Unit;
 								item.Unit=Unit;
 								
-								item.ResolutionMode=protocolItemsConfigHandsontableHelper.hot.getDataAtRowProp(i,'resolutionMode');
+								item.ResolutionMode=getItemsRowProp(i,'resolutionMode');
 								if(i==AddrMappingItemsSelectRow){
 									item.Meaning=[];
 									if(item.ResolutionMode==loginUserLanguageResource.enumValue){

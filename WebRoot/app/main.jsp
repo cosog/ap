@@ -495,7 +495,6 @@
                 setTimeout(function() {
                     if (window.AP && AP.alert && AP.alert.AlarmSoundManager && !AP.alert.AlarmSoundManager.unlocked) {
                         
-                        
                         Ext.Msg.alert(loginUserLanguageResource.tip, '<b style="color:#dc2828;">⚠️ '+loginUserLanguageResource.tip+'</b><br/>'+loginUserLanguageResource.activateSoundTip);
                         
                         var unlockEvt = function() {

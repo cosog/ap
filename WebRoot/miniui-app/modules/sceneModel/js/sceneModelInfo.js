@@ -590,6 +590,20 @@ function initCanvasSelect() {
         if (_resizeTimer) clearTimeout(_resizeTimer);
         _resizeTimer = setTimeout(handleCanvasResize, 120);
     });
+    
+    // ★ 新增：监听画布容器的尺寸变化，解决拖拽 Splitter 时不触发自适应的问题
+    if (window.ResizeObserver) {
+        var wrapperEl = document.querySelector('.canvas-wrapper');
+        if (wrapperEl && !wrapperEl._resizeBound) {
+            wrapperEl._resizeBound = true;
+            var ro = new ResizeObserver(function () {
+                // 150ms 防抖，确保拖拽动画彻底结束，避免多次重算导致底图闪烁或缩小
+                if (_resizeTimer) clearTimeout(_resizeTimer);
+                _resizeTimer = setTimeout(handleCanvasResize, 150);
+            });
+            ro.observe(wrapperEl);
+        }
+    }
 }
 
 function handleCanvasResize() {

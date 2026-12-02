@@ -7,8 +7,7 @@ Ext.define("AP.view.acquisitionUnit.ProtocolExtendedFieldSelectWindow", {
     border: false,
     hidden: false,
     collapsible: true,
-    constrainHeader:true,//True表示为将window header约束在视图中显示， false表示为允许header在视图之外的地方显示（默认为false）
-//    constrain: true,
+    constrainHeader:true,
     closable: 'sides',
     closeAction: 'destroy',
     maximizable: true,
@@ -17,8 +16,8 @@ Ext.define("AP.view.acquisitionUnit.ProtocolExtendedFieldSelectWindow", {
     minWidth: 400,
     height: 800,
     minHeight: 600,
-    draggable: true, // 是否可拖曳
-    modal: true, // 是否为模态窗口
+    draggable: true, 
+    modal: true, 
     initComponent: function () {
         var me = this;
         Ext.create('AP.store.acquisitionUnit.ProtocolExtendedFieldConfigStore');
@@ -46,19 +45,27 @@ Ext.define("AP.view.acquisitionUnit.ProtocolExtendedFieldSelectWindow", {
     			iconCls: 'save',
     			handler: function (v, o) {
     				var selectedItem='';
-    				var row=Ext.getCmp('protocolExtendedFieldSelectedRow_Id').getValue();
-                	var col=Ext.getCmp('protocolExtendedFieldSelectedCol_Id').getValue();
-                	var protocolExtendedFieldType=Ext.getCmp('protocolExtendedFieldType_Id').getValue();
+    				var row = parseInt(Ext.getCmp('protocolExtendedFieldSelectedRow_Id').getValue());
+                	var col = parseInt(Ext.getCmp('protocolExtendedFieldSelectedCol_Id').getValue());
+                	var protocolExtendedFieldType = Ext.getCmp('protocolExtendedFieldType_Id').getValue();
+    				
     				if(Ext.getCmp("ProtocolExtendedFieldGridPanel_Id").getSelectionModel().getSelection().length>0){
     					var record= Ext.getCmp("ProtocolExtendedFieldGridPanel_Id").getSelectionModel().getSelection()[0];
     					selectedItem=record.data.itemName;
     				}
     				
+    				// ========== 替换为 jSpreadsheet 的 setValue (列在前，行在后) ==========
     				if(protocolExtendedFieldType==0){
-    					protocolExtendedFieldConfigHandsontableHelper.hot.setDataAtCell(parseInt(row),parseInt(col),selectedItem);
+    					if(protocolExtendedFieldConfigJspreadsheetHelper && protocolExtendedFieldConfigJspreadsheetHelper.sheet) {
+    						protocolExtendedFieldConfigJspreadsheetHelper.sheet.setValueFromCoords(col, row, selectedItem, true);
+    					}
     				}else if(protocolExtendedFieldType==1){
-    					protocolExtendedFieldHighLowByteConfigHandsontableHelper.hot.setDataAtCell(parseInt(row),parseInt(col),selectedItem);
+    					if(protocolExtendedFieldHighLowByteConfigJspreadsheetHelper && protocolExtendedFieldHighLowByteConfigJspreadsheetHelper.sheet) {
+    					    protocolExtendedFieldHighLowByteConfigJspreadsheetHelper.sheet.setValueFromCoords(col, row, selectedItem, true);
+    					}
     				}
+    				// ====================================================================
+    				
     				Ext.getCmp("ProtocolExtendedFieldSelectWindow_Id").close();
     			}
             }],

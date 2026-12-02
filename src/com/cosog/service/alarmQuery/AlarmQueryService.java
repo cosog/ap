@@ -1343,6 +1343,7 @@ public class AlarmQueryService<T> extends BaseService<T>  {
 	            String column = row[5] == null ? "" : row[5].toString();
 	            String columnName = row[6] == null ? "" : row[6].toString();
 	            String value = row[7] == null ? "" : row[7].toString();
+	            String alarminfo = row[8] == null ? "" : row[8].toString();
 	            if (value.startsWith(".")) {
 	                value = "0" + value;
 	            } else if (value.startsWith("-.")) {
@@ -1358,18 +1359,43 @@ public class AlarmQueryService<T> extends BaseService<T>  {
 	            
 	            if ("resultCode".equalsIgnoreCase(column) || "resultName".equalsIgnoreCase(column)) {
 	                WorkType workType = MemoryDataManagerTask.getWorkTypeByCode(value, language);
-	                if (workType != null) value = workType.getResultName();
+	                if (workType != null) {
+	                	value = workType.getResultName();
+	                	alarminfo = workType.getResultName();
+	                }
 	                columnName = languageResourceMap.get("FSDiagramWorkType");
 	            } else if ("runStatus".equalsIgnoreCase(column) || "RunStatusName".equalsIgnoreCase(column)) {
-	                if ("1".equalsIgnoreCase(value)) value = languageResourceMap.get("run");
-	                else if ("0".equalsIgnoreCase(value)) value = languageResourceMap.get("stop");
-	                else value = languageResourceMap.get("emptyMsg");
+	                if ("1".equalsIgnoreCase(value)) {
+	                	value = languageResourceMap.get("run");
+	                	alarminfo = languageResourceMap.get("run");
+	                }else if ("0".equalsIgnoreCase(value)){
+	                	value = languageResourceMap.get("stop");
+	                	alarminfo = languageResourceMap.get("stop");
+	                }else {
+	                	value = languageResourceMap.get("emptyMsg");
+	                	alarminfo = languageResourceMap.get("emptyMsg");
+	                }
 	                columnName = languageResourceMap.get("runStatus");
 	            } else if ("commStatus".equalsIgnoreCase(column) || "CommStatusName".equalsIgnoreCase(column)) {
-	                if ("1".equalsIgnoreCase(value)) value = languageResourceMap.get("online");
-	                else if ("2".equalsIgnoreCase(value)) value = languageResourceMap.get("goOnline");
-	                else value = languageResourceMap.get("offline");
+	                if ("1".equalsIgnoreCase(value)){
+	                	value = languageResourceMap.get("online");
+	                	alarminfo = languageResourceMap.get("online");
+	                }else if ("2".equalsIgnoreCase(value)) {
+	                	value = languageResourceMap.get("goOnline");
+	                	alarminfo = languageResourceMap.get("goOnline");
+	                }else {
+	                	value = languageResourceMap.get("offline");
+	                	alarminfo = languageResourceMap.get("offline");
+	                }
 	                columnName = languageResourceMap.get("commStatus");
+	            }
+	            
+	            if(alarmType==2 || alarmType==5){
+	            	if(StringManagerUtils.existOrNot(MemoryDataManagerTask.getLanguageResourceValueList("highAlarm"), alarminfo, true)){
+	            		alarminfo=languageResourceMap.get("highAlarm");
+					}else if(StringManagerUtils.existOrNot(MemoryDataManagerTask.getLanguageResourceValueList("lowAlarm"), alarminfo, true)){
+						alarminfo=languageResourceMap.get("lowAlarm");
+					}
 	            }
 	            
 	            Map<String, Object> item = new HashMap<String, Object>();
@@ -1421,7 +1447,7 @@ public class AlarmQueryService<T> extends BaseService<T>  {
 	            item.put("column",     column);
 	            item.put("columnName", columnName);
 	            item.put("value",      value);
-	            item.put("alarminfo", row[8] == null ? "" : row[8].toString());
+	            item.put("alarminfo", alarminfo);
 	            item.put("alarmType", alarmType); 
 	            item.put("alarmLevel", StringManagerUtils.stringToInteger(row[10] + "")); 
 	            item.put("acqTime",    row[11] == null ? "" : row[11].toString());

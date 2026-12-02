@@ -3022,6 +3022,7 @@ public class DriverAPIController extends BaseController{
 				column+="_"+info.getBitIndex();
 			}
 			String value=info.getValue();
+			String columnName=info.getTitle();
 			if(column.equalsIgnoreCase("RunStatusName") || column.equalsIgnoreCase("RunStatus")){
 				if(StringManagerUtils.stringToInteger(info.getRawValue())==1){
 					value=LanguageResourceMap.get("run");
@@ -3030,15 +3031,29 @@ public class DriverAPIController extends BaseController{
 				}else{
 					value=LanguageResourceMap.get("emptyMsg");
 				}
+				columnName=LanguageResourceMap.get("runStatus");
 			}else if(column.equalsIgnoreCase("ResultName") || column.equalsIgnoreCase("ResultCode")){
 				workType=MemoryDataManagerTask.getWorkTypeByCode(info.getRawValue(),loginUserLanguage);
 				if(workType!=null){
 					value=workType.getResultName();
 				}
+				columnName=LanguageResourceMap.get("FSDiagramWorkType");
 			}
 			
 			//将 triggerAlarm 和 alertId 带给前端
-			allItemInfo_json.append("{\"columnName\":\""+info.getTitle()+"\","
+			String alarmInfo=info.getAlarmInfo();
+			if(StringManagerUtils.isNotNull(alarmInfo)){
+				if(info.getAlarmType()==2 || info.getAlarmType()==5){
+					if(StringManagerUtils.existOrNot(MemoryDataManagerTask.getLanguageResourceValueList("highAlarm"), alarmInfo, true)){
+						alarmInfo=LanguageResourceMap.get("highAlarm");
+					}else if(StringManagerUtils.existOrNot(MemoryDataManagerTask.getLanguageResourceValueList("lowAlarm"), alarmInfo, true)){
+						alarmInfo=LanguageResourceMap.get("lowAlarm");
+					}
+				}else{
+					alarmInfo=value;
+				}
+			}
+			allItemInfo_json.append("{\"columnName\":\""+columnName+"\","
 		            + "\"column\":\""+column+"\","
 		            + "\"value\":\""+value+"\","
 		            + "\"rawValue\":\""+info.getRawValue()+"\","
@@ -3048,7 +3063,7 @@ public class DriverAPIController extends BaseController{
 		            + "\"pendingDelay\":" + info.getPendingDelay() + "," 
 		            + "\"alertId\":" + (info.getAlertId() != null ? info.getAlertId() : "null") + ","
 		            + "\"alarmType\":"+(info.getAlarmType())+","
-		            + "\"alarminfo\":\""+(info.getAlarmInfo())+"\","
+		            + "\"alarminfo\":\""+(alarmInfo)+"\","
 		            + "\"ackStatus\":" + (info.getAckStatus() != null ? info.getAckStatus() : "null") + ","
 		            + "\"suppressStatus\":" + info.getSuppressStatus() + ","
 		            + "\"suppressEndTime\":\"" + (info.getSuppressEndTime() != null ? info.getSuppressEndTime() : "") + "\","

@@ -329,7 +329,7 @@ Ext.define('AP.view.alert.AlarmWindow', {
                 renderer: function (v, meta, rec) {
                     if (!rec.isLeaf()) return '';
                     if (rec.get('status') !== 'NEW') return '';
-                    return '<a href="javascript:void(0)" class="ack-one">确认</a>';
+                    return '<a href="javascript:void(0)" class="ack-one">'+loginUserLanguageResource.acknowledge+'</a>';
                 }
             });
         }

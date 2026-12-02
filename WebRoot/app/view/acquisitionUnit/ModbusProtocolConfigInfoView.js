@@ -11,6 +11,12 @@ var protocolPropertiesJspreadsheetHelper = null;
 var protocolItemsMeaningConfigJspreadsheetHelper = null;
 var protocolSwitchingValueBitStatusConfigJspreadsheetHelper = null;
 
+//扩展字段界面
+var protocolExtendedFieldConfigJspreadsheetHelper = null;
+var protocolExtendedFieldHighLowByteConfigJspreadsheetHelper = null;
+var protocolExtendedFieldMeaningConfigJspreadsheetHelper = null;
+var protocolExtendedFieldSwitchingValueBitStatusConfigJspreadsheetHelper = null;
+
 Ext.define('AP.view.acquisitionUnit.ModbusProtocolConfigInfoView', {
     extend: 'Ext.panel.Panel',
     alias: 'widget.modbusProtocolConfigInfoView',
@@ -276,23 +282,14 @@ Ext.define('AP.view.acquisitionUnit.ModbusProtocolConfigInfoView', {
                             layout: "border",
                             iconCls: 'check3',
                             layout: 'fit',
+                        	autoScroll: true,
+                            scrollable: true,
                             html:'<div class="ProtocolExtendedFieldTableInfoContainer" style="width:100%;height:100%;"><div class="con" id="ProtocolExtendedFieldTableInfoDiv_id"></div></div>',
                             listeners: {
                                 resize: function (thisPanel, width, height, oldWidth, oldHeight, eOpts) {
-                                	if(protocolExtendedFieldConfigHandsontableHelper!=null 
-                                			&& protocolExtendedFieldConfigHandsontableHelper.hot!=undefined
-                                			&& typeof protocolExtendedFieldConfigHandsontableHelper.hot.updateSettings === 'function'){
-                                		var newWidth=width;
-                                		var newHeight=height;
-                                		var header=thisPanel.getHeader();
-                                		if(header){
-                                			newHeight=newHeight-header.lastBox.height-2;
-                                		}
-                                		protocolExtendedFieldConfigHandsontableHelper.hot.updateSettings({
-                                			width:newWidth,
-                                			height:newHeight
-                                		});
-                                	}
+                                	if (protocolExtendedFieldConfigJspreadsheetHelper && protocolExtendedFieldConfigJspreadsheetHelper.sheet) {
+                                        protocolExtendedFieldConfigJspreadsheetHelper.resizeColumnsToFit(protocolExtendedFieldConfigJspreadsheetHelper.sheet, width);
+                                    }
                                 }
                             }
                         },{
@@ -304,24 +301,15 @@ Ext.define('AP.view.acquisitionUnit.ModbusProtocolConfigInfoView', {
                             	region: 'center',
                             	layout: 'fit',
                             	header:false,
+                            	autoScroll: true,
+                                scrollable: true,
                             	id:'ProtocolExtendedFieldConfigHighLowByteItemsConfigPanel_Id',
                             	html:'<div class="ProtocolExtendedFieldHighLowByteTableInfoContainer" style="width:100%;height:100%;"><div class="con" id="ProtocolExtendedFieldHighLowByteTableInfoDiv_id"></div></div>',
                                 listeners: {
                                     resize: function (thisPanel, width, height, oldWidth, oldHeight, eOpts) {
-                                    	if(protocolExtendedFieldHighLowByteConfigHandsontableHelper!=null 
-                                    			&& protocolExtendedFieldHighLowByteConfigHandsontableHelper.hot!=undefined
-                                    			&& typeof protocolExtendedFieldHighLowByteConfigHandsontableHelper.hot.updateSettings === 'function'){
-                                    		var newWidth=width;
-                                    		var newHeight=height;
-                                    		var header=thisPanel.getHeader();
-                                    		if(header){
-                                    			newHeight=newHeight-header.lastBox.height-2;
-                                    		}
-                                    		protocolExtendedFieldHighLowByteConfigHandsontableHelper.hot.updateSettings({
-                                    			width:newWidth,
-                                    			height:newHeight
-                                    		});
-                                    	}
+                                    	if (protocolExtendedFieldHighLowByteConfigJspreadsheetHelper && protocolExtendedFieldHighLowByteConfigJspreadsheetHelper.sheet) {
+                                            protocolExtendedFieldHighLowByteConfigJspreadsheetHelper.resizeColumnsToFit(protocolExtendedFieldHighLowByteConfigJspreadsheetHelper.sheet, width);
+                                        }
                                     }
                                 }
                             },{
@@ -337,23 +325,14 @@ Ext.define('AP.view.acquisitionUnit.ModbusProtocolConfigInfoView', {
                                 	region: 'center',
                                 	header:false,
                                 	layout: 'fit',
+                                	autoScroll: true,
+                                    scrollable: true,
                                     html:'<div class="ProtocolExtendedFieldConfigHighLowByteItemsMeaningTableInfoContainer" style="width:100%;height:100%;"><div class="con" id="ProtocolExtendedFieldConfigHighLowByteItemsMeaningTableInfoDiv_id"></div></div>',
                                     listeners: {
                                         resize: function (thisPanel, width, height, oldWidth, oldHeight, eOpts) {
-                                        	if(protocolExtendedFieldMeaningConfigHandsontableHelper!=null 
-                                        			&& protocolExtendedFieldMeaningConfigHandsontableHelper.hot!=undefined
-                                        			&& typeof protocolExtendedFieldMeaningConfigHandsontableHelper.hot.updateSettings === 'function'){
-                                        		var newWidth=width;
-                                        		var newHeight=height;
-                                        		var header=thisPanel.getHeader();
-                                        		if(header){
-                                        			newHeight=newHeight-header.lastBox.height-2;
-                                        		}
-                                        		protocolExtendedFieldMeaningConfigHandsontableHelper.hot.updateSettings({
-                                        			width:newWidth,
-                                        			height:newHeight
-                                        		});
-                                        	}
+                                        	if (protocolExtendedFieldMeaningConfigJspreadsheetHelper && protocolExtendedFieldMeaningConfigJspreadsheetHelper.sheet) {
+                                                protocolExtendedFieldMeaningConfigJspreadsheetHelper.resizeColumnsToFit(protocolExtendedFieldMeaningConfigJspreadsheetHelper.sheet, width);
+                                            }
                                         }
                                     }
                                 },{
@@ -362,27 +341,17 @@ Ext.define('AP.view.acquisitionUnit.ModbusProtocolConfigInfoView', {
                                 	title:loginUserLanguageResource.switchingValueBitStatusConfig,
                                 	id:'ProtocolExtendedFieldSwitchingValueBitStatusConfigPanel_Id',
                                 	hidden: true,
-                                	collapsible: true,
                                 	collapsed: false,
                                     split: true,
                                     layout: 'fit',
+                                	autoScroll: true,
+                                    scrollable: true,
                                     html:'<div class="ProtocolExtendedFieldSwitchingValueBitStatusConfigTableInfoContainer" style="width:100%;height:100%;"><div class="con" id="ProtocolExtendedFieldSwitchingValueBitStatusConfigTableInfoDiv_id"></div></div>',
                                     listeners: {
                                         resize: function (thisPanel, width, height, oldWidth, oldHeight, eOpts) {
-                                        	if(protocolExtendedFieldSwitchingValueBitStatusConfigHandsontableHelper!=null 
-                                        			&& protocolExtendedFieldSwitchingValueBitStatusConfigHandsontableHelper.hot!=undefined
-                                        			&& typeof protocolExtendedFieldSwitchingValueBitStatusConfigHandsontableHelper.hot.updateSettings === 'function'){
-                                        		var newWidth=width;
-                                        		var newHeight=height;
-                                        		var header=thisPanel.getHeader();
-                                        		if(header){
-                                        			newHeight=newHeight-header.lastBox.height-2;
-                                        		}
-                                        		protocolExtendedFieldSwitchingValueBitStatusConfigHandsontableHelper.hot.updateSettings({
-                                        			width:newWidth,
-                                        			height:newHeight
-                                        		});
-                                        	}
+                                        	if (protocolExtendedFieldSwitchingValueBitStatusConfigJspreadsheetHelper && protocolExtendedFieldSwitchingValueBitStatusConfigJspreadsheetHelper.sheet) {
+                                                protocolExtendedFieldSwitchingValueBitStatusConfigJspreadsheetHelper.resizeColumnsToFit(protocolExtendedFieldSwitchingValueBitStatusConfigJspreadsheetHelper.sheet, width);
+                                            }
                                         }
                                     }
                                 }]
@@ -401,36 +370,28 @@ Ext.define('AP.view.acquisitionUnit.ModbusProtocolConfigInfoView', {
                 				var record= Ext.getCmp("ModbusProtocolAddrMappingConfigTreeGridPanel_Id").getSelectionModel().getSelection()[0];
                 				if(newCard.id=="ProtocolExtendedFieldConfigSecondaryCalculationPanel_Id"){
                 					if(record.data.classes==0){
-                                		if(protocolExtendedFieldConfigHandsontableHelper!=null){
-                        					if(protocolExtendedFieldConfigHandsontableHelper.hot!=undefined){
-                        						protocolExtendedFieldConfigHandsontableHelper.hot.destroy();
-                        					}
-                        					protocolExtendedFieldConfigHandsontableHelper=null;
+                                		if(protocolExtendedFieldConfigJspreadsheetHelper!=null){
+                        					protocolExtendedFieldConfigJspreadsheetHelper.destroy();
+                        					protocolExtendedFieldConfigJspreadsheetHelper=null;
                         				}
                                 	}else if(record.data.classes==1){
                                 		CreateProtocolExtendedFieldConfigInfoTable(record.data.text,record.data.classes,record.data.code);
                                 	}
                             	}else if(newCard.id=="ProtocolExtendedFieldConfigHighLowBytePanel_Id"){
                             		if(record.data.classes==0){
-                            			if(protocolExtendedFieldHighLowByteConfigHandsontableHelper!=null){
-                        					if(protocolExtendedFieldHighLowByteConfigHandsontableHelper.hot!=undefined){
-                        						protocolExtendedFieldHighLowByteConfigHandsontableHelper.hot.destroy();
-                        					}
-                        					protocolExtendedFieldHighLowByteConfigHandsontableHelper=null;
+                            			if(protocolExtendedFieldHighLowByteConfigJspreadsheetHelper!=null){
+                        					protocolExtendedFieldHighLowByteConfigJspreadsheetHelper.destroy();
+                        					protocolExtendedFieldHighLowByteConfigJspreadsheetHelper=null;
                         				}
-                        				if(protocolExtendedFieldMeaningConfigHandsontableHelper!=null){
-                        					if(protocolExtendedFieldMeaningConfigHandsontableHelper.hot!=undefined){
-                        						protocolExtendedFieldMeaningConfigHandsontableHelper.hot.destroy();
-                        					}
-                        					protocolExtendedFieldMeaningConfigHandsontableHelper=null;
+                        				if(protocolExtendedFieldMeaningConfigJspreadsheetHelper!=null){
+                        					protocolExtendedFieldMeaningConfigJspreadsheetHelper.destroy();
+                        					protocolExtendedFieldMeaningConfigJspreadsheetHelper=null;
                         				}
-                        				if(protocolExtendedFieldSwitchingValueBitStatusConfigHandsontableHelper!=null){
-                        					if(protocolExtendedFieldSwitchingValueBitStatusConfigHandsontableHelper.hot!=undefined){
-                        						protocolExtendedFieldSwitchingValueBitStatusConfigHandsontableHelper.hot.destroy();
-                        					}
-                        					protocolExtendedFieldSwitchingValueBitStatusConfigHandsontableHelper=null;
+                        				if(protocolExtendedFieldSwitchingValueBitStatusConfigJspreadsheetHelper!=null){
+                        					protocolExtendedFieldSwitchingValueBitStatusConfigJspreadsheetHelper.destroy();
+                        					protocolExtendedFieldSwitchingValueBitStatusConfigJspreadsheetHelper=null;
                         				}
-                                	}else if(record.data.classes==1){
+                            		}else if(record.data.classes==1){
                                 		CreateProtocolExtendedFieldHighLowByteConfigInfoTable(record.data.text,record.data.classes,record.data.code);
                             		}
                             	}
@@ -816,15 +777,66 @@ var ProtocolItemsConfigJspreadsheetHelper = {
 	            }, 50);
 	        };
 
-	        helper.contextMenuHandler = function (instance, x, y, e, items, section) {
-	            return {
-	                row_above: { name: loginUserLanguageResource.contextMenu_insertRowAbove, onclick: function () { instance.insertRow(1, y); } },
-	                row_below: { name: loginUserLanguageResource.contextMenu_insertRowBelow, onclick: function () { instance.insertRow(1, y + 1); } },
-	                remove_row: { name: loginUserLanguageResource.contextMenu_removeRow, onclick: function () { instance.deleteRow(y, 1); } },
-	                copy: { name: loginUserLanguageResource.contextMenu_copy },
-	                cut: { name: loginUserLanguageResource.contextMenu_cut },
-	                paste: { name: loginUserLanguageResource.contextMenu_paste }
-	            };
+//	        helper.contextMenuHandler = function (instance, x, y, e, items, section) {
+//	            return {
+//	                row_above: { name: loginUserLanguageResource.contextMenu_insertRowAbove, onclick: function () { instance.insertRow(1, y); } },
+//	                row_below: { name: loginUserLanguageResource.contextMenu_insertRowBelow, onclick: function () { instance.insertRow(1, y + 1); } },
+//	                remove_row: { name: loginUserLanguageResource.contextMenu_removeRow, onclick: function () { instance.deleteRow(y, 1); } },
+//	                copy: { name: loginUserLanguageResource.contextMenu_copy },
+//	                cut: { name: loginUserLanguageResource.contextMenu_cut },
+//	                paste: { name: loginUserLanguageResource.contextMenu_paste }
+//	            };
+//	        };
+	        
+	        helper.contextMenuHandler = function (worksheet, x, y, e, items, section) {
+	            // 1. 仅对单元格区域进行定制，其他区域（行头、列头）保持原生默认
+	            if (section !== 'cell') {
+	                return items;
+	            }
+
+	            var customItems = [];
+
+	            // 2. 遍历系统生成的默认菜单项
+	            for (var i = 0; i < items.length; i++) {
+	                var item = items[i];
+	                
+	                // 如果你不需要某些原生的项（比如隐藏“关于”、“另存为”等），可以在这里根据 item.title 或 type 过滤
+	                // if (item.title === 'About') continue; 
+
+	                // 3. 匹配到我们需要的项，替换为国际化文字（item.onclick 原生已经绑定好了，直接复用即可）
+	                // 注意：不同的 jSpreadsheet 版本，默认项文案可能略有不同，建议打印 items 看看
+	                if (item.title === 'Insert a new row before' || item.title === 'Insert row before') {
+	                    item.title = loginUserLanguageResource.contextMenu_insertRowAbove;
+	                    customItems.push(item);
+	                } 
+	                else if (item.title === 'Insert a new row after' || item.title === 'Insert row after') {
+	                    item.title = loginUserLanguageResource.contextMenu_insertRowBelow;
+	                    customItems.push(item);
+	                } 
+	                else if (item.title === 'Delete selected rows' || item.title === 'Remove row') {
+	                    item.title = loginUserLanguageResource.contextMenu_removeRow;
+	                    customItems.push(item);
+	                } 
+	                else if (item.title === 'Copy...') {
+	                    item.title = loginUserLanguageResource.contextMenu_copy;
+	                    customItems.push(item);
+	                } 
+	                else if (item.title === 'Cut...') {
+	                    item.title = loginUserLanguageResource.contextMenu_cut;
+	                    customItems.push(item);
+	                } 
+	                else if (item.title === 'Paste...') {
+	                    item.title = loginUserLanguageResource.contextMenu_paste;
+	                    customItems.push(item);
+	                }
+	                else if (item.type === 'line') {
+	                    // 分隔线
+//	                    customItems.push(item);
+	                }
+	            }
+
+	            // 4. 返回重新组装后的菜单数组
+	            return customItems;
 	        };
 	        
 	        helper.onselectionHandler = function (instance, x1, y1, x2, y2, origin) {
@@ -924,6 +936,7 @@ var ProtocolItemsConfigJspreadsheetHelper = {
 	                onselection: function (instance, x1, y1, x2, y2, origin) {
 	                    helper.onselectionHandler(instance, x1, y1, x2, y2, origin);
 	                },
+	                contextMenu: helper.contextMenuHandler, 
 	                onundo: function (instance) { helper.updateStylesAndMap(instance); },
 	                onredo: function (instance) { helper.updateStylesAndMap(instance); },
 	                onload: function () {
@@ -941,7 +954,6 @@ var ProtocolItemsConfigJspreadsheetHelper = {
 	                    columnSort: true,
 	                    columnResize: true,
 	                    rowResize: true,
-	                    contextMenu: helper.contextMenuHandler,
 	                    cells: function (cell, col, row, prop) {
 	                        if (editFlag !== 1) return { readOnly: true };
 	                        return {};
@@ -1547,135 +1559,115 @@ function SaveModbusProtocolAddrMappingConfigTreeData(){
 						}
 					}
 				} 
-				// ============ 组装 拓展字段 (saveType 2/3) —— 未改造，保持 Handsontable ============
+				// ============ 组装 拓展字段 ============
 				else if (saveType == 2) {
-					if (protocolExtendedFieldConfigHandsontableHelper != null && protocolExtendedFieldConfigHandsontableHelper.hot != null) {
-						var extendedFieldData = protocolExtendedFieldConfigHandsontableHelper.hot.getData();
-						for (var i = 0; i < extendedFieldData.length; i++) {
-							var title = protocolExtendedFieldConfigHandsontableHelper.hot.getDataAtRowProp(i, 'title');
-							if (isNotVal(title)) {
-								var extendedField = {};
-								extendedField.Title = title;
-								extendedField.Title1 = protocolExtendedFieldConfigHandsontableHelper.hot.getDataAtRowProp(i, 'title1');
-								if (extendedField.Title1 == (loginUserLanguageResource.doubleClickCellTip + '...')) {
-									extendedField.Title1 = '';
-								}
-								extendedField.Operation = protocolExtendedFieldConfigHandsontableHelper.hot.getDataAtRowProp(i, 'operation');
-								extendedField.Title2 = protocolExtendedFieldConfigHandsontableHelper.hot.getDataAtRowProp(i, 'title2');
-								if (extendedField.Title2 == (loginUserLanguageResource.doubleClickCellTip + '...')) {
-									extendedField.Title2 = '';
-								}
-								var Prec = protocolExtendedFieldConfigHandsontableHelper.hot.getDataAtRowProp(i, 'prec') + "";
-								Prec = Prec != '' ? Prec.replace(/\s/g, "") : Prec;
-								extendedField.Prec = isNumber(Prec) ? parseFloat(Prec) : 0;
-								extendedField.Ratio = protocolExtendedFieldConfigHandsontableHelper.hot.getDataAtRowProp(i, 'ratio');
-								var Unit = protocolExtendedFieldConfigHandsontableHelper.hot.getDataAtRowProp(i, 'unit') + "";
-								Unit = Unit != '' ? Unit.replace(/\s/g, "") : Unit;
-								extendedField.Unit = Unit;
-								extendedField.AdditionalConditions = protocolExtendedFieldConfigHandsontableHelper.hot.getDataAtRowProp(i, 'additionalConditions');
-								configInfo.ExtendedFieldConfig.push(extendedField);
-							}
-						}
-					}
+					if (protocolExtendedFieldConfigJspreadsheetHelper != null && protocolExtendedFieldConfigJspreadsheetHelper.sheet != null) {
+                        var extendedFieldData = protocolExtendedFieldConfigJspreadsheetHelper.getData();
+                        for (var i = 0; i < extendedFieldData.length; i++) {
+                            var rowData = extendedFieldData[i];
+                            if (isNotVal(rowData.title)) {
+                                var extendedField = {};
+                                extendedField.Title = rowData.title;
+                                extendedField.Title1 = rowData.title1;
+                                if (extendedField.Title1 == (loginUserLanguageResource.doubleClickCellTip + '...')) extendedField.Title1 = '';
+                                extendedField.Operation = rowData.operation;
+                                extendedField.Title2 = rowData.title2;
+                                if (extendedField.Title2 == (loginUserLanguageResource.doubleClickCellTip + '...')) extendedField.Title2 = '';
+                                
+                                var Prec = rowData.prec + "";
+                                Prec = Prec != '' ? Prec.replace(/\s/g, "") : Prec;
+                                extendedField.Prec = isNumber(Prec) ? parseFloat(Prec) : 0;
+                                extendedField.Ratio = rowData.ratio;
+                                var Unit = rowData.unit + "";
+                                Unit = Unit != '' ? Unit.replace(/\s/g, "") : Unit;
+                                extendedField.Unit = Unit;
+                                extendedField.AdditionalConditions = rowData.additionalConditions;
+                                
+                                configInfo.ExtendedFieldConfig.push(extendedField);
+                            }
+                        }
+                    }
 				} else if (saveType == 3) {
-					if (protocolExtendedFieldHighLowByteConfigHandsontableHelper != null && protocolExtendedFieldHighLowByteConfigHandsontableHelper.hot != null) {
-						var extendedFieldHighLowByteSelectRow = Ext.getCmp("ProtocolExtendedFieldHighLowByteSelectRow_Id").getValue();
-						var extendedFieldData = protocolExtendedFieldHighLowByteConfigHandsontableHelper.hot.getData();
-						for (var i = 0; i < extendedFieldData.length; i++) {
-							var title = protocolExtendedFieldHighLowByteConfigHandsontableHelper.hot.getDataAtRowProp(i, 'title');
-							if (isNotVal(title)) {
-								var extendedField = {};
-								extendedField.Title = title;
-								extendedField.Title1 = protocolExtendedFieldHighLowByteConfigHandsontableHelper.hot.getDataAtRowProp(i, 'title1');
-								if (extendedField.Title1 == (loginUserLanguageResource.doubleClickCellTip + '...')) {
-									extendedField.Title1 = '';
-								}
-								var itemHighLowByte = protocolExtendedFieldHighLowByteConfigHandsontableHelper.hot.getDataAtRowProp(i, 'highLowByte');
-								extendedField.HighLowByte = '';
-								if (itemHighLowByte == loginUserLanguageResource.highByte) {
-									extendedField.HighLowByte = 'high';
-								} else if (itemHighLowByte == loginUserLanguageResource.lowByte) {
-									extendedField.HighLowByte = 'low';
-								}
-								extendedField.ResolutionMode = protocolExtendedFieldHighLowByteConfigHandsontableHelper.hot.getDataAtRowProp(i, 'resolutionMode');
-								var Prec = protocolExtendedFieldHighLowByteConfigHandsontableHelper.hot.getDataAtRowProp(i, 'prec') + "";
-								Prec = Prec != '' ? Prec.replace(/\s/g, "") : Prec;
-								extendedField.Prec = isNumber(parseFloat(Prec)) ? parseFloat(Prec) : 0;
-								var Ratio = protocolExtendedFieldHighLowByteConfigHandsontableHelper.hot.getDataAtRowProp(i, 'ratio');
-								extendedField.Ratio = (isNumber(parseFloat(Ratio)) ? parseFloat(Ratio) : 1);
-								var Unit = protocolExtendedFieldHighLowByteConfigHandsontableHelper.hot.getDataAtRowProp(i, 'unit') + "";
-								Unit = Unit != '' ? Unit.replace(/\s/g, "") : Unit;
-								if (!isNotVal(Unit)) Unit = '';
-								extendedField.Unit = Unit;
-								
-								if (i == extendedFieldHighLowByteSelectRow) {
-									extendedField.Meaning = [];
-									if (extendedField.ResolutionMode == loginUserLanguageResource.enumValue) {
-										if (protocolExtendedFieldMeaningConfigHandsontableHelper != null && protocolExtendedFieldMeaningConfigHandsontableHelper.hot != null) {
-											var itemsMeaningData = protocolExtendedFieldMeaningConfigHandsontableHelper.hot.getData();
-											for (var j = 0; j < itemsMeaningData.length; j++) {
-												var itemValue = protocolExtendedFieldMeaningConfigHandsontableHelper.hot.getDataAtRowProp(j, 'value');
-												var itemMeaning = protocolExtendedFieldMeaningConfigHandsontableHelper.hot.getDataAtRowProp(j, 'meaning');
-												if (isNotVal(itemValue) && isNotVal(itemMeaning)) {
-													var meaning = {};
-													meaning.Value = itemValue;
-													meaning.Meaning = itemMeaning;
-													extendedField.Meaning.push(meaning);
-												}
-											}
-										}
-									} else if (extendedField.ResolutionMode == loginUserLanguageResource.switchingValue) {
-										if (protocolExtendedFieldSwitchingValueBitStatusConfigHandsontableHelper != null && protocolExtendedFieldSwitchingValueBitStatusConfigHandsontableHelper.hot != null) {
-											var switchingValueBitData = protocolExtendedFieldSwitchingValueBitStatusConfigHandsontableHelper.hot.getData();
-											for (var k = 0; k < switchingValueBitData.length; k++) {
-												var switchingValueBitStatus = protocolExtendedFieldSwitchingValueBitStatusConfigHandsontableHelper.hot.getDataAtRowProp(k, 'status');
-												var switchingValueBitIndex = protocolExtendedFieldSwitchingValueBitStatusConfigHandsontableHelper.hot.getDataAtRowProp(k, 'bitIndex');
-												var switchingValueBitValue = protocolExtendedFieldSwitchingValueBitStatusConfigHandsontableHelper.hot.getDataAtRowProp(k, 'value');
-												if (isNotVal(switchingValueBitStatus)) {
-													var exist = false;
-													for (var j = 0; j < extendedField.Meaning.length; j++) {
-														if (switchingValueBitIndex == extendedField.Meaning[j].Value) {
-															if (switchingValueBitValue == 0) {
-																extendedField.Meaning[j].Status0 = switchingValueBitStatus;
-															} else if (switchingValueBitValue == 1) {
-																extendedField.Meaning[j].Status1 = switchingValueBitStatus;
-															}
-															exist = true;
-															break;
-														}
-													}
-													if (!exist) {
-														var meaning = {};
-														meaning.Value = switchingValueBitIndex;
-														if (switchingValueBitValue == 0) {
-															meaning.Status0 = switchingValueBitStatus;
-														} else if (switchingValueBitValue == 1) {
-															meaning.Status1 = switchingValueBitStatus;
-														}
-														extendedField.Meaning.push(meaning);
-													}
-												}
-											}
-										}
-										if (protocolExtendedFieldMeaningConfigHandsontableHelper != null && protocolExtendedFieldMeaningConfigHandsontableHelper.hot != null) {
-											var itemsMeaningData = protocolExtendedFieldMeaningConfigHandsontableHelper.hot.getData();
-											for (var j = 0; j < itemsMeaningData.length; j++) {
-												var switchingValueBitIndex = protocolExtendedFieldMeaningConfigHandsontableHelper.hot.getDataAtRowProp(j, 'value');
-												var switchingValueMeaning = protocolExtendedFieldMeaningConfigHandsontableHelper.hot.getDataAtRowProp(j, 'meaning');
-												for (var k = 0; k < extendedField.Meaning.length; k++) {
-													if (switchingValueBitIndex == extendedField.Meaning[k].Value) {
-														extendedField.Meaning[k].Meaning = switchingValueMeaning;
-														break;
-													}
-												}
-											}
-										}
-									}
-								}
-								configInfo.ExtendedFieldConfig.push(extendedField);
-							}
-						}
-					}
+					if (protocolExtendedFieldHighLowByteConfigJspreadsheetHelper != null && protocolExtendedFieldHighLowByteConfigJspreadsheetHelper.sheet != null) {
+                        var extendedFieldHighLowByteSelectRow = Ext.getCmp("ProtocolExtendedFieldHighLowByteSelectRow_Id").getValue();
+                        var extendedFieldData = protocolExtendedFieldHighLowByteConfigJspreadsheetHelper.getData();
+                        for (var i = 0; i < extendedFieldData.length; i++) {
+                            var rowData = extendedFieldData[i];
+                            if (isNotVal(rowData.title)) {
+                                var extendedField = {};
+                                extendedField.Title = rowData.title;
+                                extendedField.Title1 = rowData.title1;
+                                if (extendedField.Title1 == (loginUserLanguageResource.doubleClickCellTip + '...')) extendedField.Title1 = '';
+                                
+                                extendedField.HighLowByte = '';
+                                if (rowData.highLowByte == loginUserLanguageResource.highByte) extendedField.HighLowByte = 'high';
+                                else if (rowData.highLowByte == loginUserLanguageResource.lowByte) extendedField.HighLowByte = 'low';
+                                
+                                extendedField.ResolutionMode = rowData.resolutionMode;
+                                var Prec = rowData.prec + "";
+                                Prec = Prec != '' ? Prec.replace(/\s/g, "") : Prec;
+                                extendedField.Prec = isNumber(parseFloat(Prec)) ? parseFloat(Prec) : 0;
+                                extendedField.Ratio = (isNumber(parseFloat(rowData.ratio)) ? parseFloat(rowData.ratio) : 1);
+                                var Unit = rowData.unit + "";
+                                Unit = Unit != '' ? Unit.replace(/\s/g, "") : Unit;
+                                if (!isNotVal(Unit)) Unit = '';
+                                extendedField.Unit = Unit;
+
+                                if (i == extendedFieldHighLowByteSelectRow) {
+                                    extendedField.Meaning = [];
+                                    if (extendedField.ResolutionMode == loginUserLanguageResource.enumValue) {
+                                        if (protocolExtendedFieldMeaningConfigJspreadsheetHelper != null && protocolExtendedFieldMeaningConfigJspreadsheetHelper.sheet != null) {
+                                            var itemsMeaningData = protocolExtendedFieldMeaningConfigJspreadsheetHelper.getData();
+                                            for (var j = 0; j < itemsMeaningData.length; j++) {
+                                                if (isNotVal(itemsMeaningData[j].value) && isNotVal(itemsMeaningData[j].meaning)) {
+                                                    extendedField.Meaning.push({ Value: itemsMeaningData[j].value, Meaning: itemsMeaningData[j].meaning });
+                                                }
+                                            }
+                                        }
+                                    } else if (extendedField.ResolutionMode == loginUserLanguageResource.switchingValue) {
+                                        if (protocolExtendedFieldSwitchingValueBitStatusConfigJspreadsheetHelper != null && protocolExtendedFieldSwitchingValueBitStatusConfigJspreadsheetHelper.sheet != null) {
+                                            var switchingValueBitData = protocolExtendedFieldSwitchingValueBitStatusConfigJspreadsheetHelper.getData();
+                                            for (var k = 0; k < switchingValueBitData.length; k++) {
+                                                var bitStatus = switchingValueBitData[k].status;
+                                                var bitIndex = switchingValueBitData[k].bitIndex;
+                                                var bitValue = switchingValueBitData[k].value;
+                                                if (isNotVal(bitStatus)) {
+                                                    var exist = false;
+                                                    for (var j = 0; j < extendedField.Meaning.length; j++) {
+                                                        if (bitIndex == extendedField.Meaning[j].Value) {
+                                                            if (bitValue == 0) extendedField.Meaning[j].Status0 = bitStatus;
+                                                            else if (bitValue == 1) extendedField.Meaning[j].Status1 = bitStatus;
+                                                            exist = true; break;
+                                                        }
+                                                    }
+                                                    if (!exist) {
+                                                        var meaning = { Value: bitIndex };
+                                                        if (bitValue == 0) meaning.Status0 = bitStatus;
+                                                        else if (bitValue == 1) meaning.Status1 = bitStatus;
+                                                        extendedField.Meaning.push(meaning);
+                                                    }
+                                                }
+                                            }
+                                        }
+                                        if (protocolExtendedFieldMeaningConfigJspreadsheetHelper != null && protocolExtendedFieldMeaningConfigJspreadsheetHelper.sheet != null) {
+                                            var itemsMeaningData = protocolExtendedFieldMeaningConfigJspreadsheetHelper.getData();
+                                            for (var j = 0; j < itemsMeaningData.length; j++) {
+                                                var bitIndex = itemsMeaningData[j].value;
+                                                var meaningStr = itemsMeaningData[j].meaning;
+                                                for (var k = 0; k < extendedField.Meaning.length; k++) {
+                                                    if (bitIndex == extendedField.Meaning[k].Value) {
+                                                        extendedField.Meaning[k].Meaning = meaningStr;
+                                                        break;
+                                                    }
+                                                }
+                                            }
+                                        }
+                                    }
+                                }
+                                configInfo.ExtendedFieldConfig.push(extendedField);
+                            }
+                        }
+                    }
 				}
 
 				// ============ 冲突校验 ============
@@ -1892,12 +1884,10 @@ function CreateProtocolSwitchingValueBitStatusConfigInfoTable(protocolCode,itemT
 // 以下为【扩展字段】相关（Handsontable，未改造，原样保留）
 // ======================================================================
 function CreateProtocolExtendedFieldConfigInfoTable(protocolName,classes,code){
-	if(protocolExtendedFieldConfigHandsontableHelper!=null){
-		if(protocolExtendedFieldConfigHandsontableHelper.hot!=undefined){
-			protocolExtendedFieldConfigHandsontableHelper.hot.destroy();
-		}
-		protocolExtendedFieldConfigHandsontableHelper=null;
-	}
+	if (protocolExtendedFieldConfigJspreadsheetHelper != null) {
+        protocolExtendedFieldConfigJspreadsheetHelper.destroy();
+        protocolExtendedFieldConfigJspreadsheetHelper = null;
+    }
 	
 	var tabPanel = Ext.getCmp("ProtocolConfigRightTabPanel_Id");
 	var showInfo=tabPanel.getActiveTab().title;
@@ -1911,99 +1901,24 @@ function CreateProtocolExtendedFieldConfigInfoTable(protocolName,classes,code){
 		method:'POST',
 		url:context + '/acquisitionUnitManagerController/getProtocolExtendedFieldsConfigData',
 		success:function(response) {
-			var result =  Ext.JSON.decode(response.responseText);
-			var dataLength=result.totalRoot.length;
-			var defultNullData=[];
-			var defultDataLength=100;
-			for(var i=0;i<defultDataLength;i++){
-				var nullData={};
-				defultNullData.push(nullData);
-			}
-			
-			if(dataLength<defultDataLength){
-				for(var i=dataLength;i<defultDataLength;i++){
-					var nullData={};
-					result.totalRoot.push(nullData);
-				}
-			}
-			
-			
-			if(protocolExtendedFieldConfigHandsontableHelper==null || protocolExtendedFieldConfigHandsontableHelper.hot==undefined){
-				protocolExtendedFieldConfigHandsontableHelper = ProtocolExtendedFieldConfigHandsontableHelper.createNew("ProtocolExtendedFieldTableInfoDiv_id");
-				var operationList=result.operationList;
-				var additionalConditionsList=result.additionalConditionsList;
-				var colHeaders=[
-					loginUserLanguageResource.idx,
-					loginUserLanguageResource.name,
-					loginUserLanguageResource.dataColumn+'1',
-					loginUserLanguageResource.fourOperation,
-					loginUserLanguageResource.dataColumn+'2',
-					loginUserLanguageResource.prec,
-					loginUserLanguageResource.ratio,
-					loginUserLanguageResource.unit,
-					loginUserLanguageResource.additionalConditions
-					];
-				
-				var columns=[{
-				    data: 'id'
-				}, {
-				    data: 'title',
-				    renderer: protocolExtendedFieldConfigHandsontableHelper.addCellStyle
-				}, {
-				    data: 'title1',
-				    renderer: protocolExtendedFieldConfigHandsontableHelper.placeholderRenderer
-				}, {
-				    data: 'operation',
-				    type: 'dropdown',
-				    strict: true,
-				    allowInvalid: false,
-				    source: operationList,
-				    renderer: protocolExtendedFieldConfigHandsontableHelper.addCellStyle
-				}, {
-				    data: 'title2',
-				    renderer: protocolExtendedFieldConfigHandsontableHelper.placeholderRenderer
-				}, {
-				    data: 'prec',
-				    type: 'text',
-				    allowInvalid: true,
-				    renderer: protocolExtendedFieldConfigHandsontableHelper.addCellStyle,
-				    validator: function (val, callback) {
-				        return handsontableDataCheck_Num_Nullable(val, callback, this.row, this.col, protocolExtendedFieldConfigHandsontableHelper);
-				    }
-				}, {
-					data: 'ratio',
-				    type: 'text',
-				    allowInvalid: true,
-				    renderer: protocolExtendedFieldConfigHandsontableHelper.addCellStyle,
-				    validator: function (val, callback) {
-				        return handsontableDataCheck_Num_Nullable(val, callback, this.row, this.col, protocolExtendedFieldConfigHandsontableHelper);
-				    }
-				}, {
-				    data: 'unit',
-				    renderer: protocolExtendedFieldConfigHandsontableHelper.addCellStyle
-				}, {
-				    data: 'additionalConditions',
-				    type: 'dropdown',
-				    strict: true,
-				    allowInvalid: false,
-				    renderer: protocolExtendedFieldConfigHandsontableHelper.addCellStyle,
-				    source: additionalConditionsList
-				}];
-				
-				protocolExtendedFieldConfigHandsontableHelper.colHeaders=colHeaders;
-				protocolExtendedFieldConfigHandsontableHelper.columns=columns;
-				if(dataLength==0){
-					protocolExtendedFieldConfigHandsontableHelper.createTable(defultNullData);
-				}else{
-					protocolExtendedFieldConfigHandsontableHelper.createTable(result.totalRoot);
-				}
-			}else{
-				if(dataLength==0){
-					protocolExtendedFieldConfigHandsontableHelper.hot.loadData(defultNullData);
-				}else{
-					protocolExtendedFieldConfigHandsontableHelper.hot.loadData(result.totalRoot);
-				}
-			}
+			var result = Ext.JSON.decode(response.responseText);
+            var dataLength = result.totalRoot.length;
+            var defultNullData = [];
+            for (var i = 0; i < 100; i++) defultNullData.push({});
+            if (dataLength < 100) {
+                for (var i = dataLength; i < 100; i++) result.totalRoot.push({});
+            }
+
+            if (protocolExtendedFieldConfigJspreadsheetHelper == null || protocolExtendedFieldConfigJspreadsheetHelper.sheet == null) {
+                protocolExtendedFieldConfigJspreadsheetHelper = ProtocolExtendedFieldConfigJspreadsheetHelper.createNew("ProtocolExtendedFieldTableInfoDiv_id");
+                protocolExtendedFieldConfigJspreadsheetHelper.operationList = result.operationList;
+                protocolExtendedFieldConfigJspreadsheetHelper.additionalConditionsList = result.additionalConditionsList;
+            }
+            if (dataLength == 0) {
+                protocolExtendedFieldConfigJspreadsheetHelper.createTable(defultNullData);
+            } else {
+                protocolExtendedFieldConfigJspreadsheetHelper.setData(result.totalRoot);
+            }
 		},
 		failure:function(){
 			Ext.MessageBox.alert(loginUserLanguageResource.error,loginUserLanguageResource.ajaxError);
@@ -2017,165 +1932,10 @@ function CreateProtocolExtendedFieldConfigInfoTable(protocolName,classes,code){
 	});
 };
 
-var ProtocolExtendedFieldConfigHandsontableHelper = {
-		createNew: function (divid) {
-	        var protocolExtendedFieldConfigHandsontableHelper = {};
-	        protocolExtendedFieldConfigHandsontableHelper.hot1 = '';
-	        protocolExtendedFieldConfigHandsontableHelper.divid = divid;
-	        protocolExtendedFieldConfigHandsontableHelper.validresult=true;
-	        protocolExtendedFieldConfigHandsontableHelper.colHeaders=[];
-	        protocolExtendedFieldConfigHandsontableHelper.columns=[];
-	        protocolExtendedFieldConfigHandsontableHelper.AllData=[];
-	        
-	        protocolExtendedFieldConfigHandsontableHelper.addCellStyle = function (instance, td, row, col, prop, value, cellProperties) {
-            	if(cellProperties.type=='checkbox'){
-	            	Handsontable.renderers.CheckboxRenderer.apply(this, arguments);
-	        	}else if(cellProperties.type=='dropdown'){
-	        		Handsontable.renderers.DropdownRenderer.apply(this, arguments);
-	        	}else{
-	        		Handsontable.renderers.TextRenderer.apply(this, arguments);
-	        	}
-	            if(cellProperties.type!='checkbox'){
-	            	td.style.whiteSpace='nowrap';
-	            	td.style.overflow='hidden';
-	            	td.style.textOverflow='ellipsis';
-	        	}
-	        }
-	        
-	        protocolExtendedFieldConfigHandsontableHelper.placeholderRenderer = function (instance, td, row, col, prop, value, cellProperties) {
-	            Handsontable.renderers.TextRenderer.apply(this, arguments);
-	            td.style.whiteSpace = 'nowrap';
-	            td.style.overflow = 'hidden';
-	            td.style.textOverflow = 'ellipsis';
-	            var children = td.children;
-	            if (children.length > 0) {
-	                for (var i = 0; i < children.length; i++) {
-	                    var child = children[i];
-	                    child.style.whiteSpace = 'nowrap';
-	                    child.style.overflow = 'hidden';
-	                    child.style.textOverflow = 'ellipsis';
-	                    child.style.display = 'block';
-	                    child.style.maxWidth = '100%';
-	                }
-	            }
-	            if (value === null || value === '') {
-	                td.style.color = 'gray';
-	                td.style.fontStyle = 'italic';
-	                td.innerHTML = loginUserLanguageResource.doubleClickCellTip + '...';
-	            }
-	        }
-	        
-	        protocolExtendedFieldConfigHandsontableHelper.createTable = function (data) {
-	        	$('#'+protocolExtendedFieldConfigHandsontableHelper.divid).empty();
-	        	var hotElement = document.querySelector('#'+protocolExtendedFieldConfigHandsontableHelper.divid);
-	        	protocolExtendedFieldConfigHandsontableHelper.hot = new Handsontable(hotElement, {
-	        		licenseKey: '96860-f3be6-b4941-2bd32-fd62b',
-	        		theme: 'ht-theme-classic',
-	        		data: data,
-	        		hiddenColumns: {
-	                    columns: [0],
-	                    indicators: false,
-	                    copyPasteEnabled: false
-	                },
-	        		colWidths: [50,200,200,80,200,80,80,80,150],
-	                columns:protocolExtendedFieldConfigHandsontableHelper.columns,
-	                stretchH: 'all',
-	                autoWrapRow: true,
-	                rowHeaders: true,
-	                colHeaders:protocolExtendedFieldConfigHandsontableHelper.colHeaders,
-	                columnSorting: true,
-	                sortIndicator: true,
-	                manualColumnResize:true,
-	                manualRowResize:true,
-	                filters: true,
-	                renderAllRows: true,
-	                search: true,
-	                contextMenu: {
-	                    items: {
-	                        "row_above": { name: loginUserLanguageResource.contextMenu_insertRowAbove },
-	                        "row_below": { name: loginUserLanguageResource.contextMenu_insertRowBelow },
-	                        "col_left": { name: loginUserLanguageResource.contextMenu_insertColumnLeft },
-	                        "col_right": { name: loginUserLanguageResource.contextMenu_insertColumnRight },
-	                        "remove_row": { name: loginUserLanguageResource.contextMenu_removeRow },
-	                        "remove_col": { name: loginUserLanguageResource.contextMenu_removeColumn },
-	                        "merge_cell": { name: loginUserLanguageResource.contextMenu_mergeCell },
-	                        "copy": { name: loginUserLanguageResource.contextMenu_copy },
-	                        "cut": { name: loginUserLanguageResource.contextMenu_cut }
-	                    }
-	                },
-	                cells: function (row, col, prop) {
-	                	var cellProperties = {};
-	                    var protocolConfigModuleEditFlag=parseInt(Ext.getCmp("ProtocolConfigModuleEditFlag").getValue());
-	                    if(protocolConfigModuleEditFlag!=1){
-	                    	cellProperties.editor = false;
-	                    }
-	                    return cellProperties;
-	                },
-	                afterBeginEditing: function (row, column) {
-	                	var cellMeta = protocolExtendedFieldConfigHandsontableHelper.hot.getCellMeta(row, column);
-	                	var selectedItemName=protocolExtendedFieldConfigHandsontableHelper.hot.getDataAtCell(row, column);
-	                	if(cellMeta.prop.toUpperCase()=='title1'.toUpperCase() || cellMeta.prop.toUpperCase()=='title2'.toUpperCase()){
-	                		var record= Ext.getCmp("ModbusProtocolAddrMappingConfigTreeGridPanel_Id").getSelectionModel().getSelection()[0];
-	                		if(record.data.classes==1){
-	                			var ProtocolExtendedFieldSelectWindow = Ext.create("AP.view.acquisitionUnit.ProtocolExtendedFieldSelectWindow");
-	                			ProtocolExtendedFieldSelectWindow.show();
-	                			Ext.getCmp("protocolExtendedFieldSelectedRow_Id").setValue(row);
-                                Ext.getCmp("protocolExtendedFieldSelectedCol_Id").setValue(column);
-                                Ext.getCmp("protocolExtendedFieldSelectedItemName_Id").setValue(selectedItemName);
-                                Ext.getCmp("protocolExtendedFieldType_Id").setValue(0);
-	                		}
-	                	}
-	                },
-	                afterOnCellMouseOver: function(event, coords, TD){
-	                	if(coords.col>=0 && coords.row>=0 && protocolExtendedFieldConfigHandsontableHelper!=null&&protocolExtendedFieldConfigHandsontableHelper.hot!=''&&protocolExtendedFieldConfigHandsontableHelper.hot!=undefined && protocolExtendedFieldConfigHandsontableHelper.hot.getDataAtCell!=undefined){
-	                		var rawValue=protocolExtendedFieldConfigHandsontableHelper.hot.getDataAtCell(coords.row,coords.col);
-	                		if(isNotVal(rawValue)){
-                				var showValue=rawValue;
-            					var rowChar=90;
-            					var maxWidth=rowChar*10;
-            					if(rawValue.length>rowChar){
-            						showValue='';
-            						let arr = [];
-            						let index = 0;
-            						while(index<rawValue.length){
-            							arr.push(rawValue.slice(index,index +=rowChar));
-            						}
-            						for(var i=0;i<arr.length;i++){
-            							showValue+=arr[i];
-            							if(i<arr.length-1){
-            								showValue+='<br>';
-            							}
-            						}
-            					}
-                				if(!isNotVal(TD.tip)){
-                					TD.tip = Ext.create('Ext.tip.ToolTip', {
-		                			    target: event.target,
-		                			    maxWidth:maxWidth,
-		                			    html: showValue,
-		                			    listeners: { hide: function (thisTip, eOpts) {}, close: function (thisTip, eOpts) {} }
-		                			});
-                				}else{
-                					TD.tip.setHtml(showValue);
-                				}
-                			}
-	                	}
-	                }
-	        	});
-	        }
-	        protocolExtendedFieldConfigHandsontableHelper.saveData = function () {}
-	        protocolExtendedFieldConfigHandsontableHelper.clearContainer = function () {
-	        	protocolExtendedFieldConfigHandsontableHelper.AllData = [];
-	        }
-	        return protocolExtendedFieldConfigHandsontableHelper;
-	    }
-};
-
 function CreateProtocolExtendedFieldHighLowByteConfigInfoTable(protocolName,classes,code){
-	if(protocolExtendedFieldHighLowByteConfigHandsontableHelper!=null){
-		if(protocolExtendedFieldHighLowByteConfigHandsontableHelper.hot!=undefined){
-			protocolExtendedFieldHighLowByteConfigHandsontableHelper.hot.destroy();
-		}
-		protocolExtendedFieldHighLowByteConfigHandsontableHelper=null;
+	if(protocolExtendedFieldHighLowByteConfigJspreadsheetHelper!=null){
+		protocolExtendedFieldHighLowByteConfigJspreadsheetHelper.destroy();
+		protocolExtendedFieldHighLowByteConfigJspreadsheetHelper=null;
 	}
 	
 	var tabPanel = Ext.getCmp("ProtocolConfigRightTabPanel_Id");
@@ -2206,97 +1966,36 @@ function CreateProtocolExtendedFieldHighLowByteConfigInfoTable(protocolName,clas
 				}
 			}
 			
-			
-			if(protocolExtendedFieldHighLowByteConfigHandsontableHelper==null || protocolExtendedFieldHighLowByteConfigHandsontableHelper.hot==undefined){
-				protocolExtendedFieldHighLowByteConfigHandsontableHelper = ProtocolExtendedFieldHighLowByteConfigHandsontableHelper.createNew("ProtocolExtendedFieldHighLowByteTableInfoDiv_id");
-				var operationList=result.operationList;
-				var additionalConditionsList=result.additionalConditionsList;
-				var colHeaders=[
-					loginUserLanguageResource.idx,
-					loginUserLanguageResource.name,
-					loginUserLanguageResource.dataColumn,
-					loginUserLanguageResource.highLowByte,
-					loginUserLanguageResource.resolutionMode,
-					loginUserLanguageResource.prec,
-					loginUserLanguageResource.ratio,
-					loginUserLanguageResource.unit
-					];
-				var columns=[{
-				    data: 'id'
-				}, {
-				    data: 'title',
-				    renderer: protocolExtendedFieldHighLowByteConfigHandsontableHelper.addCellStyle
-				}, {
-				    data: 'title1',
-				    renderer: protocolExtendedFieldHighLowByteConfigHandsontableHelper.placeholderRenderer
-				}, {
-				    data: 'highLowByte',
-				    type: 'dropdown',
-				    strict: true,
-				    allowInvalid: false,
-				    renderer: protocolExtendedFieldHighLowByteConfigHandsontableHelper.addCellStyle,
-				    source: [loginUserLanguageResource.highByte, loginUserLanguageResource.lowByte]
-				}, {
-				    data: 'resolutionMode',
-				    type: 'dropdown',
-				    strict: true,
-				    allowInvalid: false,
-				    renderer: protocolExtendedFieldHighLowByteConfigHandsontableHelper.addCellStyle,
-				    source: [loginUserLanguageResource.switchingValue, loginUserLanguageResource.enumValue, loginUserLanguageResource.numericValue]
-				}, {
-				    data: 'prec',
-				    type: 'text',
-				    allowInvalid: true,
-				    renderer: protocolExtendedFieldHighLowByteConfigHandsontableHelper.addCellStyle,
-				    validator: function (val, callback) {
-				        return handsontableDataCheck_Num_Nullable(val, callback, this.row, this.col, protocolExtendedFieldConfigHandsontableHelper);
-				    }
-				}, {
-					data: 'ratio',
-				    type: 'text',
-				    allowInvalid: true,
-				    renderer: protocolExtendedFieldHighLowByteConfigHandsontableHelper.addCellStyle,
-				    validator: function (val, callback) {
-				        return handsontableDataCheck_Num_Nullable(val, callback, this.row, this.col, protocolExtendedFieldConfigHandsontableHelper);
-				    }
-				}, {
-				    data: 'unit',
-				    renderer: protocolExtendedFieldHighLowByteConfigHandsontableHelper.addCellStyle
-				}];
-				protocolExtendedFieldHighLowByteConfigHandsontableHelper.colHeaders=colHeaders;
-				protocolExtendedFieldHighLowByteConfigHandsontableHelper.columns=columns;
+			if(protocolExtendedFieldHighLowByteConfigJspreadsheetHelper==null || protocolExtendedFieldHighLowByteConfigJspreadsheetHelper.sheet==null){
+				protocolExtendedFieldHighLowByteConfigJspreadsheetHelper = ProtocolExtendedFieldHighLowByteConfigJspreadsheetHelper.createNew("ProtocolExtendedFieldHighLowByteTableInfoDiv_id");
+				
 				if(dataLength==0){
-					protocolExtendedFieldHighLowByteConfigHandsontableHelper.createTable(defultNullData);
+					protocolExtendedFieldHighLowByteConfigJspreadsheetHelper.createTable(defultNullData);
 				}else{
-					protocolExtendedFieldHighLowByteConfigHandsontableHelper.createTable(result.totalRoot);
+					protocolExtendedFieldHighLowByteConfigJspreadsheetHelper.createTable(result.totalRoot);
 				}
 			}else{
 				if(dataLength==0){
-					protocolExtendedFieldHighLowByteConfigHandsontableHelper.hot.loadData(defultNullData);
+					protocolExtendedFieldHighLowByteConfigJspreadsheetHelper.setData(defultNullData);
 				}else{
-					protocolExtendedFieldHighLowByteConfigHandsontableHelper.hot.loadData(result.totalRoot);
+					protocolExtendedFieldHighLowByteConfigJspreadsheetHelper.setData(result.totalRoot);
 				}
 			}
 			
+			// =============== 先清空值，再触发选中 ===============
 			if(dataLength==0){
-				protocolExtendedFieldHighLowByteConfigHandsontableHelper.hot.selectCell(0,'title');
 				Ext.getCmp("ProtocolExtendedFieldHighLowByteSelectRow_Id").setValue('');
-				CreateProtocolExtendedFieldMeaningConfigInfoTable('','','',true);
+				if(protocolExtendedFieldHighLowByteConfigJspreadsheetHelper.sheet){
+					protocolExtendedFieldHighLowByteConfigJspreadsheetHelper.sheet.updateSelectionFromCoords(1, 0, 1, 0); // 选中第一行的名称列
+				}
 			}else{
-				protocolExtendedFieldHighLowByteConfigHandsontableHelper.hot.selectCell(0,'title');
-				Ext.getCmp("ProtocolExtendedFieldHighLowByteSelectRow_Id").setValue(0);
+				var selectedRow = Ext.getCmp("ProtocolExtendedFieldHighLowByteSelectRow_Id").getValue();
+				var targetRow = dataLength > parseInt(selectedRow) ? parseInt(selectedRow) : 0;
 				
-				var protocolTreeGridPanelSelectRow= Ext.getCmp("ModbusProtocolAddrMappingConfigSelectRow_Id").getValue();
-				var protocolCode="";
-        		if(protocolTreeGridPanelSelectRow!=''){
-        			var selectedProtocol=Ext.getCmp("ModbusProtocolAddrMappingConfigTreeGridPanel_Id").getStore().getAt(protocolTreeGridPanelSelectRow);
-            		if(selectedProtocol.data.classes==1){
-            			protocolCode=selectedProtocol.data.code;
-            		}
-            		var itemTitle=protocolExtendedFieldHighLowByteConfigHandsontableHelper.hot.getDataAtRowProp(0,'title');
-            		var resolutionMode=protocolExtendedFieldHighLowByteConfigHandsontableHelper.hot.getDataAtRowProp(0,'resolutionMode');
-            		CreateProtocolExtendedFieldMeaningConfigInfoTable(protocolCode,itemTitle,resolutionMode,true);
-        		}
+				Ext.getCmp("ProtocolExtendedFieldHighLowByteSelectRow_Id").setValue(''); // 关键：先清空，保证必定触发 onselection
+				if(protocolExtendedFieldHighLowByteConfigJspreadsheetHelper.sheet){
+					protocolExtendedFieldHighLowByteConfigJspreadsheetHelper.sheet.updateSelectionFromCoords(1, targetRow, 1, targetRow); // 触发选中联动
+				}
 			}
 		},
 		failure:function(){
@@ -2306,227 +2005,13 @@ function CreateProtocolExtendedFieldHighLowByteConfigInfoTable(protocolName,clas
 			protocolName:protocolName,
 			classes:classes,
 			code:code,
-			type:1
+			type:1   //高低字节
         }
 	});
 };
 
-var ProtocolExtendedFieldHighLowByteConfigHandsontableHelper = {
-		createNew: function (divid) {
-	        var protocolExtendedFieldHighLowByteConfigHandsontableHelper = {};
-	        protocolExtendedFieldHighLowByteConfigHandsontableHelper.hot1 = '';
-	        protocolExtendedFieldHighLowByteConfigHandsontableHelper.divid = divid;
-	        protocolExtendedFieldHighLowByteConfigHandsontableHelper.validresult=true;
-	        protocolExtendedFieldHighLowByteConfigHandsontableHelper.colHeaders=[];
-	        protocolExtendedFieldHighLowByteConfigHandsontableHelper.columns=[];
-	        protocolExtendedFieldHighLowByteConfigHandsontableHelper.AllData=[];
-	        
-	        protocolExtendedFieldHighLowByteConfigHandsontableHelper.addCellStyle = function (instance, td, row, col, prop, value, cellProperties) {
-	            if(cellProperties.type=='checkbox'){
-	            	Handsontable.renderers.CheckboxRenderer.apply(this, arguments);
-	        	}else if(cellProperties.type=='dropdown'){
-	        		Handsontable.renderers.DropdownRenderer.apply(this, arguments);
-	        	}else{
-	        		Handsontable.renderers.TextRenderer.apply(this, arguments);
-	        	}
-	            if(cellProperties.type!='checkbox'){
-	            	td.style.whiteSpace='nowrap';
-	            	td.style.overflow='hidden';
-	            	td.style.textOverflow='ellipsis';
-	        	}
-	        }
-	        
-	        protocolExtendedFieldHighLowByteConfigHandsontableHelper.placeholderRenderer = function (instance, td, row, col, prop, value, cellProperties) {
-	            Handsontable.renderers.TextRenderer.apply(this, arguments);
-	            td.style.whiteSpace = 'nowrap';
-	            td.style.overflow = 'hidden';
-	            td.style.textOverflow = 'ellipsis';
-	            var children = td.children;
-	            if (children.length > 0) {
-	                for (var i = 0; i < children.length; i++) {
-	                    var child = children[i];
-	                    child.style.whiteSpace = 'nowrap';
-	                    child.style.overflow = 'hidden';
-	                    child.style.textOverflow = 'ellipsis';
-	                    child.style.display = 'block';
-	                    child.style.maxWidth = '100%';
-	                }
-	            }
-	            if (value === null || value === '') {
-	                td.style.color = 'gray';
-	                td.style.fontStyle = 'italic';
-	                td.innerHTML = loginUserLanguageResource.doubleClickCellTip + '...';
-	            }
-	        }
-	        
-	        protocolExtendedFieldHighLowByteConfigHandsontableHelper.createTable = function (data) {
-	        	$('#'+protocolExtendedFieldHighLowByteConfigHandsontableHelper.divid).empty();
-	        	var hotElement = document.querySelector('#'+protocolExtendedFieldHighLowByteConfigHandsontableHelper.divid);
-	        	protocolExtendedFieldHighLowByteConfigHandsontableHelper.hot = new Handsontable(hotElement, {
-	        		licenseKey: '96860-f3be6-b4941-2bd32-fd62b',
-	        		theme: 'ht-theme-classic',
-	        		data: data,
-	        		hiddenColumns: {
-	                    columns: [0],
-	                    indicators: false,
-	                    copyPasteEnabled: false
-	                },
-	        		colWidths: [50,200,200,80,80,80,80,80],
-	                columns:protocolExtendedFieldHighLowByteConfigHandsontableHelper.columns,
-	                stretchH: 'all',
-	                autoWrapRow: true,
-	                rowHeaders: true,
-	                colHeaders:protocolExtendedFieldHighLowByteConfigHandsontableHelper.colHeaders,
-	                columnSorting: true,
-	                sortIndicator: true,
-	                manualColumnResize:true,
-	                manualRowResize:true,
-	                filters: true,
-	                renderAllRows: true,
-	                search: true,
-	                outsideClickDeselects:false,
-	                contextMenu: {
-	                    items: {
-	                        "row_above": { name: loginUserLanguageResource.contextMenu_insertRowAbove },
-	                        "row_below": { name: loginUserLanguageResource.contextMenu_insertRowBelow },
-	                        "col_left": { name: loginUserLanguageResource.contextMenu_insertColumnLeft },
-	                        "col_right": { name: loginUserLanguageResource.contextMenu_insertColumnRight },
-	                        "remove_row": { name: loginUserLanguageResource.contextMenu_removeRow },
-	                        "remove_col": { name: loginUserLanguageResource.contextMenu_removeColumn },
-	                        "merge_cell": { name: loginUserLanguageResource.contextMenu_mergeCell },
-	                        "copy": { name: loginUserLanguageResource.contextMenu_copy },
-	                        "cut": { name: loginUserLanguageResource.contextMenu_cut }
-	                    }
-	                },
-	                cells: function (row, col, prop) {
-	                	var cellProperties = {};
-	                    var protocolConfigModuleEditFlag=parseInt(Ext.getCmp("ProtocolConfigModuleEditFlag").getValue());
-	                    if(protocolConfigModuleEditFlag!=1){
-	                    	cellProperties.editor = false;
-	                    }
-	                    return cellProperties;
-	                },
-	                afterBeginEditing: function (row, column) {
-	                	var cellMeta = protocolExtendedFieldHighLowByteConfigHandsontableHelper.hot.getCellMeta(row, column);
-	                	var selectedItemName=protocolExtendedFieldHighLowByteConfigHandsontableHelper.hot.getDataAtCell(row, column);
-	                	if(cellMeta.prop.toUpperCase()=='title1'.toUpperCase() || cellMeta.prop.toUpperCase()=='title2'.toUpperCase()){
-	                		var record= Ext.getCmp("ModbusProtocolAddrMappingConfigTreeGridPanel_Id").getSelectionModel().getSelection()[0];
-	                		if(record.data.classes==1){
-	                			var ProtocolExtendedFieldSelectWindow = Ext.create("AP.view.acquisitionUnit.ProtocolExtendedFieldSelectWindow");
-	                			ProtocolExtendedFieldSelectWindow.show();
-	                			Ext.getCmp("protocolExtendedFieldSelectedRow_Id").setValue(row);
-                                Ext.getCmp("protocolExtendedFieldSelectedCol_Id").setValue(column);
-                                Ext.getCmp("protocolExtendedFieldSelectedItemName_Id").setValue(selectedItemName);
-                                Ext.getCmp("protocolExtendedFieldType_Id").setValue(1);
-	                		}
-	                	}
-	                },
-	                afterChange: function (changes, source) {
-	                	if (!changes) return;
-	                	changes.forEach(([row, prop, oldValue, newValue]) => {
-	                       if (prop === 'resolutionMode') {
-	                        	var selectedRow=Ext.getCmp("ProtocolExtendedFieldHighLowByteSelectRow_Id").getValue();
-	                        	if(selectedRow==row 
-	                        			&& protocolExtendedFieldMeaningConfigHandsontableHelper!=null
-	                        			&& protocolExtendedFieldMeaningConfigHandsontableHelper.hot!=''
-	                        			&& protocolExtendedFieldMeaningConfigHandsontableHelper.hot!=undefined){
-	                        		var resolutionMode=newValue;
-	                        		var itemTitle=protocolExtendedFieldHighLowByteConfigHandsontableHelper.hot.getDataAtRowProp(row,'title');
-	                        		var protocolTreeGridPanelSelectRow= Ext.getCmp("ModbusProtocolAddrMappingConfigSelectRow_Id").getValue();
-			                		var protocolCode="";
-			                		if(protocolTreeGridPanelSelectRow!=''){
-			                			var selectedProtocol=Ext.getCmp("ModbusProtocolAddrMappingConfigTreeGridPanel_Id").getStore().getAt(protocolTreeGridPanelSelectRow);
-			                    		if(selectedProtocol.data.classes==1){
-			                    			protocolCode=selectedProtocol.data.code;
-			                    		}
-			                		}
-			                		CreateProtocolExtendedFieldMeaningConfigInfoTable(protocolCode,itemTitle,resolutionMode,true);
-	                        	}
-	                        }
-	                    });
-	                },
-	                afterSelectionEnd : function (row, column, row2, column2, selectionLayerLevel) {
-	                	if(row<0 && row2<0){
-	                		Ext.getCmp("ProtocolExtendedFieldHighLowByteSelectRow_Id").setValue('');
-	                		CreateProtocolExtendedFieldMeaningConfigInfoTable('','','',true);
-	                	}else{
-	                		if(row<0){ row=0; }
-	                    	if(row2<0){ row2=0; }
-	                    	var startRow=row;
-	                    	var endRow=row2;
-	                    	if(row>row2){ startRow=row2; endRow=row; }
-	                    	
-	                    	var selectedRow=Ext.getCmp("ProtocolExtendedFieldHighLowByteSelectRow_Id").getValue();
-	                    	if(selectedRow!=startRow){
-	                    		Ext.getCmp("ProtocolExtendedFieldHighLowByteSelectRow_Id").setValue(startRow);
-		                		var protocolTreeGridPanelSelectRow= Ext.getCmp("ModbusProtocolAddrMappingConfigSelectRow_Id").getValue();
-		                		var protocolCode="";
-		                		if(protocolTreeGridPanelSelectRow!=''){
-		                			var selectedProtocol=Ext.getCmp("ModbusProtocolAddrMappingConfigTreeGridPanel_Id").getStore().getAt(protocolTreeGridPanelSelectRow);
-		                    		if(selectedProtocol.data.classes==1){
-		                    			protocolCode=selectedProtocol.data.code;
-		                    		}
-		                    		var itemTitle=protocolExtendedFieldHighLowByteConfigHandsontableHelper.hot.getDataAtRowProp(startRow,'title');
-		                    		var resolutionMode=protocolExtendedFieldHighLowByteConfigHandsontableHelper.hot.getDataAtRowProp(startRow,'resolutionMode');
-		                    		CreateProtocolExtendedFieldMeaningConfigInfoTable(protocolCode,itemTitle,resolutionMode,true);
-		                		}
-	                    	}else{
-	                    		Ext.getCmp("ProtocolExtendedFieldHighLowByteSelectRow_Id").setValue(startRow);
-	                    	}
-	                	}
-	                },
-	                afterOnCellMouseOver: function(event, coords, TD){
-	                	if(coords.col>=0 && coords.row>=0 && protocolExtendedFieldHighLowByteConfigHandsontableHelper!=null&&protocolExtendedFieldHighLowByteConfigHandsontableHelper.hot!=''&&protocolExtendedFieldHighLowByteConfigHandsontableHelper.hot!=undefined && protocolExtendedFieldHighLowByteConfigHandsontableHelper.hot.getDataAtCell!=undefined){
-	                		var rawValue=protocolExtendedFieldHighLowByteConfigHandsontableHelper.hot.getDataAtCell(coords.row,coords.col);
-	                		if(isNotVal(rawValue)){
-                				var showValue=rawValue;
-            					var rowChar=90;
-            					var maxWidth=rowChar*10;
-            					if(rawValue.length>rowChar){
-            						showValue='';
-            						let arr = [];
-            						let index = 0;
-            						while(index<rawValue.length){
-            							arr.push(rawValue.slice(index,index +=rowChar));
-            						}
-            						for(var i=0;i<arr.length;i++){
-            							showValue+=arr[i];
-            							if(i<arr.length-1){
-            								showValue+='<br>';
-            							}
-            						}
-            					}
-                				if(!isNotVal(TD.tip)){
-                					TD.tip = Ext.create('Ext.tip.ToolTip', {
-		                			    target: event.target,
-		                			    maxWidth:maxWidth,
-		                			    html: showValue,
-		                			    listeners: { hide: function (thisTip, eOpts) {}, close: function (thisTip, eOpts) {} }
-		                			});
-                				}else{
-                					TD.tip.setHtml(showValue);
-                				}
-                			}
-	                	}
-	                }
-	        	});
-	        }
-	        protocolExtendedFieldHighLowByteConfigHandsontableHelper.saveData = function () {}
-	        protocolExtendedFieldHighLowByteConfigHandsontableHelper.clearContainer = function () {
-	        	protocolExtendedFieldHighLowByteConfigHandsontableHelper.AllData = [];
-	        }
-	        return protocolExtendedFieldHighLowByteConfigHandsontableHelper;
-	    }
-};
 
 function CreateProtocolExtendedFieldMeaningConfigInfoTable(protocolCode,itemTitle,resolutionMode,isNew){
-	if(protocolExtendedFieldMeaningConfigHandsontableHelper!=null){
-		if(protocolExtendedFieldMeaningConfigHandsontableHelper.hot!=undefined){
-			protocolExtendedFieldMeaningConfigHandsontableHelper.hot.destroy();
-		}
-		protocolExtendedFieldMeaningConfigHandsontableHelper=null;
-	}
-	
 	var resolutionModeValue=2;
 	if(resolutionMode==loginUserLanguageResource.switchingValue){
 		resolutionModeValue=0;
@@ -2547,15 +2032,15 @@ function CreateProtocolExtendedFieldMeaningConfigInfoTable(protocolCode,itemTitl
 			}
 			Ext.getCmp("ProtocolExtendedFieldConfigHighLowByteItemsMeaningConfigPanel_Id").setTitle(showInfo);
 			
+			var dataLength=result.totalRoot.length;
+			var defultNullData=[];
+			var defultDataLength=50;
+			for(var i=0;i<defultDataLength;i++){
+				var nullData={};
+				defultNullData.push(nullData);
+			}
+			
 			if(resolutionModeValue!=0){
-				var dataLength=result.totalRoot.length;
-				var defultNullData=[];
-				var defultDataLength=50;
-				for(var i=0;i<defultDataLength;i++){
-					var nullData={};
-					defultNullData.push(nullData);
-				}
-				
 				if(dataLength<defultDataLength){
 					if(defultDataLength-dataLength<10){
 						for(var i=0;i<10;i++){
@@ -2576,67 +2061,40 @@ function CreateProtocolExtendedFieldMeaningConfigInfoTable(protocolCode,itemTitl
 				}
 			}
 			
-			if(protocolExtendedFieldMeaningConfigHandsontableHelper==null || protocolExtendedFieldMeaningConfigHandsontableHelper.hot==undefined){
-				protocolExtendedFieldMeaningConfigHandsontableHelper = ProtocolExtendedFieldMeaningConfigHandsontableHelper.createNew("ProtocolExtendedFieldConfigHighLowByteItemsMeaningTableInfoDiv_id");
-				var colHeaders="['"+loginUserLanguageResource.value+"','"+loginUserLanguageResource.meaning+"']";
-				var columns="[{data:'value',type:'text',allowInvalid: true, validator: function(val, callback){return handsontableDataCheck_Num(val, callback,this.row, this.col,protocolExtendedFieldMeaningConfigHandsontableHelper);}},"
-					+"{data:'meaning'}" 
-					+"]";
-				protocolExtendedFieldMeaningConfigHandsontableHelper.hiddenColumns=[];
-				if(resolutionModeValue==0){
-					colHeaders="['"+loginUserLanguageResource.bit+"','"+loginUserLanguageResource.meaning+"','']";
-					columns="[{data:'title'},"
-						+"{data:'meaning'}," 
-						+"{data:'value'}" 
-						+"]";
-					protocolExtendedFieldMeaningConfigHandsontableHelper.hiddenColumns=[2];
+			// 如果实例不存在，或者模式改变了，必须销毁重建（因为列结构会变）
+			if(protocolExtendedFieldMeaningConfigJspreadsheetHelper==null || 
+			   protocolExtendedFieldMeaningConfigJspreadsheetHelper.sheet==null || 
+			   protocolExtendedFieldMeaningConfigJspreadsheetHelper.itemResolutionMode !== resolutionModeValue){
+				
+				if(protocolExtendedFieldMeaningConfigJspreadsheetHelper != null){
+					protocolExtendedFieldMeaningConfigJspreadsheetHelper.destroy();
+					protocolExtendedFieldMeaningConfigJspreadsheetHelper = null;
 				}
 				
-				var contextMenu= {
-                    items: {
-                        "row_above": { name: loginUserLanguageResource.contextMenu_insertRowAbove },
-                        "row_below": { name: loginUserLanguageResource.contextMenu_insertRowBelow },
-                        "col_left": { name: loginUserLanguageResource.contextMenu_insertColumnLeft },
-                        "col_right": { name: loginUserLanguageResource.contextMenu_insertColumnRight },
-                        "remove_row": { name: loginUserLanguageResource.contextMenu_removeRow },
-                        "remove_col": { name: loginUserLanguageResource.contextMenu_removeColumn },
-                        "merge_cell": { name: loginUserLanguageResource.contextMenu_mergeCell },
-                        "copy": { name: loginUserLanguageResource.contextMenu_copy },
-                        "cut": { name: loginUserLanguageResource.contextMenu_cut }
-                    }
-                }
-				if(resolutionModeValue==0){
-					contextMenu=false;
-				}
+				protocolExtendedFieldMeaningConfigJspreadsheetHelper = ProtocolExtendedFieldMeaningConfigJspreadsheetHelper.createNew("ProtocolExtendedFieldConfigHighLowByteItemsMeaningTableInfoDiv_id");
+				protocolExtendedFieldMeaningConfigJspreadsheetHelper.itemResolutionMode = resolutionModeValue;
 				
-				protocolExtendedFieldMeaningConfigHandsontableHelper.colHeaders=Ext.JSON.decode(colHeaders);
-				protocolExtendedFieldMeaningConfigHandsontableHelper.columns=Ext.JSON.decode(columns);
-				protocolExtendedFieldMeaningConfigHandsontableHelper.itemResolutionMode=resolutionModeValue;
-				
-				protocolExtendedFieldMeaningConfigHandsontableHelper.contextMenu=contextMenu;
 				if(dataLength==0){
-					protocolExtendedFieldMeaningConfigHandsontableHelper.createTable(defultNullData);
+					protocolExtendedFieldMeaningConfigJspreadsheetHelper.createTable(defultNullData);
 				}else{
-					protocolExtendedFieldMeaningConfigHandsontableHelper.createTable(result.totalRoot);
+					protocolExtendedFieldMeaningConfigJspreadsheetHelper.createTable(result.totalRoot);
 				}
 			}else{
+				// 模式没变，直接更新数据
 				if(dataLength==0){
-					protocolExtendedFieldMeaningConfigHandsontableHelper.hot.loadData(defultNullData);
+					protocolExtendedFieldMeaningConfigJspreadsheetHelper.setData(defultNullData);
 				}else{
-					protocolExtendedFieldMeaningConfigHandsontableHelper.hot.loadData(result.totalRoot);
+					protocolExtendedFieldMeaningConfigJspreadsheetHelper.setData(result.totalRoot);
 				}
-				protocolExtendedFieldMeaningConfigHandsontableHelper.itemResolutionMode=resolutionModeValue;
 			}
 			
 			if(resolutionModeValue==0){
 				Ext.getCmp('ProtocolExtendedFieldSwitchingValueBitStatusConfigPanel_Id').show();
-				CreateProtocolExtendedFieldSwitchingValueBitStatusConfigInfoTable(protocolCode,itemTitle,resolutionMode,isNew)
+				CreateProtocolExtendedFieldSwitchingValueBitStatusConfigInfoTable(protocolCode,itemTitle,resolutionMode,isNew);
 			}else{
-				if(protocolExtendedFieldSwitchingValueBitStatusConfigHandsontableHelper!=null){
-					if(protocolExtendedFieldSwitchingValueBitStatusConfigHandsontableHelper.hot!=undefined){
-						protocolExtendedFieldSwitchingValueBitStatusConfigHandsontableHelper.hot.destroy();
-					}
-					protocolExtendedFieldSwitchingValueBitStatusConfigHandsontableHelper=null;
+				if(protocolExtendedFieldSwitchingValueBitStatusConfigJspreadsheetHelper!=null){
+					protocolExtendedFieldSwitchingValueBitStatusConfigJspreadsheetHelper.destroy();
+					protocolExtendedFieldSwitchingValueBitStatusConfigJspreadsheetHelper=null;
 				}
 				Ext.getCmp('ProtocolExtendedFieldSwitchingValueBitStatusConfigPanel_Id').hide();
 			}
@@ -2653,127 +2111,12 @@ function CreateProtocolExtendedFieldMeaningConfigInfoTable(protocolCode,itemTitl
 	});
 };
 
-var ProtocolExtendedFieldMeaningConfigHandsontableHelper = {
-		createNew: function (divid) {
-	        var protocolExtendedFieldMeaningConfigHandsontableHelper = {};
-	        protocolExtendedFieldMeaningConfigHandsontableHelper.hot1 = '';
-	        protocolExtendedFieldMeaningConfigHandsontableHelper.divid = divid;
-	        protocolExtendedFieldMeaningConfigHandsontableHelper.validresult=true;
-	        protocolExtendedFieldMeaningConfigHandsontableHelper.colHeaders=[];
-	        protocolExtendedFieldMeaningConfigHandsontableHelper.columns=[];
-	        protocolExtendedFieldMeaningConfigHandsontableHelper.AllData=[];
-	        protocolExtendedFieldMeaningConfigHandsontableHelper.itemResolutionMode=2;
-	        protocolExtendedFieldMeaningConfigHandsontableHelper.hiddenColumns=[];
-	        protocolExtendedFieldMeaningConfigHandsontableHelper.contextMenu=null;
-	        
-	        protocolExtendedFieldMeaningConfigHandsontableHelper.addCellStyle = function (instance, td, row, col, prop, value, cellProperties) {
-	            Handsontable.renderers.TextRenderer.apply(this, arguments);
-	            td.style.whiteSpace='nowrap';
-            	td.style.overflow='hidden';
-            	td.style.textOverflow='ellipsis';
-	        }
-	        
-	        protocolExtendedFieldMeaningConfigHandsontableHelper.addBoldBg = function (instance, td, row, col, prop, value, cellProperties) {
-	            Handsontable.renderers.TextRenderer.apply(this, arguments);
-	            td.style.backgroundColor = 'rgb(245, 245, 245)';
-	            td.style.whiteSpace='nowrap';
-            	td.style.overflow='hidden';
-            	td.style.textOverflow='ellipsis';
-	        }
-	        
-	        protocolExtendedFieldMeaningConfigHandsontableHelper.createTable = function (data) {
-	        	$('#'+protocolExtendedFieldMeaningConfigHandsontableHelper.divid).empty();
-	        	var hotElement = document.querySelector('#'+protocolExtendedFieldMeaningConfigHandsontableHelper.divid);
-	        	protocolExtendedFieldMeaningConfigHandsontableHelper.hot = new Handsontable(hotElement, {
-	        		licenseKey: '96860-f3be6-b4941-2bd32-fd62b',
-	        		theme: 'ht-theme-classic',
-	        		data: data,
-	        		hiddenColumns: {
-	                    columns: protocolExtendedFieldMeaningConfigHandsontableHelper.hiddenColumns,
-	                    indicators: false,
-	                    copyPasteEnabled: false
-	                },
-	        		colWidths: [1,3],
-	                columns:protocolExtendedFieldMeaningConfigHandsontableHelper.columns,
-	                stretchH: 'all',
-	                autoWrapRow: true,
-	                rowHeaders: false,
-	                colHeaders:protocolExtendedFieldMeaningConfigHandsontableHelper.colHeaders,
-	                columnSorting: true,
-	                sortIndicator: true,
-	                manualColumnResize:true,
-	                manualRowResize:true,
-	                filters: true,
-	                renderAllRows: true,
-	                search: true,
-	                contextMenu: protocolExtendedFieldMeaningConfigHandsontableHelper.contextMenu,
-	                cells: function (row, col, prop) {
-	                	var cellProperties = {};
-	                    var protocolConfigModuleEditFlag=parseInt(Ext.getCmp("ProtocolConfigModuleEditFlag").getValue());
-	                    if(protocolConfigModuleEditFlag!=1){
-	                    	cellProperties.editor = false;
-	                    	cellProperties.renderer = protocolExtendedFieldMeaningConfigHandsontableHelper.addCellStyle;
-	                    }else {
-	                    	if(protocolExtendedFieldMeaningConfigHandsontableHelper.itemResolutionMode==0 && prop=='title'){
-	                    		cellProperties.editor = false;
-	                    		cellProperties.renderer = protocolExtendedFieldMeaningConfigHandsontableHelper.addBoldBg;
-	                    	}else{
-	                    		cellProperties.renderer = protocolExtendedFieldMeaningConfigHandsontableHelper.addCellStyle;
-	                    	}
-	                    }
-	                    return cellProperties;
-	                },
-	                afterOnCellMouseOver: function(event, coords, TD){
-	                	if(coords.col>=0 && coords.row>=0 && protocolExtendedFieldMeaningConfigHandsontableHelper!=null&&protocolExtendedFieldMeaningConfigHandsontableHelper.hot!=''&&protocolExtendedFieldMeaningConfigHandsontableHelper.hot!=undefined && protocolExtendedFieldMeaningConfigHandsontableHelper.hot.getDataAtCell!=undefined){
-	                		var rawValue=protocolExtendedFieldMeaningConfigHandsontableHelper.hot.getDataAtCell(coords.row,coords.col);
-	                		if(isNotVal(rawValue)){
-                				var showValue=rawValue;
-            					var rowChar=90;
-            					var maxWidth=rowChar*10;
-            					if(rawValue.length>rowChar){
-            						showValue='';
-            						let arr = [];
-            						let index = 0;
-            						while(index<rawValue.length){
-            							arr.push(rawValue.slice(index,index +=rowChar));
-            						}
-            						for(var i=0;i<arr.length;i++){
-            							showValue+=arr[i];
-            							if(i<arr.length-1){
-            								showValue+='<br>';
-            							}
-            						}
-            					}
-                				if(!isNotVal(TD.tip)){
-                					TD.tip = Ext.create('Ext.tip.ToolTip', {
-		                			    target: event.target,
-		                			    maxWidth:maxWidth,
-		                			    html: showValue,
-		                			    listeners: { hide: function (thisTip, eOpts) {}, close: function (thisTip, eOpts) {} }
-		                			});
-                				}else{
-                					TD.tip.setHtml(showValue);
-                				}
-                			}
-	                	}
-	                }
-	        	});
-	        }
-	        protocolExtendedFieldMeaningConfigHandsontableHelper.saveData = function () {}
-	        protocolExtendedFieldMeaningConfigHandsontableHelper.clearContainer = function () {
-	        	protocolExtendedFieldMeaningConfigHandsontableHelper.AllData = [];
-	        }
-	        return protocolExtendedFieldMeaningConfigHandsontableHelper;
-	    }
-};
-
 function CreateProtocolExtendedFieldSwitchingValueBitStatusConfigInfoTable(protocolCode,itemTitle,resolutionMode,isNew){
-	if(protocolExtendedFieldSwitchingValueBitStatusConfigHandsontableHelper!=null){
-		if(protocolExtendedFieldSwitchingValueBitStatusConfigHandsontableHelper.hot!=undefined){
-			protocolExtendedFieldSwitchingValueBitStatusConfigHandsontableHelper.hot.destroy();
-		}
-		protocolExtendedFieldSwitchingValueBitStatusConfigHandsontableHelper=null;
+	if(protocolExtendedFieldSwitchingValueBitStatusConfigJspreadsheetHelper!=null){
+		protocolExtendedFieldSwitchingValueBitStatusConfigJspreadsheetHelper.destroy();
+		protocolExtendedFieldSwitchingValueBitStatusConfigJspreadsheetHelper=null;
 	}
+	
 	var quantity=8;
 	Ext.Ajax.request({
 		method:'POST',
@@ -2786,20 +2129,8 @@ function CreateProtocolExtendedFieldSwitchingValueBitStatusConfigInfoTable(proto
 			}
 			Ext.getCmp("ProtocolExtendedFieldSwitchingValueBitStatusConfigPanel_Id").setTitle(showInfo);
 			
-			
-			if(protocolExtendedFieldSwitchingValueBitStatusConfigHandsontableHelper==null || protocolExtendedFieldSwitchingValueBitStatusConfigHandsontableHelper.hot==undefined){
-				protocolExtendedFieldSwitchingValueBitStatusConfigHandsontableHelper = ProtocolExtendedFieldSwitchingValueBitStatusConfigHandsontableHelper.createNew("ProtocolExtendedFieldSwitchingValueBitStatusConfigTableInfoDiv_id");
-				var colHeaders="['"+loginUserLanguageResource.bit+"/"+loginUserLanguageResource.value+"','"+loginUserLanguageResource.switchingValuStatus+"','','']";
-				
-				var columns="[{data:'title',type:'text'},"
-						+"{data:'status'}," 
-						+"{data:'bitIndex'}," 
-						+"{data:'value'}" 
-						+"]";
-				protocolExtendedFieldSwitchingValueBitStatusConfigHandsontableHelper.colHeaders=Ext.JSON.decode(colHeaders);
-				protocolExtendedFieldSwitchingValueBitStatusConfigHandsontableHelper.columns=Ext.JSON.decode(columns);
-				protocolExtendedFieldSwitchingValueBitStatusConfigHandsontableHelper.createTable(result.totalRoot);
-			}
+			protocolExtendedFieldSwitchingValueBitStatusConfigJspreadsheetHelper = ProtocolExtendedFieldSwitchingValueBitStatusConfigJspreadsheetHelper.createNew("ProtocolExtendedFieldSwitchingValueBitStatusConfigTableInfoDiv_id");
+			protocolExtendedFieldSwitchingValueBitStatusConfigJspreadsheetHelper.createTable(result.totalRoot);
 		},
 		failure:function(){
 			Ext.MessageBox.alert(loginUserLanguageResource.error,loginUserLanguageResource.ajaxError);
@@ -2813,112 +2144,578 @@ function CreateProtocolExtendedFieldSwitchingValueBitStatusConfigInfoTable(proto
 	});
 };
 
-var ProtocolExtendedFieldSwitchingValueBitStatusConfigHandsontableHelper = {
-		createNew: function (divid) {
-	        var protocolExtendedFieldSwitchingValueBitStatusConfigHandsontableHelper = {};
-	        protocolExtendedFieldSwitchingValueBitStatusConfigHandsontableHelper.hot1 = '';
-	        protocolExtendedFieldSwitchingValueBitStatusConfigHandsontableHelper.divid = divid;
-	        protocolExtendedFieldSwitchingValueBitStatusConfigHandsontableHelper.validresult=true;
-	        protocolExtendedFieldSwitchingValueBitStatusConfigHandsontableHelper.colHeaders=[];
-	        protocolExtendedFieldSwitchingValueBitStatusConfigHandsontableHelper.columns=[];
-	        protocolExtendedFieldSwitchingValueBitStatusConfigHandsontableHelper.AllData=[];
-	        
-	        protocolExtendedFieldSwitchingValueBitStatusConfigHandsontableHelper.addCellStyle = function (instance, td, row, col, prop, value, cellProperties) {
-	            Handsontable.renderers.TextRenderer.apply(this, arguments);
-	            td.style.whiteSpace='nowrap';
-            	td.style.overflow='hidden';
-            	td.style.textOverflow='ellipsis';
-	        }
-	        
-	        protocolExtendedFieldSwitchingValueBitStatusConfigHandsontableHelper.addBoldBg = function (instance, td, row, col, prop, value, cellProperties) {
-	            Handsontable.renderers.TextRenderer.apply(this, arguments);
-	            td.style.backgroundColor = 'rgb(245, 245, 245)';
-	            td.style.whiteSpace='nowrap';
-            	td.style.overflow='hidden';
-            	td.style.textOverflow='ellipsis';
-	        }
-	        
-	        protocolExtendedFieldSwitchingValueBitStatusConfigHandsontableHelper.createTable = function (data) {
-	        	$('#'+protocolExtendedFieldSwitchingValueBitStatusConfigHandsontableHelper.divid).empty();
-	        	var hotElement = document.querySelector('#'+protocolExtendedFieldSwitchingValueBitStatusConfigHandsontableHelper.divid);
-	        	protocolExtendedFieldSwitchingValueBitStatusConfigHandsontableHelper.hot = new Handsontable(hotElement, {
-	        		licenseKey: '96860-f3be6-b4941-2bd32-fd62b',
-	        		theme: 'ht-theme-classic',
-	        		data: data,
-	        		hiddenColumns: {
-	                    columns: [2,3],
-	                    indicators: false,
-	                    copyPasteEnabled: false
-	                },
-	        		colWidths: [2,5],
-	                columns:protocolExtendedFieldSwitchingValueBitStatusConfigHandsontableHelper.columns,
-	                stretchH: 'all',
-	                autoWrapRow: true,
-	                rowHeaders: false,
-	                colHeaders:protocolExtendedFieldSwitchingValueBitStatusConfigHandsontableHelper.colHeaders,
-	                columnSorting: true,
-	                sortIndicator: true,
-	                manualColumnResize:true,
-	                manualRowResize:true,
-	                filters: true,
-	                renderAllRows: true,
-	                search: true,
-	                cells: function (row, col, prop) {
-	                	var cellProperties = {};
-	                    var protocolConfigModuleEditFlag=parseInt(Ext.getCmp("ProtocolConfigModuleEditFlag").getValue());
-	                    if(protocolConfigModuleEditFlag!=1){
-	                    	cellProperties.editor = false;
-	                    	cellProperties.renderer = protocolExtendedFieldSwitchingValueBitStatusConfigHandsontableHelper.addCellStyle;
-	                    }else {
-	                    	if(prop=='title'){
-	                    		cellProperties.editor = false;
-	                    		cellProperties.renderer = protocolExtendedFieldSwitchingValueBitStatusConfigHandsontableHelper.addBoldBg;
-	                    	}else{
-	                    		cellProperties.renderer = protocolExtendedFieldSwitchingValueBitStatusConfigHandsontableHelper.addCellStyle;
-	                    	}
+var ProtocolExtendedFieldConfigJspreadsheetHelper = {
+	    createNew: function (divid) {
+	        var helper = {};
+	        helper.divid = divid;
+	        helper.sheet = null;
+	        helper.Data = [];
+	        helper.extraData = [];
+	        helper._resizeTimer = null;
+	        helper.operationList = [];
+	        helper.additionalConditionsList = [];
+
+	        helper.to2DArray = function (data) {
+	            helper.extraData = data.map(function (row) { return { id: row.id }; });
+	            return data.map(function (row) {
+	                return [
+	                    row.id != null ? row.id : '', row.title != null ? row.title : '',
+	                    row.title1 != null ? row.title1 : '', row.operation != null ? row.operation : '',
+	                    row.title2 != null ? row.title2 : '', row.prec != null ? row.prec : '',
+	                    row.ratio != null ? row.ratio : '', row.unit != null ? row.unit : '',
+	                    row.additionalConditions != null ? row.additionalConditions : ''
+	                ];
+	            });
+	        };
+
+	        helper.getData = function () {
+	            if (!helper.sheet) return [];
+	            return helper.sheet.getData().map(function (row, i) {
+	                return {
+	                    id: helper.extraData[i] ? helper.extraData[i].id : '',
+	                    title: row[1], title1: row[2], operation: row[3],
+	                    title2: row[4], prec: row[5], ratio: row[6],
+	                    unit: row[7], additionalConditions: row[8]
+	                };
+	            });
+	        };
+
+	        helper.resizeColumnsToFit = function (instance, containerWidth) {
+	            if (!instance || !containerWidth) return;
+	            if (helper._resizeTimer) clearTimeout(helper._resizeTimer);
+	            helper._resizeTimer = setTimeout(function () {
+	                var fixedWidths = 200 + 200 + 80 + 200 + 80 + 80 + 80;
+	                var lastColWidth = containerWidth - fixedWidths - 5;
+	                if (lastColWidth > 150) instance.setWidth(8, lastColWidth);
+	                else instance.setWidth(8, 150);
+	            }, 50);
+	        };
+
+	        helper.createTable = function (data) {
+	            $('#' + helper.divid).empty();
+	            var element = document.getElementById(helper.divid);
+	            if (!element) return;
+
+	            var editFlag = parseInt(Ext.getCmp("ProtocolConfigModuleEditFlag").getValue());
+	            var isEdit = (editFlag === 1);
+	            var sheetData = helper.to2DArray(data);
+
+	            var worksheets = jspreadsheet(element, {
+	                tableOverflow: true, 
+	                tableHeight: '100%', 
+	                tableWidth: '100%',
+	                
+	                // 原生编辑开始事件，替代 ondblclick
+	                oneditionstart: function(worksheet, cell, x, y) { // 参数顺序：worksheet, cell, x, y
+	                    if (x === 2 || x === 4) { // x 对应你的列索引
+	                        // 弹窗逻辑
+	                        var record = Ext.getCmp("ModbusProtocolAddrMappingConfigTreeGridPanel_Id")
+	                                        .getSelectionModel().getSelection()[0];
+	                        if (record && record.data.classes == 1) {
+	                            var win = Ext.create("AP.view.acquisitionUnit.ProtocolExtendedFieldSelectWindow");
+	                            win.show();
+	                            Ext.getCmp("protocolExtendedFieldSelectedRow_Id").setValue(y); // y 是行号
+	                            Ext.getCmp("protocolExtendedFieldSelectedCol_Id").setValue(x); // x 是列号
+	                            Ext.getCmp("protocolExtendedFieldSelectedItemName_Id").setValue(worksheet.getData()[y][x]);
+	                            Ext.getCmp("protocolExtendedFieldType_Id").setValue(0);
+	                        }
+	                        return false; // 关键：阻止编辑器打开，无需 closeEditor
 	                    }
-	                    return cellProperties;
 	                },
-	                afterOnCellMouseOver: function(event, coords, TD){
-	                	if(coords.col>=0 && coords.row>=0 && protocolExtendedFieldSwitchingValueBitStatusConfigHandsontableHelper!=null&&protocolExtendedFieldSwitchingValueBitStatusConfigHandsontableHelper.hot!=''&&protocolExtendedFieldSwitchingValueBitStatusConfigHandsontableHelper.hot!=undefined && protocolExtendedFieldSwitchingValueBitStatusConfigHandsontableHelper.hot.getDataAtCell!=undefined){
-	                		var rawValue=protocolExtendedFieldSwitchingValueBitStatusConfigHandsontableHelper.hot.getDataAtCell(coords.row,coords.col);
-	                		if(isNotVal(rawValue)){
-                				var showValue=rawValue;
-            					var rowChar=90;
-            					var maxWidth=rowChar*10;
-            					if(rawValue.length>rowChar){
-            						showValue='';
-            						let arr = [];
-            						let index = 0;
-            						while(index<rawValue.length){
-            							arr.push(rawValue.slice(index,index +=rowChar));
-            						}
-            						for(var i=0;i<arr.length;i++){
-            							showValue+=arr[i];
-            							if(i<arr.length-1){
-            								showValue+='<br>';
-            							}
-            						}
-            					}
-                				if(!isNotVal(TD.tip)){
-                					TD.tip = Ext.create('Ext.tip.ToolTip', {
-		                			    target: event.target,
-		                			    maxWidth:maxWidth,
-		                			    html: showValue,
-		                			    listeners: { hide: function (thisTip, eOpts) {}, close: function (thisTip, eOpts) {} }
-		                			});
-                				}else{
-                					TD.tip.setHtml(showValue);
-                				}
-                			}
-	                	}
+
+	                worksheets: [{
+	                    data: sheetData,
+	                    columns: [
+	                        { type: 'hidden', title: loginUserLanguageResource.idx, width: 50 },
+	                        { type: 'text', title: loginUserLanguageResource.name, width: 200 },
+	                        { 
+	                        	type: 'text', 
+	                        	title: loginUserLanguageResource.dataColumn + '1', 
+	                        	width: 200, 
+	                        	render: function(td, value, x, y, worksheet) {
+	                        	    if (value === '' || value === null || value === undefined) {
+	                        	        td.style.color = 'gray';
+	                        	        td.style.fontStyle = 'italic';
+	                        	        td.innerHTML = loginUserLanguageResource.doubleClickCellTip + '...';
+	                        	    } else {
+	                        	        //当有值时，恢复样式并把真实值渲染出来
+	                        	        td.style.color = '';
+	                        	        td.style.fontStyle = '';
+	                        	        td.innerHTML = value; 
+	                        	    }
+	                        	}
+	                        },
+	                        { type: 'dropdown', title: loginUserLanguageResource.fourOperation, width: 80, source: helper.operationList },
+	                        { 
+	                        	type: 'text', 
+	                        	title: loginUserLanguageResource.dataColumn + '2', 
+	                        	width: 200, 
+	                        	render: function(td, value, x, y, worksheet) {
+	                        	    if (value === '' || value === null || value === undefined) {
+	                        	        td.style.color = 'gray';
+	                        	        td.style.fontStyle = 'italic';
+	                        	        td.innerHTML = loginUserLanguageResource.doubleClickCellTip + '...';
+	                        	    } else {
+	                        	        //当有值时，恢复样式并把真实值渲染出来
+	                        	        td.style.color = '';
+	                        	        td.style.fontStyle = '';
+	                        	        td.innerHTML = value; 
+	                        	    }
+	                        	}
+	                        },
+	                        { type: 'text', title: loginUserLanguageResource.prec, width: 80 },
+	                        { type: 'text', title: loginUserLanguageResource.ratio, width: 80 },
+	                        { type: 'text', title: loginUserLanguageResource.unit, width: 80 },
+	                        { type: 'dropdown', title: loginUserLanguageResource.additionalConditions, width: 150, source: helper.additionalConditionsList }
+	                    ],
+	                    minDimensions: [9, Math.max(sheetData.length, 50)],
+	                    defaultRowHeight: 23,
+	                    allowInsertRow: isEdit, allowInsertColumn: false,
+	                    allowDeleteRow: isEdit, allowDeleteColumn: false,
+	                    columnSort: false, columnResize: true, rowResize: true, contextMenu: false,
+	                    cells: function (cell, col, row, prop) {
+	                        if (!isEdit) return { readOnly: true };
+	                        return {};
+	                    }
+	                }]
+	            });
+
+	            helper.sheet = worksheets[0];
+
+	            setTimeout(function () {
+	                var d = helper.sheet.getData();
+	                for (var r = 0; r < d.length; r++) {
+	                    for (var c = 1; c < 9; c++) {
+	                        var el = helper.sheet.getCell(c, r);
+	                        if (el && !isEdit) el.style.backgroundColor = 'rgb(245, 245, 245)';
+	                    }
 	                }
-	        	});
-	        }
-	        protocolExtendedFieldSwitchingValueBitStatusConfigHandsontableHelper.saveData = function () {}
-	        protocolExtendedFieldSwitchingValueBitStatusConfigHandsontableHelper.clearContainer = function () {
-	        	protocolExtendedFieldSwitchingValueBitStatusConfigHandsontableHelper.AllData = [];
-	        }
-	        return protocolExtendedFieldSwitchingValueBitStatusConfigHandsontableHelper;
+	            }, 50);
+
+	            helper.resizeColumnsToFit(helper.sheet, element.clientWidth);
+	        };
+
+	        helper.setData = function (data) {
+	            helper.Data = data;
+	            if (helper.sheet) helper.sheet.setData(helper.to2DArray(data));
+	            else helper.createTable(data);
+	        };
+
+	        helper.destroy = function () {
+	            if (helper._resizeTimer) clearTimeout(helper._resizeTimer);
+	            if (helper.sheet) { jspreadsheet.destroy(helper.sheet); helper.sheet = null; }
+	        };
+	        return helper;
 	    }
-};
+	};
+
+var ProtocolExtendedFieldHighLowByteConfigJspreadsheetHelper = {
+	    createNew: function (divid) {
+	        var helper = {};
+	        helper.divid = divid;
+	        helper.sheet = null;
+	        helper.Data = [];
+	        helper.extraData = [];
+	        helper._resizeTimer = null;
+
+	        helper.COL = {
+	            id: 0, title: 1, dataColumn: 2, highLowByte: 3,
+	            resolutionMode: 4, prec: 5, ratio: 6, unit: 7
+	        };
+
+	        helper.getPropByColumnIndex = function (col) {
+	            for (var k in helper.COL) if (helper.COL[k] == col) return k; // 使用 == 宽松比较，避免 '4' 和 4 匹配失败
+	            return null;
+	        };
+
+	        helper.getRowData = function (rowIndex) {
+	            if (!helper.sheet) return {};
+	            var d = helper.sheet.getData();
+	            var row = d[rowIndex];
+	            if (!row) return {};
+	            return {
+	                id: row[helper.COL.id],
+	                title: row[helper.COL.title],
+	                dataColumn: row[helper.COL.dataColumn],
+	                highLowByte: row[helper.COL.highLowByte],
+	                resolutionMode: row[helper.COL.resolutionMode],
+	                prec: row[helper.COL.prec],
+	                ratio: row[helper.COL.ratio],
+	                unit: row[helper.COL.unit]
+	            };
+	        };
+
+	        helper.to2DArray = function (data) {
+	            helper.extraData = data.map(function (row) { return { id: row.id }; });
+	            return data.map(function (row) {
+	                return [
+	                    row.id != null ? row.id : '', row.title != null ? row.title : '',
+	                    row.title1 != null ? row.title1 : '', row.highLowByte != null ? row.highLowByte : '',
+	                    row.resolutionMode != null ? row.resolutionMode : '', row.prec != null ? row.prec : '',
+	                    row.ratio != null ? row.ratio : '', row.unit != null ? row.unit : ''
+	                ];
+	            });
+	        };
+
+	        helper.getData = function () {
+	            if (!helper.sheet) return [];
+	            return helper.sheet.getData().map(function (row, i) {
+	                return {
+	                    id: helper.extraData[i] ? helper.extraData[i].id : '',
+	                    title: row[1], title1: row[2], highLowByte: row[3],
+	                    resolutionMode: row[4], prec: row[5], ratio: row[6], unit: row[7]
+	                };
+	            });
+	        };
+
+	        helper.resizeColumnsToFit = function (instance, containerWidth) {
+	            if (!instance || !containerWidth) return;
+	            if (helper._resizeTimer) clearTimeout(helper._resizeTimer);
+	            helper._resizeTimer = setTimeout(function () {
+	                var fixedWidths = 200 + 200 + 80 + 80 + 80 + 80;
+	                var lastColWidth = containerWidth - fixedWidths - 5;
+	                if (lastColWidth > 80) instance.setWidth(7, lastColWidth);
+	                else instance.setWidth(7, 80);
+	            }, 50);
+	        };
+
+	        helper.createTable = function (data) {
+	            $('#' + helper.divid).empty();
+	            var element = document.getElementById(helper.divid);
+	            if (!element) return;
+
+	            var editFlag = parseInt(Ext.getCmp("ProtocolConfigModuleEditFlag").getValue());
+	            var isEdit = (editFlag === 1);
+	            var sheetData = helper.to2DArray(data);
+
+	            var worksheets = jspreadsheet(element, {
+	                tableOverflow: true, 
+	                tableHeight: '100%', 
+	                tableWidth: '100%',
+	                
+	                // 原生编辑开始事件，替代 ondblclick
+	                oneditionstart: function(worksheet, cell, x, y) { 
+	                    if (x == 2) { 
+	                        var record = Ext.getCmp("ModbusProtocolAddrMappingConfigTreeGridPanel_Id")
+	                                        .getSelectionModel().getSelection()[0];
+	                        if (record && record.data.classes == 1) {
+	                            var win = Ext.create("AP.view.acquisitionUnit.ProtocolExtendedFieldSelectWindow");
+	                            win.show();
+	                            Ext.getCmp("protocolExtendedFieldSelectedRow_Id").setValue(y);
+	                            Ext.getCmp("protocolExtendedFieldSelectedCol_Id").setValue(x);
+	                            Ext.getCmp("protocolExtendedFieldSelectedItemName_Id").setValue(worksheet.getData()[y][x]);
+	                            Ext.getCmp("protocolExtendedFieldType_Id").setValue(1);
+	                        }
+	                        return false; // 阻止编辑器打开
+	                    }
+	                },
+	                
+	                onchange: function (instance, cell, col, row, val, oldVal) {
+	                    var prop = helper.getPropByColumnIndex(col);
+	                    
+	                    if (prop === 'resolutionMode') {
+	                        var selectedRow = Ext.getCmp("ProtocolExtendedFieldHighLowByteSelectRow_Id").getValue();
+	                        
+	                        if (String(selectedRow) === String(row)) {
+	                            var rowData = helper.getRowData(row);
+	                            var protocolCode = "";
+	                            var pRow = Ext.getCmp("ModbusProtocolAddrMappingConfigSelectRow_Id").getValue();
+	                            if (pRow != '') {
+	                                var sp = Ext.getCmp("ModbusProtocolAddrMappingConfigTreeGridPanel_Id").getStore().getAt(pRow);
+	                                if (sp.data.classes == 1) protocolCode = sp.data.code;
+	                            }
+	                            CreateProtocolExtendedFieldMeaningConfigInfoTable(protocolCode, rowData.title, rowData.resolutionMode, true);
+	                        }
+	                    }
+	                },
+	                
+	                //选中逻辑对齐
+	                onselection: function (instance, x1, y1, x2, y2, origin) {
+	                    if (y1 < 0 && y2 < 0) {
+	                        Ext.getCmp("ProtocolExtendedFieldHighLowByteSelectRow_Id").setValue('');
+	                        CreateProtocolExtendedFieldMeaningConfigInfoTable('', '', '', true);
+	                        return;
+	                    }
+	                    var startRow = Math.min(y1, y2);
+	                    var selectedRow = Ext.getCmp("ProtocolExtendedFieldHighLowByteSelectRow_Id").getValue();
+	                    if (String(selectedRow) === String(startRow)) return; 
+
+	                    Ext.getCmp("ProtocolExtendedFieldHighLowByteSelectRow_Id").setValue(startRow);
+	                    
+	                    // 使用 getRowData 统一获取
+	                    var rowData = helper.getRowData(startRow);
+	                    var protocolCode = "";
+	                    var pRow = Ext.getCmp("ModbusProtocolAddrMappingConfigSelectRow_Id").getValue();
+	                    if (pRow != '') {
+	                        var sp = Ext.getCmp("ModbusProtocolAddrMappingConfigTreeGridPanel_Id").getStore().getAt(pRow);
+	                        if (sp.data.classes == 1) protocolCode = sp.data.code;
+	                    }
+	                    CreateProtocolExtendedFieldMeaningConfigInfoTable(protocolCode, rowData.title, rowData.resolutionMode, true);
+	                },
+
+	                worksheets: [{
+	                    data: sheetData,
+	                    columns: [
+	                        { type: 'hidden', title: loginUserLanguageResource.idx, width: 50 },
+	                        { type: 'text', title: loginUserLanguageResource.name, width: 200 },
+	                        { 
+	                            type: 'text', 
+	                            title: loginUserLanguageResource.dataColumn, 
+	                            width: 200,
+	                            render: function(td, value, x, y, worksheet) {
+	                                if (value === '' || value === null || value === undefined) {
+	                                    td.style.color = 'gray';
+	                                    td.style.fontStyle = 'italic';
+	                                    td.innerHTML = loginUserLanguageResource.doubleClickCellTip + '...';
+	                                } else {
+	                                    td.style.color = '';
+	                                    td.style.fontStyle = '';
+	                                    td.innerHTML = value; 
+	                                }
+	                            }
+	                        },
+	                        { type: 'dropdown', title: loginUserLanguageResource.highLowByte, width: 80, source: [loginUserLanguageResource.highByte, loginUserLanguageResource.lowByte] },
+	                        { type: 'dropdown', title: loginUserLanguageResource.resolutionMode, width: 80, source: [loginUserLanguageResource.switchingValue, loginUserLanguageResource.enumValue, loginUserLanguageResource.numericValue] },
+	                        { type: 'text', title: loginUserLanguageResource.prec, width: 80 },
+	                        { type: 'text', title: loginUserLanguageResource.ratio, width: 80 },
+	                        { type: 'text', title: loginUserLanguageResource.unit, width: 80 }
+	                    ],
+	                    minDimensions: [8, Math.max(sheetData.length, 50)],
+	                    defaultRowHeight: 23,
+	                    allowInsertRow: isEdit, allowInsertColumn: false,
+	                    allowDeleteRow: isEdit, allowDeleteColumn: false,
+	                    columnSort: false, columnResize: true, rowResize: true, contextMenu: false,
+	                    cells: function (cell, col, row, prop) {
+	                        if (!isEdit) return { readOnly: true };
+	                        return {};
+	                    }
+	                }]
+	            });
+
+	            helper.sheet = worksheets[0];
+
+	            setTimeout(function () {
+	                var d = helper.sheet.getData();
+	                for (var r = 0; r < d.length; r++) {
+	                    for (var c = 1; c < 8; c++) {
+	                        var el = helper.sheet.getCell(c, r);
+	                        if (el && !isEdit) el.style.backgroundColor = 'rgb(245, 245, 245)';
+	                    }
+	                }
+	            }, 50);
+
+	            helper.resizeColumnsToFit(helper.sheet, element.clientWidth);
+	        };
+
+	        helper.setData = function (data) {
+	            helper.Data = data;
+	            if (helper.sheet) helper.sheet.setData(helper.to2DArray(data));
+	            else helper.createTable(data);
+	        };
+
+	        helper.destroy = function () {
+	            if (helper._resizeTimer) clearTimeout(helper._resizeTimer);
+	            if (helper.sheet) { jspreadsheet.destroy(helper.sheet); helper.sheet = null; }
+	        };
+	        return helper;
+	    }
+	};
+
+var ProtocolExtendedFieldMeaningConfigJspreadsheetHelper = {
+	    createNew: function (divid) {
+	        var helper = {};
+	        helper.divid = divid;
+	        helper.sheet = null;
+	        helper.Data = [];
+	        helper.itemResolutionMode = 2;
+	        helper._resizeTimer = null;
+
+	        helper.initColumns = function () {
+	            if (helper.itemResolutionMode === 0) {
+	                return [
+	                    { type: 'text', title: loginUserLanguageResource.bit, width: 50, readOnly: true },
+	                    { type: 'text', title: loginUserLanguageResource.meaning, width: 100 },
+	                    { type: 'hidden', title: '', width: 1, readOnly: true }
+	                ];
+	            }
+	            return [
+	                { type: 'text', title: loginUserLanguageResource.value, width: 80 },
+	                { type: 'text', title: loginUserLanguageResource.meaning, width: 100 }
+	            ];
+	        };
+
+	        helper.to2DArray = function (data) {
+	            return data.map(function (row) {
+	                if (helper.itemResolutionMode === 0) return [row.title || '', row.meaning || '', row.value || ''];
+	                return [row.value || '', row.meaning || ''];
+	            });
+	        };
+
+	        helper.getData = function () {
+	            if (!helper.sheet) return [];
+	            return helper.sheet.getData().map(function (row) {
+	                if (helper.itemResolutionMode === 0) return { title: row[0], meaning: row[1], value: row[2] };
+	                return { value: row[0], meaning: row[1] };
+	            });
+	        };
+
+	        helper.resizeColumnsToFit = function (instance, containerWidth) {
+	            if (!instance || !containerWidth) return;
+	            if (helper._resizeTimer) clearTimeout(helper._resizeTimer);
+	            helper._resizeTimer = setTimeout(function () {
+	                var fixedColWidth = (helper.itemResolutionMode === 0) ? 50 : 80;
+	                var meaningWidth = containerWidth - fixedColWidth - 5;
+	                if (meaningWidth > 100) instance.setWidth(1, meaningWidth);
+	            }, 50);
+	        };
+
+	        helper.createTable = function (data) {
+	            $('#' + helper.divid).empty();
+	            var element = document.getElementById(helper.divid);
+	            if (!element) return;
+
+	            var editFlag = parseInt(Ext.getCmp("ProtocolConfigModuleEditFlag").getValue());
+	            var isEdit = (editFlag === 1);
+	            var cols = helper.initColumns();
+
+	            var worksheets = jspreadsheet(element, {
+	                tableOverflow: true, tableHeight: '100%', tableWidth: '100%',
+	                worksheets: [{
+	                    data: helper.to2DArray(data),
+	                    columns: cols,
+	                    minDimensions: [cols.length, Math.max(data.length, 50)],
+	                    defaultRowHeight: 23,
+	                    allowInsertRow: isEdit,
+	                    allowInsertColumn: false,
+	                    allowDeleteRow: isEdit,
+	                    allowDeleteColumn: false,
+	                    columnSort: false,
+	                    columnResize: true,
+	                    rowResize: true,
+	                    contextMenu: false,
+	                    cells: function (cell, col, row, prop) {
+	                        if (!isEdit) return { readOnly: true };
+	                        if (helper.itemResolutionMode === 0 && col === 0) return { readOnly: true };
+	                        return {};
+	                    }
+	                }]
+	            });
+
+	            helper.sheet = worksheets[0];
+	            if (helper.sheet && typeof helper.sheet.hideIndex === 'function') helper.sheet.hideIndex();
+	            setTimeout(function () {
+	                if (!isEdit) {
+	                    var d = helper.sheet.getData();
+	                    for (var r = 0; r < d.length; r++) {
+	                        for (var c = 0; c < cols.length; c++) {
+	                            if (cols[c].type === 'hidden') continue;
+	                            var el = helper.sheet.getCell(c, r);
+	                            if (el) el.style.backgroundColor = 'rgb(245, 245, 245)';
+	                        }
+	                    }
+	                }
+	            }, 50);
+
+	            helper.resizeColumnsToFit(helper.sheet, element.clientWidth);
+	        };
+
+	        helper.setData = function (data) { helper.createTable(data); };
+
+	        helper.destroy = function () {
+	            if (helper._resizeTimer) clearTimeout(helper._resizeTimer);
+	            if (helper.sheet) { jspreadsheet.destroy(helper.sheet); helper.sheet = null; }
+	        };
+	        return helper;
+	    }
+	};
+
+var ProtocolExtendedFieldSwitchingValueBitStatusConfigJspreadsheetHelper = {
+	    createNew: function (divid) {
+	        var helper = {};
+	        helper.divid = divid;
+	        helper.sheet = null;
+	        helper._resizeTimer = null;
+
+	        helper.to2DArray = function (data) {
+	            return data.map(function (row) {
+	                return [row.title || '', row.status || '', row.bitIndex || '', row.value || ''];
+	            });
+	        };
+
+	        helper.getData = function () {
+	            if (!helper.sheet) return [];
+	            return helper.sheet.getData().map(function (row) {
+	                return { title: row[0], status: row[1], bitIndex: row[2], value: row[3] };
+	            });
+	        };
+
+	        helper.resizeColumnsToFit = function (instance, containerWidth) {
+	            if (!instance || !containerWidth) return;
+	            if (helper._resizeTimer) clearTimeout(helper._resizeTimer);
+	            helper._resizeTimer = setTimeout(function () {
+	                var statusWidth = containerWidth - 80 - 5;
+	                if (statusWidth > 100) instance.setWidth(1, statusWidth);
+	            }, 50);
+	        };
+
+	        helper.createTable = function (data) {
+	            $('#' + helper.divid).empty();
+	            var element = document.getElementById(helper.divid);
+	            if (!element) return;
+
+	            var editFlag = parseInt(Ext.getCmp("ProtocolConfigModuleEditFlag").getValue());
+	            var isEdit = (editFlag === 1);
+
+	            var worksheets = jspreadsheet(element, {
+	                tableOverflow: true, tableHeight: '100%', tableWidth: '100%',
+	                worksheets: [{
+	                    data: helper.to2DArray(data),
+	                    columns: [
+	                        { type: 'text', title: loginUserLanguageResource.bit + "/" + loginUserLanguageResource.value, width: 80, readOnly: true },
+	                        { type: 'text', title: loginUserLanguageResource.switchingValuStatus, width: 100 },
+	                        { type: 'hidden', title: '', width: 1 },
+	                        { type: 'hidden', title: '', width: 1 }
+	                    ],
+	                    minDimensions: [4, Math.max(data.length, 20)],
+	                    defaultRowHeight: 23,
+	                    allowInsertRow: false,
+	                    allowInsertColumn: false,
+	                    allowDeleteRow: false,
+	                    allowDeleteColumn: false,
+	                    columnSort: false,
+	                    columnResize: true,
+	                    rowResize: true,
+	                    contextMenu: false,
+	                    cells: function (cell, col, row, prop) {
+	                        if (!isEdit) return { readOnly: true };
+	                        if (col === 0) return { readOnly: true };
+	                        return {};
+	                    }
+	                }]
+	            });
+
+	            helper.sheet = worksheets[0];
+	            if (helper.sheet && typeof helper.sheet.hideIndex === 'function') helper.sheet.hideIndex();
+	            setTimeout(function () {
+	                var d = helper.sheet.getData();
+	                for (var r = 0; r < d.length; r++) {
+	                    var el = helper.sheet.getCell(0, r);
+	                    if (el) el.style.backgroundColor = 'rgb(245, 245, 245)';
+	                }
+	            }, 50);
+
+	            helper.resizeColumnsToFit(helper.sheet, element.clientWidth);
+	        };
+
+	        helper.setData = function (data) {
+	            if (helper.sheet) helper.sheet.setData(helper.to2DArray(data));
+	            else helper.createTable(data);
+	        };
+
+	        helper.destroy = function () {
+	            if (helper._resizeTimer) clearTimeout(helper._resizeTimer);
+	            if (helper.sheet) { jspreadsheet.destroy(helper.sheet); helper.sheet = null; }
+	        };
+	        return helper;
+	    }
+	};

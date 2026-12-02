@@ -1082,7 +1082,7 @@ function statusRenderer(e) {
 
 function actionRendererAck(e) {
     if (!e.isLeaf || e.record.status !== 'NEW') return "";
-    return '<a href="javascript:void(0)" class="op-link" onclick="doAck([\'' + e.record.alarmKey + '\'])">' + _loginUserLanguageResource.confirm + '</a>';
+    return '<a href="javascript:void(0)" class="op-link" onclick="doAck([\'' + e.record.alarmKey + '\'])">' + _loginUserLanguageResource.acknowledge + '</a>';
 }
 
 function actionRendererSuppress(e) {

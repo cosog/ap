@@ -1183,14 +1183,16 @@ var ProtocolItemsMeaningConfigJspreadsheetHelper = {
 	            if (helper._resizeTimer) clearTimeout(helper._resizeTimer);
 	            
 	            helper._resizeTimer = setTimeout(function () {
-	                var fixedColWidth = (helper.itemResolutionMode === 0) ? 50 : 80;
+	                var fixedColWidth = (helper.itemResolutionMode === 0) ? 70 : 80;
 	                var meaningWidth = containerWidth - fixedColWidth - 5; // 减去固定列和余量
 	                
-	                if (meaningWidth > 100) {
-	                    instance.setWidth(1, meaningWidth); // 索引1是“含义”列
-	                } else {
-	                    instance.setWidth(1, 100);
-	                }
+	                instance.setWidth(1, meaningWidth);
+	                
+//	                if (meaningWidth > 100) {
+//	                    instance.setWidth(1, meaningWidth); // 索引1是“含义”列
+//	                } else {
+//	                    instance.setWidth(1, 100);
+//	                }
 	            }, 50);
 	        };
 
@@ -2563,7 +2565,7 @@ var ProtocolExtendedFieldMeaningConfigJspreadsheetHelper = {
 	            if (!instance || !containerWidth) return;
 	            if (helper._resizeTimer) clearTimeout(helper._resizeTimer);
 	            helper._resizeTimer = setTimeout(function () {
-	                var fixedColWidth = (helper.itemResolutionMode === 0) ? 50 : 80;
+	                var fixedColWidth = (helper.itemResolutionMode === 0) ? 70 : 80;
 	                var meaningWidth = containerWidth - fixedColWidth - 5;
 	                if (meaningWidth > 100) instance.setWidth(1, meaningWidth);
 	            }, 50);
@@ -2579,7 +2581,9 @@ var ProtocolExtendedFieldMeaningConfigJspreadsheetHelper = {
 	            var cols = helper.initColumns();
 
 	            var worksheets = jspreadsheet(element, {
-	                tableOverflow: true, tableHeight: '100%', tableWidth: '100%',
+	                tableOverflow: true, 
+	                tableHeight: '100%', 
+	                tableWidth: '100%',
 	                worksheets: [{
 	                    data: helper.to2DArray(data),
 	                    columns: cols,
@@ -2604,13 +2608,14 @@ var ProtocolExtendedFieldMeaningConfigJspreadsheetHelper = {
 	            helper.sheet = worksheets[0];
 	            if (helper.sheet && typeof helper.sheet.hideIndex === 'function') helper.sheet.hideIndex();
 	            setTimeout(function () {
-	                if (!isEdit) {
-	                    var d = helper.sheet.getData();
-	                    for (var r = 0; r < d.length; r++) {
-	                        for (var c = 0; c < cols.length; c++) {
-	                            if (cols[c].type === 'hidden') continue;
-	                            var el = helper.sheet.getCell(c, r);
-	                            if (el) el.style.backgroundColor = 'rgb(245, 245, 245)';
+	                var d = helper.sheet.getData();
+	                for (var r = 0; r < d.length; r++) {
+	                    for (var c = 0; c < cols.length; c++) {
+	                        if (cols[c].type === 'hidden') continue;
+	                        var cellEl = helper.sheet.getCell(c, r);
+	                        if (!cellEl) continue;
+	                        if (!isEdit || (helper.itemResolutionMode === 0 && c === 0)) {
+	                            cellEl.style.backgroundColor = 'rgb(245, 245, 245)';
 	                        }
 	                    }
 	                }

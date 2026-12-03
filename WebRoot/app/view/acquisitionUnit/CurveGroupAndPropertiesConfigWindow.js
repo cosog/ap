@@ -215,14 +215,17 @@ Ext.define("AP.view.acquisitionUnit.CurveGroupAndPropertiesConfigWindow", {
 					var yAxisOpposite=Ext.getCmp("curveConfigYAxisOppositeComb_Id").getValue();
 		        	var color=Ext.getCmp('curveConfigColor_id').getValue();
 		        	
-		        	var row=Ext.getCmp('curveConfigSelectedRow_Id').getValue();
-                	var col=Ext.getCmp('curveConfigSelectedCol_Id').getValue();
+		        	var row=parseInt(Ext.getCmp('curveConfigSelectedRow_Id').getValue());
+                	var col=parseInt(Ext.getCmp('curveConfigSelectedCol_Id').getValue());
                 	var tableType=Ext.getCmp('curveConfigSelectedTableType_Id').getValue();
-                	if(parseInt(row)>=0 && parseInt(col)>=0){
+                	if(row>=0 && col>=0){
                 		if(tableType==0){
                 			var showValue=loginUserLanguageResource.curveGroup+':'+(isNotVal(groupName)?groupName:loginUserLanguageResource.nothing)+";"+
                 				sort+";"+(yAxisOpposite?loginUserLanguageResource.right:loginUserLanguageResource.left)+';'+color;
-                			protocolDisplayUnitAcqItemsConfigHandsontableHelper.hot.setDataAtCell(parseInt(row),parseInt(col),showValue);
+                			
+                			// 更新显示的字符串
+                			protocolDisplayUnitAcqItemsConfigJspreadsheetHelper.sheet.setValueFromCoords(col, row, showValue, true);
+                			
                 			var curveConfig={};
                 			curveConfig.groupId=groupId;
                 			curveConfig.groupName=groupName;
@@ -231,53 +234,29 @@ Ext.define("AP.view.acquisitionUnit.CurveGroupAndPropertiesConfigWindow", {
                 			curveConfig.dashStyle=dashStyle;
                 			curveConfig.yAxisOpposite=yAxisOpposite;
                 			curveConfig.color=color;
-                			if(parseInt(col)==12){
-                				protocolDisplayUnitAcqItemsConfigHandsontableHelper.hot.setDataAtCell(parseInt(row),21,curveConfig);
-                			}else if(parseInt(col)==19){
-                				protocolDisplayUnitAcqItemsConfigHandsontableHelper.hot.setDataAtCell(parseInt(row),22,curveConfig);
+                			
+                			// 存储隐藏的配置对象
+                			if(col==8){
+                			    if (!protocolDisplayUnitAcqItemsConfigJspreadsheetHelper.extraData[row]) protocolDisplayUnitAcqItemsConfigJspreadsheetHelper.extraData[row] = {};
+                				protocolDisplayUnitAcqItemsConfigJspreadsheetHelper.extraData[row].realtimeCurveConf = curveConfig;
+                			}else if(col==13){
+                			    if (!protocolDisplayUnitAcqItemsConfigJspreadsheetHelper.extraData[row]) protocolDisplayUnitAcqItemsConfigJspreadsheetHelper.extraData[row] = {};
+                				protocolDisplayUnitAcqItemsConfigJspreadsheetHelper.extraData[row].historyCurveConf = curveConfig;
                 			}
-                		}else if(tableType==21){//单井区间报表汇总计算项
-                			reportUnitContentConfigHandsontableHelper.hot.setDataAtCell(parseInt(row),parseInt(col),sort+';'+(yAxisOpposite?loginUserLanguageResource.right:loginUserLanguageResource.left)+';'+color);
-                			var curveConfig={};
-                			curveConfig.groupId=groupId;
-                			curveConfig.groupName=groupName;
-                			curveConfig.sort=sort;
-                			curveConfig.lineWidth=lineWidth;
-                			curveConfig.dashStyle=dashStyle;
-                			curveConfig.yAxisOpposite=yAxisOpposite;
-                			curveConfig.color=color;
-                			if(parseInt(col)==8){
-                				reportUnitContentConfigHandsontableHelper.hot.setDataAtCell(parseInt(row),9,curveConfig);
-                			}
-                		}else if(tableType==22){//区域报表汇总计算项
-                			reportUnitContentConfigHandsontableHelper.hot.setDataAtCell(parseInt(row),parseInt(col),sort+';'+(yAxisOpposite?loginUserLanguageResource.right:loginUserLanguageResource.left)+';'+color);
-                			var curveConfig={};
-                			curveConfig.groupId=groupId;
-                			curveConfig.groupName=groupName;
-                			curveConfig.sort=sort;
-                			curveConfig.lineWidth=lineWidth;
-                			curveConfig.dashStyle=dashStyle;
-                			curveConfig.yAxisOpposite=yAxisOpposite;
-                			curveConfig.color=color;
-                			if(parseInt(col)==10){
-                				reportUnitContentConfigHandsontableHelper.hot.setDataAtCell(parseInt(row),12,curveConfig);
-                			}
-                		}else if(tableType==23){//单井单日报表汇总计算项
-                			reportUnitContentConfigHandsontableHelper.hot.setDataAtCell(parseInt(row),parseInt(col),sort+';'+(yAxisOpposite?loginUserLanguageResource.right:loginUserLanguageResource.left)+';'+color);
-                			var curveConfig={};
-                			curveConfig.groupId=groupId;
-                			curveConfig.groupName=groupName;
-                			curveConfig.sort=sort;
-                			curveConfig.lineWidth=lineWidth;
-                			curveConfig.dashStyle=dashStyle;
-                			curveConfig.yAxisOpposite=yAxisOpposite;
-                			curveConfig.color=color;
-                			if(parseInt(col)==8){
-                				reportUnitContentConfigHandsontableHelper.hot.setDataAtCell(parseInt(row),9,curveConfig);
-                			}
+                		}else if(tableType==21){ // 以下其他模块保持 Handsontable 不变
+                			reportUnitContentConfigHandsontableHelper.hot.setDataAtCell(row,col,sort+';'+(yAxisOpposite?loginUserLanguageResource.right:loginUserLanguageResource.left)+';'+color);
+                			var curveConfig={ groupId:groupId, groupName:groupName, sort:sort, lineWidth:lineWidth, dashStyle:dashStyle, yAxisOpposite:yAxisOpposite, color:color };
+                			if(col==8){ reportUnitContentConfigHandsontableHelper.hot.setDataAtCell(row,9,curveConfig); }
+                		}else if(tableType==22){
+                			reportUnitContentConfigHandsontableHelper.hot.setDataAtCell(row,col,sort+';'+(yAxisOpposite?loginUserLanguageResource.right:loginUserLanguageResource.left)+';'+color);
+                			var curveConfig={ groupId:groupId, groupName:groupName, sort:sort, lineWidth:lineWidth, dashStyle:dashStyle, yAxisOpposite:yAxisOpposite, color:color };
+                			if(col==10){ reportUnitContentConfigHandsontableHelper.hot.setDataAtCell(row,12,curveConfig); }
+                		}else if(tableType==23){
+                			reportUnitContentConfigHandsontableHelper.hot.setDataAtCell(row,col,sort+';'+(yAxisOpposite?loginUserLanguageResource.right:loginUserLanguageResource.left)+';'+color);
+                			var curveConfig={ groupId:groupId, groupName:groupName, sort:sort, lineWidth:lineWidth, dashStyle:dashStyle, yAxisOpposite:yAxisOpposite, color:color };
+                			if(col==8){ reportUnitContentConfigHandsontableHelper.hot.setDataAtCell(row,9,curveConfig); }
                 		}
                 	}
-                	
                 	Ext.getCmp("curveGroupAndPropertiesConfigWindow_Id").close();
                 }
             },{
@@ -424,45 +403,46 @@ function saveCurveGroupData(){
             	var curveConfigCurveType=Ext.getCmp("curveConfigCurveType_Id").getValue();
             	var groupId=Ext.getCmp("curveGroupComb_Id").getValue();
             	
-            	var row=Ext.getCmp('curveConfigSelectedRow_Id').getValue();
-            	var col=Ext.getCmp('curveConfigSelectedCol_Id').getValue();
-            	var tableType=Ext.getCmp('curveConfigSelectedTableType_Id').getValue();
-            	
-            	var realtimeCurveConfArr=protocolDisplayUnitAcqItemsConfigHandsontableHelper.hot.getDataAtProp('realtimeCurveConf');
-            	var historyCurveConfArr=protocolDisplayUnitAcqItemsConfigHandsontableHelper.hot.getDataAtProp('historyCurveConf');
-            	
-            	
-            	for (var i = 0; i < modifiedData.length; i++) {
-            	    var record = modifiedData[i];
-            	    if (groupId == record.id) {
-            	        Ext.getCmp("curveGroupComb_Id").setRawValue(record.name);
-            	    }
-            	    if(record.type==1){
-            	    	for(var j=0;j<realtimeCurveConfArr.length;j++){
-            	    		if(isNotVal(realtimeCurveConfArr[j]) && realtimeCurveConfArr[j].groupId== record.id ){
-            	    			realtimeCurveConfArr[j].groupName=record.name;
-            	    			protocolDisplayUnitAcqItemsConfigHandsontableHelper.hot.setDataAtRowProp(j,'realtimeCurveConf',realtimeCurveConfArr[j]);
-            	    			
-            	    			
-            	    			var showValue=loginUserLanguageResource.curveGroup+':'+(isNotVal(realtimeCurveConfArr[j].groupName)?realtimeCurveConfArr[j].groupName:loginUserLanguageResource.nothing)+";"+
-            	    			realtimeCurveConfArr[j].sort+";"+(realtimeCurveConfArr[j].yAxisOpposite?loginUserLanguageResource.right:loginUserLanguageResource.left)+';'+realtimeCurveConfArr[j].color;
-            	    			protocolDisplayUnitAcqItemsConfigHandsontableHelper.hot.setDataAtRowProp(j,'realtimeCurveConfShowValue',showValue);
-            	    			
-            	    			break;
-            	    		}
-            	    	}
-            	    }else if(record.type==2){
-            	    	for(var j=0;j<historyCurveConfArr.length;j++){
-            	    		if(isNotVal(historyCurveConfArr[j]) && historyCurveConfArr[j].groupId== record.id ){
-            	    			historyCurveConfArr[j].groupName=record.name;
-            	    			protocolDisplayUnitAcqItemsConfigHandsontableHelper.hot.setDataAtRowProp(j,'historyCurveConf',historyCurveConfArr[j]);
-            	    			
-            	    			var showValue=loginUserLanguageResource.curveGroup+':'+(isNotVal(historyCurveConfArr[j].groupName)?historyCurveConfArr[j].groupName:loginUserLanguageResource.nothing)+";"+
-            	    			historyCurveConfArr[j].sort+";"+(historyCurveConfArr[j].yAxisOpposite?loginUserLanguageResource.right:loginUserLanguageResource.left)+';'+historyCurveConfArr[j].color;
-            	    			protocolDisplayUnitAcqItemsConfigHandsontableHelper.hot.setDataAtRowProp(j,'historyCurveConfShowValue',showValue);
-            	    			break;
-            	    		}
-            	    	}
+            	// 使用 Jspreadsheet 实例遍历底层暂存数据
+            	var helper = protocolDisplayUnitAcqItemsConfigJspreadsheetHelper;
+            	if (helper && helper.sheet) {
+            	    for (var i = 0; i < modifiedData.length; i++) {
+            	        var record = modifiedData[i];
+            	        if (groupId == record.id) {
+            	            Ext.getCmp("curveGroupComb_Id").setRawValue(record.name);
+            	        }
+            	        
+            	        if (record.type == 1) { // 实时曲线
+            	            for (var j = 0; j < helper.extraData.length; j++) {
+            	                var conf = helper.extraData[j].realtimeCurveConf;
+            	                if (isNotVal(conf) && conf.groupId == record.id) {
+            	                    conf.groupName = record.name;
+            	                    helper.extraData[j].realtimeCurveConf = conf;
+            	                    
+            	                    var showValue = loginUserLanguageResource.curveGroup + ':' + (isNotVal(conf.groupName) ? conf.groupName : loginUserLanguageResource.nothing) + ";" + 
+            	                                    conf.sort + ";" + (conf.yAxisOpposite ? loginUserLanguageResource.right : loginUserLanguageResource.left) + ';' + conf.color;
+            	                    
+            	                    // 更新表格里的显示值 (列 8 是实时曲线)
+            	                    helper.sheet.setValueFromCoords(8, j, showValue, true);
+            	                    break;
+            	                }
+            	            }
+            	        } else if (record.type == 2) { // 历史曲线
+            	            for (var j = 0; j < helper.extraData.length; j++) {
+            	                var conf = helper.extraData[j].historyCurveConf;
+            	                if (isNotVal(conf) && conf.groupId == record.id) {
+            	                    conf.groupName = record.name;
+            	                    helper.extraData[j].historyCurveConf = conf;
+            	                    
+            	                    var showValue = loginUserLanguageResource.curveGroup + ':' + (isNotVal(conf.groupName) ? conf.groupName : loginUserLanguageResource.nothing) + ";" + 
+            	                                    conf.sort + ";" + (conf.yAxisOpposite ? loginUserLanguageResource.right : loginUserLanguageResource.left) + ';' + conf.color;
+            	                    
+            	                    // 更新表格里的显示值 (列 13 是历史曲线)
+            	                    helper.sheet.setValueFromCoords(13, j, showValue, true);
+            	                    break;
+            	                }
+            	            }
+            	        }
             	    }
             	}
             	

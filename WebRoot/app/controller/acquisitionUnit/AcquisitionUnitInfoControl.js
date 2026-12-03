@@ -498,6 +498,114 @@ showAcquisitionUnitOwnGroups = function (selectedAcquisitionUnitId) {
 
 //为当前采控组安排采控项
 var grantAcquisitionItemsPermission = function (groupType) {
+    // 1. 修改判断条件，指向 Jspreadsheet Helper
+    if (protocolAcqUnitConfigItemsJspreadsheetHelper == null || protocolAcqUnitConfigItemsJspreadsheetHelper.sheet == null) {
+        return false;
+    }
+    
+    // 2. 获取 Jspreadsheet 的二维数组数据
+    var sheetData = protocolAcqUnitConfigItemsJspreadsheetHelper.sheet.getData();
+    
+    var addUrl = context + '/acquisitionUnitManagerController/grantAcquisitionItemsPermission';
+    var addjson = [];
+    var matrixData = "";
+    var matrixDataArr = "";
+    Ext.MessageBox.msgButtons['ok'].text = "<img   style=\"border:0;position:absolute;right:50px;top:1px;\"  src=\'" + context + "/images/zh_CN/accept.png'/>&nbsp;&nbsp;&nbsp;"+loginUserLanguageResource.confirm;
+   
+    var ScadaDriverModbusConfigSelectRow= Ext.getCmp("ModbusProtocolAcqGroupConfigSelectRow_Id").getValue();
+    var selectedItem=Ext.getCmp("ModbusProtocolAcqGroupConfigTreeGridPanel_Id").getStore().getAt(ScadaDriverModbusConfigSelectRow);
+    
+    var groupId = selectedItem.data.id;
+    var groupCode = selectedItem.data.code;
+    var protocol = selectedItem.data.protocol;
+    
+    if (!isNotVal(groupCode)) {
+        return false;
+    }
+    
+    if (sheetData.length > 0) {
+        Ext.Array.each(sheetData, function (row, index) {
+            // 解析列数据 (根据 buildColumns 的索引)
+            var isChecked = (row[0] == 1);
+            var itemTitle = row[10]; // 注意：第10列是 title，第2列是 showTitle
+            var itemAddr = row[3];
+            var itemHighLowByte = row[11];
+            var resolutionMode = row[6];
+            var bitIndex = row[7];
+            
+            var isDailyCalc = (row[8] == 1);
+            var dailyTotalCalculateNameVal = row[9];
+            
+            // 判断条件：勾选了 或者 勾选了日累加 或者 填了日累加列名
+            if (isChecked || isDailyCalc || isNotVal(dailyTotalCalculateNameVal)) {
+                var itemEnable = isChecked ? 1 : 0;
+                
+                var dailyTotalCalculate = 0;
+                var dailyTotalCalculateName = '';
+                if (isDailyCalc) {
+                    dailyTotalCalculate = 1;
+                    dailyTotalCalculateName = dailyTotalCalculateNameVal;
+                    if (!isNotVal(dailyTotalCalculateName)) {
+                        dailyTotalCalculateName = itemTitle + loginUserLanguageResource.dailyTotalValue;
+                    }
+                }
+                
+                addjson.push(itemTitle);
+                var matrix_value = "0,0,0,";
+                if (matrix_value != "" || matrix_value != null) {
+                    matrix_value = matrix_value.substring(0, matrix_value.length - 1);
+                }
+                
+                matrixData += itemTitle + ":"
+                    + itemAddr + ":"
+                    + itemHighLowByte + ":"
+                    + resolutionMode + ":"
+                    + bitIndex + ":"
+                    + matrix_value + ":"
+                    + dailyTotalCalculateName + ":"
+                    + dailyTotalCalculate + ":"
+                    + itemEnable + "|";
+            }
+        });
+        
+        if (matrixData != "") {
+            matrixData = matrixData.substring(0, matrixData.length - 1);
+        }
+        
+        var addparams = "" + addjson.join(",");
+        var matrixCodes_ = "" + matrixData;
+        
+        Ext.Ajax.request({
+            url: addUrl,
+            method: "POST",
+            async :  false,
+            params: {
+                params: addparams,
+                protocol: protocol,
+                groupId: groupId,
+                groupCode: groupCode,
+                matrixCodes: matrixCodes_
+            },
+            success: function (response) {
+                var result = Ext.JSON.decode(response.responseText);
+                if (result.msg == true) {
+                    Ext.Msg.alert(loginUserLanguageResource.tip, loginUserLanguageResource.savedSuccessfully);
+                }
+                if (result.msg == false) {
+                    Ext.Msg.alert(loginUserLanguageResource.tip, loginUserLanguageResource.saveFailed);
+                }
+            },
+            failure: function () {
+                Ext.Msg.alert(loginUserLanguageResource.tip, "【<font color=red>" + loginUserLanguageResource.exceptionThrow + " </font>】:" + loginUserLanguageResource.contactAdmin);
+            }
+        });
+    
+    } else {
+        Ext.Msg.alert(loginUserLanguageResource.tip, loginUserLanguageResource.checkOne);
+    }
+    return false;
+}
+var grantAcquisitionItemsPermission2 = function (groupType) {
     if (protocolAcqUnitConfigItemsHandsontableHelper == null) {
         return false;
     }

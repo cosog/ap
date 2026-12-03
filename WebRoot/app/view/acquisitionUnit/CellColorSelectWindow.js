@@ -49,9 +49,9 @@ Ext.define("AP.view.acquisitionUnit.CellColorSelectWindow", {
                 	var tableType=Ext.getCmp('cellColorSelectedTableType_Id').getValue();
                 	if(parseInt(row)>=0 && parseInt(col)>=0){
                 		if(tableType==231){//显示单元 采控项列表
-                			protocolDisplayUnitAcqItemsConfigHandsontableHelper.hot.setDataAtCell(parseInt(row),parseInt(col),cellColor);
+                			protocolDisplayUnitAcqItemsConfigJspreadsheetHelper.sheet.setValueFromCoords(parseInt(col), parseInt(row), cellColor, true);
                 		}else if(tableType==233){//显示单元 控制项列表
-                			protocolDisplayUnitCtrlItemsConfigHandsontableHelper.hot.setDataAtCell(parseInt(row),parseInt(col),cellColor);
+                			protocolDisplayUnitCtrlItemsConfigJspreadsheetHelper.sheet.setValueFromCoords(parseInt(col), parseInt(row), cellColor, true);
                 		}
                 	}
                 	Ext.getCmp("CellColorSelectWindow_Id").close();

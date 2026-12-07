@@ -15,24 +15,16 @@ Ext.define("AP.view.acquisitionUnit.ModbusProtocolReportUnitClasses1ConfigInfoVi
                     id: 'ReportUnitClasses1TemplateTableInfoPanel_Id',
                     layout: 'fit',
                     border: false,
+                    autoScroll: true,
+                    scrollable: true,
                     html: '<div class="ReportUnitClasses1TemplateTableInfoContainer" style="width:100%;height:100%;"><div class="con" id="ReportUnitClasses1TemplateTableInfoDiv_id"></div></div>',
                     listeners: {
                         resize: function (thisPanel, width, height, oldWidth, oldHeight, eOpts) {
-                            if (hydrologicalWellDailyReportTemplateHandsontableHelper != null 
-                            		&& hydrologicalWellDailyReportTemplateHandsontableHelper.hot != null 
-                            		&& hydrologicalWellDailyReportTemplateHandsontableHelper.hot != undefined
-                            		&& typeof hydrologicalWellDailyReportTemplateHandsontableHelper.hot.updateSettings === 'function') {
-                                var newWidth = width;
-                                var newHeight = height;
-                                var header = thisPanel.getHeader();
-                                if (header) {
-                                    newHeight = newHeight - header.lastBox.height - 2;
+                        	if (hydrologicalWellDailyReportTemplateJspreadsheetHelper
+                                    && hydrologicalWellDailyReportTemplateJspreadsheetHelper.sheet) {
+                                    hydrologicalWellDailyReportTemplateJspreadsheetHelper.resize(
+                                        hydrologicalWellDailyReportTemplateJspreadsheetHelper.sheet, width);
                                 }
-                                hydrologicalWellDailyReportTemplateHandsontableHelper.hot.updateSettings({
-                                    width: newWidth,
-                                    height: newHeight
-                                });
-                            }
                         }
                     }
             	}, {
@@ -43,26 +35,18 @@ Ext.define("AP.view.acquisitionUnit.ModbusProtocolReportUnitClasses1ConfigInfoVi
                     split: true,
                     layout: 'fit',
                     border: false,
+                    autoScroll: true,
+                    scrollable: true,
                     id: "ReportUnitClasses1ContentConfigTableInfoPanel_Id",
                     layout: 'fit',
                     html: '<div class="ReportUnitClasses1ContentConfigTableInfoContainer" style="width:100%;height:100%;"><div class="con" id="ReportUnitClasses1ContentConfigTableInfoDiv_id"></div></div>',
                     listeners: {
                         resize: function (thisPanel, width, height, oldWidth, oldHeight, eOpts) {
-                            if (hydrologicalWellDailyReportContentHandsontableHelper != null 
-                            		&& hydrologicalWellDailyReportContentHandsontableHelper.hot != null 
-                            		&& hydrologicalWellDailyReportContentHandsontableHelper.hot != undefined
-                            		&& typeof hydrologicalWellDailyReportContentHandsontableHelper.hot.updateSettings === 'function') {
-                                var newWidth = width;
-                                var newHeight = height;
-                                var header = thisPanel.getHeader();
-                                if (header) {
-                                    newHeight = newHeight - header.lastBox.height - 2;
+                        	if (hydrologicalWellDailyReportContentJspreadsheetHelper
+                                    && hydrologicalWellDailyReportContentJspreadsheetHelper.sheet) {
+                                    hydrologicalWellDailyReportContentJspreadsheetHelper.resizeColumnsToFit(
+                                        hydrologicalWellDailyReportContentJspreadsheetHelper.sheet, width);
                                 }
-                                hydrologicalWellDailyReportContentHandsontableHelper.hot.updateSettings({
-                                    width: newWidth,
-                                    height: newHeight
-                                });
-                            }
                         }
                     }
             	}]

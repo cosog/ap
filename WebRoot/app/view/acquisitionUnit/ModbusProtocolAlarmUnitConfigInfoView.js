@@ -1260,29 +1260,19 @@ var ProtocolAlarmUnitConfigSwitchItemsJspreadsheetHelper = {
 	        helper._resizeTimer = null;
 	        var emailEnabled = emailConfig && emailConfig.enable;
 
-	        // 动态选项逻辑移入 filterOptions，此方法保留作为备用（例如样式刷新）
-	        helper.applyDynamicOptions = function () {
-	            // 可留空，或用于其他非选项类的刷新逻辑
-	        };
-
-	        // ✅ 新增：利用 filterOptions 动态设置下拉源
-	        helper.getFilterOptions = function () {
-	            return function (instance, cell, x, y, value, config) {
-	                // 只对第 4 列（触发状态）生效
-	                if (x === 4) {
-	                    var extra = helper.extraData[y] || {};
-	                    var options = [];
-	                    // 按照原业务逻辑顺序构造选项
-	                    if (isNotVal(extra.status1)) options.push(extra.status1);
-	                    if (isNotVal(extra.status0)) options.push(extra.status0);
-	                    
-	                    if (options.length > 0) {
-	                        config.source = options;
-	                    } else {
-	                        config.source = []; // 无选项时清空
-	                    }
-	                }
-	                return config;
+	        // ✅ 动态过滤：双击时仅展示当前行的专属选项
+	        helper.getDropdownFilter = function () {
+	            return function (instance, cell, column, row, source) {
+	                var extra = helper.extraData[row] || {};
+	                var options = [];
+	                
+	                var s1 = extra.status1 ? String(extra.status1).trim() : '';
+	                var s0 = extra.status0 ? String(extra.status0).trim() : '';
+	                
+	                if (s1 !== '' && s1 !== '&nbsp;') options.push(s1);
+	                if (s0 !== '' && s0 !== '&nbsp;') options.push(s0);
+	                
+	                return options;
 	            };
 	        };
 
@@ -1335,8 +1325,8 @@ var ProtocolAlarmUnitConfigSwitchItemsJspreadsheetHelper = {
 	            if (helper._resizeTimer) clearTimeout(helper._resizeTimer);
 	            helper._resizeTimer = setTimeout(function () {
 	                var cols = instance.options.columns;
-	                var fixedWidths = 40 + 50; // 0列和1列固定宽度
-	                var availableWidth = containerWidth - fixedWidths - 20; // 安全余量
+	                var fixedWidths = 40 + 50;
+	                var availableWidth = containerWidth - fixedWidths - 20;
 	                
 	                var visibleCols = [];
 	                var totalBaseWidth = 0;
@@ -1363,6 +1353,15 @@ var ProtocolAlarmUnitConfigSwitchItemsJspreadsheetHelper = {
 	            var isEdit = (parseInt(Ext.getCmp("ProtocolConfigModuleEditFlag").getValue()) === 1);
 	            var sheetData = helper.to2DArray(data);
 
+	            // ✅ 汇总全量选项，防止非编辑状态找不到文本而显示空白
+	            var allOptions = [];
+	            helper.extraData.forEach(function (item) {
+	                var s1 = item.status1 ? String(item.status1).trim() : '';
+	                var s0 = item.status0 ? String(item.status0).trim() : '';
+	                if (s1 !== '' && allOptions.indexOf(s1) === -1) allOptions.push(s1);
+	                if (s0 !== '' && allOptions.indexOf(s0) === -1) allOptions.push(s0);
+	            });
+
 	            var cols = [
 	                { type: 'checkbox', title: ' ', width: 40 }, 
 	                { type: 'text', title: loginUserLanguageResource.idx, width: 50, readOnly: true },
@@ -1372,8 +1371,8 @@ var ProtocolAlarmUnitConfigSwitchItemsJspreadsheetHelper = {
 	                    type: 'dropdown', 
 	                    title: loginUserLanguageResource.switchItemAlarmValue, 
 	                    width: 150, 
-	                    source: [], // 初始为空，通过 filterOptions 动态填充
-	                    filterOptions: helper.getFilterOptions() // ✅ 应用动态选项逻辑
+	                    source: allOptions, // 给 source 赋值全量数组，供渲染器匹配文字
+	                    filter: helper.getDropdownFilter() //限制双击时显示的专属选项
 	                },
 	                { type: 'text', title: loginUserLanguageResource.delay + '(s)', width: 100 }, 
 	                { type: 'text', title: loginUserLanguageResource.retriggerTime + '(s)', width: 100 },
@@ -1904,27 +1903,28 @@ function SaveModbusProtocolAlarmUnitConfigTreeData(){
 			saveData.protocol=selectedItem.data.protocol;
 			
 			if(Ext.getCmp("ModbusProtocolAlarmUnitConfigRightTabPanel_Id").getActiveTab().id=='ModbusProtocolAlarmUnitPropertiesConfigPanel_Id'){
-				var propertiesData=protocolConfigAlarmUnitPropertiesHandsontableHelper.hot.getData();
-				saveData.unitName=isNotVal(propertiesData[0][2])?propertiesData[0][2]:"";
+				// ✅ 属性表获取数据
+				var propertiesData = protocolConfigAlarmUnitPropertiesJspreadsheetHelper.sheet.getData();
+				saveData.unitName = isNotVal(propertiesData[0][2]) ? propertiesData[0][2] : "";
 				saveData.calculateType = 0;
 	            if (propertiesData[1][2] == loginUserLanguageResource.SRPCalculate) {
 	            	saveData.calculateType = 1;
 	            } else if (propertiesData[1][2] == loginUserLanguageResource.PCPCalculate) {
 	            	saveData.calculateType = 2;
 	            }
-	            saveData.sort=isNotVal(propertiesData[2][2])?propertiesData[2][2]:"";
-				saveData.remark=isNotVal(propertiesData[3][2])?propertiesData[3][2]:"";
+	            saveData.sort = isNotVal(propertiesData[2][2]) ? propertiesData[2][2] : "";
+				saveData.remark = isNotVal(propertiesData[3][2]) ? propertiesData[3][2] : "";
 				SaveModbusProtocolAlarmUnitConfigData(saveData);
 			}else if(Ext.getCmp("ModbusProtocolAlarmUnitConfigRightTabPanel_Id").getActiveTab().id=='ModbusProtocolAlarmUnitItemsConfigTabPanel_Id'){
 				var alarmItemsData = null;
-				var calAlarmItemsData=null;
 				
+				// ✅ 改为获取各个 Jspreadsheet Helper 的 getData() 对象数组
 				if(Ext.getCmp("ModbusProtocolAlarmUnitItemsConfigTabPanel_Id").getActiveTab().id=="ModbusProtocolAlarmUnitNumItemsConfigTableInfoPanel_Id"){
 					saveData.resolutionMode=2;
-					alarmItemsData = protocolAlarmUnitConfigNumItemsHandsontableHelper.hot.getData();
+					alarmItemsData = protocolAlarmUnitConfigNumItemsJspreadsheetHelper.getData();
 	        	}else if(Ext.getCmp("ModbusProtocolAlarmUnitItemsConfigTabPanel_Id").getActiveTab().id=="ModbusProtocolAlarmUnitSwitchItemsConfigTableInfoPanel_Id"){
 	        		saveData.resolutionMode=0;
-	        		alarmItemsData = protocolAlarmUnitConfigSwitchItemsHandsontableHelper.hot.getData();
+	        		alarmItemsData = protocolAlarmUnitConfigSwitchItemsJspreadsheetHelper.getData();
 	        		
 	        		var selectRow= Ext.getCmp("ModbusProtocolAlarmUnitSwitchItemsSelectRow_Id").getValue();
 					var gridStore=Ext.getCmp("ModbusProtocolAlarmUnitSwitchItemsGridPanel_Id").getStore();
@@ -1937,7 +1937,7 @@ function SaveModbusProtocolAlarmUnitConfigTreeData(){
 					}
 	        	}else if(Ext.getCmp("ModbusProtocolAlarmUnitItemsConfigTabPanel_Id").getActiveTab().id=="ModbusProtocolAlarmUnitEnumItemsConfigTableInfoPanel_Id"){
 	        		saveData.resolutionMode=1;
-	        		alarmItemsData = protocolAlarmUnitConfigEnumItemsHandsontableHelper.hot.getData();
+	        		alarmItemsData = protocolAlarmUnitConfigEnumItemsJspreadsheetHelper.getData();
 	        		
 	        		var selectRow= Ext.getCmp("ModbusProtocolAlarmUnitEnumItemsSelectRow_Id").getValue();
 					var gridStore=Ext.getCmp("ModbusProtocolAlarmUnitEnumItemsGridPanel_Id").getStore();
@@ -1949,32 +1949,35 @@ function SaveModbusProtocolAlarmUnitConfigTreeData(){
 					}
 	        	}else if(Ext.getCmp("ModbusProtocolAlarmUnitItemsConfigTabPanel_Id").getActiveTab().id=="ModbusProtocolAlarmUnitCommStatusConfigTableInfoPanel_Id"){
 	        		saveData.resolutionMode=3;
-	        		alarmItemsData = protocolAlarmUnitConfigCommStatusItemsHandsontableHelper.hot.getData();
+	        		alarmItemsData = protocolAlarmUnitConfigCommStatusItemsJspreadsheetHelper.getData();
 	        	}else if(Ext.getCmp("ModbusProtocolAlarmUnitItemsConfigTabPanel_Id").getActiveTab().id=="ModbusProtocolAlarmUnitRunStatusConfigTableInfoPanel_Id"){
 	        		saveData.resolutionMode=6;
-	        		alarmItemsData = protocolAlarmUnitConfigRunStatusItemsHandsontableHelper.hot.getData();
+	        		alarmItemsData = protocolAlarmUnitConfigRunStatusItemsJspreadsheetHelper.getData();
 	        	}else if(Ext.getCmp("ModbusProtocolAlarmUnitItemsConfigTabPanel_Id").getActiveTab().id=="ModbusProtocolAlarmUnitFESDiagramConditionsConfigTableInfoPanel_Id"){
 	        		saveData.resolutionMode=4;
-	        		alarmItemsData = protocolAlarmUnitConfigFESDiagramConditionsItemsHandsontableHelper.hot.getData();
+	        		alarmItemsData = protocolAlarmUnitConfigFESDiagramConditionsItemsJspreadsheetHelper.getData();
 	        	}
+	        	
 				saveData.alarmItems=[];
-				Ext.Array.each(alarmItemsData, function (name, index, countriesItSelf) {
+				
+				// ✅ 遍历对象数组直接获取属性
+				Ext.Array.each(alarmItemsData, function (rowData, index, countriesItSelf) {
 					if(saveData.resolutionMode==2){//数据量
 						var item={};
-						item.alarmSign=protocolAlarmUnitConfigNumItemsHandsontableHelper.hot.getDataAtRowProp(index,'checked')?1:0;
-						item.itemName=protocolAlarmUnitConfigNumItemsHandsontableHelper.hot.getDataAtRowProp(index,'title');
-						item.upperLimit=protocolAlarmUnitConfigNumItemsHandsontableHelper.hot.getDataAtRowProp(index,'upperLimit');
-						item.lowerLimit=protocolAlarmUnitConfigNumItemsHandsontableHelper.hot.getDataAtRowProp(index,'lowerLimit');
-						item.hystersis=protocolAlarmUnitConfigNumItemsHandsontableHelper.hot.getDataAtRowProp(index,'hystersis');
-						item.delay=protocolAlarmUnitConfigNumItemsHandsontableHelper.hot.getDataAtRowProp(index,'delay');
-						item.retriggerTime=protocolAlarmUnitConfigNumItemsHandsontableHelper.hot.getDataAtRowProp(index,'retriggerTime');
-						item.alarmLevel=protocolAlarmUnitConfigNumItemsHandsontableHelper.hot.getDataAtRowProp(index,'alarmLevel');
-						item.isSendMessage=protocolAlarmUnitConfigNumItemsHandsontableHelper.hot.getDataAtRowProp(index,'isSendMessage');
-						item.isSendMail=protocolAlarmUnitConfigNumItemsHandsontableHelper.hot.getDataAtRowProp(index,'isSendMail');
-						item.itemCode=protocolAlarmUnitConfigNumItemsHandsontableHelper.hot.getDataAtRowProp(index,'code');
-						item.type=protocolAlarmUnitConfigNumItemsHandsontableHelper.hot.getDataAtRowProp(index,'type');
+						item.alarmSign = rowData.checked ? 1 : 0;
+						item.itemName = rowData.title;
+						item.upperLimit = rowData.upperLimit;
+						item.lowerLimit = rowData.lowerLimit;
+						item.hystersis = rowData.hystersis;
+						item.delay = rowData.delay;
+						item.retriggerTime = rowData.retriggerTime;
+						item.alarmLevel = rowData.alarmLevel;
+						item.isSendMessage = rowData.isSendMessage;
+						item.isSendMail = rowData.isSendMail;
+						item.itemCode = rowData.code;
+						item.type = rowData.type;
 						if(item.type==2){
-							item.itemAddr=protocolAlarmUnitConfigNumItemsHandsontableHelper.hot.getDataAtRowProp(index,'addr');
+							item.itemAddr = rowData.addr;
 						}
 						if(item.alarmSign==1
 								|| isNotVal(item.upperLimit)
@@ -1994,24 +1997,25 @@ function SaveModbusProtocolAlarmUnitConfigTreeData(){
 						if(gridStore.getCount()>0){
 							var item={};
 							var selectedItem=gridStore.getAt(selectRow);
-							item.bitIndex=alarmItemsData[index][2];
-							item.itemName=selectedItem.data.title;
-							item.itemAddr=selectedItem.data.addr;
-							item.itemCode=selectedItem.data.itemCode;
-							if(alarmItemsData[index][4]==alarmItemsData[index][11]){
+							item.bitIndex = rowData.bitIndex;
+							item.itemName = selectedItem.data.title;
+							item.itemAddr = selectedItem.data.addr;
+							item.itemCode = selectedItem.data.itemCode;
+							
+							// 选中的值等于 status1 时记为 1
+							if(rowData.value == rowData.status1){
 								item.value=1;
 							}else{
 								item.value=0;
 							}
 							
-							item.alarmSign=protocolAlarmUnitConfigSwitchItemsHandsontableHelper.hot.getDataAtRowProp(index,'checked')?1:0;
-							item.delay=protocolAlarmUnitConfigSwitchItemsHandsontableHelper.hot.getDataAtRowProp(index,'delay');
-							item.retriggerTime=protocolAlarmUnitConfigSwitchItemsHandsontableHelper.hot.getDataAtRowProp(index,'retriggerTime');
-							item.alarmLevel=protocolAlarmUnitConfigSwitchItemsHandsontableHelper.hot.getDataAtRowProp(index,'alarmLevel');
-							item.isSendMessage=protocolAlarmUnitConfigSwitchItemsHandsontableHelper.hot.getDataAtRowProp(index,'isSendMessage');
-							item.isSendMail=protocolAlarmUnitConfigSwitchItemsHandsontableHelper.hot.getDataAtRowProp(index,'isSendMail');
-							
-							item.type=saveData.resolutionMode;
+							item.alarmSign = rowData.checked ? 1 : 0;
+							item.delay = rowData.delay;
+							item.retriggerTime = rowData.retriggerTime;
+							item.alarmLevel = rowData.alarmLevel;
+							item.isSendMessage = rowData.isSendMessage;
+							item.isSendMail = rowData.isSendMail;
+							item.type = saveData.resolutionMode;
 							
 							if(item.alarmSign==1
 									|| isNotVal(item.delay)
@@ -2029,20 +2033,18 @@ function SaveModbusProtocolAlarmUnitConfigTreeData(){
 						if(gridStore.getCount()>0){
 							var item={};
 							var selectedItem=gridStore.getAt(selectRow);
-							item.itemName=selectedItem.data.title;
-							item.itemAddr=selectedItem.data.addr;
-							item.itemCode=selectedItem.data.itemCode;
+							item.itemName = selectedItem.data.title;
+							item.itemAddr = selectedItem.data.addr;
+							item.itemCode = selectedItem.data.itemCode;
 							
-							
-							item.alarmSign=protocolAlarmUnitConfigEnumItemsHandsontableHelper.hot.getDataAtRowProp(index,'checked')?1:0;
-							
-							item.value=protocolAlarmUnitConfigEnumItemsHandsontableHelper.hot.getDataAtRowProp(index,'value');
-							item.delay=protocolAlarmUnitConfigEnumItemsHandsontableHelper.hot.getDataAtRowProp(index,'delay');
-							item.retriggerTime=protocolAlarmUnitConfigEnumItemsHandsontableHelper.hot.getDataAtRowProp(index,'retriggerTime');
-							item.alarmLevel=protocolAlarmUnitConfigEnumItemsHandsontableHelper.hot.getDataAtRowProp(index,'alarmLevel');
-							item.isSendMessage=protocolAlarmUnitConfigEnumItemsHandsontableHelper.hot.getDataAtRowProp(index,'isSendMessage');
-							item.isSendMail=protocolAlarmUnitConfigEnumItemsHandsontableHelper.hot.getDataAtRowProp(index,'isSendMail');
-							item.type=saveData.resolutionMode;
+							item.alarmSign = rowData.checked ? 1 : 0;
+							item.value = rowData.value;
+							item.delay = rowData.delay;
+							item.retriggerTime = rowData.retriggerTime;
+							item.alarmLevel = rowData.alarmLevel;
+							item.isSendMessage = rowData.isSendMessage;
+							item.isSendMail = rowData.isSendMail;
+							item.type = saveData.resolutionMode;
 							
 							if(item.alarmSign==1
 									|| isNotVal(item.delay)
@@ -2056,19 +2058,19 @@ function SaveModbusProtocolAlarmUnitConfigTreeData(){
 						}
 					}else if(saveData.resolutionMode==3){//通信状态
 						var item={};
-						item.alarmSign=protocolAlarmUnitConfigCommStatusItemsHandsontableHelper.hot.getDataAtRowProp(index,'checked')?1:0;
-						item.itemName=protocolAlarmUnitConfigCommStatusItemsHandsontableHelper.hot.getDataAtRowProp(index,'title');
+						item.alarmSign = rowData.checked ? 1 : 0;
+						item.itemName = rowData.title;
 						
-						item.delay=protocolAlarmUnitConfigCommStatusItemsHandsontableHelper.hot.getDataAtRowProp(index,'delay');
-						item.retriggerTime=protocolAlarmUnitConfigCommStatusItemsHandsontableHelper.hot.getDataAtRowProp(index,'retriggerTime');
-						item.alarmLevel=protocolAlarmUnitConfigCommStatusItemsHandsontableHelper.hot.getDataAtRowProp(index,'alarmLevel');
+						item.delay = rowData.delay;
+						item.retriggerTime = rowData.retriggerTime;
+						item.alarmLevel = rowData.alarmLevel;
 						
-						item.isSendMessage=protocolAlarmUnitConfigCommStatusItemsHandsontableHelper.hot.getDataAtRowProp(index,'isSendMessage');
-						item.isSendMail=protocolAlarmUnitConfigCommStatusItemsHandsontableHelper.hot.getDataAtRowProp(index,'isSendMail');
-						item.itemCode=protocolAlarmUnitConfigCommStatusItemsHandsontableHelper.hot.getDataAtRowProp(index,'code');
-						item.value=protocolAlarmUnitConfigCommStatusItemsHandsontableHelper.hot.getDataAtRowProp(index,'value');
+						item.isSendMessage = rowData.isSendMessage;
+						item.isSendMail = rowData.isSendMail;
+						item.itemCode = rowData.code;
+						item.value = rowData.value;
 						
-						item.type=saveData.resolutionMode;
+						item.type = saveData.resolutionMode;
 						
 						if(item.alarmSign==1
 								|| isNotVal(item.delay)
@@ -2082,19 +2084,19 @@ function SaveModbusProtocolAlarmUnitConfigTreeData(){
 						
 					}else if(saveData.resolutionMode==6){//运行状态
 						var item={};
-						item.alarmSign=protocolAlarmUnitConfigRunStatusItemsHandsontableHelper.hot.getDataAtRowProp(index,'checked')?1:0;
-						item.itemName=protocolAlarmUnitConfigRunStatusItemsHandsontableHelper.hot.getDataAtRowProp(index,'title');
+						item.alarmSign = rowData.checked ? 1 : 0;
+						item.itemName = rowData.title;
 						
-						item.delay=protocolAlarmUnitConfigRunStatusItemsHandsontableHelper.hot.getDataAtRowProp(index,'delay');
-						item.retriggerTime=protocolAlarmUnitConfigRunStatusItemsHandsontableHelper.hot.getDataAtRowProp(index,'retriggerTime');
-						item.alarmLevel=protocolAlarmUnitConfigRunStatusItemsHandsontableHelper.hot.getDataAtRowProp(index,'alarmLevel');
+						item.delay = rowData.delay;
+						item.retriggerTime = rowData.retriggerTime;
+						item.alarmLevel = rowData.alarmLevel;
 						
-						item.isSendMessage=protocolAlarmUnitConfigRunStatusItemsHandsontableHelper.hot.getDataAtRowProp(index,'isSendMessage');
-						item.isSendMail=protocolAlarmUnitConfigRunStatusItemsHandsontableHelper.hot.getDataAtRowProp(index,'isSendMail');
-						item.itemCode=protocolAlarmUnitConfigRunStatusItemsHandsontableHelper.hot.getDataAtRowProp(index,'code');
-						item.value=protocolAlarmUnitConfigRunStatusItemsHandsontableHelper.hot.getDataAtRowProp(index,'value');
+						item.isSendMessage = rowData.isSendMessage;
+						item.isSendMail = rowData.isSendMail;
+						item.itemCode = rowData.code;
+						item.value = rowData.value;
 						
-						item.type=saveData.resolutionMode;
+						item.type = saveData.resolutionMode;
 						
 						if(item.alarmSign==1
 								|| isNotVal(item.delay)
@@ -2107,20 +2109,20 @@ function SaveModbusProtocolAlarmUnitConfigTreeData(){
 						}
 					}else if(saveData.resolutionMode==4){//功图工况
 						var item={};
-						item.alarmSign=protocolAlarmUnitConfigFESDiagramConditionsItemsHandsontableHelper.hot.getDataAtRowProp(index,'checked')?1:0;
-						item.itemName=protocolAlarmUnitConfigFESDiagramConditionsItemsHandsontableHelper.hot.getDataAtRowProp(index,'title');
+						item.alarmSign = rowData.checked ? 1 : 0;
+						item.itemName = rowData.title;
 						
-						item.delay=protocolAlarmUnitConfigFESDiagramConditionsItemsHandsontableHelper.hot.getDataAtRowProp(index,'delay');
-						item.retriggerTime=protocolAlarmUnitConfigFESDiagramConditionsItemsHandsontableHelper.hot.getDataAtRowProp(index,'retriggerTime');
-						item.alarmLevel=protocolAlarmUnitConfigFESDiagramConditionsItemsHandsontableHelper.hot.getDataAtRowProp(index,'alarmLevel');
+						item.delay = rowData.delay;
+						item.retriggerTime = rowData.retriggerTime;
+						item.alarmLevel = rowData.alarmLevel;
 						
-						item.isSendMessage=protocolAlarmUnitConfigFESDiagramConditionsItemsHandsontableHelper.hot.getDataAtRowProp(index,'isSendMessage');
-						item.isSendMail=protocolAlarmUnitConfigFESDiagramConditionsItemsHandsontableHelper.hot.getDataAtRowProp(index,'isSendMail');
+						item.isSendMessage = rowData.isSendMessage;
+						item.isSendMail = rowData.isSendMail;
 						
-						item.itemCode=protocolAlarmUnitConfigFESDiagramConditionsItemsHandsontableHelper.hot.getDataAtRowProp(index,'code');
-						item.value=protocolAlarmUnitConfigFESDiagramConditionsItemsHandsontableHelper.hot.getDataAtRowProp(index,'code');
+						item.itemCode = rowData.code;
+						item.value = rowData.code;
 						
-						item.type=saveData.resolutionMode;
+						item.type = saveData.resolutionMode;
 						
 						if(item.alarmSign==1
 								|| isNotVal(item.delay)
@@ -2165,7 +2167,7 @@ function SaveModbusProtocolAlarmUnitConfigData(saveData){
 			Ext.MessageBox.alert(loginUserLanguageResource.tip,loginUserLanguageResource.requestFailed);
 		},
 		params: {
-			data: JSON.stringify(saveData),
+			data: JSON.stringify(saveData)
         }
 	});
 };
@@ -2195,7 +2197,7 @@ function grantAlarmItemsPermission(saveData){
 			Ext.MessageBox.alert(loginUserLanguageResource.tip,loginUserLanguageResource.requestFailed);
 		},
 		params: {
-			data: JSON.stringify(saveData),
+			data: JSON.stringify(saveData)
         }
 	});
 }

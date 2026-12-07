@@ -38,24 +38,12 @@ Ext.define("AP.view.acquisitionUnit.ModbusProtocolReportUnitClasses2ConfigInfoVi
                             id: "ReportUnitClasses2SingleWellRangeReportTemplateTableInfoPanel_Id",
                             layout: 'fit',
                             border: false,
+                            autoScroll: true,
+                            scrollable: true,
                             html: '<div class="ReportUnitClasses2SingleWellRangeReportTemplateTableInfoContainer" style="width:100%;height:100%;"><div class="con" id="ReportUnitClasses2SingleWellRangeReportTemplateTableInfoDiv_id"></div></div>',
                             listeners: {
                                 resize: function (thisPanel, width, height, oldWidth, oldHeight, eOpts) {
-                                    if (singleWellRangeClasses2ReportTemplateHandsontableHelper != null 
-                                    		&& singleWellRangeClasses2ReportTemplateHandsontableHelper.hot != null 
-                                    		&& singleWellRangeClasses2ReportTemplateHandsontableHelper.hot != undefined
-                                    		&& typeof singleWellRangeClasses2ReportTemplateHandsontableHelper.hot.updateSettings === 'function') {
-                                        var newWidth = width;
-                                        var newHeight = height;
-                                        var header = thisPanel.getHeader();
-                                        if (header) {
-                                            newHeight = newHeight - header.lastBox.height - 2;
-                                        }
-                                        singleWellRangeClasses2ReportTemplateHandsontableHelper.hot.updateSettings({
-                                            width: newWidth,
-                                            height: newHeight
-                                        });
-                                    }
+                                	
                                 }
                             }
                     	}, {
@@ -65,27 +53,18 @@ Ext.define("AP.view.acquisitionUnit.ModbusProtocolReportUnitClasses2ConfigInfoVi
                             collapsible: true,
                             split: true,
                             layout: 'fit',
+                            autoScroll: true,
+                            scrollable: true,
                             border: false,
                             id: "ReportUnitClasses2SingleWellRangeReportContentConfigTableInfoPanel_Id",
-                            layout: 'fit',
                             html: '<div class="ReportUnitClasses2SingleWellRangeReportContentConfigTableInfoContainer" style="width:100%;height:100%;"><div class="con" id="ReportUnitClasses2SingleWellRangeReportContentConfigTableInfoDiv_id"></div></div>',
                             listeners: {
                                 resize: function (thisPanel, width, height, oldWidth, oldHeight, eOpts) {
-                                    if (singleWellRangeClasses2ReportTemplateContentHandsontableHelper != null 
-                                    		&& singleWellRangeClasses2ReportTemplateContentHandsontableHelper.hot != null 
-                                    		&& singleWellRangeClasses2ReportTemplateContentHandsontableHelper.hot != undefined
-                                    		&& typeof singleWellRangeClasses2ReportTemplateContentHandsontableHelper.hot.updateSettings === 'function') {
-                                        var newWidth = width;
-                                        var newHeight = height;
-                                        var header = thisPanel.getHeader();
-                                        if (header) {
-                                            newHeight = newHeight - header.lastBox.height - 2;
+                                	if (singleWellRangeClasses2ReportTemplateContentJspreadsheetHelper
+                                            && singleWellRangeClasses2ReportTemplateContentJspreadsheetHelper.sheet) {
+                                            singleWellRangeClasses2ReportTemplateContentJspreadsheetHelper.resizeColumnsToFit(
+                                                singleWellRangeClasses2ReportTemplateContentJspreadsheetHelper.sheet, width);
                                         }
-                                        singleWellRangeClasses2ReportTemplateContentHandsontableHelper.hot.updateSettings({
-                                            width: newWidth,
-                                            height: newHeight
-                                        });
-                                    }
                                 }
                             }
                     	}]
@@ -115,24 +94,12 @@ Ext.define("AP.view.acquisitionUnit.ModbusProtocolReportUnitClasses2ConfigInfoVi
                             id: "ModbusProtocolReportUnitClasses2ProductionTemplateTableInfoPanel_Id",
                             layout: 'fit',
                             border: false,
+                            autoScroll: true,
+                            scrollable: true,
                             html: '<div class="ModbusProtocolReportUnitClasses2ProductionTemplateTableInfoContainer" style="width:100%;height:100%;"><div class="con" id="ModbusProtocolReportUnitClasses2ProductionTemplateTableInfoDiv_id"></div></div>',
                             listeners: {
                                 resize: function (thisPanel, width, height, oldWidth, oldHeight, eOpts) {
-                                    if (productionReportTemplateClasses2HandsontableHelper != null 
-                                    		&& productionReportTemplateClasses2HandsontableHelper.hot != null 
-                                    		&& productionReportTemplateClasses2HandsontableHelper.hot != undefined
-                                    		&& typeof productionReportTemplateClasses2HandsontableHelper.hot.updateSettings === 'function') {
-                                        var newWidth = width;
-                                        var newHeight = height;
-                                        var header = thisPanel.getHeader();
-                                        if (header) {
-                                            newHeight = newHeight - header.lastBox.height - 2;
-                                        }
-                                        productionReportTemplateClasses2HandsontableHelper.hot.updateSettings({
-                                            width: newWidth,
-                                            height: newHeight
-                                        });
-                                    }
+                                	
                                 }
                             }
                     	}, {
@@ -143,26 +110,19 @@ Ext.define("AP.view.acquisitionUnit.ModbusProtocolReportUnitClasses2ConfigInfoVi
                             split: true,
                             layout: 'fit',
                             border: false,
+                            autoScroll: true,
+                            scrollable: true,
                             id: "ModbusProtocolProductionReportUnitClasses2ContentConfigTableInfoPanel_Id",
                             layout: 'fit',
                             html: '<div class="ModbusProtocolProductionReportUnitClasses2ContentConfigTableInfoContainer" style="width:100%;height:100%;"><div class="con" id="ModbusProtocolProductionReportUnitClasses2ContentConfigTableInfoDiv_id"></div></div>',
                             listeners: {
                                 resize: function (thisPanel, width, height, oldWidth, oldHeight, eOpts) {
-                                    if (productionReportTemplateClasses2ContentHandsontableHelper != null 
-                                    		&& productionReportTemplateClasses2ContentHandsontableHelper.hot != null 
-                                    		&& productionReportTemplateClasses2ContentHandsontableHelper.hot != undefined
-                                    		&& typeof productionReportTemplateClasses2ContentHandsontableHelper.hot.updateSettings === 'function') {
-                                        var newWidth = width;
-                                        var newHeight = height;
-                                        var header = thisPanel.getHeader();
-                                        if (header) {
-                                            newHeight = newHeight - header.lastBox.height - 2;
+                                	if (productionReportTemplateClasses2ContentJspreadsheetHelper
+                                            && productionReportTemplateClasses2ContentJspreadsheetHelper.sheet) {
+                                            // 内容表列宽自适应
+                                            productionReportTemplateClasses2ContentJspreadsheetHelper.resizeColumnsToFit(
+                                                productionReportTemplateClasses2ContentJspreadsheetHelper.sheet, width);
                                         }
-                                        productionReportTemplateClasses2ContentHandsontableHelper.hot.updateSettings({
-                                            width: newWidth,
-                                            height: newHeight
-                                        });
-                                    }
                                 }
                             }
                     	}]

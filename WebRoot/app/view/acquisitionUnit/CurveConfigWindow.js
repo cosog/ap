@@ -186,42 +186,35 @@ Ext.define("AP.view.acquisitionUnit.CurveConfigWindow", {
                 			}else if(parseInt(col)==19){
                 				protocolDisplayUnitAcqItemsConfigHandsontableHelper.hot.setDataAtCell(parseInt(row),22,curveConfig);
                 			}
-                		}else if(tableType==21){//单井区间报表汇总计算项
-                			reportUnitContentConfigHandsontableHelper.hot.setDataAtCell(parseInt(row),parseInt(col),sort+';'+(yAxisOpposite?loginUserLanguageResource.right:loginUserLanguageResource.left)+';'+color);
-                			var curveConfig={};
-                			curveConfig.group=group;
-                			curveConfig.sort=sort;
-                			curveConfig.lineWidth=lineWidth;
-                			curveConfig.dashStyle=dashStyle;
-                			curveConfig.yAxisOpposite=yAxisOpposite;
-                			curveConfig.color=color;
-                			if(parseInt(col)==8){
-                				reportUnitContentConfigHandsontableHelper.hot.setDataAtCell(parseInt(row),9,curveConfig);
-                			}
-                		}else if(tableType==22){//区域报表汇总计算项
-                			reportUnitContentConfigHandsontableHelper.hot.setDataAtCell(parseInt(row),parseInt(col),sort+';'+(yAxisOpposite?loginUserLanguageResource.right:loginUserLanguageResource.left)+';'+color);
-                			var curveConfig={};
-                			curveConfig.group=group;
-                			curveConfig.sort=sort;
-                			curveConfig.lineWidth=lineWidth;
-                			curveConfig.dashStyle=dashStyle;
-                			curveConfig.yAxisOpposite=yAxisOpposite;
-                			curveConfig.color=color;
-                			if(parseInt(col)==10){
-                				reportUnitContentConfigHandsontableHelper.hot.setDataAtCell(parseInt(row),12,curveConfig);
-                			}
-                		}else if(tableType==23){//单井单日报表汇总计算项
-                			reportUnitContentConfigHandsontableHelper.hot.setDataAtCell(parseInt(row),parseInt(col),sort+';'+(yAxisOpposite?loginUserLanguageResource.right:loginUserLanguageResource.left)+';'+color);
-                			var curveConfig={};
-                			curveConfig.group=group;
-                			curveConfig.sort=sort;
-                			curveConfig.lineWidth=lineWidth;
-                			curveConfig.dashStyle=dashStyle;
-                			curveConfig.yAxisOpposite=yAxisOpposite;
-                			curveConfig.color=color;
-                			if(parseInt(col)==8){
-                				reportUnitContentConfigHandsontableHelper.hot.setDataAtCell(parseInt(row),9,curveConfig);
-                			}
+                		} else if (tableType == 21 || tableType == 22 || tableType == 23) {
+                		    // 报表内容配置的曲线
+                		    reportUnitContentConfigJspreadsheetHelper.sheet.setValueFromCoords(
+                		        parseInt(col), parseInt(row), 
+                		        sort + ';' + (yAxisOpposite ? loginUserLanguageResource.right : loginUserLanguageResource.left) + ';' + color, 
+                		        true
+                		    );
+                		    
+                		    var curveConfig = {};
+                		    curveConfig.group = group;
+                		    curveConfig.sort = sort;
+                		    curveConfig.lineWidth = lineWidth;
+                		    curveConfig.dashStyle = dashStyle;
+                		    curveConfig.yAxisOpposite = yAxisOpposite;
+                		    curveConfig.color = color;
+                		    
+                		    if (!reportUnitContentConfigJspreadsheetHelper.extraData[row]) {
+                		        reportUnitContentConfigJspreadsheetHelper.extraData[row] = {};
+                		    }
+                		    reportUnitContentConfigJspreadsheetHelper.extraData[row].reportCurveConf = curveConfig;
+
+                		    // 同步左侧表选中行
+                		    var currentRow = Ext.getCmp("ReportUnitContentConfig_SelectedRow").getValue();
+                		    if (parseInt(currentRow) == parseInt(row)) {
+                		        if (!reportUnitContentConfigColInfoJspreadsheetHelper.extraData[row]) {
+                		            reportUnitContentConfigColInfoJspreadsheetHelper.extraData[row] = {};
+                		        }
+                		        reportUnitContentConfigColInfoJspreadsheetHelper.extraData[row].reportCurveConf = curveConfig;
+                		    }
                 		}
                 	}
                 	

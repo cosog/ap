@@ -1,173 +1,115 @@
-var reportUnitContentConfigColInfoHandsontableHelper=null;
-var reportUnitContentConfigHandsontableHelper=null;
+var reportUnitContentConfigColInfoJspreadsheetHelper = null;
+var reportUnitContentConfigJspreadsheetHelper = null;
+
 Ext.define("AP.view.acquisitionUnit.ReportUnitContentConfigWindow", {
     extend: 'Ext.window.Window',
-    id:'ReportUnitContentConfigWindow_Id',
+    id: 'ReportUnitContentConfigWindow_Id',
     alias: 'widget.reportUnitContentConfigWindow',
     layout: 'fit',
-    title:loginUserLanguageResource.reportContentConfig,
+    title: loginUserLanguageResource.reportContentConfig,
     border: false,
     hidden: false,
-    constrainHeader:true,//True表示为将window header约束在视图中显示， false表示为允许header在视图之外的地方显示（默认为false）
-//    constrain: true,
-//    closable: 'sides',
-//    closeAction: 'destroy',
-//    collapsible: true,
-//    maximizable: true,
-//    minimizable: true,
-    closable: false,          // 禁用内置按钮，完全自定义
+    constrainHeader: true,
+    closable: false,
     maximizable: false,
     minimizable: false,
     collapsible: false,
     width: '80%',
     height: '90%',
-    draggable: true, // 是否可拖曳
-    modal: true, // 是否为模态窗口
+    draggable: true,
+    modal: true,
     initComponent: function () {
         var me = this;
         Ext.apply(me, {
-        	tbar: [{
-                xtype: "hidden",
-                fieldLabel: 'classes',
-                id: 'ReportUnitContentConfig_Classes',
-                value: ''
-            },{
-                xtype: "hidden",
-                fieldLabel: 'classes',
-                id: 'ReportUnitContentConfig_UnitClasses',
-                value: ''
-            },{
-                xtype: "hidden",
-                fieldLabel: '报表单元Id',
-                id: 'ReportUnitContentConfig_UnitId',
-                value: ''
-            },{
-                xtype: "hidden",
-                fieldLabel: '报表单元名称',
-                id: 'ReportUnitContentConfig_UnitName',
-                value: ''
-            },{
-                xtype: "hidden",
-                fieldLabel: '报表类型',
-                id: 'ReportUnitContentConfig_ReportType',
-                value: ''
-            },{
-                xtype: "hidden",
-                fieldLabel: loginUserLanguageResource.calculationType,
-                id: 'ReportUnitContentConfig_CalculateType',
-                value: ''
-            },{
-                xtype: "hidden",
-                fieldLabel: '所选行',
-                id: 'ReportUnitContentConfig_SelectedRow',
-                value: ''
-            },{
-                xtype: "hidden",
-                fieldLabel: '所选列',
-                id: 'ReportUnitContentConfig_SelectedCol',
-                value: ''
-            },{
-                xtype: "hidden",
-                fieldLabel: '所选模板',
-                id: 'ReportUnitContentConfig_TemplateCode',
-                value: ''
-            },{
+            tbar: [{
+                xtype: "hidden", id: 'ReportUnitContentConfig_Classes', value: ''
+            }, {
+                xtype: "hidden", id: 'ReportUnitContentConfig_UnitClasses', value: ''
+            }, {
+                xtype: "hidden", id: 'ReportUnitContentConfig_UnitId', value: ''
+            }, {
+                xtype: "hidden", id: 'ReportUnitContentConfig_UnitName', value: ''
+            }, {
+                xtype: "hidden", id: 'ReportUnitContentConfig_ReportType', value: ''
+            }, {
+                xtype: "hidden", id: 'ReportUnitContentConfig_CalculateType', value: ''
+            }, {
+                xtype: "hidden", id: 'ReportUnitContentConfig_SelectedRow', value: ''
+            }, {
+                xtype: "hidden", id: 'ReportUnitContentConfig_SelectedCol', value: ''
+            }, {
+                xtype: "hidden", id: 'ReportUnitContentConfig_TemplateCode', value: ''
+            }, {
                 xtype: 'button',
                 text: '重新加载',
                 hidden: true,
-//                iconCls: 'save',
-                handler: function (v, o) {
-                	CreateReportUnitContentConfigTable();
+                handler: function () {
+                    CreateReportUnitContentConfigTable();
                 }
-            },'->',{
+            }, '->', {
                 xtype: 'button',
                 text: loginUserLanguageResource.save,
                 iconCls: 'save',
-                handler: function (v, o) {
-                	var unitId=Ext.getCmp("ReportUnitContentConfig_UnitId").getValue();
-                	var reportType=Ext.getCmp("ReportUnitContentConfig_ReportType").getValue();
-                    var calculateType=Ext.getCmp("ReportUnitContentConfig_CalculateType").getValue();
+                handler: function () {
+                    var unitId = Ext.getCmp("ReportUnitContentConfig_UnitId").getValue();
+                    var reportType = Ext.getCmp("ReportUnitContentConfig_ReportType").getValue();
+                    var calculateType = Ext.getCmp("ReportUnitContentConfig_CalculateType").getValue();
+                    var unitClasses = Ext.getCmp("ReportUnitContentConfig_UnitClasses").getValue();
+                    var row = Ext.getCmp("ReportUnitContentConfig_SelectedRow").getValue();
+                    var sort = parseInt(row) + 1;
                     
-                    var unitClasses=Ext.getCmp("ReportUnitContentConfig_UnitClasses").getValue();
-                    
-                    var row=Ext.getCmp("ReportUnitContentConfig_SelectedRow").getValue();
-                    var col=Ext.getCmp("ReportUnitContentConfig_SelectedCol").getValue();
-                    var sort=parseInt(row)+1;
-                    var itemsConfigData = reportUnitContentConfigColInfoHandsontableHelper.hot.getData();
-                	
-                	grantReportUnitContentItemsPermission(unitId,reportType,calculateType,sort,unitClasses,itemsConfigData);
+                    var itemsConfigData = reportUnitContentConfigJspreadsheetHelper.getData();
+                    grantReportUnitContentItemsPermission(unitId, reportType, calculateType, sort, unitClasses, itemsConfigData);
                 }
             }],
             layout: 'border',
-            id:"ReportUnitContentConfigWindowPanel_Id",
+            id: "ReportUnitContentConfigWindowPanel_Id",
             items: [{
-            	region: 'west',
-            	width:'30%',
-            	html: '<div id="ReportUnitContentConfigColInfoDiv_Id" style="width:100%;height:100%;"></div>',
-            	listeners: {
-            		resize: function (thisPanel, width, height, oldWidth, oldHeight, eOpts) {
-                    	if(reportUnitContentConfigColInfoHandsontableHelper!=null
-                    			&& reportUnitContentConfigColInfoHandsontableHelper.hot!=null
-                    			&& reportUnitContentConfigColInfoHandsontableHelper.hot!=undefined
-                    			&& typeof reportUnitContentConfigColInfoHandsontableHelper.hot.updateSettings === 'function'){
-                    		var newWidth=width;
-                    		var newHeight=height;
-                    		var header=thisPanel.getHeader();
-                    		if(header){
-                    			newHeight=newHeight-header.lastBox.height-2;
-                    		}
-                    		reportUnitContentConfigColInfoHandsontableHelper.hot.updateSettings({
-                    			width:newWidth,
-                    			height:newHeight
-                    		});
-                    	}else{
-                    		CreateReportUnitContentConfigColInfoTable();
-                    	}
+                region: 'west',
+                width: '30%',
+                layout: 'fit',
+                autoScroll: true,
+                scrollable: true,
+                html: '<div id="ReportUnitContentConfigColInfoDiv_Id" style="width:100%;height:100%;"></div>',
+                listeners: {
+                    resize: function (thisPanel, width, height, oldWidth, oldHeight, eOpts) {
+                        if (reportUnitContentConfigColInfoJspreadsheetHelper && reportUnitContentConfigColInfoJspreadsheetHelper.sheet) {
+                            reportUnitContentConfigColInfoJspreadsheetHelper.resizeColumnsToFit(
+                                reportUnitContentConfigColInfoJspreadsheetHelper.sheet, width);
+                        } else {
+                            CreateReportUnitContentConfigColInfoTable();
+                        }
                     }
-            	}
-            },{
-            	region: 'center',
-            	id:'ReportUnitContentConfigPanel_Id',
-            	html: '<div id="ReportUnitContentConfigDiv_Id" style="width:100%;height:100%;"></div>',
-            	listeners: {
-            		resize: function (thisPanel, width, height, oldWidth, oldHeight, eOpts) {
-                    	if(reportUnitContentConfigHandsontableHelper!=null
-                    			&& reportUnitContentConfigHandsontableHelper.hot!=null
-                    			&& reportUnitContentConfigHandsontableHelper.hot!=undefined
-                    			&& typeof reportUnitContentConfigHandsontableHelper.hot.updateSettings === 'function'){
-                    		var newWidth=width;
-                    		var newHeight=height;
-                    		var header=thisPanel.getHeader();
-                    		if(header){
-                    			newHeight=newHeight-header.lastBox.height-2;
-                    		}
-                    		reportUnitContentConfigHandsontableHelper.hot.updateSettings({
-                    			width:newWidth,
-                    			height:newHeight
-                    		});
-                    	}else{
-                    		CreateReportUnitContentConfigTable();
-                    	}
+                }
+            }, {
+                region: 'center',
+                id: 'ReportUnitContentConfigPanel_Id',
+                layout: 'fit',
+                autoScroll: true,
+                scrollable: true,
+                html: '<div id="ReportUnitContentConfigDiv_Id" style="width:100%;height:100%;"></div>',
+                listeners: {
+                    resize: function (thisPanel, width, height, oldWidth, oldHeight, eOpts) {
+                        if (reportUnitContentConfigJspreadsheetHelper && reportUnitContentConfigJspreadsheetHelper.sheet) {
+                            reportUnitContentConfigJspreadsheetHelper.resizeColumnsToFit(
+                                reportUnitContentConfigJspreadsheetHelper.sheet, width);
+                        } else {
+                            CreateReportUnitContentConfigTable();
+                        }
                     }
-            	}
+                }
             }],
             listeners: {
-                beforeclose: function ( panel, eOpts) {
-                	if(reportUnitContentConfigColInfoHandsontableHelper!=null){
-    					if(reportUnitContentConfigColInfoHandsontableHelper.hot!=undefined){
-    						reportUnitContentConfigColInfoHandsontableHelper.hot.destroy();
-    					}
-    					reportUnitContentConfigColInfoHandsontableHelper=null;
-    				}
-                	
-                	if(reportUnitContentConfigHandsontableHelper!=null){
-    					if(reportUnitContentConfigHandsontableHelper.hot!=undefined){
-    						reportUnitContentConfigHandsontableHelper.hot.destroy();
-    					}
-    					reportUnitContentConfigHandsontableHelper=null;
-    				}
+                beforeclose: function (panel, eOpts) {
+                    if (reportUnitContentConfigColInfoJspreadsheetHelper != null) {
+                        reportUnitContentConfigColInfoJspreadsheetHelper.destroy();
+                        reportUnitContentConfigColInfoJspreadsheetHelper = null;
+                    }
+                    if (reportUnitContentConfigJspreadsheetHelper != null) {
+                        reportUnitContentConfigJspreadsheetHelper.destroy();
+                        reportUnitContentConfigJspreadsheetHelper = null;
+                    }
                 },
-                // 最大化时，确保窗口处于展开状态，并刷新表格
                 maximize: function (win) {
                     win._minimized = false;
                     win.setTitle(win.originalTitle);
@@ -228,7 +170,7 @@ Ext.define("AP.view.acquisitionUnit.ReportUnitContentConfigWindow", {
 
                     var headerEl = header.el.dom;
                     var btnContainer = document.createElement('div');
-                    btnContainer.style.cssText = 
+                    btnContainer.style.cssText =
                         'position:absolute; right:2px; top:0; height:100%;' +
                         'display:flex; align-items:center; gap:2px; z-index:10;' +
                         'padding:0 4px;';
@@ -240,7 +182,7 @@ Ext.define("AP.view.acquisitionUnit.ReportUnitContentConfigWindow", {
                         btn.textContent = text;
                         btn.title = title;
                         var defaultColor = '#404040';
-                        btn.style.cssText = 
+                        btn.style.cssText =
                             'background:transparent; border:none; font-size:16px; font-weight:300;' +
                             'cursor:pointer; padding:0 8px;' +
                             'display:flex; align-items:center; justify-content:center; border-radius:2px;' +
@@ -249,38 +191,32 @@ Ext.define("AP.view.acquisitionUnit.ReportUnitContentConfigWindow", {
                             'font-family:sans-serif; line-height:1;' +
                             'min-width:30px; min-height:30px;';
 
-                        // 使用 pointerdown 事件（统一鼠标和触摸）
-                        btn.addEventListener('pointerdown', function(e) {
+                        btn.addEventListener('pointerdown', function (e) {
                             e.preventDefault();
                             e.stopPropagation();
-                            // 视觉反馈
                             if (isClose) {
                                 this.style.background = '#e81123';
                                 this.style.color = '#ffffff';
                             } else {
                                 this.style.background = 'rgba(0,0,0,0.15)';
                             }
-                            // 执行业务逻辑
                             clickHandler(e);
-                            // 释放指针捕获（如果有）
                             this.releasePointerCapture(e.pointerId);
                         }, { passive: false });
 
-                        // 指针释放时恢复样式
-                        btn.addEventListener('pointerup', function(e) {
+                        btn.addEventListener('pointerup', function (e) {
                             this.style.background = 'transparent';
-                            this.style.color = isClose ? defaultColor : defaultColor;
+                            this.style.color = defaultColor;
                         }, { passive: false });
 
-                        btn.addEventListener('pointerleave', function(e) {
+                        btn.addEventListener('pointerleave', function (e) {
                             this.style.background = 'transparent';
-                            this.style.color = isClose ? defaultColor : defaultColor;
+                            this.style.color = defaultColor;
                         }, { passive: false });
 
                         return btn;
                     }
 
-                    // ---- 创建各按钮 ----
                     var minBtn = createButton('─', '', function () {
                         win._savedHeight = win.getHeight();
                         var headerH = win.getHeader() ? win.getHeader().getHeight() : 30;
@@ -339,7 +275,6 @@ Ext.define("AP.view.acquisitionUnit.ReportUnitContentConfigWindow", {
                     }, true);
                     btnContainer.appendChild(closeBtn);
 
-                    // 标题栏点击展开（忽略按钮区域）
                     header.el.on('click', function (e) {
                         if (btnContainer.contains(e.target)) {
                             return;
@@ -379,1168 +314,822 @@ Ext.define("AP.view.acquisitionUnit.ReportUnitContentConfigWindow", {
 });
 
 function CreateReportUnitContentConfigTable() {
-	if(reportUnitContentConfigHandsontableHelper!=null){
-		if (reportUnitContentConfigHandsontableHelper.hot != undefined) {
-			reportUnitContentConfigHandsontableHelper.hot.destroy();
-		}
-		reportUnitContentConfigHandsontableHelper = null;
-	}
-	
-	var unitId=Ext.getCmp("ReportUnitContentConfig_UnitId").getValue();
-	var reportType=Ext.getCmp("ReportUnitContentConfig_ReportType").getValue();
-    var calculateType=Ext.getCmp("ReportUnitContentConfig_CalculateType").getValue();
-    
-    var row=Ext.getCmp("ReportUnitContentConfig_SelectedRow").getValue();
-    var col=Ext.getCmp("ReportUnitContentConfig_SelectedCol").getValue();
-    
-    var unitClasses=Ext.getCmp("ReportUnitContentConfig_UnitClasses").getValue();
-    
-    var sort=parseInt(row)+1;
-	
-	if(Ext.getCmp("ReportUnitContentConfigPanel_Id")!=undefined){
-		Ext.getCmp("ReportUnitContentConfigPanel_Id").el.mask(loginUserLanguageResource.updateWait+'...').show();
-	}
-	Ext.Ajax.request({
-		method:'POST',
-		async: false,
-		url:context + '/acquisitionUnitManagerController/getReportUnitContentConfigItemsData',
-		success:function(response) {
-			if(Ext.getCmp("ReportUnitContentConfigPanel_Id")!=undefined){
-				Ext.getCmp("ReportUnitContentConfigPanel_Id").getEl().unmask();
-			}
-			var result =  Ext.JSON.decode(response.responseText);
-			if(reportUnitContentConfigHandsontableHelper==null || reportUnitContentConfigHandsontableHelper.hot==undefined){
-				reportUnitContentConfigHandsontableHelper = ReportUnitContentConfigHandsontableHelper.createNew("ReportUnitContentConfigDiv_Id");
-				var colHeaders=['',loginUserLanguageResource.idx,loginUserLanguageResource.dataColumn,loginUserLanguageResource.unit,loginUserLanguageResource.dataSource,loginUserLanguageResource.totalType,loginUserLanguageResource.showLevel,'小数位数',loginUserLanguageResource.reportCurve,'','','',''];
-				var columns=[
-						{data:'checked',type:'checkbox'},
-						{data:'id'},
-						{data:'showTitle'},
-					 	{data:'unit'},
-					 	{data:'dataSource'},
-					 	{data:'totalType',type:'dropdown',strict:true,allowInvalid:false,source:[loginUserLanguageResource.maxValue, loginUserLanguageResource.minValue,loginUserLanguageResource.avgValue,loginUserLanguageResource.newestValue,loginUserLanguageResource.oldestValue,loginUserLanguageResource.dailyTotalValue]},
-						{data:'showLevel',type:'text',allowInvalid: true, validator: function(val, callback){return handsontableDataCheck_Num_Nullable(val, callback,this.row, this.col,reportUnitContentConfigHandsontableHelper);}},
-						{data:'prec',type:'text',allowInvalid: true, validator: function(val, callback){return handsontableDataCheck_Num_Nullable(val, callback,this.row, this.col,reportUnitContentConfigHandsontableHelper);}},
-						{data:'reportCurveConfShowValue'},
-						{data:'reportCurveConf'},
-						{data:'code'},
-						{data:'dataType'},
-						{data:'remark'},
-						{data:'bitIndex'},
-						{data:'title'}
-						];
-				if(reportType==0){
-					colHeaders=['',loginUserLanguageResource.idx,loginUserLanguageResource.dataColumn,loginUserLanguageResource.unit,loginUserLanguageResource.dataSource,loginUserLanguageResource.totalType,loginUserLanguageResource.showLevel,loginUserLanguageResource.prec,loginUserLanguageResource.reportCurve,'','','',''];
-					columns=[
-							{data:'checked',type:'checkbox'},
-							{data:'id'},
-							{data:'showTitle'},
-						 	{data:'unit'},
-						 	{data:'dataSource'},
-						 	{data:'totalType',type:'dropdown',strict:true,allowInvalid:false,source:[loginUserLanguageResource.maxValue, loginUserLanguageResource.minValue,loginUserLanguageResource.avgValue,loginUserLanguageResource.newestValue,loginUserLanguageResource.oldestValue,loginUserLanguageResource.dailyTotalValue]},
-							{data:'showLevel',type:'text',allowInvalid: true, validator: function(val, callback){return handsontableDataCheck_Num_Nullable(val, callback,this.row, this.col,reportUnitContentConfigHandsontableHelper);}},
-							{data:'prec',type:'text',allowInvalid: true, validator: function(val, callback){return handsontableDataCheck_Num_Nullable(val, callback,this.row, this.col,reportUnitContentConfigHandsontableHelper);}},
-							{data:'reportCurveConfShowValue'},
-							{data:'reportCurveConf'},
-							{data:'code'},
-							{data:'dataType'},
-							{data:'remark'},
-							{data:'bitIndex'},
-							{data:'title'}
-							];
-				}else if(reportType==1){
-					colHeaders=['',loginUserLanguageResource.idx,loginUserLanguageResource.dataColumn,loginUserLanguageResource.unit,loginUserLanguageResource.dataSource,loginUserLanguageResource.totalType,loginUserLanguageResource.showLevel,loginUserLanguageResource.prec,loginUserLanguageResource.sumSign,loginUserLanguageResource.averageSign,loginUserLanguageResource.reportCurve,loginUserLanguageResource.curveStatType,'','','',''];
-					columns=[
-							{data:'checked',type:'checkbox'},
-							{data:'id'},
-							{data:'showTitle'},
-						 	{data:'unit'},
-						 	{data:'dataSource'},
-						 	{data:'totalType',type:'dropdown',strict:true,allowInvalid:false,source:[loginUserLanguageResource.maxValue, loginUserLanguageResource.minValue,loginUserLanguageResource.avgValue,loginUserLanguageResource.newestValue,loginUserLanguageResource.oldestValue,loginUserLanguageResource.dailyTotalValue]},
-							{data:'showLevel',type:'text',allowInvalid: true, validator: function(val, callback){return handsontableDataCheck_Num_Nullable(val, callback,this.row, this.col,reportUnitContentConfigHandsontableHelper);}},
-							{data:'prec',type:'text',allowInvalid: true, validator: function(val, callback){return handsontableDataCheck_Num_Nullable(val, callback,this.row, this.col,reportUnitContentConfigHandsontableHelper);}},
-							{data:'sumSign',type:'checkbox'},
-		                    {data:'averageSign',type:'checkbox'},
-							{data:'reportCurveConfShowValue'},
-							{data:'curveStatType',type:'dropdown',strict:true,allowInvalid:false,source:[loginUserLanguageResource.curveStatType_sum, loginUserLanguageResource.curveStatType_avg]},
-							{data:'reportCurveConf'},
-							{data:'code'},
-							{data:'dataType'},
-							{data:'remark'},
-							{data:'bitIndex'},
-							{data:'title'}
-							];
-				}else if(reportType==2){
-					colHeaders=['',loginUserLanguageResource.idx,loginUserLanguageResource.dataColumn,loginUserLanguageResource.unit,loginUserLanguageResource.dataSource,loginUserLanguageResource.totalType,loginUserLanguageResource.showLevel,loginUserLanguageResource.prec,loginUserLanguageResource.reportCurve,'','','',''];
-					columns=[
-							{data:'checked',type:'checkbox'},
-							{data:'id'},
-							{data:'showTitle'},
-						 	{data:'unit'},
-						 	{data:'dataSource'},
-						 	{data:'totalType',type:'dropdown',strict:true,allowInvalid:false,source:[loginUserLanguageResource.maxValue, loginUserLanguageResource.minValue,loginUserLanguageResource.avgValue,loginUserLanguageResource.newestValue,loginUserLanguageResource.oldestValue,loginUserLanguageResource.dailyTotalValue]},
-							{data:'showLevel',type:'text',allowInvalid: true, validator: function(val, callback){return handsontableDataCheck_Num_Nullable(val, callback,this.row, this.col,reportUnitContentConfigHandsontableHelper);}},
-							{data:'prec',type:'text',allowInvalid: true, validator: function(val, callback){return handsontableDataCheck_Num_Nullable(val, callback,this.row, this.col,reportUnitContentConfigHandsontableHelper);}},
-							{data:'reportCurveConfShowValue'},
-							{data:'reportCurveConf'},
-							{data:'code'},
-							{data:'dataType'},
-							{data:'remark'},
-							{data:'bitIndex'},
-							{data:'title'}
-							];
-				}
-				
-				reportUnitContentConfigHandsontableHelper.colHeaders=colHeaders;
-				reportUnitContentConfigHandsontableHelper.columns=columns;
-				
-				reportUnitContentConfigHandsontableHelper.hiddenColumns=[9,10,11,12,13,14];
-		        reportUnitContentConfigHandsontableHelper.colWidths=[50,50,150,80,60,90,60,60,110,85];
-		        
-		        if(unitClasses==1){
-		        	reportUnitContentConfigHandsontableHelper.hiddenColumns=[5,9,10,11,12,13,14];
-			        reportUnitContentConfigHandsontableHelper.colWidths=[50,50,150,80,60,90,60,60,110,85];
-		        }else{
-		        	if(reportType==0){
-			        	reportUnitContentConfigHandsontableHelper.hiddenColumns=[9,10,11,12,13,14];
-				        reportUnitContentConfigHandsontableHelper.colWidths=[50,50,150,80,60,90,60,60,110,85];
-			        }else if(reportType==1){
-			        	reportUnitContentConfigHandsontableHelper.hiddenColumns=[12,13,14,15,16,17];
-			        	reportUnitContentConfigHandsontableHelper.colWidths=[50,50,150,80,60,100,60,60,40,40,100,85];
-			        }else if(reportType==2){
-			        	reportUnitContentConfigHandsontableHelper.hiddenColumns=[9,10,11,12,13,14];
-				        reportUnitContentConfigHandsontableHelper.colWidths=[50,50,150,80,60,90,60,60,110,85];
-			        }
-		        }
-		        
-		        
-		        
-				
-				reportUnitContentConfigHandsontableHelper.createTable(result.totalRoot);
-			}else{
-				reportUnitContentConfigHandsontableHelper.hot.loadData(result.totalRoot);
-			}
-			
-			for(var i=0;i<result.totalRoot.length;i++){
-				if(result.totalRoot[i].checked){
-					reportUnitContentConfigHandsontableHelper.hot.selectRows(i);
-					break;
-				}
-			}
-			
-			
-		},
-		failure:function(){
-			if(Ext.getCmp("ReportUnitContentConfigPanel_Id")!=undefined){
-				Ext.getCmp("ReportUnitContentConfigPanel_Id").getEl().unmask();
-			}
-			Ext.MessageBox.alert(loginUserLanguageResource.error,loginUserLanguageResource.ajaxError);
-		},
-		params: {
-			unitId: unitId,
-			reportType: reportType,
-			calculateType: calculateType,
-			unitClasses: unitClasses,
-			row: row,
-			col: col
-        }
-	});
-};
+    if (reportUnitContentConfigJspreadsheetHelper != null) {
+        reportUnitContentConfigJspreadsheetHelper.destroy();
+        reportUnitContentConfigJspreadsheetHelper = null;
+    }
 
-var ReportUnitContentConfigHandsontableHelper = {
-		createNew: function (divid) {
-	        var reportUnitContentConfigHandsontableHelper = {};
-	        reportUnitContentConfigHandsontableHelper.hot1 = '';
-	        reportUnitContentConfigHandsontableHelper.divid = divid;
-	        reportUnitContentConfigHandsontableHelper.validresult=true;//数据校验
-	        reportUnitContentConfigHandsontableHelper.colHeaders=[];
-	        reportUnitContentConfigHandsontableHelper.columns=[];
-	        reportUnitContentConfigHandsontableHelper.AllData=[];
-	        reportUnitContentConfigHandsontableHelper.hiddenColumns=[];
-	        reportUnitContentConfigHandsontableHelper.colWidths=[];
-	        
-	        reportUnitContentConfigHandsontableHelper.addCurveBg = function (instance, td, row, col, prop, value, cellProperties) {
-	            Handsontable.renderers.TextRenderer.apply(this, arguments);
-	            if(value!=null){
-	            	var arr=value.split(';');
-	            	if(arr.length==3){
-	            		td.style.backgroundColor = '#'+arr[2];
-	            	}
-	            }
-	            td.style.whiteSpace='nowrap'; //文本不换行
-            	td.style.overflow='hidden';//超出部分隐藏
-            	td.style.textOverflow='ellipsis';//使用省略号表示溢出的文本
-	        }
-	        
-	        reportUnitContentConfigHandsontableHelper.addCellStyle = function (instance, td, row, col, prop, value, cellProperties) {
-	            Handsontable.renderers.TextRenderer.apply(this, arguments);
-	            td.style.whiteSpace='nowrap'; //文本不换行
-            	td.style.overflow='hidden';//超出部分隐藏
-            	td.style.textOverflow='ellipsis';//使用省略号表示溢出的文本
-	        }
-	        
-	        reportUnitContentConfigHandsontableHelper.createTable = function (data) {
-	        	$('#'+reportUnitContentConfigHandsontableHelper.divid).empty();
-	        	var hotElement = document.querySelector('#'+reportUnitContentConfigHandsontableHelper.divid);
-	        	reportUnitContentConfigHandsontableHelper.hot = new Handsontable(hotElement, {
-	        		licenseKey: '96860-f3be6-b4941-2bd32-fd62b',
-	        		theme: 'ht-theme-classic',
-	        		data: data,
-	        		hiddenColumns: {
-	                    columns: reportUnitContentConfigHandsontableHelper.hiddenColumns,
-	                    indicators: false,
-	                    copyPasteEnabled: false
-	                },
-	                colWidths: reportUnitContentConfigHandsontableHelper.colWidths,
-	                columns:reportUnitContentConfigHandsontableHelper.columns,
-	                stretchH: 'all',//延伸列的宽度, last:延伸最后一列,all:延伸所有列,none默认不延伸
-	                autoWrapRow: true,
-	                rowHeaders: false,//显示行头
-	                colHeaders:reportUnitContentConfigHandsontableHelper.colHeaders,//显示列头
-	                columnSorting: true,//允许排序
-	                sortIndicator: true,
-	                manualColumnResize:true,//当值为true时，允许拖动，当为false时禁止拖动
-	                manualRowResize:true,//当值为true时，允许拖动，当为false时禁止拖动
-	                filters: true,
-	                renderAllRows: true,
-	                search: true,
-	                outsideClickDeselects:false,
-	                contextMenu: {
-	                    items: {
-	                        "copy": {
-	                            name: loginUserLanguageResource.contextMenu_copy
-	                        },
-	                        "cut": {
-	                            name: loginUserLanguageResource.contextMenu_cut
+    var unitId = Ext.getCmp("ReportUnitContentConfig_UnitId").getValue();
+    var reportType = Ext.getCmp("ReportUnitContentConfig_ReportType").getValue();
+    var calculateType = Ext.getCmp("ReportUnitContentConfig_CalculateType").getValue();
+    var row = Ext.getCmp("ReportUnitContentConfig_SelectedRow").getValue();
+    var col = Ext.getCmp("ReportUnitContentConfig_SelectedCol").getValue();
+    var unitClasses = Ext.getCmp("ReportUnitContentConfig_UnitClasses").getValue();
+    
+    if (Ext.getCmp("ReportUnitContentConfigPanel_Id") != undefined) {
+        Ext.getCmp("ReportUnitContentConfigPanel_Id").el.mask(loginUserLanguageResource.updateWait + '...').show();
+    }
+
+    Ext.Ajax.request({
+        method: 'POST',
+        async: false,
+        url: context + '/acquisitionUnitManagerController/getReportUnitContentConfigItemsData',
+        success: function (response) {
+            if (Ext.getCmp("ReportUnitContentConfigPanel_Id") != undefined) {
+                Ext.getCmp("ReportUnitContentConfigPanel_Id").getEl().unmask();
+            }
+            var result = Ext.JSON.decode(response.responseText);
+            
+            reportUnitContentConfigJspreadsheetHelper = ReportUnitContentConfigJspreadsheetHelper.createNew("ReportUnitContentConfigDiv_Id");
+
+            var colHeaders = [' ', loginUserLanguageResource.idx, loginUserLanguageResource.dataColumn, loginUserLanguageResource.unit, loginUserLanguageResource.dataSource, loginUserLanguageResource.totalType, loginUserLanguageResource.showLevel, '小数位数', loginUserLanguageResource.reportCurve, '', '', '', ''];
+            var columns = [
+                { data: 'checked', type: 'radio' },
+                { data: 'id' },
+                { data: 'showTitle' },
+                { data: 'unit' },
+                { data: 'dataSource' },
+                { data: 'totalType', type: 'dropdown', strict: true, allowInvalid: false, source: [loginUserLanguageResource.maxValue, loginUserLanguageResource.minValue, loginUserLanguageResource.avgValue, loginUserLanguageResource.newestValue, loginUserLanguageResource.oldestValue, loginUserLanguageResource.dailyTotalValue] },
+                { data: 'showLevel', type: 'text' },
+                { data: 'prec', type: 'text' },
+                { data: 'reportCurveConfShowValue' },
+                { data: 'reportCurveConf' },
+                { data: 'code' },
+                { data: 'dataType' },
+                { data: 'remark' },
+                { data: 'bitIndex' },
+                { data: 'title' }
+            ];
+            
+            if (reportType == 0) {
+                colHeaders = [' ', loginUserLanguageResource.idx, loginUserLanguageResource.dataColumn, loginUserLanguageResource.unit, loginUserLanguageResource.dataSource, loginUserLanguageResource.totalType, loginUserLanguageResource.showLevel, loginUserLanguageResource.prec, loginUserLanguageResource.reportCurve, '', '', '', ''];
+                columns = [
+                    { data: 'checked', type: 'radio' },
+                    { data: 'id' },
+                    { data: 'showTitle' },
+                    { data: 'unit' },
+                    { data: 'dataSource' },
+                    { data: 'totalType', type: 'dropdown', strict: true, allowInvalid: false, source: [loginUserLanguageResource.maxValue, loginUserLanguageResource.minValue, loginUserLanguageResource.avgValue, loginUserLanguageResource.newestValue, loginUserLanguageResource.oldestValue, loginUserLanguageResource.dailyTotalValue] },
+                    { data: 'showLevel', type: 'text' },
+                    { data: 'prec', type: 'text' },
+                    { data: 'reportCurveConfShowValue' },
+                    { data: 'reportCurveConf' },
+                    { data: 'code' },
+                    { data: 'dataType' },
+                    { data: 'remark' },
+                    { data: 'bitIndex' },
+                    { data: 'title' }
+                ];
+            } else if (reportType == 1) {
+                colHeaders = [' ', loginUserLanguageResource.idx, loginUserLanguageResource.dataColumn, loginUserLanguageResource.unit, loginUserLanguageResource.dataSource, loginUserLanguageResource.totalType, loginUserLanguageResource.showLevel, loginUserLanguageResource.prec, loginUserLanguageResource.sumSign, loginUserLanguageResource.averageSign, loginUserLanguageResource.reportCurve, loginUserLanguageResource.curveStatType, '', '', '', ''];
+                columns = [
+                    { data: 'checked', type: 'radio' },
+                    { data: 'id' },
+                    { data: 'showTitle' },
+                    { data: 'unit' },
+                    { data: 'dataSource' },
+                    { data: 'totalType', type: 'dropdown', strict: true, allowInvalid: false, source: [loginUserLanguageResource.maxValue, loginUserLanguageResource.minValue, loginUserLanguageResource.avgValue, loginUserLanguageResource.newestValue, loginUserLanguageResource.oldestValue, loginUserLanguageResource.dailyTotalValue] },
+                    { data: 'showLevel', type: 'text' },
+                    { data: 'prec', type: 'text' },
+                    { data: 'sumSign', type: 'checkbox' },
+                    { data: 'averageSign', type: 'checkbox' },
+                    { data: 'reportCurveConfShowValue' },
+                    { data: 'curveStatType', type: 'dropdown', strict: true, allowInvalid: false, source: [loginUserLanguageResource.curveStatType_sum, loginUserLanguageResource.curveStatType_avg] },
+                    { data: 'reportCurveConf' },
+                    { data: 'code' },
+                    { data: 'dataType' },
+                    { data: 'remark' },
+                    { data: 'bitIndex' },
+                    { data: 'title' }
+                ];
+            } else if (reportType == 2) {
+                colHeaders = [' ', loginUserLanguageResource.idx, loginUserLanguageResource.dataColumn, loginUserLanguageResource.unit, loginUserLanguageResource.dataSource, loginUserLanguageResource.totalType, loginUserLanguageResource.showLevel, loginUserLanguageResource.prec, loginUserLanguageResource.reportCurve, '', '', '', ''];
+                columns = [
+                    { data: 'checked', type: 'radio' },
+                    { data: 'id' },
+                    { data: 'showTitle' },
+                    { data: 'unit' },
+                    { data: 'dataSource' },
+                    { data: 'totalType', type: 'dropdown', strict: true, allowInvalid: false, source: [loginUserLanguageResource.maxValue, loginUserLanguageResource.minValue, loginUserLanguageResource.avgValue, loginUserLanguageResource.newestValue, loginUserLanguageResource.oldestValue, loginUserLanguageResource.dailyTotalValue] },
+                    { data: 'showLevel', type: 'text' },
+                    { data: 'prec', type: 'text' },
+                    { data: 'reportCurveConfShowValue' },
+                    { data: 'reportCurveConf' },
+                    { data: 'code' },
+                    { data: 'dataType' },
+                    { data: 'remark' },
+                    { data: 'bitIndex' },
+                    { data: 'title' }
+                ];
+            }
+
+            reportUnitContentConfigJspreadsheetHelper.colHeaders = colHeaders;
+            reportUnitContentConfigJspreadsheetHelper.columns = columns;
+
+            reportUnitContentConfigJspreadsheetHelper.hiddenColumns = [9, 10, 11, 12, 13, 14];
+            reportUnitContentConfigJspreadsheetHelper.colWidths = [50, 50, 150, 80, 60, 90, 60, 60, 110, 85];
+
+            if (unitClasses == 1) {
+                reportUnitContentConfigJspreadsheetHelper.hiddenColumns = [5, 9, 10, 11, 12, 13, 14];
+                reportUnitContentConfigJspreadsheetHelper.colWidths = [50, 50, 150, 80, 60, 90, 60, 60, 110, 85];
+            } else {
+                if (reportType == 0) {
+                    reportUnitContentConfigJspreadsheetHelper.hiddenColumns = [9, 10, 11, 12, 13, 14];
+                    reportUnitContentConfigJspreadsheetHelper.colWidths = [50, 50, 150, 80, 60, 90, 60, 60, 110, 85];
+                } else if (reportType == 1) {
+                    reportUnitContentConfigJspreadsheetHelper.hiddenColumns = [12, 13, 14, 15, 16, 17];
+                    reportUnitContentConfigJspreadsheetHelper.colWidths = [50, 50, 150, 80, 60, 100, 60, 60, 40, 40, 100, 85];
+                } else if (reportType == 2) {
+                    reportUnitContentConfigJspreadsheetHelper.hiddenColumns = [9, 10, 11, 12, 13, 14];
+                    reportUnitContentConfigJspreadsheetHelper.colWidths = [50, 50, 150, 80, 60, 90, 60, 60, 110, 85];
+                }
+            }
+
+            reportUnitContentConfigJspreadsheetHelper.createTable(result.totalRoot);
+
+            for (var i = 0; i < result.totalRoot.length; i++) {
+                if (result.totalRoot[i].checked) {
+                    if (typeof reportUnitContentConfigJspreadsheetHelper.sheet.selectRow === 'function') {
+                        reportUnitContentConfigJspreadsheetHelper.sheet.selectRow(i);
+                    } else {
+                        reportUnitContentConfigJspreadsheetHelper.sheet.updateSelectionFromCoords(0, i, 0, i);
+                    }
+                    break;
+                }
+            }
+        },
+        failure: function () {
+            if (Ext.getCmp("ReportUnitContentConfigPanel_Id") != undefined) {
+                Ext.getCmp("ReportUnitContentConfigPanel_Id").getEl().unmask();
+            }
+            Ext.MessageBox.alert(loginUserLanguageResource.error, loginUserLanguageResource.ajaxError);
+        },
+        params: {
+            unitId: unitId, reportType: reportType, calculateType: calculateType,
+            unitClasses: unitClasses, row: row, col: col
+        }
+    });
+}
+
+var ReportUnitContentConfigJspreadsheetHelper = {
+	    createNew: function (divid) {
+	        var helper = {};
+	        helper.divid = divid;
+	        helper.sheet = null;
+	        helper.extraData = [];
+	        helper._resizeTimer = null;
+
+	        helper.to2DArray = function (data) {
+	            helper.extraData = data.map(function (row) {
+	                return { reportCurveConf: row.reportCurveConf };
+	            });
+	            return data.map(function (row) {
+	                return [
+	                    row.checked ? 1 : 0, row.id, row.showTitle, row.unit, row.dataSource,
+	                    row.totalType, row.showLevel, row.prec, row.reportCurveConfShowValue, row.sumSign, 
+	                    row.averageSign, row.curveStatType, row.reportCurveConf, row.code, row.dataType, 
+	                    row.remark, row.bitIndex, row.title
+	                ];
+	            });
+	        };
+
+	        helper.getData = function () {
+	            if (!helper.sheet) return [];
+	            return helper.sheet.getData().map(function (row, i) {
+	                var extra = helper.extraData[i] || {};
+	                return [
+	                    row[0] == 1 || row[0] === true, row[1], row[2], row[3], row[4],
+	                    row[5], row[6], row[7], row[8], row[9], row[10], row[11], row[12],
+	                    row[13], row[14], row[15], row[16], row[17], extra.reportCurveConf
+	                ];
+	            });
+	        };
+
+	        // ✅ 强制去除只读灰字
+	        helper.applyReadOnlyStyles = function () {
+	            setTimeout(function () {
+	                if (!helper.sheet) return;
+	                var d = helper.sheet.getData();
+	                for (var r = 0; r < d.length; r++) {
+	                    for (var c = 0; c < helper.sheet.options.columns.length; c++) {
+	                        if (helper.sheet.options.columns[c].type === 'hidden') continue;
+	                        var el = helper.sheet.getCell(c, r);
+	                        if (el) {
+	                            el.style.setProperty('color', '#000000', 'important');
 	                        }
 	                    }
-	                }, 
-	                cells: function (row, col, prop) {
-	                	var cellProperties = {};
-	                    var visualRowIndex = this.instance.toVisualRow(row);
-	                    var visualColIndex = this.instance.toVisualColumn(col);
-	                    var protocolConfigModuleEditFlag=parseInt(Ext.getCmp("ProtocolConfigModuleEditFlag").getValue());
-	                    var reportType=Ext.getCmp("ReportUnitContentConfig_ReportType").getValue();
-	                    var colConfig = reportUnitContentConfigHandsontableHelper.columns[col];
-	                    var colType = colConfig.type || 'text'; 
-	                    
-	                    var readOnlyStartCol=1;
-	                    var readOnlyEndCol=4;
-	                    
-	                    if(protocolConfigModuleEditFlag==1){
-	                    	var reportUnitTreeSelectedRow= Ext.getCmp("ModbusProtocolReportUnitConfigSelectRow_Id").getValue();
-		                	if(reportUnitTreeSelectedRow!=''){
-		                		var selectedItem=Ext.getCmp("ModbusProtocolReportUnitConfigTreeGridPanel_Id").getStore().getAt(reportUnitTreeSelectedRow);
-		                		if(selectedItem.data.classes==0){
-		                			cellProperties.editor = false;
-		                		}else{
-		                			var checked=this.instance.getDataAtRowProp(row,'checked');
-		                			if(checked){
-	                					if (visualColIndex >=readOnlyStartCol && visualColIndex<=readOnlyEndCol) {
-			    							cellProperties.editor = false;
-			    		                }else{
-			    		                	cellProperties.editor = colType;
-			    		                }
-	                				}else{
-	                					if (visualColIndex >=1) {
-			    							cellProperties.editor = false;
-			    		                }
-	                				}
-		                		}
-		                	}
-	                    }else{
-	                    	cellProperties.editor = false;
+	                }
+	            }, 100);
+	        };
+
+	        // ✅ 计算可见列，按比例铺满
+	        helper.resizeColumnsToFit = function (instance, containerWidth) {
+	            if (!instance || !containerWidth) return;
+	            if (helper._resizeTimer) clearTimeout(helper._resizeTimer);
+	            helper._resizeTimer = setTimeout(function () {
+	                var cols = instance.options.columns;
+	                var visibleCols = [];
+	                var totalBaseWidth = 0;
+	                
+	                for (var i = 0; i < cols.length; i++) {
+	                    if (cols[i].type !== 'hidden') {
+	                        var w = cols[i].width || 100;
+	                        visibleCols.push({ index: i, width: w });
+	                        totalBaseWidth += w;
 	                    }
-	                    
-	                    if(prop=='reportCurveConfShowValue'){
-		                	cellProperties.renderer = reportUnitContentConfigHandsontableHelper.addCurveBg;
-		                }else{
-		                	if(reportUnitContentConfigHandsontableHelper.columns[visualColIndex].type!='dropdown' 
-		    	            	&& reportUnitContentConfigHandsontableHelper.columns[visualColIndex].type!='checkbox'){
-		                    	cellProperties.renderer = reportUnitContentConfigHandsontableHelper.addCellStyle;
-		    	            }
-		                }
-	                    
-	                    return cellProperties;
-	                },
-	                afterBeginEditing:function(row,column){
-	                	if(reportUnitContentConfigHandsontableHelper!=null && reportUnitContentConfigHandsontableHelper.hot!=undefined){
-	                		var reportType=Ext.getCmp("ReportUnitContentConfig_ReportType").getValue();
-	                		
-	                		var curveShowValueCol=8;
-	                		var curveConfigValueCol=9;
-	                		var selectedTableType=21;
-	                		if(reportType==0){
-	                			curveShowValueCol=8;
-		                		curveConfigValueCol=9;
-		                		selectedTableType=21;
-	                		}else if(reportType==1){
-	                			curveShowValueCol=10;
-		                		curveConfigValueCol=12;
-		                		selectedTableType=22;
-	                		}else if(reportType==2){
-	                			curveShowValueCol=8;
-		                		curveConfigValueCol=9;
-		                		selectedTableType=23;
-	                		}
-	                		var row1=reportUnitContentConfigHandsontableHelper.hot.getDataAtRow(row);
-		                	if(row1[0] && (column==curveShowValueCol)){
-		                		var reportUnitTreeSelectedRow= Ext.getCmp("ModbusProtocolReportUnitConfigSelectRow_Id").getValue();
-		                		if(reportUnitTreeSelectedRow!=''){
-		                			var selectedItem=Ext.getCmp("ModbusProtocolReportUnitConfigTreeGridPanel_Id").getStore().getAt(reportUnitTreeSelectedRow);
-		                			if(selectedItem.data.classes==1){
-		                				var CurveConfigWindow=Ext.create("AP.view.acquisitionUnit.CurveConfigWindow");
-		                				
-		                				Ext.getCmp("curveConfigSelectedTableType_Id").setValue(selectedTableType);//单井报表内容表
-		                				Ext.getCmp("curveConfigSelectedRow_Id").setValue(row);
-		                				Ext.getCmp("curveConfigSelectedCol_Id").setValue(column);
-		                				
-		                				CurveConfigWindow.show();
-		                				
-		                				var curveConfig=null;
-		                				if(column==curveShowValueCol && isNotVal(row1[curveConfigValueCol])){
-		                					curveConfig=row1[curveConfigValueCol];
-		                				}
-		                				var value='ff0000';
-		                				
-		                				if(isNotVal(curveConfig)){
-		                					Ext.getCmp("curveConfigSort_Id").setValue(curveConfig.sort);
-		                					Ext.getCmp("curveConfigLineWidth_Id").setValue(curveConfig.lineWidth);
-		                					Ext.getCmp("curveConfigDashStyleComb_Id").setValue(curveConfig.dashStyle);
-		                					Ext.getCmp("curveConfigYAxisOppositeComb_Id").setValue(curveConfig.yAxisOpposite);
-		                		        	
-		                		        	Ext.getCmp('curveConfigColor_id').setValue(curveConfig.color);
-		                		            var Color0=Ext.getCmp('curveConfigColor_id').color;
-		                		            Ext.getCmp('curveConfigColor_id').inputEl.applyStyles({
-		                		            	background: '#'+curveConfig.color,
-		                		            });
-		                				}else{
-		                					Ext.getCmp('curveConfigColor_id').setValue(value);
-		                		            var Color0=Ext.getCmp('curveConfigColor_id').color;
-		                		            Ext.getCmp('curveConfigColor_id').inputEl.applyStyles({
-		                		            	background: '#'+value
-		                		            });
-		                				}
-		                			}
-		                		}
-		                	}
-	                	}
-	                },
-	                afterOnCellMouseOver: function(event, coords, TD){
-	                	if(coords.col>=0 && coords.row>=0 && reportUnitContentConfigHandsontableHelper.columns[coords.col].type!='checkbox' 
-	                		&& reportUnitContentConfigHandsontableHelper!=null
-	                		&& reportUnitContentConfigHandsontableHelper.hot!=''
-	                		&& reportUnitContentConfigHandsontableHelper.hot!=undefined 
-	                		&& reportUnitContentConfigHandsontableHelper.hot.getDataAtCell!=undefined){
-	                		var rawValue=reportUnitContentConfigHandsontableHelper.hot.getDataAtCell(coords.row,coords.col);
-	                		if(isNotVal(rawValue)){
-                				var showValue=rawValue;
-            					var rowChar=90;
-            					var maxWidth=rowChar*10;
-            					if(rawValue.length>rowChar){
-            						showValue='';
-            						let arr = [];
-            						let index = 0;
-            						while(index<rawValue.length){
-            							arr.push(rawValue.slice(index,index +=rowChar));
-            						}
-            						for(var i=0;i<arr.length;i++){
-            							showValue+=arr[i];
-            							if(i<arr.length-1){
-            								showValue+='<br>';
-            							}
-            						}
-            					}
-                				if(!isNotVal(TD.tip)){
-                					var height=28;
-                					TD.tip = Ext.create('Ext.tip.ToolTip', {
-		                			    target: event.target,
-		                			    maxWidth:maxWidth,
-		                			    html: showValue,
-		                			    listeners: {
-		                			    	hide: function (thisTip, eOpts) {
-		                                	},
-		                                	close: function (thisTip, eOpts) {
-		                                	}
-		                                }
-		                			});
-                				}else{
-                					TD.tip.setHtml(showValue);
-                				}
-                			}
-	                	}
-	                },
-	                afterSelectionEnd : function (row,column,row2,column2, preventScrolling,selectionLayerLevel) {
-	                	if(row==row2 && column==column2 && column==0){
-	                		var reportType=Ext.getCmp("ReportUnitContentConfig_ReportType").getValue();
-	                		var selectedRow=row;
-		                	var selectedCol=column;
-		                	var checkboxColData=reportUnitContentConfigHandsontableHelper.hot.getDataAtCol(0);
-		                	var rowdata = reportUnitContentConfigHandsontableHelper.hot.getDataAtRow(selectedRow);
-		                	
-		                	for(var i=0;i<checkboxColData.length;i++){
-	                			if(i!=selectedRow&&checkboxColData[i]){
-	                				reportUnitContentConfigHandsontableHelper.hot.setDataAtCell(i,0,false);
-	                			}
-	                		}
-		                	
-		                	if(rowdata[0]){
-		                		reportUnitContentConfigHandsontableHelper.hot.setDataAtCell(selectedRow,0,false);
-		                	}else{
-		                		reportUnitContentConfigHandsontableHelper.hot.setDataAtCell(selectedRow,0,true);
-		                	}
-	                	}
-	                },
-	                afterChange: function (changes, source) {
-	                	if (!changes) return;
-	                	if(changes != null && source=="CopyPaste.paste"){
-	                		changes.forEach(([row, prop, oldValue, newValue]) => {
-		                        if (prop === 'reportCurveConfShowValue') {
-		                        	var colSelectedRow=Ext.getCmp("ReportUnitContentConfig_SelectedRow").getValue();
-		                        	if(newValue.split(";").length==3){
-		                        		var curveConfigArr=newValue.split(";");
-		                            	var curveConfig={};
-		                    			curveConfig.sort=curveConfigArr[0];
-		                    			curveConfig.lineWidth=3;
-		                    			curveConfig.dashStyle='Solid';
-		                    			curveConfig.yAxisOpposite=curveConfigArr[1]==loginUserLanguageResource.right?true:false;
-		                    			curveConfig.color=curveConfigArr[2];
-		                    			
-		                    			reportUnitContentConfigHandsontableHelper.hot.setDataAtRowProp(row,'reportCurveConf',curveConfig);
-		                    			
-		                    			reportUnitContentConfigColInfoHandsontableHelper.hot.setDataAtRowProp(colSelectedRow,'reportCurveConfShowValue',newValue);
-		                    			reportUnitContentConfigColInfoHandsontableHelper.hot.setDataAtRowProp(colSelectedRow,'reportCurveConf',curveConfig);
-		                    			
-		                        	}else{
-		                        		reportUnitContentConfigHandsontableHelper.hot.setDataAtRowProp(row,'reportCurveConf','');
-		                        		
-		                        		reportUnitContentConfigColInfoHandsontableHelper.hot.setDataAtRowProp(colSelectedRow,'reportCurveConfShowValue','');
-		                    			reportUnitContentConfigColInfoHandsontableHelper.hot.setDataAtRowProp(colSelectedRow,'reportCurveConf','');
-		                        	}
-		                        }
-		                    });
-	                	}else if (changes != null && source=="edit") {
-	                		var row=Ext.getCmp("ReportUnitContentConfig_SelectedRow").getValue();
-	                		var reportType=Ext.getCmp("ReportUnitContentConfig_ReportType").getValue();
-	                		
-	                		for (var i = 0; i < changes.length; i++) {
-	                			var index = changes[i][0]; //行号码 0-行号 1-列 2-旧值 3-新值
-	                			var col=changes[i][1];
-	                			var oldValue=changes[i][2];
-	                			var newValue=changes[i][3];
-	                            var rowdata = reportUnitContentConfigHandsontableHelper.hot.getDataAtRow(index);
+	                }
+	                
+	                var availableWidth = containerWidth - 20; // 预留安全余量
+	                if (totalBaseWidth > 0 && availableWidth > totalBaseWidth) {
+	                    var ratio = availableWidth / totalBaseWidth;
+	                    for (var j = 0; j < visibleCols.length; j++) {
+	                        instance.setWidth(visibleCols[j].index, Math.floor(visibleCols[j].width * ratio));
+	                    }
+	                }
+	            }, 50);
+	        };
+
+	        helper.curveRenderer = function (td, value, x, y) {
+	            if (value && value.split(';').length == 3) {
+	                var arr = value.split(';');
+	                td.style.backgroundColor = '#' + arr[2];
+	            }
+	        };
+
+	        helper.createTable = function (data) {
+	            $('#' + helper.divid).empty();
+	            var element = document.getElementById(helper.divid);
+
+	            var reportType = parseInt(Ext.getCmp("ReportUnitContentConfig_ReportType").getValue());
+	            var curveColIndex = (reportType == 1) ? 10 : 8;
+	            var columns = [];
+
+	            // 还原你最初的列头与宽度配置
+	            if (reportType == 0 || reportType == 2) {
+	                columns = [
+	                    { type: 'radio', title: ' ', width: 50 }, 
+	                    { type: 'text', title: loginUserLanguageResource.idx, width: 50, readOnly: true }, 
+	                    { type: 'text', title: loginUserLanguageResource.dataColumn, width: 150, readOnly: true }, 
+	                    { type: 'text', title: loginUserLanguageResource.unit, width: 80, readOnly: true }, 
+	                    { type: 'text', title: loginUserLanguageResource.dataSource, width: 60, readOnly: true }, 
+	                    { type: 'dropdown', title: loginUserLanguageResource.totalType, width: 90, source: [loginUserLanguageResource.maxValue, loginUserLanguageResource.minValue, loginUserLanguageResource.avgValue, loginUserLanguageResource.newestValue, loginUserLanguageResource.oldestValue, loginUserLanguageResource.dailyTotalValue] }, 
+	                    { type: 'text', title: loginUserLanguageResource.showLevel, width: 60 }, 
+	                    { type: 'text', title: loginUserLanguageResource.prec, width: 60 }, 
+	                    { type: 'text', title: loginUserLanguageResource.reportCurve, width: 110 },
+	                    // 隐藏列
+	                    { type: 'hidden', width: 85 }, { type: 'hidden', width: 85 }, { type: 'hidden', width: 85 },
+	                    { type: 'hidden', width: 85 }, { type: 'hidden', width: 85 }, { type: 'hidden', width: 85 },
+	                    { type: 'hidden', width: 85 }, { type: 'hidden', width: 85 }, { type: 'hidden', width: 85 }
+	                ];
+	            } else if (reportType == 1) {
+	                columns = [
+	                    { type: 'radio', title: ' ', width: 50 }, 
+	                    { type: 'text', title: loginUserLanguageResource.idx, width: 50, readOnly: true }, 
+	                    { type: 'text', title: loginUserLanguageResource.dataColumn, width: 150, readOnly: true }, 
+	                    { type: 'text', title: loginUserLanguageResource.unit, width: 80, readOnly: true }, 
+	                    { type: 'text', title: loginUserLanguageResource.dataSource, width: 60, readOnly: true }, 
+	                    { type: 'dropdown', title: loginUserLanguageResource.totalType, width: 100, source: [loginUserLanguageResource.maxValue, loginUserLanguageResource.minValue, loginUserLanguageResource.avgValue, loginUserLanguageResource.newestValue, loginUserLanguageResource.oldestValue, loginUserLanguageResource.dailyTotalValue] }, 
+	                    { type: 'text', title: loginUserLanguageResource.showLevel, width: 60 }, 
+	                    { type: 'text', title: loginUserLanguageResource.prec, width: 60 }, 
+	                    { type: 'checkbox', title: loginUserLanguageResource.sumSign, width: 40 }, 
+	                    { type: 'checkbox', title: loginUserLanguageResource.averageSign, width: 40 }, 
+	                    { type: 'text', title: loginUserLanguageResource.reportCurve, width: 100 },
+	                    { type: 'dropdown', title: loginUserLanguageResource.curveStatType, width: 85, source: [loginUserLanguageResource.curveStatType_sum, loginUserLanguageResource.curveStatType_avg] },
+	                    // 隐藏列
+	                    { type: 'hidden', width: 85 }, { type: 'hidden', width: 85 }, { type: 'hidden', width: 85 },
+	                    { type: 'hidden', width: 85 }, { type: 'hidden', width: 85 }, { type: 'hidden', width: 85 }
+	                ];
+	            }
+
+	            // 应用渲染器
+	            columns[curveColIndex].render = helper.curveRenderer;
+
+	            var worksheets = jspreadsheet(element, {
+	                tableOverflow: true, tableWidth: '100%',
+	                contextMenu: false,
+	                worksheets: [{
+	                    data: helper.to2DArray(data),
+	                    columns: columns,
+	                    cells: function (cell, col, row, prop) {
+	                        // 1~4列只读
+	                        if (col >= 1 && col <= 4) return { readOnly: true };
+	                        return {};
+	                    },
+	                    oneditionstart: function (worksheet, cell, x, y) {
+	                        x = parseInt(x); y = parseInt(y);
+	                        
+	                        var editFlag = parseInt(Ext.getCmp("ProtocolConfigModuleEditFlag").getValue());
+	                        if (editFlag !== 1) return false;
+	                        var reportUnitTreeSelectedRow = Ext.getCmp("ModbusProtocolReportUnitConfigSelectRow_Id").getValue();
+	                        if (reportUnitTreeSelectedRow == '') return false;
+	                        var selectedItem = Ext.getCmp("ModbusProtocolReportUnitConfigTreeGridPanel_Id").getStore().getAt(reportUnitTreeSelectedRow);
+	                        if (!selectedItem || selectedItem.data.classes == 0) return false;
+
+	                        if (x >= 1 && x <= 4) return false;
+
+	                        var rowData = worksheet.getData()[y];
+	                        var checked = rowData[0] == 1 || rowData[0] === true;
+	                        if (!checked && x !== 0) return false;
+
+	                        // 拦截曲线列并弹窗
+	                        if (x === curveColIndex && checked) {
+	                            var selectedTableType = (reportType == 1) ? 22 : (reportType == 2 ? 23 : 21);
+	                            var CurveConfigWindow = Ext.create("AP.view.acquisitionUnit.CurveConfigWindow");
+	                            Ext.getCmp("curveConfigSelectedTableType_Id").setValue(selectedTableType);
+	                            Ext.getCmp("curveConfigSelectedRow_Id").setValue(y);
+	                            Ext.getCmp("curveConfigSelectedCol_Id").setValue(x);
 	                            
-	                            
-	                            reportUnitContentConfigHandsontableHelper.hot.getDataAtRowProp(row,'title');
-	                            if (oldValue != newValue) {
-	                            	if(col=='checked'){
-	                            		if(newValue){//选中
-	                            			if(reportType==0){
-	                            				reportUnitContentConfigColInfoHandsontableHelper.hot.setDataAtRowProp(row,'itemName',reportUnitContentConfigHandsontableHelper.hot.getDataAtRowProp(index,'title'));
-			                            		reportUnitContentConfigColInfoHandsontableHelper.hot.setDataAtRowProp(row,'unit',reportUnitContentConfigHandsontableHelper.hot.getDataAtRowProp(index,'unit'));
-			                            		reportUnitContentConfigColInfoHandsontableHelper.hot.setDataAtRowProp(row,'dataSource',reportUnitContentConfigHandsontableHelper.hot.getDataAtRowProp(index,'dataSource'));
-			                            		reportUnitContentConfigColInfoHandsontableHelper.hot.setDataAtRowProp(row,'totalType',reportUnitContentConfigHandsontableHelper.hot.getDataAtRowProp(index,'totalType'));
-			                            		reportUnitContentConfigColInfoHandsontableHelper.hot.setDataAtRowProp(row,'showLevel',reportUnitContentConfigHandsontableHelper.hot.getDataAtRowProp(index,'showLevel'));
-			                            		reportUnitContentConfigColInfoHandsontableHelper.hot.setDataAtRowProp(row,'prec',reportUnitContentConfigHandsontableHelper.hot.getDataAtRowProp(index,'prec'));
-			                            		reportUnitContentConfigColInfoHandsontableHelper.hot.setDataAtRowProp(row,'reportCurveConfShowValue',reportUnitContentConfigHandsontableHelper.hot.getDataAtRowProp(index,'reportCurveConfShowValue'));
-			                            		reportUnitContentConfigColInfoHandsontableHelper.hot.setDataAtRowProp(row,'reportCurveConf',reportUnitContentConfigHandsontableHelper.hot.getDataAtRowProp(index,'reportCurveConf'));
-			                            		reportUnitContentConfigColInfoHandsontableHelper.hot.setDataAtRowProp(row,'dataType',reportUnitContentConfigHandsontableHelper.hot.getDataAtRowProp(index,'dataType'));
-			                            		reportUnitContentConfigColInfoHandsontableHelper.hot.setDataAtRowProp(row,'itemCode',reportUnitContentConfigHandsontableHelper.hot.getDataAtRowProp(index,'code'));
-			                            		reportUnitContentConfigColInfoHandsontableHelper.hot.setDataAtRowProp(row,'remark',reportUnitContentConfigHandsontableHelper.hot.getDataAtRowProp(index,'remark'));
-			                            		reportUnitContentConfigColInfoHandsontableHelper.hot.setDataAtRowProp(row,'itemBitIndex',reportUnitContentConfigHandsontableHelper.hot.getDataAtRowProp(index,'bitIndex'));
-			                            		reportUnitContentConfigColInfoHandsontableHelper.hot.setDataAtRowProp(row,'dataChange',1);
-	                            			}else if(reportType==1){
-	                            				reportUnitContentConfigColInfoHandsontableHelper.hot.setDataAtRowProp(row,'itemName',reportUnitContentConfigHandsontableHelper.hot.getDataAtRowProp(index,'title'));//名称
-			                            		reportUnitContentConfigColInfoHandsontableHelper.hot.setDataAtRowProp(row,'unit',reportUnitContentConfigHandsontableHelper.hot.getDataAtRowProp(index,'unit'));
-			                            		reportUnitContentConfigColInfoHandsontableHelper.hot.setDataAtRowProp(row,'dataSource',reportUnitContentConfigHandsontableHelper.hot.getDataAtRowProp(index,'dataSource'));
-			                            		reportUnitContentConfigColInfoHandsontableHelper.hot.setDataAtRowProp(row,'totalType',reportUnitContentConfigHandsontableHelper.hot.getDataAtRowProp(index,'totalType'));
-			                            		reportUnitContentConfigColInfoHandsontableHelper.hot.setDataAtRowProp(row,'showLevel',reportUnitContentConfigHandsontableHelper.hot.getDataAtRowProp(index,'showLevel'));
-			                            		reportUnitContentConfigColInfoHandsontableHelper.hot.setDataAtRowProp(row,'prec',reportUnitContentConfigHandsontableHelper.hot.getDataAtRowProp(index,'prec'));
-			                            		
-			                            		reportUnitContentConfigColInfoHandsontableHelper.hot.setDataAtRowProp(row,'sumSign',reportUnitContentConfigHandsontableHelper.hot.getDataAtRowProp(index,'sumSign'));
-			                            		reportUnitContentConfigColInfoHandsontableHelper.hot.setDataAtRowProp(row,'averageSign',reportUnitContentConfigHandsontableHelper.hot.getDataAtRowProp(index,'averageSign'));
-			                            		
-			                            		reportUnitContentConfigColInfoHandsontableHelper.hot.setDataAtRowProp(row,'reportCurveConfShowValue',reportUnitContentConfigHandsontableHelper.hot.getDataAtRowProp(index,'reportCurveConfShowValue'));
-			                            		reportUnitContentConfigColInfoHandsontableHelper.hot.setDataAtRowProp(row,'reportCurveConf',reportUnitContentConfigHandsontableHelper.hot.getDataAtRowProp(index,'reportCurveConf'));
-			                            		
-			                            		reportUnitContentConfigColInfoHandsontableHelper.hot.setDataAtRowProp(row,'curveStatType',reportUnitContentConfigHandsontableHelper.hot.getDataAtRowProp(index,'curveStatType'));
-			                            		
-			                            		reportUnitContentConfigColInfoHandsontableHelper.hot.setDataAtRowProp(row,'dataType',reportUnitContentConfigHandsontableHelper.hot.getDataAtRowProp(index,'dataType'));
-			                            		reportUnitContentConfigColInfoHandsontableHelper.hot.setDataAtRowProp(row,'itemCode',reportUnitContentConfigHandsontableHelper.hot.getDataAtRowProp(index,'code'));
-			                            		reportUnitContentConfigColInfoHandsontableHelper.hot.setDataAtRowProp(row,'remark',reportUnitContentConfigHandsontableHelper.hot.getDataAtRowProp(index,'remark'));
-			                            		reportUnitContentConfigColInfoHandsontableHelper.hot.setDataAtRowProp(row,'itemBitIndex',reportUnitContentConfigHandsontableHelper.hot.getDataAtRowProp(index,'bitIndex'));
-			                            		reportUnitContentConfigColInfoHandsontableHelper.hot.setDataAtRowProp(row,'dataChange',1);
-	                            			}else if(reportType==2){
-	                            				reportUnitContentConfigColInfoHandsontableHelper.hot.setDataAtRowProp(row,'itemName',reportUnitContentConfigHandsontableHelper.hot.getDataAtRowProp(index,'title'));
-			                            		reportUnitContentConfigColInfoHandsontableHelper.hot.setDataAtRowProp(row,'unit',reportUnitContentConfigHandsontableHelper.hot.getDataAtRowProp(index,'unit'));
-			                            		reportUnitContentConfigColInfoHandsontableHelper.hot.setDataAtRowProp(row,'dataSource',reportUnitContentConfigHandsontableHelper.hot.getDataAtRowProp(index,'dataSource'));
-			                            		reportUnitContentConfigColInfoHandsontableHelper.hot.setDataAtRowProp(row,'totalType',reportUnitContentConfigHandsontableHelper.hot.getDataAtRowProp(index,'totalType'));
-			                            		reportUnitContentConfigColInfoHandsontableHelper.hot.setDataAtRowProp(row,'showLevel',reportUnitContentConfigHandsontableHelper.hot.getDataAtRowProp(index,'showLevel'));
-			                            		reportUnitContentConfigColInfoHandsontableHelper.hot.setDataAtRowProp(row,'prec',reportUnitContentConfigHandsontableHelper.hot.getDataAtRowProp(index,'prec'));
-			                            		reportUnitContentConfigColInfoHandsontableHelper.hot.setDataAtRowProp(row,'reportCurveConfShowValue',reportUnitContentConfigHandsontableHelper.hot.getDataAtRowProp(index,'reportCurveConfShowValue'));
-			                            		reportUnitContentConfigColInfoHandsontableHelper.hot.setDataAtRowProp(row,'reportCurveConf',reportUnitContentConfigHandsontableHelper.hot.getDataAtRowProp(index,'reportCurveConf'));
-			                            		reportUnitContentConfigColInfoHandsontableHelper.hot.setDataAtRowProp(row,'dataType',reportUnitContentConfigHandsontableHelper.hot.getDataAtRowProp(index,'dataType'));
-			                            		reportUnitContentConfigColInfoHandsontableHelper.hot.setDataAtRowProp(row,'itemCode',reportUnitContentConfigHandsontableHelper.hot.getDataAtRowProp(index,'code'));
-			                            		reportUnitContentConfigColInfoHandsontableHelper.hot.setDataAtRowProp(row,'remark',reportUnitContentConfigHandsontableHelper.hot.getDataAtRowProp(index,'remark'));
-			                            		reportUnitContentConfigColInfoHandsontableHelper.hot.setDataAtRowProp(row,'itemBitIndex',reportUnitContentConfigHandsontableHelper.hot.getDataAtRowProp(index,'bitIndex'));
-			                            		reportUnitContentConfigColInfoHandsontableHelper.hot.setDataAtRowProp(row,'dataChange',1);
-	                            			}
-	                            			
-	                            		}else{//反选清空
-	                            			if(reportType==0){
-			                            		reportUnitContentConfigColInfoHandsontableHelper.hot.setDataAtRowProp(row,'itemName','');
-			                            		reportUnitContentConfigColInfoHandsontableHelper.hot.setDataAtRowProp(row,'unit','');
-			                            		reportUnitContentConfigColInfoHandsontableHelper.hot.setDataAtRowProp(row,'dataSource','');
-			                            		reportUnitContentConfigColInfoHandsontableHelper.hot.setDataAtRowProp(row,'totalType','');
-			                            		reportUnitContentConfigColInfoHandsontableHelper.hot.setDataAtRowProp(row,'showLevel','');
-			                            		reportUnitContentConfigColInfoHandsontableHelper.hot.setDataAtRowProp(row,'prec','');
-			                            		reportUnitContentConfigColInfoHandsontableHelper.hot.setDataAtRowProp(row,'reportCurveConfShowValue','');
-			                            		reportUnitContentConfigColInfoHandsontableHelper.hot.setDataAtRowProp(row,'reportCurveConf','');
-			                            		reportUnitContentConfigColInfoHandsontableHelper.hot.setDataAtRowProp(row,'dataType','');
-			                            		reportUnitContentConfigColInfoHandsontableHelper.hot.setDataAtRowProp(row,'itemCode','');
-			                            		reportUnitContentConfigColInfoHandsontableHelper.hot.setDataAtRowProp(row,'remark','');
-			                            		reportUnitContentConfigColInfoHandsontableHelper.hot.setDataAtRowProp(row,'itemBitIndex','');
-			                            		reportUnitContentConfigColInfoHandsontableHelper.hot.setDataAtRowProp(row,'dataChange',1);
-                            				}else if(reportType==1){
-			                            		reportUnitContentConfigColInfoHandsontableHelper.hot.setDataAtRowProp(row,'itemName','');//名称
-			                            		reportUnitContentConfigColInfoHandsontableHelper.hot.setDataAtRowProp(row,'unit','');
-			                            		reportUnitContentConfigColInfoHandsontableHelper.hot.setDataAtRowProp(row,'dataSource','');
-			                            		reportUnitContentConfigColInfoHandsontableHelper.hot.setDataAtRowProp(row,'totalType','');
-			                            		reportUnitContentConfigColInfoHandsontableHelper.hot.setDataAtRowProp(row,'showLevel','');
-			                            		reportUnitContentConfigColInfoHandsontableHelper.hot.setDataAtRowProp(row,'prec','');
-			                            		reportUnitContentConfigColInfoHandsontableHelper.hot.setDataAtRowProp(row,'sumSign','');
-			                            		reportUnitContentConfigColInfoHandsontableHelper.hot.setDataAtRowProp(row,'averageSign','');
-			                            		reportUnitContentConfigColInfoHandsontableHelper.hot.setDataAtRowProp(row,'reportCurveConfShowValue','');
-			                            		reportUnitContentConfigColInfoHandsontableHelper.hot.setDataAtRowProp(row,'reportCurveConf','');
-			                            		reportUnitContentConfigColInfoHandsontableHelper.hot.setDataAtRowProp(row,'curveStatType','');
-			                            		reportUnitContentConfigColInfoHandsontableHelper.hot.setDataAtRowProp(row,'dataType','');
-			                            		reportUnitContentConfigColInfoHandsontableHelper.hot.setDataAtRowProp(row,'itemCode','');
-			                            		reportUnitContentConfigColInfoHandsontableHelper.hot.setDataAtRowProp(row,'remark','');
-			                            		reportUnitContentConfigColInfoHandsontableHelper.hot.setDataAtRowProp(row,'itemBitIndex','');
-			                            		reportUnitContentConfigColInfoHandsontableHelper.hot.setDataAtRowProp(row,'dataChange',1);
-                            				}else if(reportType==2){
-    		                            		reportUnitContentConfigColInfoHandsontableHelper.hot.setDataAtRowProp(row,'itemName','');
-			                            		reportUnitContentConfigColInfoHandsontableHelper.hot.setDataAtRowProp(row,'unit','');
-			                            		reportUnitContentConfigColInfoHandsontableHelper.hot.setDataAtRowProp(row,'dataSource','');
-			                            		reportUnitContentConfigColInfoHandsontableHelper.hot.setDataAtRowProp(row,'totalType','');
-			                            		reportUnitContentConfigColInfoHandsontableHelper.hot.setDataAtRowProp(row,'showLevel','');
-			                            		reportUnitContentConfigColInfoHandsontableHelper.hot.setDataAtRowProp(row,'prec','');
-			                            		reportUnitContentConfigColInfoHandsontableHelper.hot.setDataAtRowProp(row,'reportCurveConfShowValue','');
-			                            		reportUnitContentConfigColInfoHandsontableHelper.hot.setDataAtRowProp(row,'reportCurveConf','');
-			                            		reportUnitContentConfigColInfoHandsontableHelper.hot.setDataAtRowProp(row,'dataType','');
-			                            		reportUnitContentConfigColInfoHandsontableHelper.hot.setDataAtRowProp(row,'itemCode','');
-			                            		reportUnitContentConfigColInfoHandsontableHelper.hot.setDataAtRowProp(row,'remark','');
-			                            		reportUnitContentConfigColInfoHandsontableHelper.hot.setDataAtRowProp(row,'itemBitIndex','');
-			                            		reportUnitContentConfigColInfoHandsontableHelper.hot.setDataAtRowProp(row,'dataChange',1);
-                            				}
-	                            			
-	                            		}
-	                            	}else{
-	                            		if(rowdata[0]){
-	                            			if(col=='totalType'){
-	                            				var colIndex=5;
-	                            				if(reportType==0){
-	                            					colIndex=5;
-	                            				}else if(reportType==1){
-	                            					colIndex=5;
-	                            				}else if(reportType==2){
-	                            					colIndex=5;
-	                            				}
-	                            				reportUnitContentConfigColInfoHandsontableHelper.hot.setDataAtRowProp(row,'totalType',rowdata[colIndex]);
-	    	                            	}else if(col=='showLevel'){
-	                            				var colIndex=6;
-	                            				if(reportType==0){
-	                            					colIndex=6;
-	                            				}else if(reportType==1){
-	                            					colIndex=6;
-	                            				}else if(reportType==2){
-	                            					colIndex=6;
-	                            				}
-	                            				reportUnitContentConfigColInfoHandsontableHelper.hot.setDataAtRowProp(row,'showLevel',rowdata[colIndex]);
-	    	                            	}else if(col=='prec'){
-	                            				var colIndex=7;
-	                            				if(reportType==0){
-	                            					colIndex=7;
-	                            				}else if(reportType==1){
-	                            					colIndex=7;
-	                            				}else if(reportType==2){
-	                            					colIndex=7;
-	                            				}
-	                            				reportUnitContentConfigColInfoHandsontableHelper.hot.setDataAtRowProp(row,'prec',rowdata[colIndex]);
-	    	                            	}else if(col=='sumSign'){
-	    	                            		if(reportType==1){
-	    	                            			var colIndex=8;
-	    	                            			reportUnitContentConfigColInfoHandsontableHelper.hot.setDataAtRowProp(row,'sumSign',rowdata[colIndex]);
-	    	                            		}
-	    	                            	}else if(col=='averageSign'){
-	    	                            		if(reportType==1){
-	    	                            			var colIndex=9;
-	    	                            			reportUnitContentConfigColInfoHandsontableHelper.hot.setDataAtRowProp(row,'averageSign',rowdata[colIndex]);
-	    	                            		}
-	    	                            	}else if(col=='reportCurveConfShowValue'){
-	                            				var colIndex=8;
-	                            				if(reportType==0){
-	                            					colIndex=8;
-	                            				}else if(reportType==1){
-	                            					colIndex=10;
-	                            				}else if(reportType==2){
-	                            					colIndex=8;
-	                            				}
-	                            				reportUnitContentConfigColInfoHandsontableHelper.hot.setDataAtRowProp(row,'reportCurveConfShowValue',rowdata[colIndex]);
-	    	                            	}else if(col=='curveStatType'){
-	    	                            		if(reportType==1){
-	    	                            			var colIndex=11;
-	    	                            			reportUnitContentConfigColInfoHandsontableHelper.hot.setDataAtRowProp(row,'curveStatType',rowdata[colIndex]);
-	    	                            		}
-	    	                            	}else if(col=='reportCurveConf'){
-	                            				var colIndex=9;
-	                            				if(reportType==0){
-	                            					colIndex=9;
-	                            				}else if(reportType==1){
-	                            					colIndex=12;
-	                            				}else if(reportType==2){
-	                            					colIndex=9;
-	                            				}
-	                            				reportUnitContentConfigColInfoHandsontableHelper.hot.setDataAtRowProp(row,'reportCurveConf',rowdata[colIndex]);
-	    	                            	}else if(col=='dataType'){
-	                            				var colIndex=11;
-	                            				if(reportType==0){
-	                            					colIndex=11;
-	                            				}else if(reportType==1){
-	                            					colIndex=14;
-	                            				}else if(reportType==2){
-	                            					colIndex=11;
-	                            				}
-	                            				reportUnitContentConfigColInfoHandsontableHelper.hot.setDataAtRowProp(row,'dataType',rowdata[colIndex]);
-	    	                            	}else if(col=='code'){
-	                            				var colIndex=10;
-	                            				if(reportType==0){
-	                            					colIndex=10;
-	                            				}else if(reportType==1){
-	                            					colIndex=13;
-	                            				}else if(reportType==2){
-	                            					colIndex=10;
-	                            				}
-	                            				reportUnitContentConfigColInfoHandsontableHelper.hot.setDataAtRowProp(row,'itemCode',rowdata[colIndex]);
-	    	                            	}else if(col=='remark'){
-	                            				var colIndex=12;
-	                            				if(reportType==0){
-	                            					colIndex=12;
-	                            				}else if(reportType==1){
-	                            					colIndex=15;
-	                            				}else if(reportType==2){
-	                            					colIndex=12;
-	                            				}
-	                            				reportUnitContentConfigColInfoHandsontableHelper.hot.setDataAtRowProp(row,'remark',rowdata[colIndex]);
-	    	                            	}else if(col=='bitIndex'){
-	                            				var colIndex=13;
-	                            				if(reportType==0){
-	                            					colIndex=13;
-	                            				}else if(reportType==1){
-	                            					colIndex=16;
-	                            				}else if(reportType==2){
-	                            					colIndex=13;
-	                            				}
-	                            				reportUnitContentConfigColInfoHandsontableHelper.hot.setDataAtRowProp(row,'itemBitIndex',rowdata[colIndex]);
-	    	                            	}
-	                            			reportUnitContentConfigColInfoHandsontableHelper.hot.setDataAtRowProp(row,'dataChange',1);
-	                            		}
-	                            	}
+	                            var curveConfig = helper.extraData[y] ? helper.extraData[y].reportCurveConf : null;
+	                            if (isNotVal(curveConfig)) {
+	                                Ext.getCmp("curveConfigSort_Id").setValue(curveConfig.sort);
+	                                Ext.getCmp("curveConfigLineWidth_Id").setValue(curveConfig.lineWidth);
+	                                Ext.getCmp("curveConfigDashStyleComb_Id").setValue(curveConfig.dashStyle);
+	                                Ext.getCmp("curveConfigYAxisOppositeComb_Id").setValue(curveConfig.yAxisOpposite);
+	                                Ext.getCmp('curveConfigColor_id').setValue(curveConfig.color);
+	                                Ext.getCmp('curveConfigColor_id').inputEl.applyStyles({background: '#' + curveConfig.color});
+	                            } else {
+	                                Ext.getCmp('curveConfigColor_id').setValue('ff0000');
+	                                Ext.getCmp('curveConfigColor_id').inputEl.applyStyles({background: '#ff0000'});
 	                            }
-	                		}
-	                	}
-	                }
-	        	});
-	        }
-	        //保存数据
-	        reportUnitContentConfigHandsontableHelper.saveData = function () {}
-	        reportUnitContentConfigHandsontableHelper.clearContainer = function () {
-	        	reportUnitContentConfigHandsontableHelper.AllData = [];
-	        }
-	        return reportUnitContentConfigHandsontableHelper;
-	    }
-};
+	                            CurveConfigWindow.show();
+	                            return false; // 阻止输入框
+	                        }
+	                    },
 
-function CreateReportUnitContentConfigColInfoTable(){
-	if(reportUnitContentConfigColInfoHandsontableHelper!=null){
-		if(reportUnitContentConfigColInfoHandsontableHelper.hot!=undefined){
-			reportUnitContentConfigColInfoHandsontableHelper.hot.destroy();
-		}
-		reportUnitContentConfigColInfoHandsontableHelper=null;
-	}
-	
-	var calculateType=Ext.getCmp("ReportUnitContentConfig_CalculateType").getValue();
-	var reportType=Ext.getCmp("ReportUnitContentConfig_ReportType").getValue();
-	var unitId=Ext.getCmp("ReportUnitContentConfig_UnitId").getValue();
-	var unitName=Ext.getCmp("ReportUnitContentConfig_UnitName").getValue();
-	var classes=Ext.getCmp("ReportUnitContentConfig_Classes").getValue();
-	var unitClasses=Ext.getCmp("ReportUnitContentConfig_UnitClasses").getValue();
-	var templateCode=Ext.getCmp("ReportUnitContentConfig_TemplateCode").getValue();
-	
-	var row=Ext.getCmp("ReportUnitContentConfig_SelectedRow").getValue();
-	
-	Ext.Ajax.request({
-		method:'POST',
-		url:context + '/acquisitionUnitManagerController/getReportUnitTotalCalItemsConfigData',
-		success:function(response) {
-			var result =  Ext.JSON.decode(response.responseText);
-			if(reportUnitContentConfigColInfoHandsontableHelper==null || reportUnitContentConfigColInfoHandsontableHelper.hot==undefined){
-				reportUnitContentConfigColInfoHandsontableHelper = ReportUnitContentConfigColInfoHandsontableHelper.createNew("ReportUnitContentConfigColInfoDiv_Id");
-				var colHeaders=[loginUserLanguageResource.idx,loginUserLanguageResource.fiedName,loginUserLanguageResource.dataColumn,loginUserLanguageResource.unit,loginUserLanguageResource.dataSource,loginUserLanguageResource.totalType,loginUserLanguageResource.showLevel,'顺序',loginUserLanguageResource.prec,
-					loginUserLanguageResource.sumSign,loginUserLanguageResource.averageSign,loginUserLanguageResource.reportCurve,loginUserLanguageResource.curveConfig,loginUserLanguageResource.curveStatType,'数据类型','字段代码',loginUserLanguageResource.remark,'数据是否改变'];
-				var columns=[
-						{data:'id'},
-						{data:'headerName'},
-						{data:'itemName'},
-					 	{data:'unit'},
-					 	{data:'dataSource'},
-					 	{data:'totalType'},
-						{data:'showLevel'},
-						{data:'sort'},
-						{data:'prec'},
-						{data:'sumSign'},
-						{data:'averageSign'},
-						{data:'reportCurveConfShowValue'},
-						{data:'reportCurveConf'},
-						{data:'curveStatType'},
-						{data:'dataType'},
-						{data:'itemCode'},
-						{data:'remark'},
-						{data:'dataChange'},
-						{data:'itemBitIndex'}
-						];
-				
-				reportUnitContentConfigColInfoHandsontableHelper.colHeaders=colHeaders;
-				reportUnitContentConfigColInfoHandsontableHelper.columns=columns;
-				reportUnitContentConfigColInfoHandsontableHelper.rawData=result.rawData;
-				reportUnitContentConfigColInfoHandsontableHelper.templateData=result.template;
-				
-				reportUnitContentConfigColInfoHandsontableHelper.createTable(result.totalRoot);
-			}else{
-				reportUnitContentConfigColInfoHandsontableHelper.hot.loadData(result.totalRoot);
-			}
-			
-			
-//			reportUnitContentConfigColInfoHandsontableHelper.hot.selectCell(row,'itemName');
-			reportUnitContentConfigColInfoHandsontableHelper.hot.selectRows(parseInt(row));
-		},
-		failure:function(){
-			Ext.MessageBox.alert(loginUserLanguageResource.error,loginUserLanguageResource.ajaxError);
-		},
-		params: {
-			calculateType: calculateType,
-			reportType: reportType,
-			unitId: unitId,
-			templateCode: templateCode,
-			classes: classes,
-			unitClasses: unitClasses,
-			row: row
-        }
-	});
-};
+	                    onchange: function (instance, cell, x, y, value, oldValue) {
+	                        x = parseInt(x); y = parseInt(y);
+	                        var leftRow = parseInt(Ext.getCmp("ReportUnitContentConfig_SelectedRow").getValue());
+	                        
+	                        if (x === 0 && (value == 1 || value === true)) {
+	                            var allData = instance.getData();
+	                            for (var i = 0; i < allData.length; i++) {
+	                                if (i !== y && (allData[i][0] == 1 || allData[i][0] === true)) {
+	                                    instance.setValueFromCoords(0, i, 0, true); 
+	                                }
+	                            }
+	                        }
 
-var ReportUnitContentConfigColInfoHandsontableHelper = {
-		createNew: function (divid) {
-	        var reportUnitContentConfigColInfoHandsontableHelper = {};
-	        reportUnitContentConfigColInfoHandsontableHelper.hot1 = '';
-	        reportUnitContentConfigColInfoHandsontableHelper.divid = divid;
-	        reportUnitContentConfigColInfoHandsontableHelper.validresult=true;//数据校验
-	        reportUnitContentConfigColInfoHandsontableHelper.colHeaders=[];
-	        reportUnitContentConfigColInfoHandsontableHelper.columns=[];
-	        reportUnitContentConfigColInfoHandsontableHelper.AllData=[];
-	        reportUnitContentConfigColInfoHandsontableHelper.rawData=[];
-	        reportUnitContentConfigColInfoHandsontableHelper.templateData=null;
-	        
-	        reportUnitContentConfigColInfoHandsontableHelper.addWhiteBg = function (instance, td, row, col, prop, value, cellProperties) {
-	             Handsontable.renderers.TextRenderer.apply(this, arguments);
-	             td.style.backgroundColor = 'rgb(255, 255, 255)';    
-	             td.style.whiteSpace='nowrap'; //文本不换行
-	             td.style.overflow='hidden';//超出部分隐藏
-	             td.style.textOverflow='ellipsis';//使用省略号表示溢出的文本
-	        }
-	        
-	        reportUnitContentConfigColInfoHandsontableHelper.addDataChangeBg = function (instance, td, row, col, prop, value, cellProperties) {
-	             Handsontable.renderers.TextRenderer.apply(this, arguments);
-	             td.style.backgroundColor = 'rgb(255, 76, 66)'; 
-	             td.style.whiteSpace='nowrap'; //文本不换行
-	             td.style.overflow='hidden';//超出部分隐藏
-	             td.style.textOverflow='ellipsis';//使用省略号表示溢出的文本
-	        }
-	        
-	        reportUnitContentConfigColInfoHandsontableHelper.addCurveBg = function (instance, td, row, col, prop, value, cellProperties) {
-	            Handsontable.renderers.TextRenderer.apply(this, arguments);
-	            if(value!=null){
-	            	var arr=value.split(';');
-	            	if(arr.length==3){
-	            		td.style.backgroundColor = '#'+arr[2];
-	            	}
-	            }
-	            td.style.whiteSpace='nowrap'; //文本不换行
-            	td.style.overflow='hidden';//超出部分隐藏
-            	td.style.textOverflow='ellipsis';//使用省略号表示溢出的文本
-	        }
-	        
-	        reportUnitContentConfigColInfoHandsontableHelper.addCellStyle = function (instance, td, row, col, prop, value, cellProperties) {
-	            Handsontable.renderers.TextRenderer.apply(this, arguments);
-	            td.style.whiteSpace='nowrap'; //文本不换行
-            	td.style.overflow='hidden';//超出部分隐藏
-            	td.style.textOverflow='ellipsis';//使用省略号表示溢出的文本
-	        }
-	        
-	        reportUnitContentConfigColInfoHandsontableHelper.rowDataChange = function(row){
-	        	var rowdata = reportUnitContentConfigColInfoHandsontableHelper.hot.getDataAtRow(row);
-	        	var rawData=reportUnitContentConfigColInfoHandsontableHelper.rawData[parseInt(row)];
-	        	var reportType=Ext.getCmp("ReportUnitContentConfig_ReportType").getValue();
-	        	var dataChange=false;
-	        	if(reportType==0){
-	        		if( ( !isEquals(rowdata[2],rawData.itemName) )
-	        				|| !isEquals(rowdata[5],rawData.totalType) 
-	        				|| !isEquals(rowdata[6],rawData.showLevel )
-	        				|| !isEquals(rowdata[8],rawData.prec )
-	        				|| !isEquals(rowdata[11],rawData.reportCurveConfShowValue )
-	        				|| !isEquals(rowdata[12],rawData.reportCurveConf )
-	        				|| !isEquals(rowdata[14],rawData.dataType )
-	        				|| !isEquals(rowdata[15],rawData.itemCode )
-	        				|| !isEquals(rowdata[18],rawData.itemBitIndex )
-	        				){
-	        			dataChange=true;
-	        		}
-	        	}else if(reportType==1){
-	        		if( ( !isEquals(rowdata[2],rawData.itemName) )
-	        				|| !isEquals(rowdata[5],rawData.totalType) 
-	        				|| !isEquals(rowdata[6],rawData.showLevel )
-	        				|| !isEquals(rowdata[8],rawData.prec )
-	        				|| rowdata[9]!=rawData.sumSign
-	        				|| rowdata[10]!=rawData.averageSign
-	        				|| !isEquals(rowdata[11],rawData.reportCurveConfShowValue )
-	        				|| !isEquals(rowdata[12],rawData.reportCurveConf )
-	        				|| !isEquals(rowdata[13],rawData.curveStatType )
-	        				|| !isEquals(rowdata[14],rawData.dataType )
-	        				|| !isEquals(rowdata[15],rawData.itemCode )
-	        				|| !isEquals(rowdata[18],rawData.itemBitIndex )
-	        				){
-	        			dataChange=true;
-	        		}
-	        	}else if(reportType==2){
-	        		if( ( !isEquals(rowdata[2],rawData.itemName) )
-	        				|| !isEquals(rowdata[5],rawData.totalType) 
-	        				|| !isEquals(rowdata[6],rawData.showLevel )
-	        				|| !isEquals(rowdata[8],rawData.prec )
-	        				|| !isEquals(rowdata[11],rawData.reportCurveConfShowValue )
-	        				|| !isEquals(rowdata[12],rawData.reportCurveConf )
-	        				|| !isEquals(rowdata[14],rawData.dataType )
-	        				|| !isEquals(rowdata[15],rawData.itemCode )
-	        				|| !isEquals(rowdata[18],rawData.itemBitIndex )
-	        				){
-	        			dataChange=true;
-	        		}
-	        	}
-	        	
-	        	return dataChange;
-	        }
-	        
-	        reportUnitContentConfigColInfoHandsontableHelper.createTable = function (data) {
-	        	$('#'+reportUnitContentConfigColInfoHandsontableHelper.divid).empty();
-	        	var hotElement = document.querySelector('#'+reportUnitContentConfigColInfoHandsontableHelper.divid);
-	        	reportUnitContentConfigColInfoHandsontableHelper.hot = new Handsontable(hotElement, {
-	        		licenseKey: '96860-f3be6-b4941-2bd32-fd62b',
-	        		theme: 'ht-theme-classic',
-	        		data: data,
-	        		hiddenColumns: {
-	                    columns: [3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18],
-	                    indicators: false,
-	                    copyPasteEnabled: false
-	                },
-	                hiddenRows: {
-	                    rows: reportUnitContentConfigColInfoHandsontableHelper.templateData.hiddenColumns==undefined?[]:reportUnitContentConfigColInfoHandsontableHelper.templateData.hiddenColumns,
-	                    indicators: false,
-	                    copyPasteEnabled: false
-	                },
-	                colWidths: [50,150,150,80,60,60,60,60,85,80],
-	                columns:reportUnitContentConfigColInfoHandsontableHelper.columns,
-	                stretchH: 'all',//延伸列的宽度, last:延伸最后一列,all:延伸所有列,none默认不延伸
-	                autoWrapRow: true,
-	                rowHeaders: false,//显示行头
-	                colHeaders:reportUnitContentConfigColInfoHandsontableHelper.colHeaders,//显示列头
-	                columnSorting: true,//允许排序
-	                sortIndicator: true,
-	                manualColumnResize:true,//当值为true时，允许拖动，当为false时禁止拖动
-	                manualRowResize:true,//当值为true时，允许拖动，当为false时禁止拖动
-	                filters: true,
-	                renderAllRows: true,
-	                search: true,
-	                outsideClickDeselects:false,
-	                contextMenu: {
-	                    items: {
-	                        "copy": {
-	                            name: loginUserLanguageResource.contextMenu_copy
-	                        },
-	                        "cut": {
-	                            name: loginUserLanguageResource.contextMenu_cut
+	                        var rowData = instance.getData()[y];
+	                        var isChecked = rowData[0] == 1 || rowData[0] === true;
+
+	                        if (reportUnitContentConfigColInfoJspreadsheetHelper) {
+	                            if (x === 0) {
+	                                if (isChecked) {
+	                                    reportUnitContentConfigColInfoJspreadsheetHelper.setDataAtRowProp(leftRow, 'itemName', rowData[17]);
+	                                    reportUnitContentConfigColInfoJspreadsheetHelper.setDataAtRowProp(leftRow, 'unit', rowData[3]);
+	                                    reportUnitContentConfigColInfoJspreadsheetHelper.setDataAtRowProp(leftRow, 'dataSource', rowData[4]);
+	                                    reportUnitContentConfigColInfoJspreadsheetHelper.setDataAtRowProp(leftRow, 'totalType', rowData[5]);
+	                                    reportUnitContentConfigColInfoJspreadsheetHelper.setDataAtRowProp(leftRow, 'showLevel', rowData[6]);
+	                                    reportUnitContentConfigColInfoJspreadsheetHelper.setDataAtRowProp(leftRow, 'prec', rowData[7]);
+	                                    reportUnitContentConfigColInfoJspreadsheetHelper.setDataAtRowProp(leftRow, 'reportCurveConfShowValue', rowData[curveColIndex]);
+	                                    reportUnitContentConfigColInfoJspreadsheetHelper.setDataAtRowProp(leftRow, 'reportCurveConf', rowData[12]);
+	                                    reportUnitContentConfigColInfoJspreadsheetHelper.setDataAtRowProp(leftRow, 'dataType', rowData[14]);
+	                                    reportUnitContentConfigColInfoJspreadsheetHelper.setDataAtRowProp(leftRow, 'itemCode', rowData[13]);
+	                                    reportUnitContentConfigColInfoJspreadsheetHelper.setDataAtRowProp(leftRow, 'remark', rowData[15]);
+	                                    reportUnitContentConfigColInfoJspreadsheetHelper.setDataAtRowProp(leftRow, 'itemBitIndex', rowData[16]);
+	                                    if (reportType == 1) {
+	                                        reportUnitContentConfigColInfoJspreadsheetHelper.setDataAtRowProp(leftRow, 'sumSign', rowData[8]);
+	                                        reportUnitContentConfigColInfoJspreadsheetHelper.setDataAtRowProp(leftRow, 'averageSign', rowData[9]);
+	                                        reportUnitContentConfigColInfoJspreadsheetHelper.setDataAtRowProp(leftRow, 'curveStatType', rowData[11]);
+	                                    }
+	                                } else {
+	                                    reportUnitContentConfigColInfoJspreadsheetHelper.setDataAtRowProp(leftRow, 'itemName', '');
+	                                    reportUnitContentConfigColInfoJspreadsheetHelper.setDataAtRowProp(leftRow, 'unit', '');
+	                                    reportUnitContentConfigColInfoJspreadsheetHelper.setDataAtRowProp(leftRow, 'dataSource', '');
+	                                    reportUnitContentConfigColInfoJspreadsheetHelper.setDataAtRowProp(leftRow, 'totalType', '');
+	                                    reportUnitContentConfigColInfoJspreadsheetHelper.setDataAtRowProp(leftRow, 'showLevel', '');
+	                                    reportUnitContentConfigColInfoJspreadsheetHelper.setDataAtRowProp(leftRow, 'prec', '');
+	                                    reportUnitContentConfigColInfoJspreadsheetHelper.setDataAtRowProp(leftRow, 'reportCurveConfShowValue', '');
+	                                    reportUnitContentConfigColInfoJspreadsheetHelper.setDataAtRowProp(leftRow, 'reportCurveConf', '');
+	                                    reportUnitContentConfigColInfoJspreadsheetHelper.setDataAtRowProp(leftRow, 'dataType', '');
+	                                    reportUnitContentConfigColInfoJspreadsheetHelper.setDataAtRowProp(leftRow, 'itemCode', '');
+	                                    reportUnitContentConfigColInfoJspreadsheetHelper.setDataAtRowProp(leftRow, 'remark', '');
+	                                    reportUnitContentConfigColInfoJspreadsheetHelper.setDataAtRowProp(leftRow, 'itemBitIndex', '');
+	                                    if (reportType == 1) {
+	                                        reportUnitContentConfigColInfoJspreadsheetHelper.setDataAtRowProp(leftRow, 'sumSign', '');
+	                                        reportUnitContentConfigColInfoJspreadsheetHelper.setDataAtRowProp(leftRow, 'averageSign', '');
+	                                        reportUnitContentConfigColInfoJspreadsheetHelper.setDataAtRowProp(leftRow, 'curveStatType', '');
+	                                    }
+	                                }
+	                                reportUnitContentConfigColInfoJspreadsheetHelper.setDataAtRowProp(leftRow, 'dataChange', 1);
+	                            } else if (isChecked) {
+	                                if (x === 5) reportUnitContentConfigColInfoJspreadsheetHelper.setDataAtRowProp(leftRow, 'totalType', value);
+	                                else if (x === 6) reportUnitContentConfigColInfoJspreadsheetHelper.setDataAtRowProp(leftRow, 'showLevel', value);
+	                                else if (x === 7) reportUnitContentConfigColInfoJspreadsheetHelper.setDataAtRowProp(leftRow, 'prec', value);
+	                                else if (x === curveColIndex) reportUnitContentConfigColInfoJspreadsheetHelper.setDataAtRowProp(leftRow, 'reportCurveConfShowValue', value);
+	                                else if (x === 12) reportUnitContentConfigColInfoJspreadsheetHelper.setDataAtRowProp(leftRow, 'reportCurveConf', value);
+	                                else if (reportType == 1) {
+	                                    if (x === 8) reportUnitContentConfigColInfoJspreadsheetHelper.setDataAtRowProp(leftRow, 'sumSign', value);
+	                                    else if (x === 9) reportUnitContentConfigColInfoJspreadsheetHelper.setDataAtRowProp(leftRow, 'averageSign', value);
+	                                    else if (x === 11) reportUnitContentConfigColInfoJspreadsheetHelper.setDataAtRowProp(leftRow, 'curveStatType', value);
+	                                }
+	                                reportUnitContentConfigColInfoJspreadsheetHelper.setDataAtRowProp(leftRow, 'dataChange', 1);
+	                            }
+
+	                            setTimeout(function() { 
+	                                reportUnitContentConfigColInfoJspreadsheetHelper.updateStyle(leftRow); 
+	                            }, 100);
 	                        }
 	                    }
-	                }, 
-	                cells: function (row, col, prop) {
-	                	var cellProperties = {};
-	                    var visualRowIndex = this.instance.toVisualRow(row);
-	                    var visualColIndex = this.instance.toVisualColumn(col);
-	                    cellProperties.editor = false;
-	                    if(visualColIndex==8){
-		                	cellProperties.renderer = reportUnitContentConfigColInfoHandsontableHelper.addCurveBg;
-		                }else if(visualColIndex==2){
-	                    	if(reportUnitContentConfigColInfoHandsontableHelper.hot!=undefined && reportUnitContentConfigColInfoHandsontableHelper.hot.getDataAtCell!=undefined){
-	                    		var dataChange=reportUnitContentConfigColInfoHandsontableHelper.rowDataChange(visualRowIndex);
-	                    		var rowdata = reportUnitContentConfigColInfoHandsontableHelper.hot.getDataAtRow(visualRowIndex);
-	                    		if(dataChange){
-	                    			cellProperties.renderer=reportUnitContentConfigColInfoHandsontableHelper.addDataChangeBg;
-	                    		}else{
-	                    			cellProperties.renderer = reportUnitContentConfigColInfoHandsontableHelper.addWhiteBg;
-	                    		}
-	                    	}
-	                    }else if(visualColIndex<=2){
-	                    	cellProperties.renderer = reportUnitContentConfigColInfoHandsontableHelper.addCellStyle;
-	                    }
-	                    return cellProperties;
-	                },
-	                afterBeginEditing:function(row,column){
-	                	if(reportUnitContentConfigColInfoHandsontableHelper!=null && reportUnitContentConfigColInfoHandsontableHelper.hot!=undefined){
-		                	if(column==9){
-		                		alert("配置此列内容!");
-		                	}
-	                	}
-	                },
-	                afterOnCellMouseOver: function(event, coords, TD){
-	                	if(coords.col>=0 && coords.row>=0 && reportUnitContentConfigColInfoHandsontableHelper.columns[coords.col].type!='checkbox' 
-	                		&& reportUnitContentConfigColInfoHandsontableHelper!=null
-	                		&& reportUnitContentConfigColInfoHandsontableHelper.hot!=''
-	                		&& reportUnitContentConfigColInfoHandsontableHelper.hot!=undefined 
-	                		&& reportUnitContentConfigColInfoHandsontableHelper.hot.getDataAtCell!=undefined){
-	                		var rawValue=reportUnitContentConfigColInfoHandsontableHelper.hot.getDataAtCell(coords.row,coords.col);
-	                		if(isNotVal(rawValue)){
-                				var showValue=rawValue;
-            					var rowChar=90;
-            					var maxWidth=rowChar*10;
-            					if(rawValue.length>rowChar){
-            						showValue='';
-            						let arr = [];
-            						let index = 0;
-            						while(index<rawValue.length){
-            							arr.push(rawValue.slice(index,index +=rowChar));
-            						}
-            						for(var i=0;i<arr.length;i++){
-            							showValue+=arr[i];
-            							if(i<arr.length-1){
-            								showValue+='<br>';
-            							}
-            						}
-            					}
-                				if(!isNotVal(TD.tip)){
-                					var height=28;
-                					TD.tip = Ext.create('Ext.tip.ToolTip', {
-		                			    target: event.target,
-		                			    maxWidth:maxWidth,
-		                			    html: showValue,
-		                			    listeners: {
-		                			    	hide: function (thisTip, eOpts) {
-		                                	},
-		                                	close: function (thisTip, eOpts) {
-		                                	}
-		                                }
-		                			});
-                				}else{
-                					TD.tip.setHtml(showValue);
-                				}
-                			}
-	                	}
-	                },
-	                afterSelectionEnd : function (row,column,row2,column2, preventScrolling,selectionLayerLevel) {
-	                	if(row>=0 || row2>=0){
-	                		var startRow=row;
-	                    	var endRow=row2;
-	                    	if(row>row2){
-	                    		startRow=row2;
-	                        	endRow=row;
-	                    	}
-	                    	var reportType=Ext.getCmp("ReportUnitContentConfig_ReportType").getValue();
-	                    	var rowdata = reportUnitContentConfigColInfoHandsontableHelper.hot.getDataAtRow(startRow);
-	                    	var code=rowdata[15];
-	                    	var totalType=rowdata[5];
-	                    	Ext.getCmp("ReportUnitContentConfig_SelectedRow").setValue(startRow);
-	                    	CreateReportUnitContentConfigTable();
-	                	}
+	                }],
+	                onload: function () {
+	                    helper.applyReadOnlyStyles();
 	                }
-	        	});
-	        }
-	        //保存数据
-	        reportUnitContentConfigColInfoHandsontableHelper.saveData = function () {}
-	        reportUnitContentConfigColInfoHandsontableHelper.clearContainer = function () {
-	        	reportUnitContentConfigColInfoHandsontableHelper.AllData = [];
-	        }
-	        return reportUnitContentConfigColInfoHandsontableHelper;
+	            });
+	            helper.sheet = worksheets[0];
+	            if (helper.sheet && typeof helper.sheet.hideIndex === 'function') helper.sheet.hideIndex();
+	            
+	            helper.applyReadOnlyStyles();
+	            helper.resizeColumnsToFit(helper.sheet, element.clientWidth);
+	        };
+
+	        helper.destroy = function () {
+	            if (helper._resizeTimer) clearTimeout(helper._resizeTimer);
+	            if (helper.sheet) { jspreadsheet.destroy(helper.sheet); helper.sheet = null; }
+	        };
+	        return helper;
 	    }
+	};
+
+function CreateReportUnitContentConfigColInfoTable() {
+    if (reportUnitContentConfigColInfoJspreadsheetHelper != null) {
+        reportUnitContentConfigColInfoJspreadsheetHelper.destroy();
+        reportUnitContentConfigColInfoJspreadsheetHelper = null;
+    }
+    
+    var calculateType = Ext.getCmp("ReportUnitContentConfig_CalculateType").getValue();
+    var reportType = Ext.getCmp("ReportUnitContentConfig_ReportType").getValue();
+    var unitId = Ext.getCmp("ReportUnitContentConfig_UnitId").getValue();
+    var unitName = Ext.getCmp("ReportUnitContentConfig_UnitName").getValue();
+    var classes = Ext.getCmp("ReportUnitContentConfig_Classes").getValue();
+    var unitClasses = Ext.getCmp("ReportUnitContentConfig_UnitClasses").getValue();
+    var templateCode = Ext.getCmp("ReportUnitContentConfig_TemplateCode").getValue();
+    var row = Ext.getCmp("ReportUnitContentConfig_SelectedRow").getValue();
+    
+    Ext.Ajax.request({
+        method: 'POST',
+        url: context + '/acquisitionUnitManagerController/getReportUnitTotalCalItemsConfigData',
+        success: function (response) {
+            var result = Ext.JSON.decode(response.responseText);
+            
+            reportUnitContentConfigColInfoJspreadsheetHelper = ReportUnitContentConfigColInfoJspreadsheetHelper.createNew("ReportUnitContentConfigColInfoDiv_Id");
+            var colHeaders = [loginUserLanguageResource.idx, loginUserLanguageResource.fiedName, loginUserLanguageResource.dataColumn, loginUserLanguageResource.unit, loginUserLanguageResource.dataSource, loginUserLanguageResource.totalType, loginUserLanguageResource.showLevel, '顺序', loginUserLanguageResource.prec, loginUserLanguageResource.sumSign, loginUserLanguageResource.averageSign, loginUserLanguageResource.reportCurve, loginUserLanguageResource.curveConfig, loginUserLanguageResource.curveStatType, '数据类型', '字段代码', loginUserLanguageResource.remark, '数据是否改变'];
+            var columns = [
+                { data: 'id' }, { data: 'headerName' }, { data: 'itemName' }, { data: 'unit' }, { data: 'dataSource' },
+                { data: 'totalType' }, { data: 'showLevel' }, { data: 'sort' }, { data: 'prec' }, { data: 'sumSign' },
+                { data: 'averageSign' }, { data: 'reportCurveConfShowValue' }, { data: 'reportCurveConf' },
+                { data: 'curveStatType' }, { data: 'dataType' }, { data: 'itemCode' }, { data: 'remark' },
+                { data: 'dataChange' }, { data: 'itemBitIndex' }
+            ];
+            
+            reportUnitContentConfigColInfoJspreadsheetHelper.colHeaders = colHeaders;
+            reportUnitContentConfigColInfoJspreadsheetHelper.columns = columns;
+            reportUnitContentConfigColInfoJspreadsheetHelper.rawData = result.rawData;
+            reportUnitContentConfigColInfoJspreadsheetHelper.templateData = result.template;
+            
+            reportUnitContentConfigColInfoJspreadsheetHelper.createTable(result.totalRoot);
+            
+            var targetRow = parseInt(row);
+            if (targetRow >= 0) {
+                if (typeof reportUnitContentConfigColInfoJspreadsheetHelper.sheet.selectRow === 'function') {
+                    reportUnitContentConfigColInfoJspreadsheetHelper.sheet.selectRow(targetRow);
+                } else {
+                    reportUnitContentConfigColInfoJspreadsheetHelper.sheet.updateSelectionFromCoords(0, targetRow, 0, targetRow);
+                }
+            }
+        },
+        failure: function () {
+            Ext.MessageBox.alert(loginUserLanguageResource.error, loginUserLanguageResource.ajaxError);
+        },
+        params: {
+            calculateType: calculateType, reportType: reportType, unitId: unitId,
+            templateCode: templateCode, classes: classes, unitClasses: unitClasses, row: row
+        }
+    });
+}
+
+var ReportUnitContentConfigColInfoJspreadsheetHelper = {
+    createNew: function (divid) {
+        var helper = {};
+        helper.divid = divid;
+        helper.sheet = null;
+        helper.colHeaders = [];
+        helper.columns = [];
+        helper.rawData = [];
+        helper.templateData = null;
+        helper.extraData = [];
+        helper._resizeTimer = null;
+
+        helper.to2DArray = function (data) {
+            helper.extraData = data.map(function (row) {
+                return { reportCurveConf: row.reportCurveConf };
+            });
+            return data.map(function (row) {
+                return [
+                    row.id, row.headerName, row.itemName, row.unit, row.dataSource,
+                    row.totalType, row.showLevel, row.sort, row.prec, row.sumSign,
+                    row.averageSign, row.reportCurveConfShowValue, '', row.curveStatType,
+                    row.dataType, row.itemCode, row.remark, row.dataChange, row.itemBitIndex
+                ];
+            });
+        };
+
+        helper.getData = function () {
+            if (!helper.sheet) return [];
+            var sheetData = helper.sheet.getData();
+            return sheetData.map(function (row, i) {
+                var extra = helper.extraData[i] || {};
+                return [
+                    row[0], row[1], row[2], row[3], row[4], row[5], row[6], row[7], row[8], row[9],
+                    row[10], row[11], extra.reportCurveConf, row[13], row[14], row[15], row[16], row[17], row[18]
+                ];
+            });
+        };
+
+        helper.getColIndexByProp = function (prop) {
+            for (var i = 0; i < helper.columns.length; i++) {
+                if (helper.columns[i].data === prop) return i;
+            }
+            return -1;
+        };
+
+        helper.setDataAtRowProp = function (row, prop, value) {
+            if (prop === 'reportCurveConf') {
+                if (!helper.extraData[row]) helper.extraData[row] = {};
+                helper.extraData[row].reportCurveConf = value;
+            } else {
+                var col = helper.getColIndexByProp(prop);
+                if (col > -1 && helper.sheet) {
+                    helper.sheet.setValueFromCoords(col, row, value, true);
+                }
+            }
+        };
+
+        helper.rowDataChange = function (row) {
+            if (!helper.sheet) return false;
+            var rowdata = helper.sheet.getData()[row];
+            var rawData = helper.rawData[parseInt(row)];
+            var reportType = Ext.getCmp("ReportUnitContentConfig_ReportType").getValue();
+            var dataChange = false;
+            if (!rawData) return false;
+            
+            if (reportType == 0) {
+                if ((!isEquals(rowdata[2], rawData.itemName)) || !isEquals(rowdata[5], rawData.totalType) || !isEquals(rowdata[6], rawData.showLevel) || !isEquals(rowdata[8], rawData.prec) || !isEquals(rowdata[11], rawData.reportCurveConfShowValue) || !isEquals(helper.extraData[row] ? helper.extraData[row].reportCurveConf : null, rawData.reportCurveConf) || !isEquals(rowdata[14], rawData.dataType) || !isEquals(rowdata[15], rawData.itemCode) || !isEquals(rowdata[18], rawData.itemBitIndex)) {
+                    dataChange = true;
+                }
+            } else if (reportType == 1) {
+                if ((!isEquals(rowdata[2], rawData.itemName)) || !isEquals(rowdata[5], rawData.totalType) || !isEquals(rowdata[6], rawData.showLevel) || !isEquals(rowdata[8], rawData.prec) || rowdata[9] != rawData.sumSign || rowdata[10] != rawData.averageSign || !isEquals(rowdata[11], rawData.reportCurveConfShowValue) || !isEquals(helper.extraData[row] ? helper.extraData[row].reportCurveConf : null, rawData.reportCurveConf) || !isEquals(rowdata[13], rawData.curveStatType) || !isEquals(rowdata[14], rawData.dataType) || !isEquals(rowdata[15], rawData.itemCode) || !isEquals(rowdata[18], rawData.itemBitIndex)) {
+                    dataChange = true;
+                }
+            } else if (reportType == 2) {
+                if ((!isEquals(rowdata[2], rawData.itemName)) || !isEquals(rowdata[5], rawData.totalType) || !isEquals(rowdata[6], rawData.showLevel) || !isEquals(rowdata[8], rawData.prec) || !isEquals(rowdata[11], rawData.reportCurveConfShowValue) || !isEquals(helper.extraData[row] ? helper.extraData[row].reportCurveConf : null, rawData.reportCurveConf) || !isEquals(rowdata[14], rawData.dataType) || !isEquals(rowdata[15], rawData.itemCode) || !isEquals(rowdata[18], rawData.itemBitIndex)) {
+                    dataChange = true;
+                }
+            }
+            return dataChange;
+        };
+
+        helper.applyReadOnlyStyles = function () {
+            setTimeout(function () {
+                if (!helper.sheet) return;
+                var d = helper.sheet.getData();
+                for (var r = 0; r < d.length; r++) {
+                    for (var c = 0; c < 19; c++) {
+                        var el = helper.sheet.getCell(c, r);
+                        if (!el) continue;
+                        el.style.setProperty('color', '#000000', 'important'); 
+                    }
+                }
+            }, 50);
+        };
+
+        helper.resizeColumnsToFit = function (instance, containerWidth) {
+            if (!instance || !containerWidth) return;
+            if (helper._resizeTimer) clearTimeout(helper._resizeTimer);
+            helper._resizeTimer = setTimeout(function () {
+                var availableWidth = containerWidth - 50 - 5;
+                if (availableWidth > 0) {
+                    var visibleCount = 2;
+                    var avg = Math.floor(availableWidth / visibleCount);
+                    instance.setWidth(0, 50);
+                    instance.setWidth(1, avg);
+                    instance.setWidth(2, avg);
+                }
+            }, 50);
+        };
+
+        helper.createTable = function (data) {
+            $('#' + helper.divid).empty();
+            var element = document.getElementById(helper.divid);
+            element.style.width = '100%';
+
+            var cols = [];
+            for (var i = 0; i < helper.columns.length; i++) {
+                var c = { type: 'text', title: helper.colHeaders[i] || '', width: 100, readOnly: true };
+                if (helper.columns[i].type === 'checkbox') c.type = 'checkbox';
+                if (helper.columns[i].type === 'dropdown') c.type = 'dropdown';
+                cols.push(c);
+            }
+
+            var worksheets = jspreadsheet(element, {
+                tableOverflow: true, tableWidth: '100%',
+                contextMenu: false,
+                worksheets: [{
+                    data: helper.to2DArray(data),
+                    columns: cols,
+                    onselection: function (instance, x1, y1, x2, y2, origin) {
+                        if (y1 >= 0) {
+                            Ext.getCmp("ReportUnitContentConfig_SelectedRow").setValue(y1);
+                            CreateReportUnitContentConfigTable();
+                        }
+                    },
+                    style: function (instance, td, row, col, prop, value, cellProperties) {
+                        if (col === 2) {
+                            if (helper.rowDataChange(row)) {
+                                td.style.backgroundColor = 'rgb(255, 76, 66)';
+                            } else {
+                                td.style.backgroundColor = 'rgb(255, 255, 255)';
+                            }
+                        }
+                    }
+                }]
+            });
+            helper.sheet = worksheets[0];
+            if (helper.sheet && typeof helper.sheet.hideIndex === 'function') helper.sheet.hideIndex();
+
+            var hiddenCols = [3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18];
+            for (var k = 0; k < hiddenCols.length; k++) {
+                try { helper.sheet.hideColumn(hiddenCols[k]); } catch (e) { }
+            }
+            if (helper.templateData && helper.templateData.hiddenColumns) {
+                for (var i = 0; i < helper.templateData.hiddenColumns.length; i++) {
+                    try { helper.sheet.hideRow(helper.templateData.hiddenColumns[i]); } catch (e) { }
+                }
+            }
+            helper.applyReadOnlyStyles();
+            helper.resizeColumnsToFit(helper.sheet, element.clientWidth);
+        };
+
+        helper.destroy = function () {
+            if (helper._resizeTimer) clearTimeout(helper._resizeTimer);
+            if (helper.sheet) { jspreadsheet.destroy(helper.sheet); helper.sheet = null; }
+        };
+        return helper;
+    }
 };
 
-function grantReportUnitContentItemsPermission(unitId,reportType,calculateType,sort,unitClasses,itemsConfigData) {
+function grantReportUnitContentItemsPermission(unitId, reportType, calculateType, sort, unitClasses, itemsConfigData) {
     var addUrl = context + '/acquisitionUnitManagerController/grantReportUnitContentItemsPermission';
-    // 添加条件
-    var saveData={};
-    saveData.itemList=[];
-    Ext.MessageBox.msgButtons['ok'].text = "<img   style=\"border:0;position:absolute;right:50px;top:1px;\"  src=\'" + context + "/images/zh_CN/accept.png'/>&nbsp;&nbsp;&nbsp;"+loginUserLanguageResource.confirm;
+    var saveData = {};
+    saveData.itemList = [];
+    Ext.MessageBox.msgButtons['ok'].text = "<img style=\"border:0;position:absolute;right:50px;top:1px;\" src=\'" + context + "/images/zh_CN/accept.png'/>&nbsp;&nbsp;&nbsp;" + loginUserLanguageResource.confirm;
     if (!isNotVal(unitId)) {
         return false
     }
     Ext.Array.each(itemsConfigData, function (name, index, countriesItSelf) {
-    	if (reportUnitContentConfigColInfoHandsontableHelper.rowDataChange(index)) {
-        	var item={};
-        	item.matrix='0,0,0';
-        	if(reportType==0){
-        		item.itemName = itemsConfigData[index][2];
-        		item.totalType=0;
-        		item.dataSource=itemsConfigData[index][4];
-        		item.itemShowLevel = itemsConfigData[index][6];
-        		item.itemSort = index+1;
-        		
-        		var reportCurveConfig=null;
-        		var reportCurveConfigStr="";
-    			if(isNotVal(itemsConfigData[index][11]) && isNotVal(itemsConfigData[index][12])){
-    				reportCurveConfig=itemsConfigData[index][12];
-    				reportCurveConfigStr=JSON.stringify(reportCurveConfig);
-    			}
-        		
-        		
-        		item.reportCurveConf=reportCurveConfigStr;
-            	
-        		item.itemCode = itemsConfigData[index][15];
-        		item.dataType = itemsConfigData[index][14];
-        		
-        		if(item.dataType==2){
-        			item.itemPrec=itemsConfigData[index][8];
-
-        			if(unitClasses==1){
-        				item.totalType=4;
-        			}else{
-        				if(itemsConfigData[index][5]==loginUserLanguageResource.maxValue){
-                			item.totalType=1;
-                		}else if(itemsConfigData[index][5]==loginUserLanguageResource.minValue){
-                			item.totalType=2;
-                		}else if(itemsConfigData[index][5]==loginUserLanguageResource.avgValue){
-                			item.totalType=3;
-                		}else if(itemsConfigData[index][5]==loginUserLanguageResource.newestValue){
-                			item.totalType=4;
-                		}else if(itemsConfigData[index][5]==loginUserLanguageResource.oldestValue){
-                			item.totalType=5;
-                		}else if(itemsConfigData[index][5]==loginUserLanguageResource.dailyTotalValue){
-                			item.totalType=6;
-                		}
-        			}
-        		}
-        	}else if(reportType==2){
-        		item.itemName = itemsConfigData[index][2];
-        		item.totalType=0;
-        		item.dataSource=itemsConfigData[index][4];
-        		item.itemShowLevel = itemsConfigData[index][6];
-        		item.itemSort = index+1;
-        		
-        		var reportCurveConfig=null;
-        		var reportCurveConfigStr="";
-    			if(isNotVal(itemsConfigData[index][11]) && isNotVal(itemsConfigData[index][12])){
-    				reportCurveConfig=itemsConfigData[index][12];
-    				reportCurveConfigStr=JSON.stringify(reportCurveConfig);
-    			}
-        		
-        		
-        		item.reportCurveConf=reportCurveConfigStr;
-            	
-        		item.itemCode = itemsConfigData[index][15];
-        		item.dataType = itemsConfigData[index][14];
-        		
-        		if(item.dataType==2){
-        			item.itemPrec=itemsConfigData[index][8];
-        			
-
-    				if(itemsConfigData[index][5]==loginUserLanguageResource.maxValue){
-            			item.totalType=1;
-            		}else if(itemsConfigData[index][5]==loginUserLanguageResource.minValue){
-            			item.totalType=2;
-            		}else if(itemsConfigData[index][5]==loginUserLanguageResource.avgValue){
-            			item.totalType=3;
-            		}else if(itemsConfigData[index][5]==loginUserLanguageResource.newestValue){
-            			item.totalType=4;
-            		}else if(itemsConfigData[index][5]==loginUserLanguageResource.oldestValue){
-            			item.totalType=5;
-            		}else if(itemsConfigData[index][5]==loginUserLanguageResource.dailyTotalValue){
-            			item.totalType=6;
-            		}
-    			
-        		}
-        	}else if(reportType==1){
-        		item.itemName = itemsConfigData[index][2];
-        		item.totalType=0;
-        		item.dataSource=itemsConfigData[index][4];
-        		item.itemShowLevel = itemsConfigData[index][6];
-        		item.itemSort = index+1;
-        		item.sumSign='0';
-        		if((itemsConfigData[index][9]+'')==='true'){
-        			item.sumSign='1';
-        		}
-        		item.averageSign='0';
-        		if((itemsConfigData[index][10]+'')==='true'){
-        			item.averageSign='1';
-        		}
-        		var reportCurveConfig=null;
-        		var reportCurveConfigStr="";
-    			if(isNotVal(itemsConfigData[index][11]) && isNotVal(itemsConfigData[index][12])){
-    				reportCurveConfig=itemsConfigData[index][12];
-    				reportCurveConfigStr=JSON.stringify(reportCurveConfig);
-    			}
-        		
-        		item.reportCurveConf=reportCurveConfigStr;
-        		
-        		item.curveStatType = itemsConfigData[index][13];
-        		if(item.curveStatType==loginUserLanguageResource.curveStatType_sum){
-        			item.curveStatType='1';
-        		}else if(item.curveStatType==loginUserLanguageResource.curveStatType_avg){
-        			item.curveStatType='2';
-        		}else if(item.curveStatType==loginUserLanguageResource.curveStatType_max){
-        			item.curveStatType='3';
-        		}else if(item.curveStatType==loginUserLanguageResource.curveStatType_min){
-        			item.curveStatType='4';
-        		}
-            	
-        		item.dataType = itemsConfigData[index][14]+"";
-        		item.itemCode = itemsConfigData[index][15];
-        		
-        		if(item.dataType==2){
-        			item.itemPrec=itemsConfigData[index][8];
-
-    				if(itemsConfigData[index][5]==loginUserLanguageResource.maxValue){
-            			item.totalType=1;
-            		}else if(itemsConfigData[index][5]==loginUserLanguageResource.minValue){
-            			item.totalType=2;
-            		}else if(itemsConfigData[index][5]==loginUserLanguageResource.avgValue){
-            			item.totalType=3;
-            		}else if(itemsConfigData[index][5]==loginUserLanguageResource.newestValue){
-            			item.totalType=4;
-            		}else if(itemsConfigData[index][5]==loginUserLanguageResource.oldestValue){
-            			item.totalType=5;
-            		}else if(itemsConfigData[index][5]==loginUserLanguageResource.dailyTotalValue){
-            			item.totalType=6;
-            		}
-    			
-        		}
-        	}
-        	saveData.itemList.push(item);
+        if (reportUnitContentConfigColInfoJspreadsheetHelper.rowDataChange(index)) {
+            var item = {};
+            item.matrix = '0,0,0';
+            if (reportType == 0) {
+                item.itemName = itemsConfigData[index][2];
+                item.totalType = 0;
+                item.dataSource = itemsConfigData[index][4];
+                item.itemShowLevel = itemsConfigData[index][6];
+                item.itemSort = index + 1;
+                
+                var reportCurveConfig = null;
+                var reportCurveConfigStr = "";
+                if (isNotVal(itemsConfigData[index][11]) && isNotVal(itemsConfigData[index][12])) {
+                    reportCurveConfig = itemsConfigData[index][12];
+                    reportCurveConfigStr = JSON.stringify(reportCurveConfig);
+                }
+                
+                item.reportCurveConf = reportCurveConfigStr;
+                
+                item.itemCode = itemsConfigData[index][15];
+                item.dataType = itemsConfigData[index][14];
+                
+                if (item.dataType == 2) {
+                    item.itemPrec = itemsConfigData[index][8];
+                    if (unitClasses == 1) {
+                        item.totalType = 4;
+                    } else {
+                        if (itemsConfigData[index][5] == loginUserLanguageResource.maxValue) {
+                            item.totalType = 1;
+                        } else if (itemsConfigData[index][5] == loginUserLanguageResource.minValue) {
+                            item.totalType = 2;
+                        } else if (itemsConfigData[index][5] == loginUserLanguageResource.avgValue) {
+                            item.totalType = 3;
+                        } else if (itemsConfigData[index][5] == loginUserLanguageResource.newestValue) {
+                            item.totalType = 4;
+                        } else if (itemsConfigData[index][5] == loginUserLanguageResource.oldestValue) {
+                            item.totalType = 5;
+                        } else if (itemsConfigData[index][5] == loginUserLanguageResource.dailyTotalValue) {
+                            item.totalType = 6;
+                        }
+                    }
+                }
+            } else if (reportType == 2) {
+                item.itemName = itemsConfigData[index][2];
+                item.totalType = 0;
+                item.dataSource = itemsConfigData[index][4];
+                item.itemShowLevel = itemsConfigData[index][6];
+                item.itemSort = index + 1;
+                
+                var reportCurveConfig = null;
+                var reportCurveConfigStr = "";
+                if (isNotVal(itemsConfigData[index][11]) && isNotVal(itemsConfigData[index][12])) {
+                    reportCurveConfig = itemsConfigData[index][12];
+                    reportCurveConfigStr = JSON.stringify(reportCurveConfig);
+                }
+                
+                item.reportCurveConf = reportCurveConfigStr;
+                
+                item.itemCode = itemsConfigData[index][15];
+                item.dataType = itemsConfigData[index][14];
+                
+                if (item.dataType == 2) {
+                    item.itemPrec = itemsConfigData[index][8];
+                    if (itemsConfigData[index][5] == loginUserLanguageResource.maxValue) {
+                        item.totalType = 1;
+                    } else if (itemsConfigData[index][5] == loginUserLanguageResource.minValue) {
+                        item.totalType = 2;
+                    } else if (itemsConfigData[index][5] == loginUserLanguageResource.avgValue) {
+                        item.totalType = 3;
+                    } else if (itemsConfigData[index][5] == loginUserLanguageResource.newestValue) {
+                        item.totalType = 4;
+                    } else if (itemsConfigData[index][5] == loginUserLanguageResource.oldestValue) {
+                        item.totalType = 5;
+                    } else if (itemsConfigData[index][5] == loginUserLanguageResource.dailyTotalValue) {
+                        item.totalType = 6;
+                    }
+                }
+            } else if (reportType == 1) {
+                item.itemName = itemsConfigData[index][2];
+                item.totalType = 0;
+                item.dataSource = itemsConfigData[index][4];
+                item.itemShowLevel = itemsConfigData[index][6];
+                item.itemSort = index + 1;
+                item.sumSign = '0';
+                if ((itemsConfigData[index][9] + '') === 'true') {
+                    item.sumSign = '1';
+                }
+                item.averageSign = '0';
+                if ((itemsConfigData[index][10] + '') === 'true') {
+                    item.averageSign = '1';
+                }
+                var reportCurveConfig = null;
+                var reportCurveConfigStr = "";
+                if (isNotVal(itemsConfigData[index][11]) && isNotVal(itemsConfigData[index][12])) {
+                    reportCurveConfig = itemsConfigData[index][12];
+                    reportCurveConfigStr = JSON.stringify(reportCurveConfig);
+                }
+                
+                item.reportCurveConf = reportCurveConfigStr;
+                
+                item.curveStatType = itemsConfigData[index][13];
+                if (item.curveStatType == loginUserLanguageResource.curveStatType_sum) {
+                    item.curveStatType = '1';
+                } else if (item.curveStatType == loginUserLanguageResource.curveStatType_avg) {
+                    item.curveStatType = '2';
+                } else if (item.curveStatType == loginUserLanguageResource.curveStatType_max) {
+                    item.curveStatType = '3';
+                } else if (item.curveStatType == loginUserLanguageResource.curveStatType_min) {
+                    item.curveStatType = '4';
+                }
+                
+                item.dataType = itemsConfigData[index][14] + "";
+                item.itemCode = itemsConfigData[index][15];
+                
+                if (item.dataType == 2) {
+                    item.itemPrec = itemsConfigData[index][8];
+                    if (itemsConfigData[index][5] == loginUserLanguageResource.maxValue) {
+                        item.totalType = 1;
+                    } else if (itemsConfigData[index][5] == loginUserLanguageResource.minValue) {
+                        item.totalType = 2;
+                    } else if (itemsConfigData[index][5] == loginUserLanguageResource.avgValue) {
+                        item.totalType = 3;
+                    } else if (itemsConfigData[index][5] == loginUserLanguageResource.newestValue) {
+                        item.totalType = 4;
+                    } else if (itemsConfigData[index][5] == loginUserLanguageResource.oldestValue) {
+                        item.totalType = 5;
+                    } else if (itemsConfigData[index][5] == loginUserLanguageResource.dailyTotalValue) {
+                        item.totalType = 6;
+                    }
+                }
+            }
+            saveData.itemList.push(item);
         }
     });
-    if(saveData.itemList.length>0){
-    	Ext.Ajax.request({
+    if (saveData.itemList.length > 0) {
+        Ext.Ajax.request({
             url: addUrl,
             method: "POST",
             params: {
                 unitId: unitId,
                 reportType: reportType,
                 calculateType: calculateType,
-                sort:sort,
+                sort: sort,
                 saveData: JSON.stringify(saveData)
             },
             success: function (response) {
@@ -1551,7 +1140,6 @@ function grantReportUnitContentItemsPermission(unitId,reportType,calculateType,s
                         loginUserLanguageResource.tip,
                         loginUserLanguageResource.savedSuccessfully,
                         function () {
-                            // 用户点 OK 后再重建
                             CreateReportUnitContentConfigColInfoTable();
                             CreateReportUnitContentConfigTable();
 
@@ -1571,26 +1159,6 @@ function grantReportUnitContentItemsPermission(unitId,reportType,calculateType,s
                         }
                     );
                 }
-                
-//                if (result.msg == true) {
-//                	CreateReportUnitContentConfigColInfoTable();
-//                	CreateReportUnitContentConfigTable();
-//                	
-//                	if(unitClasses==1){
-//                		CreateHydrologicalWellDailyReportConfigItemsInfoTable();
-//                	}else if(unitClasses==2){
-//        				CreateClasses2ReportContentInfoTable();
-//                	}else{
-//                		if(reportType==0){
-//                    		CreateSingleWellRangeReportTotalItemsInfoTable();
-//                    	}else if(reportType==1){
-//                    		CreateproductionReportTotalItemsInfoTable();
-//                    	}else if(reportType==2){
-//                    		CreateSingleWellDailyReportTotalItemsInfoTable();
-//                    	}
-//                	}
-//                	Ext.Msg.alert(loginUserLanguageResource.tip, loginUserLanguageResource.savedSuccessfully);
-//                }
                 if (result.msg == false) {
                     Ext.Msg.alert(loginUserLanguageResource.tip, "<font color=red>SORRY！" + loginUserLanguageResource.saveFailed + "</font>");
                 }
@@ -1599,8 +1167,8 @@ function grantReportUnitContentItemsPermission(unitId,reportType,calculateType,s
                 Ext.Msg.alert(loginUserLanguageResource.tip, "【<font color=red>" + loginUserLanguageResource.exceptionThrow + " </font>】:" + loginUserLanguageResource.contactAdmin);
             }
         });
-    }else{
-    	Ext.Msg.alert(loginUserLanguageResource.tip, loginUserLanguageResource.noDataChange);
+    } else {
+        Ext.Msg.alert(loginUserLanguageResource.tip, loginUserLanguageResource.noDataChange);
     }
     
     return false;

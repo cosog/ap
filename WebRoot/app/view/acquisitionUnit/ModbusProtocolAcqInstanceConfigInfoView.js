@@ -1,4 +1,5 @@
 //var protocolConfigInstancePropertiesHandsontableHelper=null;
+var protocolConfigInstancePropertiesJspreadsheetHelper=null;
 Ext.define('AP.view.acquisitionUnit.ModbusProtocolAcqInstanceConfigInfoView', {
     extend: 'Ext.panel.Panel',
     alias: 'widget.modbusProtocolAcqInstanceConfigInfoView',
@@ -132,20 +133,10 @@ Ext.define('AP.view.acquisitionUnit.ModbusProtocolAcqInstanceConfigInfoView', {
                         html:'<div class="ProtocolConfigInstancePropertiesTableInfoContainer" style="width:100%;height:100%;"><div class="con" id="ProtocolConfigInstancePropertiesTableInfoDiv_id"></div></div>',
                         listeners: {
                             resize: function (thisPanel, width, height, oldWidth, oldHeight, eOpts) {
-                            	if(protocolConfigInstancePropertiesHandsontableHelper!=null 
-                            			&& protocolConfigInstancePropertiesHandsontableHelper.hot!=undefined
-                            			&& typeof protocolConfigInstancePropertiesHandsontableHelper.hot.updateSettings === 'function'){
-                            		var newWidth=width;
-                            		var newHeight=height;
-                            		var header=thisPanel.getHeader();
-                            		if(header){
-                            			newHeight=newHeight-header.lastBox.height-2;
-                            		}
-                            		protocolConfigInstancePropertiesHandsontableHelper.hot.updateSettings({
-                            			width:newWidth,
-                            			height:newHeight
-                            		});
-                            	}
+                            	if (protocolConfigInstancePropertiesJspreadsheetHelper && protocolConfigInstancePropertiesJspreadsheetHelper.sheet) {
+                                    protocolConfigInstancePropertiesJspreadsheetHelper.resizeColumnsToFit(
+                                        protocolConfigInstancePropertiesJspreadsheetHelper.sheet, width);
+                                }
                             }
                         }
                     }]
@@ -155,409 +146,299 @@ Ext.define('AP.view.acquisitionUnit.ModbusProtocolAcqInstanceConfigInfoView', {
         this.callParent(arguments);
     }
 });
-function CreateProtocolInstanceConfigPropertiesInfoTable(data){
-	var root=[];
-	var unitList=[];
-	var unitIdNameList=[];
-	var protocolList=[];
-	var protocolTreeGridPanelSelection= Ext.getCmp("AcqInstanceProtocolTreeGridPanel_Id").getSelectionModel().getSelection();
-	if(protocolTreeGridPanelSelection.length>0){
-		if(protocolTreeGridPanelSelection[0].data.classes==1){
-			protocolList.push(protocolTreeGridPanelSelection[0].data.code);
-		}else{
-			if(isNotVal(protocolTreeGridPanelSelection[0].data.children)){
-				for(var i=0;i<protocolTreeGridPanelSelection[0].data.children.length;i++){
-					protocolList.push(protocolTreeGridPanelSelection[0].data.children[i].code);
-				}
-			}
-		}
-	}
-	Ext.Ajax.request({
-		method:'POST',
-		url:context + '/acquisitionUnitManagerController/getAcqUnitList',
-		success:function(response) {
-			var result =  Ext.JSON.decode(response.responseText);
-			unitList=result.unitList;
-			unitIdNameList=result.unitIdNameList;
-			var hiddenRows=[];
-			if(data.classes==0){
-				var item1={};
-				item1.id=1;
-				item1.title=loginUserLanguageResource.rootNode;
-				item1.value=loginUserLanguageResource.instanceList;
-				root.push(item1);
-			}else if(data.classes==1){
-				var item1={};
-				item1.id=1;
-				item1.title=loginUserLanguageResource.instanceName;
-				item1.value=data.text;
-				root.push(item1);
-				
-				var item2={};
-				item2.id=2;
-				item2.title=loginUserLanguageResource.acqUnit;
-				item2.value=data.protocol+'/'+data.unitName;
-				root.push(item2);
-				
-				var item3={};
-				item3.id=3;
-				item3.title=loginUserLanguageResource.acqProtocolType;
-				item3.value=data.acqProtocolType;
-				root.push(item3);
-				if(data.acqProtocolType.startsWith('private-')){
-					hiddenRows=[4,5,6,7,8,9,10,11];
-				}
-				
-				var item4={};
-				item4.id=4;
-				item4.title=loginUserLanguageResource.ctrlProtocolType;
-				item4.value=data.ctrlProtocolType;
-				root.push(item4);
-				
-				
-				var item5={};
-				item5.id=5;
-				item5.title=loginUserLanguageResource.signInPrefixSuffixHex;
-				if(parseInt(data.signInPrefixSuffixHex)==1){
-					item5.value=true;
-				}else{
-					item5.value=false;
-				}
-				root.push(item5);
-				
-				var item6={};
-				item6.id=6;
-				item6.title=loginUserLanguageResource.signInPrefix+'(HEX/ASC)';
-				item6.value=data.signInPrefix;
-				root.push(item6);
-				
-				var item7={};
-				item7.id=7;
-				item7.title=loginUserLanguageResource.signInSuffix+'(HEX/ASC)';
-				item7.value=data.signInSuffix;
-				root.push(item7);
-				
-				var item8={};
-				item8.id=8;
-				item8.title=loginUserLanguageResource.signInIDHex;
-				if(parseInt(data.signInIDHex)==1){
-					item8.value=true;
-				}else{
-					item8.value=false;
-				}
-				root.push(item8);
-				
-				var item9={};
-				item9.id=9;
-				item9.title=loginUserLanguageResource.heartbeatPrefixSuffixHex;
-				if(parseInt(data.heartbeatPrefixSuffixHex)==1){
-					item9.value=true;
-				}else{
-					item9.value=false;
-				}
-				root.push(item9);
-				
-				var item10={};
-				item10.id=10;
-				item10.title=loginUserLanguageResource.heartbeatPrefix+'(HEX/ASC)';
-				item10.value=data.heartbeatPrefix;
-				root.push(item10);
-				
-				var item11={};
-				item11.id=11;
-				item11.title=loginUserLanguageResource.heartbeatSuffix+'(HEX/ASC)';
-				item11.value=data.heartbeatSuffix;
-				root.push(item11);
-				
-				
-				var item12={};
-				item12.id=12;
-				item12.title=loginUserLanguageResource.packetSendInterval+'(ms)';
-				item12.value=data.packetSendInterval;
-				root.push(item12);
-				
-				var item13={};
-				item13.id=13;
-				if(hiddenRows.length>0){
-					item13.id=item13.id-hiddenRows.length;
-				}
-				item13.title=loginUserLanguageResource.sequenceNumber;
-				item13.value=data.sort;
-				root.push(item13);
-			}else if(data.classes==2){
-				var item1={};
-				item1.id=1;
-				item1.title=loginUserLanguageResource.acqUnit;
-				item1.value=data.text;
-				root.push(item1);
-			}
-			
-			if(protocolConfigInstancePropertiesHandsontableHelper==null || protocolConfigInstancePropertiesHandsontableHelper.hot==undefined){
-				protocolConfigInstancePropertiesHandsontableHelper = ProtocolConfigInstancePropertiesHandsontableHelper.createNew("ProtocolConfigInstancePropertiesTableInfoDiv_id");
-				var colHeaders="['"+loginUserLanguageResource.idx+"','"+loginUserLanguageResource.variable+"','"+loginUserLanguageResource.value+"']";
-				var columns="[{data:'id'},{data:'title'},{data:'value'}]";
-				protocolConfigInstancePropertiesHandsontableHelper.colHeaders=Ext.JSON.decode(colHeaders);
-				protocolConfigInstancePropertiesHandsontableHelper.columns=Ext.JSON.decode(columns);
-				protocolConfigInstancePropertiesHandsontableHelper.classes=data.classes;
-				protocolConfigInstancePropertiesHandsontableHelper.unitList=unitList;
-				protocolConfigInstancePropertiesHandsontableHelper.unitIdNameList=unitIdNameList;
-				protocolConfigInstancePropertiesHandsontableHelper.createTable(root);
-			}else{
-				protocolConfigInstancePropertiesHandsontableHelper.classes=data.classes;
-				protocolConfigInstancePropertiesHandsontableHelper.unitList=unitList;
-				protocolConfigInstancePropertiesHandsontableHelper.unitIdNameList=unitIdNameList;
-				protocolConfigInstancePropertiesHandsontableHelper.hot.loadData(root);
-			}
-			
-			const plugin = protocolConfigInstancePropertiesHandsontableHelper.hot.getPlugin('hiddenRows');
-			if(hiddenRows.length>0){
-				plugin.hideRows(hiddenRows);
-			}else{
-				plugin.showRows(hiddenRows);
-			}
-			protocolConfigInstancePropertiesHandsontableHelper.hot.render();
-		},
-		failure:function(){
-//			Ext.MessageBox.alert(loginUserLanguageResource.error,loginUserLanguageResource.ajaxError);
-		},
-		params: {
-			protocol: protocolList.join(",")
+function CreateProtocolInstanceConfigPropertiesInfoTable(data) {
+    var root = [];
+    var unitList = [];
+    var unitIdNameList = [];
+    var protocolList = [];
+    var protocolTreeGridPanelSelection = Ext.getCmp("AcqInstanceProtocolTreeGridPanel_Id").getSelectionModel().getSelection();
+    if (protocolTreeGridPanelSelection.length > 0) {
+        if (protocolTreeGridPanelSelection[0].data.classes == 1) {
+            protocolList.push(protocolTreeGridPanelSelection[0].data.code);
+        } else {
+            if (isNotVal(protocolTreeGridPanelSelection[0].data.children)) {
+                for (var i = 0; i < protocolTreeGridPanelSelection[0].data.children.length; i++) {
+                    protocolList.push(protocolTreeGridPanelSelection[0].data.children[i].code);
+                }
+            }
         }
-	});
-};
+    }
+    
+    Ext.Ajax.request({
+        method: 'POST',
+        url: context + '/acquisitionUnitManagerController/getAcqUnitList',
+        success: function (response) {
+            var result = Ext.JSON.decode(response.responseText);
+            unitList = result.unitList;
+            unitIdNameList = result.unitIdNameList;
+            
+            var hiddenRows = [];
+            if (data.classes == 0) {
+                root.push([1, loginUserLanguageResource.rootNode, loginUserLanguageResource.instanceList]);
+            } else if (data.classes == 1) {
+                root.push([1, loginUserLanguageResource.instanceName, data.text]);
+                root.push([2, loginUserLanguageResource.acqUnit, data.protocol + '/' + data.unitName]);
+                root.push([3, loginUserLanguageResource.acqProtocolType, data.acqProtocolType]);
+                
+                if (data.acqProtocolType && data.acqProtocolType.startsWith('private-')) {
+                    hiddenRows = [4, 5, 6, 7, 8, 9, 10, 11];
+                }
+                
+                root.push([4, loginUserLanguageResource.ctrlProtocolType, data.ctrlProtocolType]);
+                root.push([5, loginUserLanguageResource.signInPrefixSuffixHex, (parseInt(data.signInPrefixSuffixHex) == 1)]);
+                root.push([6, loginUserLanguageResource.signInPrefix + '(HEX/ASC)', data.signInPrefix]);
+                root.push([7, loginUserLanguageResource.signInSuffix + '(HEX/ASC)', data.signInSuffix]);
+                root.push([8, loginUserLanguageResource.signInIDHex, (parseInt(data.signInIDHex) == 1)]);
+                root.push([9, loginUserLanguageResource.heartbeatPrefixSuffixHex, (parseInt(data.heartbeatPrefixSuffixHex) == 1)]);
+                root.push([10, loginUserLanguageResource.heartbeatPrefix + '(HEX/ASC)', data.heartbeatPrefix]);
+                root.push([11, loginUserLanguageResource.heartbeatSuffix + '(HEX/ASC)', data.heartbeatSuffix]);
+                root.push([12, loginUserLanguageResource.packetSendInterval + '(ms)', data.packetSendInterval]);
+                
+                var sortId = hiddenRows.length > 0 ? 5 : 13;
+                root.push([sortId, loginUserLanguageResource.sequenceNumber, data.sort]);
+            } else if (data.classes == 2) {
+                root.push([1, loginUserLanguageResource.acqUnit, data.text]);
+            }
+            
+            if (protocolConfigInstancePropertiesJspreadsheetHelper == null) {
+                protocolConfigInstancePropertiesJspreadsheetHelper = ProtocolConfigInstancePropertiesJspreadsheetHelper.createNew("ProtocolConfigInstancePropertiesTableInfoDiv_id");
+                protocolConfigInstancePropertiesJspreadsheetHelper.classes = data.classes;
+                protocolConfigInstancePropertiesJspreadsheetHelper.unitList = unitList;
+                protocolConfigInstancePropertiesJspreadsheetHelper.unitIdNameList = unitIdNameList;
+                protocolConfigInstancePropertiesJspreadsheetHelper.createTable(root, hiddenRows);
+            } else {
+                protocolConfigInstancePropertiesJspreadsheetHelper.classes = data.classes;
+                protocolConfigInstancePropertiesJspreadsheetHelper.unitList = unitList;
+                protocolConfigInstancePropertiesJspreadsheetHelper.unitIdNameList = unitIdNameList;
+                protocolConfigInstancePropertiesJspreadsheetHelper.setData(root, hiddenRows);
+            }
+        },
+        failure: function () {},
+        params: {
+            protocol: protocolList.join(",")
+        }
+    });
+}
 
-var ProtocolConfigInstancePropertiesHandsontableHelper = {
-		createNew: function (divid) {
-	        var protocolConfigInstancePropertiesHandsontableHelper = {};
-	        protocolConfigInstancePropertiesHandsontableHelper.hot = null;
-	        protocolConfigInstancePropertiesHandsontableHelper.classes =null;
-	        protocolConfigInstancePropertiesHandsontableHelper.divid = divid;
-	        protocolConfigInstancePropertiesHandsontableHelper.validresult=true;//数据校验
-	        protocolConfigInstancePropertiesHandsontableHelper.colHeaders=[];
-	        protocolConfigInstancePropertiesHandsontableHelper.columns=[];
-	        protocolConfigInstancePropertiesHandsontableHelper.AllData=[];
-	        protocolConfigInstancePropertiesHandsontableHelper.unitList=[];
-	        protocolConfigInstancePropertiesHandsontableHelper.unitIdNameList=[];
-	        
-	        protocolConfigInstancePropertiesHandsontableHelper.addBoldBg = function (instance, td, row, col, prop, value, cellProperties) {
-	        	if(cellProperties.type=='checkbox'){
-	        		Handsontable.renderers.CheckboxRenderer.apply(this, arguments);
-	        	}else if(cellProperties.type=='dropdown'){
-		            Handsontable.renderers.DropdownRenderer.apply(this, arguments);
-		        }else{
-		            Handsontable.renderers.TextRenderer.apply(this, arguments);
-		        }
-	            td.style.backgroundColor = 'rgb(245, 245, 245)';
-	            td.style.whiteSpace='nowrap'; //文本不换行
-            	td.style.overflow='hidden';//超出部分隐藏
-            	td.style.textOverflow='ellipsis';//使用省略号表示溢出的文本
-	        }
-	        
-	        protocolConfigInstancePropertiesHandsontableHelper.addCellStyle = function (instance, td, row, col, prop, value, cellProperties) {
-	            Handsontable.renderers.TextRenderer.apply(this, arguments);
-	            td.style.whiteSpace='nowrap'; //文本不换行
-            	td.style.overflow='hidden';//超出部分隐藏
-            	td.style.textOverflow='ellipsis';//使用省略号表示溢出的文本
-	        }
-	        
-	        protocolConfigInstancePropertiesHandsontableHelper.createTable = function (data) {
-	        	$('#'+protocolConfigInstancePropertiesHandsontableHelper.divid).empty();
-	        	var hotElement = document.querySelector('#'+protocolConfigInstancePropertiesHandsontableHelper.divid);
-	        	protocolConfigInstancePropertiesHandsontableHelper.hot = new Handsontable(hotElement, {
-	        		licenseKey: '96860-f3be6-b4941-2bd32-fd62b',
-	        		theme: 'ht-theme-classic',
-	        		data: data,
-	        		colWidths: [1,4,5],
-	        		hiddenRows: {
-	                    rows: [],
-	                    indicators: false,
-	                    copyPasteEnabled: false
-	                },
-	                columns:protocolConfigInstancePropertiesHandsontableHelper.columns,
-	                stretchH: 'all',//延伸列的宽度, last:延伸最后一列,all:延伸所有列,none默认不延伸
-	                autoWrapRow: true,
-	                rowHeaders: false,//显示行头
-	                colHeaders:protocolConfigInstancePropertiesHandsontableHelper.colHeaders,//显示列头
-	                columnSorting: true,//允许排序
-	                sortIndicator: true,
-	                manualColumnResize:true,//当值为true时，允许拖动，当为false时禁止拖动
-	                manualRowResize:true,//当值为true时，允许拖动，当为false时禁止拖动
-	                filters: true,
-	                renderAllRows: true,
-	                search: true,
-	                contextMenu: {
-	                    items: {
-	                        "copy": {
-	                            name: loginUserLanguageResource.contextMenu_copy
-	                        },
-	                        "cut": {
-	                            name: loginUserLanguageResource.contextMenu_cut
+var ProtocolConfigInstancePropertiesJspreadsheetHelper = {
+	    createNew: function (divid) {
+	        var helper = {};
+	        helper.divid = divid;
+	        helper.sheet = null;
+	        helper.classes = null;
+	        helper.unitList = [];
+	        helper.unitIdNameList = [];
+	        helper._resizeTimer = null;
+
+	        helper.resizeColumnsToFit = function (instance, containerWidth) {
+	            if (!instance || !containerWidth) return;
+	            if (helper._resizeTimer) clearTimeout(helper._resizeTimer);
+	            helper._resizeTimer = setTimeout(function () {
+	                // 减去第一列序号宽度(40)和第二列变量宽度(200)，剩余全给第三列值
+	                var valueColWidth = containerWidth - 40 - 200 - 5; 
+	                if (valueColWidth > 100) instance.setWidth(2, valueColWidth);
+	            }, 50);
+	        };
+
+	        // 统一处理只读灰底黑字
+	        helper.applyReadOnlyStyles = function () {
+	            setTimeout(function () {
+	                if (!helper.sheet) return;
+	                var d = helper.sheet.getData();
+	                var isEdit = (parseInt(Ext.getCmp("ProtocolConfigModuleEditFlag").getValue()) === 1);
+	                for (var r = 0; r < d.length; r++) {
+	                    for (var c = 0; c < 3; c++) {
+	                        var el = helper.sheet.getCell(c, r);
+	                        if (!el) continue;
+	                        
+	                        var isEditable = (c === 2 && isEdit && helper.classes === 1);
+	                        
+	                        el.style.setProperty('color', '#000000', 'important'); 
+
+	                        if (!isEditable) {
+	                            el.style.backgroundColor = 'rgb(245, 245, 245)';
+	                        } else {
+	                            el.style.backgroundColor = ''; 
 	                        }
 	                    }
-	                }, 
-	                cells: function (row, col, prop) {
-	                	var cellProperties = {};
-	                    var visualRowIndex = this.instance.toVisualRow(row);
-	                    var visualColIndex = this.instance.toVisualColumn(col);
-	                    
-	                    var protocolConfigModuleEditFlag=parseInt(Ext.getCmp("ProtocolConfigModuleEditFlag").getValue());
-	                    if(protocolConfigModuleEditFlag==1){
-	                    	if (visualColIndex ==0 || visualColIndex ==1) {
-								cellProperties.editor = false;
-								cellProperties.renderer = protocolConfigInstancePropertiesHandsontableHelper.addBoldBg;
-			                }
-		                    if(protocolConfigInstancePropertiesHandsontableHelper.classes===0 || protocolConfigInstancePropertiesHandsontableHelper.classes===2){
-		                    	cellProperties.editor = false;
-								cellProperties.renderer = protocolConfigInstancePropertiesHandsontableHelper.addBoldBg;
-		                    }else if(protocolConfigInstancePropertiesHandsontableHelper.classes===1){
-		                    	if(visualColIndex === 2 && visualRowIndex===0){
-			                    	this.validator=function (val, callback) {
-			                    	    return handsontableDataCheck_NotNull(val, callback, row, col, protocolConfigInstancePropertiesHandsontableHelper);
-			                    	}
-			                    	cellProperties.renderer = protocolConfigInstancePropertiesHandsontableHelper.addCellStyle;
-			                    }else if (visualColIndex === 2 && visualRowIndex===1) {
-		                    		this.type = 'dropdown';
-			                    	this.strict = true;
-			                    	this.allowInvalid = false;
-			                    	this.source = protocolConfigInstancePropertiesHandsontableHelper.unitList;
-			                    }else if (visualColIndex === 2 && visualRowIndex===2) {
-			                    	this.type = 'dropdown';
-			                    	this.source = ['modbus-tcp','modbus-rtu','private-kd93','private-lq1000','private-g771'];
-			                    	this.strict = true;
-			                    	this.allowInvalid = false;
-			                    }else if (visualColIndex === 2 && visualRowIndex===3) {
-			                    	this.type = 'dropdown';
-			                    	this.source = ['modbus-tcp','modbus-rtu'];
-			                    	this.strict = true;
-			                    	this.allowInvalid = false;
-			                    }else if (visualColIndex === 2 && (visualRowIndex===4 ||visualRowIndex===7 || visualRowIndex===8) ) {
-			                    	this.type = 'checkbox';
-			                    }else if(visualColIndex === 2 && (visualRowIndex===11 || visualRowIndex===12)){
-			                    	this.validator=function (val, callback) {
-			                    	    return handsontableDataCheck_Num_Nullable(val, callback, row, col, protocolConfigInstancePropertiesHandsontableHelper);
-			                    	}
-			                    	cellProperties.renderer = protocolConfigInstancePropertiesHandsontableHelper.addCellStyle;
-			                    }else if (visualColIndex === 2 && (visualRowIndex===5 || visualRowIndex===6) ) {
-			                    	if(protocolConfigInstancePropertiesHandsontableHelper.hot!=undefined && protocolConfigInstancePropertiesHandsontableHelper.hot.getDataAtCell!=undefined){
-			                    		var signInPrefixSuffixHex=protocolConfigInstancePropertiesHandsontableHelper.hot.getDataAtCell(4,2);
-			                    		if(signInPrefixSuffixHex){
-			                    			this.validator=function (val, callback) {
-					                    	    return handsontableDataCheck_HexStr_Nullable(val, callback, row, col, protocolConfigInstancePropertiesHandsontableHelper);
-					                    	}
-			                    		}else{
-			                    			this.validator=function (val, callback) {
-			                    				return callback(true);
-			                    			}
-			                    		}
-			                    	}
-			                    	cellProperties.renderer = protocolConfigInstancePropertiesHandsontableHelper.addCellStyle;
-			                    }else if (visualColIndex === 2 && (visualRowIndex===9 || visualRowIndex===10) ) {
-			                    	if(protocolConfigInstancePropertiesHandsontableHelper.hot!=undefined && protocolConfigInstancePropertiesHandsontableHelper.hot.getDataAtCell!=undefined){
-			                    		var heartbeatPrefixSuffixHex=protocolConfigInstancePropertiesHandsontableHelper.hot.getDataAtCell(8,2);
-			                    		if(heartbeatPrefixSuffixHex){
-			                    			this.validator=function (val, callback) {
-					                    	    return handsontableDataCheck_HexStr_Nullable(val, callback, row, col, protocolConfigInstancePropertiesHandsontableHelper);
-					                    	}
-			                    		}else{
-			                    			this.validator=function (val, callback) {
-			                    				return callback(true);
-			                    			}
-			                    		}
-			                    	}
-			                    	cellProperties.renderer = protocolConfigInstancePropertiesHandsontableHelper.addCellStyle;
-			                    }
-		                    }
-	                    }else{
-	                    	if (visualColIndex === 2 && (visualRowIndex===4 ||visualRowIndex===7 || visualRowIndex===8) ) {
-	                    		this.type = 'checkbox';
-		                    }else{
-		                    	cellProperties.editor = false;
-		                    	
-		                    }
-	                    	cellProperties.renderer = protocolConfigInstancePropertiesHandsontableHelper.addBoldBg;
-		                }
-	                    
-	                    return cellProperties;
-	                },
-	                beforeChange: function(changes, source) {
-	                    if (!changes) return true;
-	                    var protocolConfigModuleEditFlag=parseInt(Ext.getCmp("ProtocolConfigModuleEditFlag").getValue());
-	                    if (protocolConfigModuleEditFlag === 0) {
-	                    	return false;
-	                    }
-	                    return true;
-	                },
-	                afterChange: function (changes, source) {
-	                	if (!changes) return;
-	                	changes.forEach(([row, prop, oldValue, newValue]) => {
-	                		if(row==2 && prop==='value' ){
-	                			const plugin = protocolConfigInstancePropertiesHandsontableHelper.hot.getPlugin('hiddenRows');
-	                			var hiddenRows=[4,5,6,7,8,9,10,11];
-	                			
-	                			if(newValue.startsWith('private-')){
-	                				plugin.hideRows(hiddenRows);
-	                				protocolConfigInstancePropertiesHandsontableHelper.hot.setDataAtRowProp(12,'id',5);
-	            				}else{
-	            					plugin.showRows(hiddenRows);
-	            					protocolConfigInstancePropertiesHandsontableHelper.hot.setDataAtRowProp(12,'id',13);
-	            				}
-	                			protocolConfigInstancePropertiesHandsontableHelper.hot.render();
-	                		}
-	                	});
-	                },
-	                afterOnCellMouseOver: function(event, coords, TD){
-	                	if((coords.col<2||(coords.col==2&&coords.row!=4&&coords.row!=7&&coords.row!=8  ))
-	                		&& protocolConfigInstancePropertiesHandsontableHelper!=null
-	                		&& protocolConfigInstancePropertiesHandsontableHelper.hot!=''
-	                		&& protocolConfigInstancePropertiesHandsontableHelper.hot!=undefined 
-	                		&& protocolConfigInstancePropertiesHandsontableHelper.hot.getDataAtCell!=undefined){
-	                		var rawValue=protocolConfigInstancePropertiesHandsontableHelper.hot.getDataAtCell(coords.row,coords.col);
-	                		if(isNotVal(rawValue)){
-                				var showValue=rawValue;
-            					var rowChar=90;
-            					var maxWidth=rowChar*10;
-            					if(rawValue.length>rowChar){
-            						showValue='';
-            						let arr = [];
-            						let index = 0;
-            						while(index<rawValue.length){
-            							arr.push(rawValue.slice(index,index +=rowChar));
-            						}
-            						for(var i=0;i<arr.length;i++){
-            							showValue+=arr[i];
-            							if(i<arr.length-1){
-            								showValue+='<br>';
-            							}
-            						}
-            					}
-                				if(!isNotVal(TD.tip)){
-                					var height=28;
-                					TD.tip = Ext.create('Ext.tip.ToolTip', {
-		                			    target: event.target,
-		                			    maxWidth:maxWidth,
-		                			    html: showValue,
-		                			    listeners: {
-		                			    	hide: function (thisTip, eOpts) {
-		                                	},
-		                                	close: function (thisTip, eOpts) {
-		                                	}
-		                                }
-		                			});
-                				}else{
-                					TD.tip.setHtml(showValue);
-                				}
-                			}
-	                	}
 	                }
-	        	});
-	        }
-	        protocolConfigInstancePropertiesHandsontableHelper.saveData = function () {}
-	        protocolConfigInstancePropertiesHandsontableHelper.clearContainer = function () {
-	        	protocolConfigInstancePropertiesHandsontableHelper.AllData = [];
-	        }
-	        return protocolConfigInstancePropertiesHandsontableHelper;
+	            }, 50);
+	        };
+
+	        // 动态隐藏/显示行，并修改序号行的隐藏 id
+	        helper.togglePrivateRows = function (instance, protocolType) {
+	            var isPrivate = protocolType && protocolType.startsWith('private-');
+	            var rowsToToggle = [4, 5, 6, 7, 8, 9, 10, 11];
+	            
+	            for (var i = 0; i < rowsToToggle.length; i++) {
+	                if (isPrivate) {
+	                    instance.hideRow(rowsToToggle[i]);
+	                } else {
+	                    instance.showRow(rowsToToggle[i]);
+	                }
+	            }
+	            
+	            // 调整最后一行（排序行）的第一列序号，使其保持视觉连续
+	            var targetSortId = isPrivate ? 5 : 13;
+	            instance.setValueFromCoords(0, 12, targetSortId, true);
+	        };
+
+	        helper.createTable = function (data, hiddenRows) {
+	            $('#' + helper.divid).empty();
+	            var element = document.getElementById(helper.divid);
+	            var editFlag = parseInt(Ext.getCmp("ProtocolConfigModuleEditFlag").getValue());
+	            var isEdit = (editFlag === 1);
+
+	            var worksheets = jspreadsheet(element, {
+	                tableOverflow: true, 
+	                tableHeight: '100%', 
+	                tableWidth: '100%',
+	                contextMenu: false,
+	                worksheets: [{
+	                    //关闭自带行号，改用第一列显示序号
+	                    rowHeaders: false,
+	                    data: data,
+	                    columns: [
+	                        // 第一列：正常的序号列
+	                        { type: 'text', title: ' ', width: 40, readOnly: true, align: 'center' },
+	                        { type: 'text', title: loginUserLanguageResource.variable, width: 200, readOnly: true, align: 'center' },
+	                        { 
+	                            type: 'text', 
+	                            title: loginUserLanguageResource.value, 
+	                            width: 400, 
+	                            render: function(td, value, x, y, worksheet) {
+	                                if (x === 2) {
+	                                    var isEditable = isEdit && helper.classes === 1;
+	                                    
+	                                    // --- 处理只读展示 ---
+	                                    if (!isEditable) {
+	                                        if (y === 4 || y === 7 || y === 8) {
+	                                            td.innerHTML = (value == true || value == 'true' || value == 1) ? '✔' : '';
+	                                            td.style.textAlign = 'center';
+	                                        } else {
+	                                            td.innerHTML = value == null ? '' : value;
+	                                        }
+	                                        return;
+	                                    }
+
+	                                    // --- 可编辑状态下的 复选框 ---
+	                                    if (y === 4 || y === 7 || y === 8) {
+	                                        td.innerHTML = '';
+	                                        td.style.textAlign = 'center';
+	                                        var checkbox = document.createElement('input');
+	                                        checkbox.type = 'checkbox';
+	                                        checkbox.checked = (value == true || value == 'true' || value == 1);
+	                                        checkbox.style.cursor = 'pointer';
+	                                        checkbox.style.width = '16px';
+	                                        checkbox.style.height = '16px';
+	                                        checkbox.style.margin = '0 auto';
+	                                        checkbox.onchange = function () {
+	                                            worksheet.setValueFromCoords(x, y, this.checked, true);
+	                                        };
+	                                        checkbox.onmousedown = function (e) { e.stopPropagation(); };
+	                                        td.appendChild(checkbox);
+	                                        return;
+	                                    }
+	                                    
+	                                    // --- 可编辑状态下的 下拉框 ---
+	                                    var options = null;
+	                                    if (y === 1) options = helper.unitList;
+	                                    else if (y === 2) options = ['modbus-tcp', 'modbus-rtu', 'private-kd93', 'private-lq1000', 'private-g771'];
+	                                    else if (y === 3) options = ['modbus-tcp', 'modbus-rtu'];
+	                                    
+	                                    if (options) {
+	                                        td.innerHTML = '';
+	                                        td.style.padding = '0';
+	                                        var select = document.createElement('select');
+	                                        select.style.width = '100%'; select.style.height = '100%'; 
+	                                        select.style.border = 'none'; select.style.outline = 'none'; 
+	                                        select.style.backgroundColor = 'transparent'; select.style.boxSizing = 'border-box'; 
+	                                        select.style.fontSize = '13px'; select.style.textAlign = 'center'; 
+	                                        select.style.textAlignLast = 'center'; select.style.cursor = 'pointer'; 
+	                                        select.style.color = '#000000';
+	                                        options.forEach(function(opt) {
+	                                            var option = document.createElement('option'); 
+	                                            option.value = opt; option.text = opt;
+	                                            if (opt === value) option.selected = true;
+	                                            select.appendChild(option);
+	                                        });
+	                                        select.onchange = function () {
+	                                            worksheet.setValueFromCoords(x, y, this.value, true);
+	                                            // 联动逻辑：如果修改的是第2行（采集协议类型）
+	                                            if (y === 2) {
+	                                                helper.togglePrivateRows(worksheet, this.value);
+	                                            }
+	                                        };
+	                                        select.onmousedown = function (e) { e.stopPropagation(); };
+	                                        select.onclick = function (e) { e.stopPropagation(); };
+	                                        td.appendChild(select);
+	                                        return;
+	                                    }
+	                                }
+	                                td.innerHTML = value == null ? '' : value;
+	                            }
+	                        }
+	                    ],
+	                    allowInsertRow: false, allowInsertColumn: false, 
+	                    allowDeleteRow: false, allowDeleteColumn: false,
+	                    columnSort: false, columnResize: true, rowResize: true, contextMenu: false,
+	                    cells: function (cell, col, row, prop) {
+	                        if (!isEdit || helper.classes !== 1) return { readOnly: true };
+	                        if (col === 2) {
+	                            // 下拉框和复选框所在行，拦截 Jspreadsheet 的默认双击编辑
+	                            if (row === 1 || row === 2 || row === 3 || row === 4 || row === 7 || row === 8) return { readOnly: true };
+	                            if (row >= 0 && row <= 12) return { readOnly: false };
+	                        }
+	                        return { readOnly: true };
+	                    }
+	                }]
+	            });
+	            helper.sheet = worksheets[0];
+	            //在实例化后调用 hideIndex() 隐藏左侧行号
+	            try { helper.sheet.hideIndex(); } catch(e) {}
+	            // 初始化隐藏行
+	            if (hiddenRows && hiddenRows.length > 0) {
+	                for (var i = 0; i < hiddenRows.length; i++) {
+	                    try { helper.sheet.hideRow(hiddenRows[i]); } catch(e) {}
+	                }
+	                helper.sheet.setValueFromCoords(0, 12, 5, true);
+	            } else {
+	                helper.sheet.setValueFromCoords(0, 12, 13, true);
+	            }
+	            
+	            helper.applyReadOnlyStyles();
+	            helper.resizeColumnsToFit(helper.sheet, element.clientWidth);
+	        };
+
+	        helper.setData = function (data, hiddenRows) {
+	            if (helper.sheet) {
+	                helper.sheet.setData(data);
+	                // 每次增量更新，先还原所有行
+	                for (var i = 4; i <= 11; i++) {
+	                    try { helper.sheet.showRow(i); } catch(e) {}
+	                }
+	                if (hiddenRows && hiddenRows.length > 0) {
+	                    for (var i = 0; i < hiddenRows.length; i++) {
+	                        try { helper.sheet.hideRow(hiddenRows[i]); } catch(e) {}
+	                    }
+	                    helper.sheet.setValueFromCoords(0, 12, 5, true);
+	                } else {
+	                    helper.sheet.setValueFromCoords(0, 12, 13, true);
+	                }
+	                helper.applyReadOnlyStyles(); 
+	            } else {
+	                helper.createTable(data, hiddenRows);
+	            }
+	        };
+
+	        helper.destroy = function () {
+	            if (helper._resizeTimer) clearTimeout(helper._resizeTimer);
+	            if (helper.sheet) { jspreadsheet.destroy(helper.sheet); helper.sheet = null; }
+	        };
+
+	        return helper;
 	    }
-};
+	};
 
 function SaveModbusProtocolInstanceConfigTreeData(){
 	var ScadaDriverModbusConfigSelectRow= Ext.getCmp("ScadaProtocolModbusInstanceConfigSelectRow_Id").getValue();
@@ -573,7 +454,7 @@ function SaveModbusProtocolInstanceConfigTreeData(){
     	}
 		
 		
-		var propertiesData=protocolConfigInstancePropertiesHandsontableHelper.hot.getData();
+    	var propertiesData = protocolConfigInstancePropertiesJspreadsheetHelper.sheet.getData();
 		if(selectedItem.data.classes==1){//选中的是实例
 			var saveData={};
 			saveData.id=selectedItem.data.id;

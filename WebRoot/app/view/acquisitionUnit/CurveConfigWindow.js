@@ -187,7 +187,7 @@ Ext.define("AP.view.acquisitionUnit.CurveConfigWindow", {
                 				protocolDisplayUnitAcqItemsConfigHandsontableHelper.hot.setDataAtCell(parseInt(row),22,curveConfig);
                 			}
                 		} else if (tableType == 21 || tableType == 22 || tableType == 23) {
-                		    // 报表内容配置的曲线
+                			// 报表内容配置的曲线
                 		    reportUnitContentConfigJspreadsheetHelper.sheet.setValueFromCoords(
                 		        parseInt(col), parseInt(row), 
                 		        sort + ';' + (yAxisOpposite ? loginUserLanguageResource.right : loginUserLanguageResource.left) + ';' + color, 
@@ -202,18 +202,23 @@ Ext.define("AP.view.acquisitionUnit.CurveConfigWindow", {
                 		    curveConfig.yAxisOpposite = yAxisOpposite;
                 		    curveConfig.color = color;
                 		    
+                		    // 更新右侧表内存
                 		    if (!reportUnitContentConfigJspreadsheetHelper.extraData[row]) {
                 		        reportUnitContentConfigJspreadsheetHelper.extraData[row] = {};
                 		    }
                 		    reportUnitContentConfigJspreadsheetHelper.extraData[row].reportCurveConf = curveConfig;
 
-                		    // 同步左侧表选中行
-                		    var currentRow = Ext.getCmp("ReportUnitContentConfig_SelectedRow").getValue();
-                		    if (parseInt(currentRow) == parseInt(row)) {
-                		        if (!reportUnitContentConfigColInfoJspreadsheetHelper.extraData[row]) {
-                		            reportUnitContentConfigColInfoJspreadsheetHelper.extraData[row] = {};
+                		    // 获取左侧当前高亮的行，同步内存并变红
+                		    var leftRow = parseInt(Ext.getCmp("ReportUnitContentConfig_SelectedRow").getValue());
+                		    if (!isNaN(leftRow) && leftRow >= 0) {
+                		        if (!reportUnitContentConfigColInfoJspreadsheetHelper.extraData[leftRow]) {
+                		            reportUnitContentConfigColInfoJspreadsheetHelper.extraData[leftRow] = {};
                 		        }
-                		        reportUnitContentConfigColInfoJspreadsheetHelper.extraData[row].reportCurveConf = curveConfig;
+                		        reportUnitContentConfigColInfoJspreadsheetHelper.extraData[leftRow].reportCurveConf = curveConfig;
+                		        
+                		        setTimeout(function() {
+                		            reportUnitContentConfigColInfoJspreadsheetHelper.updateStyle(leftRow);
+                		        }, 100);
                 		    }
                 		}
                 	}

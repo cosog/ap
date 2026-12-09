@@ -596,18 +596,6 @@ var ProtocolConfigAcqUnitPropertiesJspreadsheetHelper = {
 	                tableOverflow: true,
 	                tableHeight: '100%',
 	                tableWidth: '100%',
-//	                oneditionstart: function(worksheet, cell, x, y) { // 参数顺序：worksheet, cell, x, y
-//	                	if (x === 1) {
-//	                        return null;
-//	                    }
-//	                    return true;
-//	                },
-//	                onbeforepaste: function (worksheet, data, x, y) {
-//	                    if (x === 1) {
-//	                        return false;
-//	                    }
-//	                    return data;
-//	                },
 	                worksheets: [{
 	                    data: data,
 	                    columns: [

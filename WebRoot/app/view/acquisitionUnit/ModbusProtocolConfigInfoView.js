@@ -1038,14 +1038,14 @@ var ProtocolPropertiesJspreadsheetHelper = {
 	        helper.classes = null;
 	        helper._resizeTimer = null; // 防抖定时器
 
-	        // 核心：只拉伸最后一列铺满
+	        // 只拉伸最后一列铺满
 	        helper.resizeColumnsToFit = function (instance, containerWidth) {
 	            if (!instance || !containerWidth) return;
 	            
 	            if (helper._resizeTimer) clearTimeout(helper._resizeTimer);
 	            
 	            helper._resizeTimer = setTimeout(function () {
-	                // 容器宽 - 变量列固定宽(200) - 滚动条/边框余量(5)
+	                // 容器宽 - 变量列固定宽(200) - 序号列固定宽(50) - 滚动条/边框余量(5)
 	                var valueColWidth = containerWidth - 200 - 50 - 5;
 	                
 	                if (valueColWidth > 300) {
@@ -1055,7 +1055,7 @@ var ProtocolPropertiesJspreadsheetHelper = {
 	                }
 	            }, 50);
 	        };
-
+	        
 	        helper.createTable = function (data) {
 	            $('#' + helper.divid).empty();
 	            var element = document.getElementById(helper.divid);
@@ -1082,11 +1082,16 @@ var ProtocolPropertiesJspreadsheetHelper = {
 	                    columnResize: true,
 	                    rowResize: true,
 	                    contextMenu: false,
+	                    // 1. 第一层防御：cells 拦截
 	                    cells: function (cell, col, row, prop) {
-	                        if (editFlag !== 1) return { readOnly: true };
-	                        if (helper.classes === 0) return { readOnly: true };
+	                        if (editFlag !== 1 || helper.classes === 0) return { readOnly: true };
 	                        if (col === 2 && (row === 0 || row === 1)) return { readOnly: false };
 	                        return { readOnly: true };
+	                    },
+	                    // 2. 第二层防御：拦截数据变化（防止粘贴修改）
+	                    onbeforechange: function(instance, cell, x, y, value) {
+	                        if (x === 0 || x === 1) return false;
+	                        if (x === 2 && (y === 2 || y === 3)) return false;
 	                    }
 	                }]
 	            });
@@ -1094,14 +1099,33 @@ var ProtocolPropertiesJspreadsheetHelper = {
 	            helper.sheet = worksheets[0];
 	            if (helper.sheet && typeof helper.sheet.hideIndex === 'function') helper.sheet.hideIndex();
 	            
+	            // 3. 第三层防御：阻断双击弹窗 + 上色
 	            setTimeout(function() {
 	                var d = helper.sheet.getData();
 	                for(var r=0; r<d.length; r++) {
 	                    for(var c=0; c<3; c++) {
 	                        var cell = helper.sheet.getCell(c, r);
 	                        if(!cell) continue;
-	                        if (editFlag !== 1 || helper.classes === 0 || c < 2 || (c === 2 && r !== 0 && r !== 1)) {
+	                        
+	                        // 强制黑字
+	                        cell.style.setProperty('color', '#000000', 'important');
+
+	                        // 判断该单元格是否允许编辑
+	                        var isEditable = (editFlag === 1 && helper.classes !== 0 && c === 2 && (r === 0 || r === 1));
+	                        
+	                        if (!isEditable) {
+	                            // 变灰
 	                            cell.style.backgroundColor = 'rgb(245, 245, 245)';
+	                            
+	                            //直接阻断原生的双击事件
+	                            cell.ondblclick = function(e) {
+	                                e.stopPropagation(); // 阻止事件冒泡到 Jspreadsheet
+	                                e.preventDefault();  // 阻止默认行为
+	                                return false;
+	                            };
+	                        } else {
+	                            // 可编辑行恢复白底
+	                            cell.style.backgroundColor = ''; 
 	                        }
 	                    }
 	                }
@@ -1883,7 +1907,7 @@ function CreateProtocolSwitchingValueBitStatusConfigInfoTable(protocolCode,itemT
 };
 
 // ======================================================================
-// 以下为【扩展字段】相关（Handsontable，未改造，原样保留）
+// 扩展字段
 // ======================================================================
 function CreateProtocolExtendedFieldConfigInfoTable(protocolName,classes,code){
 	if (protocolExtendedFieldConfigJspreadsheetHelper != null) {

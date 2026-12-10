@@ -1,4 +1,4 @@
-var databaseColumnMappingHandsontableHelper=null;
+var databaseColumnMappingJspreadsheetHelper = null;
 Ext.define("AP.view.acquisitionUnit.DatabaseColumnMappingWindow", {
     extend: 'Ext.window.Window',
     alias: 'widget.databaseColumnMappingWindow',
@@ -99,6 +99,8 @@ Ext.define("AP.view.acquisitionUnit.DatabaseColumnMappingWindow", {
                 	id:"DatabaseColumnMappingTablePanel_Id",
                     title:loginUserLanguageResource.calculatedFieldMapping,
                     layout: 'fit',
+                    autoScroll: true,
+                    scrollable: true,
                 	header:true,
                 	tbar: ['->',{
                     	xtype: 'button',
@@ -106,28 +108,16 @@ Ext.define("AP.view.acquisitionUnit.DatabaseColumnMappingWindow", {
             			disabled:loginUserProtocolConfigModuleRight.editFlag!=1,
             			iconCls: 'save',
             			handler: function (v, o) {
-            				databaseColumnMappingHandsontableHelper.saveData();
+            				databaseColumnMappingJspreadsheetHelper.saveData();
             			}
                     }],
                 	html: '<div id="DatabaseColumnMappingTableDiv_Id" style="width:100%;height:100%;"></div>',
                 	listeners: {
                 		resize: function (thisPanel, width, height, oldWidth, oldHeight, eOpts) {
-                        	if(databaseColumnMappingHandsontableHelper!=null
-                        			&& databaseColumnMappingHandsontableHelper.hot!=null
-                        			&& databaseColumnMappingHandsontableHelper.hot!=undefined
-                        			&& typeof databaseColumnMappingHandsontableHelper.hot.updateSettings === 'function'){
-                        		var newWidth=width;
-                        		var newHeight=height-22-1;
-                        		var header=thisPanel.getHeader();
-                        		if(header){
-                        			newHeight=newHeight-header.lastBox.height-2;
-                        		}
-                        		databaseColumnMappingHandsontableHelper.hot.updateSettings({
-                        			width:newWidth,
-                        			height:newHeight
-                        		});
-                        	}
-                        }
+                			if (databaseColumnMappingJspreadsheetHelper && databaseColumnMappingJspreadsheetHelper.sheet) {
+                				databaseColumnMappingJspreadsheetHelper.resizeColumnsToFit(databaseColumnMappingJspreadsheetHelper.sheet, width);
+                			}
+                		}
                 	}
             	}],
             	listeners: {
@@ -177,11 +167,9 @@ Ext.define("AP.view.acquisitionUnit.DatabaseColumnMappingWindow", {
             }],
             listeners: {
                 beforeclose: function ( panel, eOpts) {
-                	if(databaseColumnMappingHandsontableHelper!=null){
-                		if(databaseColumnMappingHandsontableHelper.hot!=undefined){
-                			databaseColumnMappingHandsontableHelper.hot.destroy();
-                		}
-                		databaseColumnMappingHandsontableHelper=null;
+                	if(databaseColumnMappingJspreadsheetHelper!=null){
+                		databaseColumnMappingJspreadsheetHelper.destroy();
+                		databaseColumnMappingJspreadsheetHelper=null;
                 	}
                 },
                 // 最大化时，确保窗口处于展开状态，并刷新表格
@@ -404,37 +392,22 @@ function CreateDatabaseColumnMappingTable(classes,deviceType,protocolCode,protoc
 	Ext.getCmp("DatabaseColumnMappingCalculateConfigLabel_Id").setHtml(showInfo);
     Ext.getCmp("DatabaseColumnMappingCalculateConfigLabel_Id").show();
 	
-	
-	
 	Ext.Ajax.request({
 		method:'POST',
 		url:context + '/acquisitionUnitManagerController/getDatabaseColumnMappingTable',
 		success:function(response) {
 			var result =  Ext.JSON.decode(response.responseText);
-			if(databaseColumnMappingHandsontableHelper==null || databaseColumnMappingHandsontableHelper.hot==undefined){
-				databaseColumnMappingHandsontableHelper = DatabaseColumnMappingHandsontableHelper.createNew("DatabaseColumnMappingTableDiv_Id");
-				var colHeaders="['"+loginUserLanguageResource.idx+"','"+loginUserLanguageResource.protocolFieldName+"','"+loginUserLanguageResource.dataColumn+"','"+loginUserLanguageResource.calculatedFieldName+"','"+loginUserLanguageResource.enable+"']";
-				var columns="[" 
-						+"{data:'id'}," 
-						+"{data:'itemName'}," 
-						+"{data:'itemColumn'},"
-						+"{data:'calColumnName'},"
-						+"{data:'calculateEnable',type:'checkbox'}"
-						+"]";
-				databaseColumnMappingHandsontableHelper.colHeaders=Ext.JSON.decode(colHeaders);
-				databaseColumnMappingHandsontableHelper.columns=Ext.JSON.decode(columns);
-				databaseColumnMappingHandsontableHelper.calColumnDropdown=result.calColumnNameList;
-				databaseColumnMappingHandsontableHelper.protocolCode=protocolCode;
-				if(result.totalRoot.length==0){
-					databaseColumnMappingHandsontableHelper.createTable([{},{},{},{},{},{},{},{},{},{},{},{},{},{},{},{},{},{},{},{},{},{},{},{},{},{},{},{},{},{}]);
-				}else{
-					databaseColumnMappingHandsontableHelper.createTable(result.totalRoot);
-				}
-			}else{
-				databaseColumnMappingHandsontableHelper.calColumnDropdown=result.calColumnNameList;
-				databaseColumnMappingHandsontableHelper.protocolCode=protocolCode;
-				databaseColumnMappingHandsontableHelper.hot.loadData(result.totalRoot);
-			}
+			
+            if (databaseColumnMappingJspreadsheetHelper == null || databaseColumnMappingJspreadsheetHelper.sheet == null) {
+				databaseColumnMappingJspreadsheetHelper = DatabaseColumnMappingJspreadsheetHelper.createNew("DatabaseColumnMappingTableDiv_Id");
+                databaseColumnMappingJspreadsheetHelper.calColumnDropdown = result.calColumnNameList;
+                databaseColumnMappingJspreadsheetHelper.protocolCode = protocolCode;
+                databaseColumnMappingJspreadsheetHelper.createTable(result.totalRoot);
+            } else {
+                databaseColumnMappingJspreadsheetHelper.calColumnDropdown = result.calColumnNameList;
+                databaseColumnMappingJspreadsheetHelper.protocolCode = protocolCode;
+                databaseColumnMappingJspreadsheetHelper.createTable(result.totalRoot);
+            }
 		},
 		failure:function(){
 			Ext.MessageBox.alert(loginUserLanguageResource.error,loginUserLanguageResource.ajaxError);
@@ -447,299 +420,286 @@ function CreateDatabaseColumnMappingTable(classes,deviceType,protocolCode,protoc
 	});
 };
 
-var DatabaseColumnMappingHandsontableHelper = {
-		createNew: function (divid) {
-	        var databaseColumnMappingHandsontableHelper = {};
-	        databaseColumnMappingHandsontableHelper.divid = divid;
-	        databaseColumnMappingHandsontableHelper.validresult=true;//数据校验
-	        databaseColumnMappingHandsontableHelper.colHeaders=[];
-	        databaseColumnMappingHandsontableHelper.columns=[];
-	        databaseColumnMappingHandsontableHelper.AllData={};
-	        databaseColumnMappingHandsontableHelper.updatelist=[];
-	        databaseColumnMappingHandsontableHelper.delidslist=[];
-	        databaseColumnMappingHandsontableHelper.insertlist=[];
-	        databaseColumnMappingHandsontableHelper.calColumnDropdown=[];
-	        databaseColumnMappingHandsontableHelper.protocolCode=null;
-	        
-	        databaseColumnMappingHandsontableHelper.addCellStyle = function (instance, td, row, col, prop, value, cellProperties) {
-	            Handsontable.renderers.TextRenderer.apply(this, arguments);
-	            if(col<=2){
-	            	td.style.backgroundColor = 'rgb(245, 245, 245)';
-	            }
-	            if(col!=3){
-	            	td.style.whiteSpace='nowrap'; //文本不换行
-	            	td.style.overflow='hidden';//超出部分隐藏
-	            	td.style.textOverflow='ellipsis';//使用省略号表示溢出的文本
-	            }
-	        }
-	        
-	        databaseColumnMappingHandsontableHelper.createTable = function (data) {
-	        	$('#'+databaseColumnMappingHandsontableHelper.divid).empty();
-	        	var hotElement = document.querySelector('#'+databaseColumnMappingHandsontableHelper.divid);
-	        	databaseColumnMappingHandsontableHelper.hot = new Handsontable(hotElement, {
-	        		licenseKey: '96860-f3be6-b4941-2bd32-fd62b',
-	        		theme: 'ht-theme-classic',
-	        		data: data,
-	        		hiddenColumns: {
-	                    columns: [0,2],
-	                    indicators: false,
-	                    copyPasteEnabled: false
-	                },
-	                columns:databaseColumnMappingHandsontableHelper.columns,
-	                stretchH: 'all',//延伸列的宽度, last:延伸最后一列,all:延伸所有列,none默认不延伸
-	                rowHeaders: true, //显示行头
-	                colHeaders: databaseColumnMappingHandsontableHelper.colHeaders, //显示列头
-	                columnSorting: true, //允许排序
-	                allowInsertRow:false,
-	                sortIndicator: true,
-	                manualColumnResize: true, //当值为true时，允许拖动，当为false时禁止拖动
-	                manualRowResize: true, //当值为true时，允许拖动，当为false时禁止拖动
-	                filters: true,
-	                renderAllRows: true,
-	                search: true,
-	                contextMenu: {
-	                    items: {
-	                        "copy": {
-	                            name: loginUserLanguageResource.contextMenu_copy
-	                        },
-	                        "cut": {
-	                            name: loginUserLanguageResource.contextMenu_cut
-	                        }
-	                    }
-	                }, 
-	                cells: function (row, col, prop) {
-	                	var cellProperties = {};
-	                    var visualRowIndex = this.instance.toVisualRow(row);
-	                    var visualColIndex = this.instance.toVisualColumn(col);
-	                    if(visualColIndex<=2){
-	                    	cellProperties.editor = false;
-	                    	
-	                    	if(databaseColumnMappingHandsontableHelper.columns[visualColIndex].type!='dropdown' 
-		    	            	&& databaseColumnMappingHandsontableHelper.columns[visualColIndex].type!='checkbox'){
-		                    	cellProperties.renderer = databaseColumnMappingHandsontableHelper.addCellStyle;
-		    	            }
-	                    }else if(visualColIndex==3){
-	                    	this.type = 'dropdown';
-	                    	this.source = databaseColumnMappingHandsontableHelper.calColumnDropdown;
-	                    	this.strict = true;
-	                    	this.allowInvalid = false;
-	                    	var protocolConfigModuleEditFlag=parseInt(Ext.getCmp("ProtocolConfigModuleEditFlag").getValue());
-		                    if(protocolConfigModuleEditFlag!=1){
-		                    	cellProperties.editor = false;
-		                    }
-	                    }
-	                    return cellProperties;
-	                },
-	                beforeRemoveRow: function (index, amount) {
-	                    var ids = [];
-	                    if (amount != 0) {
-	                        for (var i = index; i < amount + index; i++) {
-	                            var rowdata = databaseColumnMappingHandsontableHelper.hot.getDataAtRow(i);
-	                            ids.push(rowdata[0]);
-	                        }
-	                        databaseColumnMappingHandsontableHelper.delExpressCount(ids);
-	                        databaseColumnMappingHandsontableHelper.screening();
-	                    }
-	                },
-	                afterChange: function (changes, source) {
-	                    //params 参数 1.column num , 2,id, 3,oldvalue , 4.newvalue
-	    	        	if (changes != null) {
-	    	        		for(var i=0;i<changes.length;i++){
-	                    		var params = [];
-	                    		var index = changes[i][0]; //行号码
-		                        var rowdata = databaseColumnMappingHandsontableHelper.hot.getDataAtRow(index);
-		                        params.push(rowdata[0]);
-		                        params.push(changes[i][1]);
-		                        params.push(changes[i][2]);
-		                        params.push(changes[i][3]);
-		                        //仅当单元格发生改变的时候,id!=null,说明是更新
-		                        if (params[2] != params[3] && params[0] != null && params[0] >0) {
-		                        	var data="{";
-		                        	for(var j=0;j<databaseColumnMappingHandsontableHelper.columns.length;j++){
-		                        		data+=databaseColumnMappingHandsontableHelper.columns[j].data+":'"+rowdata[j]+"'";
-		                        		if(j<databaseColumnMappingHandsontableHelper.columns.length-1){
-		                        			data+=","
-		                        		}
-		                        	}
-		                        	data+="}"
-		                            databaseColumnMappingHandsontableHelper.updateExpressCount(Ext.JSON.decode(data));
-		                        }
-	                    	}
-	                    }
-	                },
-	                afterOnCellMouseOver: function(event, coords, TD){
-	                	if(coords.col>=0 && coords.row>=0 && (databaseColumnMappingHandsontableHelper.columns[coords.col].type ==undefined || databaseColumnMappingHandsontableHelper.columns[coords.col].type!='checkbox' )
-	                		&& databaseColumnMappingHandsontableHelper!=null
-	                		&& databaseColumnMappingHandsontableHelper.hot!=''
-	                		&& databaseColumnMappingHandsontableHelper.hot!=undefined 
-	                		&& databaseColumnMappingHandsontableHelper.hot.getDataAtCell!=undefined){
-	                		var rawValue=databaseColumnMappingHandsontableHelper.hot.getDataAtCell(coords.row,coords.col);
-	                		if(isNotVal(rawValue)){
-                				var showValue=rawValue;
-            					var rowChar=90;
-            					var maxWidth=rowChar*10;
-            					if(rawValue.length>rowChar){
-            						showValue='';
-            						let arr = [];
-            						let index = 0;
-            						while(index<rawValue.length){
-            							arr.push(rawValue.slice(index,index +=rowChar));
-            						}
-            						for(var i=0;i<arr.length;i++){
-            							showValue+=arr[i];
-            							if(i<arr.length-1){
-            								showValue+='<br>';
-            							}
-            						}
-            					}
-                				if(!isNotVal(TD.tip)){
-                					var height=28;
-                					TD.tip = Ext.create('Ext.tip.ToolTip', {
-		                			    target: event.target,
-		                			    maxWidth:maxWidth,
-		                			    html: showValue,
-		                			    listeners: {
-		                			    	hide: function (thisTip, eOpts) {
-		                                	},
-		                                	close: function (thisTip, eOpts) {
-		                                	}
-		                                }
-		                			});
-                				}else{
-                					TD.tip.setHtml(showValue);
-                				}
-                			}
-	                	}
-	                }
-	        	});
-	        }
-	      //插入的数据的获取
-	        databaseColumnMappingHandsontableHelper.insertExpressCount=function() {
-	            var idsdata = databaseColumnMappingHandsontableHelper.hot.getDataAtCol(0); //所有的id
-	            for (var i = 0; i < idsdata.length; i++) {
-	                if (idsdata[i] == null||idsdata[i]<0) {
-	                    var rowdata = databaseColumnMappingHandsontableHelper.hot.getDataAtRow(i);
-	                    if (rowdata != null) {
-	                    	var data="{";
-                        	for(var j=0;j<databaseColumnMappingHandsontableHelper.columns.length;j++){
-                        		data+=databaseColumnMappingHandsontableHelper.columns[j].data+":'"+rowdata[j]+"'";
-                        		if(j<databaseColumnMappingHandsontableHelper.columns.length-1){
-                        			data+=","
-                        		}
-                        	}
-                        	data+="}"
-	                        databaseColumnMappingHandsontableHelper.insertlist.push(Ext.JSON.decode(data));
-	                    }
-	                }
-	            }
-	            if (databaseColumnMappingHandsontableHelper.insertlist.length != 0) {
-	            	databaseColumnMappingHandsontableHelper.AllData.insertlist = databaseColumnMappingHandsontableHelper.insertlist;
-	            }
-	        }
-	        //保存数据
-	        databaseColumnMappingHandsontableHelper.saveData = function () {
-	        	var protocolTreeSelection=Ext.getCmp("DatabaseColumnProtocolTreeGridPanel_Id").getSelectionModel().getSelection();
-	        	if(protocolTreeSelection.length>0){
-	        		databaseColumnMappingHandsontableHelper.insertExpressCount();
-	        		var selectedProtocol=protocolTreeSelection[0];
-	        		var classes=selectedProtocol.data.classes;
-	        		var protocolType=selectedProtocol.data.deviceType;
-	        		var protocolCode="";
-	        		if(classes==1){
-	            		protocolCode=selectedProtocol.data.code;
-	            	}
-		            if (JSON.stringify(databaseColumnMappingHandsontableHelper.AllData) != "{}" && databaseColumnMappingHandsontableHelper.validresult) {
-		            	Ext.Ajax.request({
-		            		method:'POST',
-		            		url:context + '/acquisitionUnitManagerController/saveDatabaseColumnMappingTable',
-		            		success:function(response) {
-		            			rdata=Ext.JSON.decode(response.responseText);
-		            			if (rdata.success) {
-		                        	Ext.MessageBox.alert(loginUserLanguageResource.tip,loginUserLanguageResource.savedSuccessfully);
-		                            databaseColumnMappingHandsontableHelper.clearContainer();
-		                            CreateDatabaseColumnMappingTable(classes,protocolType,protocolCode);
-		                            
-		                            var gridPanel = Ext.getCmp("DatabaseColumnMappingTableRunStatusItemsGridPanel_Id");
-		                            if (isNotVal(gridPanel)) {
-		                            	gridPanel.getSelectionModel().deselectAll(true);
-		                            	gridPanel.getStore().load();
-		                            }
-		                        } else {
-		                        	Ext.MessageBox.alert(loginUserLanguageResource.tip,loginUserLanguageResource.saveFailed);
-		                        }
-		            		},
-		            		failure:function(){
-		            			Ext.MessageBox.alert(loginUserLanguageResource.tip,loginUserLanguageResource.requestFailed);
-		                        databaseColumnMappingHandsontableHelper.clearContainer();
-		            		},
-		            		params: {
-		                    	data: JSON.stringify(databaseColumnMappingHandsontableHelper.AllData),
-		                    	protocolType: protocolType,
-		                    	protocolCode: databaseColumnMappingHandsontableHelper.protocolCode
-		                    }
-		            	}); 
-		            } else {
-		                if (!databaseColumnMappingHandsontableHelper.validresult) {
-		                	Ext.MessageBox.alert(loginUserLanguageResource.tip,loginUserLanguageResource.invalidDataType);
-		                } else {
-		                	Ext.MessageBox.alert(loginUserLanguageResource.tip,loginUserLanguageResource.noDataChange);
-		                }
-		            }
-	        	}
-	        }
-	        
-	        
-	      //删除的优先级最高
-	        databaseColumnMappingHandsontableHelper.delExpressCount=function(ids) {
-	            $.each(ids, function (index, id) {
-	                if (id != null) {
-	                	databaseColumnMappingHandsontableHelper.delidslist.push(id);
-	                }
-	            });
-	            databaseColumnMappingHandsontableHelper.AllData.delidslist = databaseColumnMappingHandsontableHelper.delidslist;
-	        }
+var DatabaseColumnMappingJspreadsheetHelper = {
+	    createNew: function (divid) {
+	        var helper = {};
+	        helper.divid = divid;
+	        helper.sheet = null;
+	        helper.originalData = []; 
+	        helper.calColumnDropdown = [];
+	        helper.protocolCode = null;
+	        helper._resizeTimer = null;
 
-	        databaseColumnMappingHandsontableHelper.screening=function() {
-	            if (databaseColumnMappingHandsontableHelper.updatelist.length != 0 && databaseColumnMappingHandsontableHelper.delidslist.lentgh != 0) {
-	                for (var i = 0; i < databaseColumnMappingHandsontableHelper.delidslist.length; i++) {
-	                    for (var j = 0; j < databaseColumnMappingHandsontableHelper.updatelist.length; j++) {
-	                        if (databaseColumnMappingHandsontableHelper.updatelist[j].id == databaseColumnMappingHandsontableHelper.delidslist[i]) {
-	                        	databaseColumnMappingHandsontableHelper.updatelist.splice(j, 1);
+	        helper.createTable = function (data) {
+	            // 深拷贝原始数据
+	            helper.originalData = Ext.JSON.decode(Ext.JSON.encode(data || []));
+	            helper.originalData.forEach(function(row) {
+	                row.id = parseInt(row.id) || 0;
+	            });
+
+	            var editFlag = parseInt(Ext.getCmp("ProtocolConfigModuleEditFlag").getValue());
+	            var isEdit = (editFlag === 1);
+
+	            //使用 \u00A0 (不间断空格) 作为空白选项，确保有正常行高
+	            var rawList = helper.calColumnDropdown || [];
+	            var dropdownSource = ['\u00A0']; 
+	            for (var i = 0; i < rawList.length; i++) {
+	                var item = rawList[i];
+	                if (item != null && item !== undefined) {
+	                    var str = String(item).replace(/&nbsp;/ig, '').trim();
+	                    if (str !== '' && dropdownSource.indexOf(str) === -1) {
+	                        dropdownSource.push(str);
+	                    }
+	                }
+	            }
+
+	            // 映射数据时，将空值也转为 \u00A0，以便正确选中第一项
+	            var sheetData = (data || []).map(function (row) {
+	                var calCol = row.calColumnName;
+	                if (calCol === null || calCol === undefined || calCol === '') {
+	                    calCol = '\u00A0';
+	                }
+	                return [
+	                    row.id || '', 
+	                    row.itemName || '', 
+	                    row.itemColumn || '', 
+	                    calCol, 
+	                    row.calculateEnable ? 1 : 0
+	                ];
+	            });
+	            
+	            if (sheetData.length === 0) {
+	                for (var i = 0; i < 30; i++) sheetData.push(['', '', '', '\u00A0', 0]);
+	            }
+
+	            $('#' + helper.divid).empty();
+	            var element = document.getElementById(helper.divid);
+
+	            var columns = [
+	                { type: 'hidden', title: 'id', readOnly: true  },
+	                { type: 'text', title: loginUserLanguageResource.protocolFieldName, width: 250, readOnly: true },
+	                { type: 'hidden', title: 'itemColumn', readOnly: true  },
+	                { type: 'dropdown', title: loginUserLanguageResource.calculatedFieldName, width: 300, source: dropdownSource, readOnly: !isEdit },
+	                { type: 'checkbox', title: loginUserLanguageResource.enable, width: 80, readOnly: !isEdit }
+	            ];
+
+	            var worksheets = jspreadsheet(element, {
+	                tableOverflow: true, 
+	                tableWidth: '100%', 
+	                tableHeight: '100%',
+	                contextMenu: false,
+	                
+	                oneditionstart: function (worksheet, cell, x, y) {
+	                    x = parseInt(x);
+	                    if (x === 1) return false;
+	                    if (!isEdit) return false;
+	                },
+	                
+	                // 选中空白项后转为真正的空字符串
+	                onchange: function(instance, cell, x, y, value, oldValue) {
+	                    x = parseInt(x);
+	                    if (x === 3 && value === '\u00A0') {
+	                        instance.setValueFromCoords(3, y, '', true);
+	                    }
+	                },
+
+	                onload: function () { 
+	                    helper.applyReadOnlyStyles(); 
+	                    helper.resizeColumnsToFit(helper.sheet);
+	                },
+	                worksheets: [{
+	                    data: sheetData,
+	                    columns: columns,
+	                    defaultRowHeight: 23,
+	                    allowInsertRow: isEdit, 
+	                    allowInsertColumn: false,
+	                    allowDeleteRow: isEdit, 
+	                    allowDeleteColumn: false,
+	                    columnSort: true, 
+	                    columnResize: true, 
+	                    rowResize: true
+	                }]
+	            });
+	            
+	            helper.sheet = worksheets[0];
+	            helper.applyReadOnlyStyles();
+	        };
+
+	        helper.applyReadOnlyStyles = function() {
+	            setTimeout(function() {
+	                if (!helper.sheet) return;
+	                var d = helper.sheet.getData();
+	                var isEdit = parseInt(Ext.getCmp("ProtocolConfigModuleEditFlag").getValue()) === 1;
+	                
+	                for (var r = 0; r < d.length; r++) {
+	                    for (var c = 0; c < 5; c++) {
+	                        var el = helper.sheet.getCell(c, r);
+	                        if (!el) continue;
+	                        
+	                        el.style.setProperty('color', '#000000', 'important');
+
+	                        var isReadOnly = false;
+	                        if (c === 1 || !isEdit) {
+	                            isReadOnly = true; 
+	                        }
+	                        
+	                        if (isReadOnly) {
+	                            el.style.setProperty('background-color', 'rgb(245, 245, 245)', 'important');
+	                        } else {
+	                            el.style.backgroundColor = '';
 	                        }
 	                    }
 	                }
-	                databaseColumnMappingHandsontableHelper.AllData.updatelist = databaseColumnMappingHandsontableHelper.updatelist;
+	            }, 50);
+	        };
+
+	        helper.resizeColumnsToFit = function(instance) {
+	            if (!instance) return;
+	            if (helper._resizeTimer) clearTimeout(helper._resizeTimer);
+	            
+	            helper._resizeTimer = setTimeout(function () {
+	                var container = document.getElementById(helper.divid);
+	                if (!container) return;
+	                
+	                //自动去除了纵向滚动条的宽度，直接减去列宽即可
+	                var realWidth = container.clientWidth;
+	                if (realWidth <= 0) return;
+
+	                var rowHeaderWidth = 45;
+	                var fixedWidths = 80; 
+
+	                // 留 10px 的安全余量防止出现横向滚动条
+	                var availableWidth = realWidth - rowHeaderWidth - fixedWidths - 10;
+	                
+//	                if (availableWidth > 300) {
+//	                    instance.setWidth(3, availableWidth);
+//	                } else {
+//	                    instance.setWidth(3, 150);
+//	                }
+	                
+	                if (availableWidth > 300) {
+                        var avg = Math.floor(availableWidth / 2);
+                        instance.setWidth(1, avg);
+                        instance.setWidth(3, avg);
+                    
+	                }
+	            }, 100);
+	        };
+
+	        helper.saveData = function () {
+	            var protocolTreeSelection = Ext.getCmp("DatabaseColumnProtocolTreeGridPanel_Id").getSelectionModel().getSelection();
+	            if (protocolTreeSelection.length === 0) return;
+	            
+	            var selectedProtocol = protocolTreeSelection[0];
+	            var classes = selectedProtocol.data.classes;
+	            var protocolType = selectedProtocol.data.deviceType;
+	            var protocolCode = classes === 1 ? selectedProtocol.data.code : "";
+
+	            var currentData = helper.sheet.getData(); 
+	            var updatelist = [];
+	            var insertlist = [];
+	            var delidslist = [];
+	            var currentIds = {};
+
+	            for (var i = 0; i < currentData.length; i++) {
+	                var row = currentData[i];
+	                var id = row[0];
+	                var itemName = row[1];
+	                
+	                if ((id === '' || id === null) && (!itemName || itemName === '')) continue;
+
+	                // 保存时，将 \u00A0 和普通空格转回空字符串
+	                var finalCalCol = row[3];
+	                if (finalCalCol === '\u00A0' || finalCalCol === ' ') {
+	                    finalCalCol = '';
+	                }
+
+	                var dataObj = {
+	                    id: id || '',
+	                    itemName: itemName || '',
+	                    itemColumn: row[2] || '',
+	                    calColumnName: finalCalCol || '',
+	                    calculateEnable: row[4] == 1 || row[4] === true
+	                };
+
+	                if (id && parseInt(id) > 0) {
+	                    currentIds[id] = true;
+	                    var originalRow = null;
+	                    for (var j = 0; j < helper.originalData.length; j++) {
+	                        if (helper.originalData[j].id == id) {
+	                            originalRow = helper.originalData[j];
+	                            break;
+	                        }
+	                    }
+	                    
+	                    if (originalRow) {
+	                        var isChanged = (originalRow.itemName !== dataObj.itemName) || 
+	                                        (originalRow.itemColumn !== dataObj.itemColumn) || 
+	                                        (originalRow.calColumnName !== dataObj.calColumnName) || 
+	                                        (!!originalRow.calculateEnable !== !!dataObj.calculateEnable);
+	                        if (isChanged) updatelist.push(dataObj);
+	                    }
+	                } else {
+	                    insertlist.push(dataObj);
+	                }
 	            }
-	        }
-	        
-	      //更新数据
-	        databaseColumnMappingHandsontableHelper.updateExpressCount=function(data) {
-	            if (JSON.stringify(data) != "{}") {
-	                var flag = true;
-	                //判断记录是否存在,更新数据     
-	                $.each(databaseColumnMappingHandsontableHelper.updatelist, function (index, node) {
-	                    if (node.id == data.id) {
-	                        //此记录已经有了
-	                        flag = false;
-	                        //用新得到的记录替换原来的,不用新增
-	                        databaseColumnMappingHandsontableHelper.updatelist[index] = data;
+
+	            for (var j = 0; j < helper.originalData.length; j++) {
+	                var orig = helper.originalData[j];
+	                if (orig.id && parseInt(orig.id) > 0 && !currentIds[orig.id]) {
+	                    delidslist.push(orig.id);
+	                }
+	            }
+
+	            var AllData = {};
+	            if (updatelist.length > 0) AllData.updatelist = updatelist;
+	            if (insertlist.length > 0) AllData.insertlist = insertlist;
+	            if (delidslist.length > 0) AllData.delidslist = delidslist;
+
+	            if (JSON.stringify(AllData) !== "{}") {
+	                Ext.Ajax.request({
+	                    method: 'POST',
+	                    url: context + '/acquisitionUnitManagerController/saveDatabaseColumnMappingTable',
+	                    success: function (response) {
+	                        var rdata = Ext.JSON.decode(response.responseText);
+	                        if (rdata.success) {
+	                            Ext.MessageBox.alert(loginUserLanguageResource.tip, loginUserLanguageResource.savedSuccessfully);
+	                            CreateDatabaseColumnMappingTable(classes, protocolType, protocolCode);
+	                            
+	                            var gridPanel = Ext.getCmp("DatabaseColumnMappingTableRunStatusItemsGridPanel_Id");
+	                            if (isNotVal(gridPanel)) {
+	                                gridPanel.getSelectionModel().deselectAll(true);
+	                                gridPanel.getStore().load();
+	                            }
+	                        } else {
+	                            Ext.MessageBox.alert(loginUserLanguageResource.tip, loginUserLanguageResource.saveFailed);
+	                        }
+	                    },
+	                    failure: function () {
+	                        Ext.MessageBox.alert(loginUserLanguageResource.tip, loginUserLanguageResource.requestFailed);
+	                    },
+	                    params: {
+	                        data: JSON.stringify(AllData),
+	                        protocolType: protocolType,
+	                        protocolCode: protocolCode
 	                    }
 	                });
-	                flag && databaseColumnMappingHandsontableHelper.updatelist.push(data);
-	                //封装
-	                databaseColumnMappingHandsontableHelper.AllData.updatelist = databaseColumnMappingHandsontableHelper.updatelist;
+	            } else {
+	                Ext.MessageBox.alert(loginUserLanguageResource.tip, loginUserLanguageResource.noDataChange);
 	            }
-	        }
-	        
-	        databaseColumnMappingHandsontableHelper.clearContainer = function () {
-	        	databaseColumnMappingHandsontableHelper.AllData = {};
-	        	databaseColumnMappingHandsontableHelper.updatelist = [];
-	        	databaseColumnMappingHandsontableHelper.delidslist = [];
-	        	databaseColumnMappingHandsontableHelper.insertlist = [];
-	        }
-	        return databaseColumnMappingHandsontableHelper;
+	        };
+
+	        helper.destroy = function () {
+	            if (helper._resizeTimer) clearTimeout(helper._resizeTimer);
+	            if (helper.sheet) {
+	                jspreadsheet.destroy(helper.sheet);
+	                helper.sheet = null;
+	            }
+	        };
+
+	        return helper;
 	    }
-};
+	};
 
 function createDatabaseColumnMappingTableRunStatusItemsColumn(columnInfo) {
     var myArr = columnInfo;

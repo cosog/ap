@@ -174,24 +174,26 @@ Ext.define("AP.view.well.DeviceManagerInfoView", {
         					}
         					pumpingInfoHandsontableHelper=null;
         				}
-        				if (videoInfoHandsontableHelper != null) {
-                            if (videoInfoHandsontableHelper.hot != undefined) {
-                            	videoInfoHandsontableHelper.hot.destroy();
-                            }
-                            videoInfoHandsontableHelper = null;
-                        }
-        				if (deviceAuxiliaryDeviceInfoHandsontableHelper != null) {
-                            if (deviceAuxiliaryDeviceInfoHandsontableHelper.hot != undefined) {
-                            	deviceAuxiliaryDeviceInfoHandsontableHelper.hot.destroy();
-                            }
-                            deviceAuxiliaryDeviceInfoHandsontableHelper = null;
-                        }
-        				if (deviceAdditionalInfoHandsontableHelper != null) {
-                            if (deviceAdditionalInfoHandsontableHelper.hot != undefined) {
-                            	deviceAdditionalInfoHandsontableHelper.hot.destroy();
-                            }
-                            deviceAdditionalInfoHandsontableHelper = null;
-                        }
+        				if (videoInfoJspreadsheetHelper != null) {
+        			        videoInfoJspreadsheetHelper.destroy();
+        			        videoInfoJspreadsheetHelper = null;
+        			    }
+        				if (deviceAuxiliaryDeviceInfoJspreadsheetHelper != null) {
+        			        deviceAuxiliaryDeviceInfoJspreadsheetHelper.destroy();
+        			        deviceAuxiliaryDeviceInfoJspreadsheetHelper = null;
+        			    }
+        				if(deviceAdditionalInfoJspreadsheetHelper!=null){
+        					deviceAdditionalInfoJspreadsheetHelper.destroy();
+        					deviceAdditionalInfoJspreadsheetHelper=null;
+        				}
+        				if (deviceSceneModelInfoJspreadsheetHelper != null) {
+        			        deviceSceneModelInfoJspreadsheetHelper.destroy();
+        			        deviceSceneModelInfoJspreadsheetHelper = null;
+        			    }
+        				if (deviceCBMParametersInfoJspreadsheetHelper != null) {
+        			        deviceCBMParametersInfoJspreadsheetHelper.destroy();
+        			        deviceCBMParametersInfoJspreadsheetHelper = null;
+        			    }
         			}
         		}
         });

@@ -776,71 +776,245 @@ var ProtocolItemsConfigJspreadsheetHelper = {
 	                }
 	            }, 50);
 	        };
-
-//	        helper.contextMenuHandler = function (instance, x, y, e, items, section) {
-//	            return {
-//	                row_above: { name: loginUserLanguageResource.contextMenu_insertRowAbove, onclick: function () { instance.insertRow(1, y); } },
-//	                row_below: { name: loginUserLanguageResource.contextMenu_insertRowBelow, onclick: function () { instance.insertRow(1, y + 1); } },
-//	                remove_row: { name: loginUserLanguageResource.contextMenu_removeRow, onclick: function () { instance.deleteRow(y, 1); } },
-//	                copy: { name: loginUserLanguageResource.contextMenu_copy },
-//	                cut: { name: loginUserLanguageResource.contextMenu_cut },
-//	                paste: { name: loginUserLanguageResource.contextMenu_paste }
-//	            };
-//	        };
 	        
-	        helper.contextMenuHandler = function (worksheet, x, y, e, items, section) {
+	        // 复制/粘贴固定在当前 helper 的 sheet 上执行。
+        // 该表点击单元格会联动创建右侧含义表，右侧表异步初始化会抢走 jspreadsheet.current，
+        // 导致第一次复制/粘贴失效；这里不依赖全局 current，而是按右键坐标重新定位选中单元格。
+        helper.ensureClipboardSelection = function (sheet, x, y) {
+            if (!sheet) return false;
+            var col = parseInt(x, 10);
+            var row = parseInt(y, 10);
+            if (isNaN(col) || isNaN(row) || col < 0 || row < 0) return false;
+            var sel = sheet.selectedCell;
+            // 右键位置不在当前选区内才重设；已在选区内时保留原选区，避免多格复制被缩成单格
+            if (!sel || col < parseInt(sel[0], 10) || col > parseInt(sel[2], 10)
+                    || row < parseInt(sel[1], 10) || row > parseInt(sel[3], 10)) {
+                sheet.updateSelectionFromCoords(col, row, col, row);
+            }
+            try { jspreadsheet.current = sheet; } catch (e) {}
+            return true;
+        };
+        // 按选区直接从数据拼 TSV。
+        // 库的 copy() 只收集带 highlight 样式的单元格，而点击单元格联动创建右侧表时
+        // 本表会重刷样式，highlight 被清掉，第一次复制拿到的就是空文本。
+        helper.getSelectionText = function (sheet) {
+            var sel = sheet.selectedCell;
+            if (!sel) return '';
+            var x1 = Math.min(parseInt(sel[0], 10), parseInt(sel[2], 10));
+            var x2 = Math.max(parseInt(sel[0], 10), parseInt(sel[2], 10));
+            var y1 = Math.min(parseInt(sel[1], 10), parseInt(sel[3], 10));
+            var y2 = Math.max(parseInt(sel[1], 10), parseInt(sel[3], 10));
+            var lines = [];
+            for (var r = y1; r <= y2; r++) {
+                var cols = [];
+                for (var c = x1; c <= x2; c++) {
+                    var v = sheet.getValueFromCoords(c, r);
+                    v = (v === null || v === undefined) ? '' : String(v);
+                    if (/[\t\r\n"]/.test(v)) v = '"' + v.replace(/"/g, '""') + '"';
+                    cols.push(v);
+                }
+                lines.push(cols.join('\t'));
+            }
+            return lines.join('\r\n');
+        };
+        helper.execCopy = function (text) {
+            var ta = document.createElement('textarea');
+            ta.value = text;
+            ta.setAttribute('readonly', 'readonly');
+            ta.style.position = 'fixed';
+            ta.style.left = '-9999px';
+            ta.style.top = '0';
+            document.body.appendChild(ta);
+            try {
+                ta.select();
+                document.execCommand('copy');
+            } catch (e) {}
+            document.body.removeChild(ta);
+        };
+        helper.writeClipboard = function (text) {
+            helper._clipboardText = text;
+            if (navigator.clipboard && navigator.clipboard.writeText) {
+                try {
+                    navigator.clipboard.writeText(text).then(function () {}, function () { helper.execCopy(text); });
+                    return;
+                } catch (e) {}
+            }
+            helper.execCopy(text);
+        };
+        helper.copyFromCell = function (sheet, x, y) {
+            if (!helper.ensureClipboardSelection(sheet, x, y)) return;
+            try {
+                helper.writeClipboard(helper.getSelectionText(sheet));
+            } catch (e) {}
+        };
+        helper.pasteToCell = function (sheet, x, y) {
+            if (!helper.ensureClipboardSelection(sheet, x, y)) return;
+            var col = parseInt(x, 10);
+            var row = parseInt(y, 10);
+            var apply = function (text) {
+                if (!text) text = helper._clipboardText;   // 浏览器剪贴板读不到时用本页复制的内容
+                if (text) sheet.paste(col, row, text);
+            };
+            if (navigator.clipboard && navigator.clipboard.readText) {
+                navigator.clipboard.readText().then(apply, function () { apply(helper._clipboardText); });
+            } else if (window.clipboardData && window.clipboardData.getData) {
+                apply(window.clipboardData.getData('text') || helper._clipboardText);
+            } else {
+                apply(helper._clipboardText);
+            }
+        };
+
+        // Ctrl+C / Ctrl+V 也固定到最后交互的本表上。
+        // 库的快捷键是 document keydown + 全局 jspreadsheet.current，粘贴还要求 paste 事件
+        // 落在本表容器内；点单元格联动创建右侧表时 current 被抢、焦点也可能丢失，
+        // 所以第一次按快捷键无效。这里在 document 捕获阶段兜底：
+        //   1. 焦点仍在本表 → 只把 current 抢回本表，其余交回库处理；
+        //   2. 焦点已被右侧表抢走 → 直接调用与右键菜单相同的 copyFromCell / pasteToCell。
+        helper.bindClipboardKeys = function (element, sheet) {
+            if (!element || !sheet) return;
+            var owner = window.__jspClipboardOwner;
+            if (!owner) owner = window.__jspClipboardOwner = { element: null, sheet: null, helper: null };
+            var markActive = function () {
+                owner.element = element;
+                owner.sheet = sheet;
+                owner.helper = helper;
+            };
+            if (!element.__jspClipboardKeys) {
+                element.__jspClipboardKeys = true;
+                element.addEventListener('mousedown', function () {
+                    helper._mouseDown = true;   // 拖选期间不创建右侧表
+                    markActive();
+                }, true);
+                element.addEventListener('focusin', markActive, true);
+            }
+            markActive();
+
+            if (document.__jspClipboardKeys) return;
+            document.__jspClipboardKeys = true;
+            // 用户点到别的 jspreadsheet 容器时，本表不再接管快捷键
+            document.addEventListener('mousedown', function (ev) {
+                var o = window.__jspClipboardOwner;
+                if (!o || !o.element || o.element.contains(ev.target)) return;
+                var $t = $(ev.target);
+                // 点到别的表格或输入控件，本表不再接管快捷键
+                if ($t.closest('.jss_spreadsheet').length > 0
+                        || $t.closest('input,textarea,select,[contenteditable]').length > 0) {
+                    o.element = null;
+                }
+            }, true);
+            document.addEventListener('keydown', function (ev) {
+                // 只认“最后点在本表内”的那张表。不看 document.activeElement：
+                // 右侧联动表初始化会把焦点和全局 current 一起抢走，那不代表用户换了表。
+                var o = window.__jspClipboardOwner;
+                if (!o || !o.sheet || !o.helper || !o.element) return;
+                if (!document.body.contains(o.element)) return;
+
+                // 方向键、Tab、Delete 等都由库按全局 current 处理，
+                // 右侧表创建后 current 会指向它，所以每次按键都先拉回本表。
+                try { jspreadsheet.current = o.sheet; } catch (e) {}
+                if (o.sheet.edition && o.sheet.edition[0]) return;   // 编辑态交给浏览器
+
+                if (!ev || (!ev.ctrlKey && !ev.metaKey) || ev.altKey || ev.shiftKey) return;
+                var key = String(ev.key || '').toLowerCase();
+                if (key !== 'c' && key !== 'v' && key !== 'x') return;
+
+                var target = o.sheet;
+                if (window.getSelection && String(window.getSelection())) return;  // 用户选中了页面文字
+
+                var sel = target.selectedCell;
+                if (!sel) return;
+                var col = parseInt(sel[0], 10), row = parseInt(sel[1], 10);
+                if (isNaN(col) || isNaN(row) || col < 0 || row < 0) return;
+
+                try { jspreadsheet.current = target; } catch (e) {}
+                if (key === 'x') return;                           // 剪切沿用库实现，只恢复 current
+
+                // 复制/粘贴不再交回库：库的 copy 依赖 highlight、paste 依赖 paste 事件落点，
+                // 第一次点击后这两项都不成立，表现就是“要再点一次才生效”。
+                ev.preventDefault();
+                ev.stopPropagation();
+                if (key === 'c') o.helper.copyFromCell(target, col, row);
+                else o.helper.pasteToCell(target, col, row);
+            }, true);
+        };
+
+        helper.contextMenuHandler = function (worksheet, x, y, e, items, section) {
 	            // 1. 仅对单元格区域进行定制，其他区域（行头、列头）保持原生默认
 	            if (section !== 'cell') {
 	                return items;
 	            }
 
-	            var customItems = [];
+            var customItems = [];
+            var normalizeText = function (v) {
+                return String(v == null ? '' : v).replace(/\s+/g, '').toLowerCase();
+            };
 
-	            // 2. 遍历系统生成的默认菜单项
-	            for (var i = 0; i < items.length; i++) {
-	                var item = items[i];
-	                
-	                // 如果你不需要某些原生的项（比如隐藏“关于”、“另存为”等），可以在这里根据 item.title 或 type 过滤
-	                // if (item.title === 'About') continue; 
+            // 2. 遍历系统生成的默认菜单项
+            for (var i = 0; i < items.length; i++) {
+                var item = items[i];
+                var titleText = normalizeText(item.title);
+                var shortcutText = normalizeText(item.shortcut);
 
-	                // 3. 匹配到我们需要的项，替换为国际化文字（item.onclick 原生已经绑定好了，直接复用即可）
-	                // 注意：不同的 jSpreadsheet 版本，默认项文案可能略有不同，建议打印 items 看看
-	                if (item.title === 'Insert a new row before' || item.title === 'Insert row before') {
-	                    item.title = loginUserLanguageResource.contextMenu_insertRowAbove;
-	                    customItems.push(item);
-	                } 
-	                else if (item.title === 'Insert a new row after' || item.title === 'Insert row after') {
-	                    item.title = loginUserLanguageResource.contextMenu_insertRowBelow;
-	                    customItems.push(item);
-	                } 
-	                else if (item.title === 'Delete selected rows' || item.title === 'Remove row') {
-	                    item.title = loginUserLanguageResource.contextMenu_removeRow;
-	                    customItems.push(item);
-	                } 
-	                else if (item.title === 'Copy...') {
-	                    item.title = loginUserLanguageResource.contextMenu_copy;
-	                    customItems.push(item);
-	                } 
-	                else if (item.title === 'Cut...') {
-	                    item.title = loginUserLanguageResource.contextMenu_cut;
-	                    customItems.push(item);
-	                } 
-	                else if (item.title === 'Paste...') {
-	                    item.title = loginUserLanguageResource.contextMenu_paste;
-	                    customItems.push(item);
-	                }
-	                else if (item.type === 'line') {
-	                    // 分隔线
+                if (item.title === 'Insert a new row before' || item.title === 'Insert row before') {
+                    item.title = loginUserLanguageResource.contextMenu_insertRowAbove;
+                    customItems.push(item);
+                } 
+                else if (item.title === 'Insert a new row after' || item.title === 'Insert row after') {
+                    item.title = loginUserLanguageResource.contextMenu_insertRowBelow;
+                    customItems.push(item);
+                } 
+                else if (item.title === 'Delete selected rows' || item.title === 'Remove row') {
+                    item.title = loginUserLanguageResource.contextMenu_removeRow;
+                    customItems.push(item);
+                } 
+                else if (shortcutText.indexOf('ctrl+c') > -1 || shortcutText.indexOf('cmd+c') > -1 || titleText.indexOf('copy') > -1) {
+                    item.title = loginUserLanguageResource.contextMenu_copy || item.title;
+                    // 绑定到本表，避免右侧联动表抢走全局 current 后第一次复制失效
+                    item.onclick = function () { helper.copyFromCell(helper.sheet, x, y); };
+                    customItems.push(item);
+                } 
+                else if (shortcutText.indexOf('ctrl+x') > -1 || shortcutText.indexOf('cmd+x') > -1 || titleText.indexOf('cut') > -1) {
+                    item.title = loginUserLanguageResource.contextMenu_cut || item.title;
+                    customItems.push(item);
+                } 
+                else if (shortcutText.indexOf('ctrl+v') > -1 || shortcutText.indexOf('cmd+v') > -1 || titleText.indexOf('paste') > -1) {
+                    item.title = loginUserLanguageResource.contextMenu_paste || item.title;
+                    // 绑定到本表，避免右侧联动表抢走全局 current 后第一次粘贴失效
+                    item.onclick = function () { helper.pasteToCell(helper.sheet, x, y); };
+                    customItems.push(item);
+                }
+                else if (item.type === 'line') {
+                    // 分隔线
 //	                    customItems.push(item);
-	                }
-	            }
+                }
+            }
 
 	            // 4. 返回重新组装后的菜单数组
 	            return customItems;
 	        };
 	        
-	        helper.onselectionHandler = function (instance, x1, y1, x2, y2, origin) {
+	        // 点击行会联动创建右侧含义表，ExtJS 激活 tab / jspreadsheet 初始化会把焦点
+        // 和全局 current 一起带走，用户得再点一次才能继续键盘操作。
+        // 这里把焦点留在本表，并在 800ms 窗口内把右侧表抢走的焦点退回。
+        helper.getSheetRoot = function () {
+            var el = document.getElementById(helper.divid);
+            var root = el ? el.querySelector('.jss_spreadsheet') : null;
+            if (root) return root;
+            var parent = helper.sheet && helper.sheet.parent;
+            return (parent && parent.nodeType === 1) ? parent : null;
+        };
+        helper.focusSheet = function () {
+            var root = helper.getSheetRoot();
+            if (!root) return;
+            try { jspreadsheet.current = helper.sheet; } catch (e) {}
+            try { root.focus({ preventScroll: true }); } catch (e) {
+                try { root.focus(); } catch (e2) {}
+            }
+        };
+        helper.onselectionHandler = function (instance, x1, y1, x2, y2, origin) {
 	            if (y1 < 0 && y2 < 0) {
+	                helper._pendingRow = null;
+	                helper._loadedRow = null;
 	                Ext.getCmp("ModbusProtocolAddrMappingItemsSelectRow_Id").setValue('');
 	                CreateModbusProtocolAddrMappingItemsMeaningConfigInfoTable('', '', '', '', '', '', true);
 	                return;
@@ -848,18 +1022,65 @@ var ProtocolItemsConfigJspreadsheetHelper = {
 	            var startRow = Math.min(y1, y2);
 	            var selectedRow = Ext.getCmp("ModbusProtocolAddrMappingItemsSelectRow_Id").getValue();
 	            if (String(selectedRow) === String(startRow)) return; 
-	            Ext.getCmp("ModbusProtocolAddrMappingItemsSelectRow_Id").setValue(startRow);
-	            var rowData = helper.getRowData(startRow);
-	            CreateModbusProtocolAddrMappingItemsMeaningConfigInfoTable(
-	                helper.getSelectedProtocolCode(), 
-	                rowData.title,
-	                rowData.addr,
-	                rowData.highLowByte,
-	                rowData.resolutionMode,
-	                rowData.quantity,
-	                true
-	            );
-	        };
+            Ext.getCmp("ModbusProtocolAddrMappingItemsSelectRow_Id").setValue(startRow);
+            // 含义表创建要渲染表格 + 读数据，放在 onselection 里会阻塞拖选和按键；
+            // 推迟到 mouseup 执行（键盘导航时 _mouseDown 为 false，仍立即执行）
+            helper.scheduleRightPane(startRow);
+        };
+
+        helper._pendingRow = null;
+        helper._loadedRow = null;
+        helper._mouseDown = false;
+
+        helper.scheduleRightPane = function (row) {
+            helper._pendingRow = row;
+            if (helper._mouseDown) return;   // 鼠标还按着（拖选），等 mouseup 再建
+            helper.flushRightPane();
+        };
+
+        helper.flushRightPane = function () {
+            var row = helper._pendingRow;
+            if (row === null || row === undefined) return;
+            helper._pendingRow = null;
+            if (String(helper._loadedRow) === String(row)) return;
+            helper._loadedRow = row;
+            helper.loadRightPane(row);
+        };
+
+        helper.loadRightPane = function (startRow) {
+            if (startRow < 0) return;
+            var rowData = helper.getRowData(startRow);
+            CreateModbusProtocolAddrMappingItemsMeaningConfigInfoTable(
+                helper.getSelectedProtocolCode(), 
+                rowData.title,
+                rowData.addr,
+                rowData.highLowByte,
+                rowData.resolutionMode,
+                rowData.quantity,
+                true
+            );
+        };
+
+        // 全局唯一的 mouseup 收口：补齐待创建的右侧表，并把焦点还给最后操作的表
+        helper.bindRightPaneFlush = function (element) {
+            var registry = window.__jspPaneHelpers;
+            if (!registry) registry = window.__jspPaneHelpers = [];
+            for (var i = 0; i < registry.length; i++) {
+                if (registry[i] === helper) return;
+            }
+            registry.push(helper);
+            if (document.__jspPaneFlush) return;
+            document.__jspPaneFlush = true;
+            document.addEventListener('mouseup', function () {
+                var list = window.__jspPaneHelpers || [];
+                for (var i = 0; i < list.length; i++) {
+                    list[i]._mouseDown = false;
+                    list[i].flushRightPane();
+                }
+                var o = window.__jspClipboardOwner;
+                if (o && o.helper && o.helper.focusSheet) o.helper.focusSheet();
+            }, true);
+        };
 
 	        helper.onchangeHandler = function (instance, cell, col, row, newValue, oldValue) {
 	            var prop = helper.getPropByColumnIndex(col);
@@ -962,6 +1183,8 @@ var ProtocolItemsConfigJspreadsheetHelper = {
 	            });
 
 	            helper.sheet = worksheets[0];
+	            helper.bindRightPaneFlush(element);
+	            helper.bindClipboardKeys(element, helper.sheet);
 	            helper.updateStylesAndMap(helper.sheet);
 	        };
 

@@ -1934,8 +1934,14 @@ public class WellInformationManagerController extends BaseController {
 		List<String> initWellList=new ArrayList<String>();
 		initWellList.add(deviceId+"");
 		
-		type = new TypeToken<AdditionalInformationSaveData>() {}.getType();
-		AdditionalInformationSaveData additionalInformationSaveData=gson.fromJson(deviceAdditionalInformationData, type);
+		AdditionalInformationSaveData additionalInformationSaveData=null;
+		try{
+			type = new TypeToken<AdditionalInformationSaveData>() {}.getType();
+			additionalInformationSaveData=gson.fromJson(deviceAdditionalInformationData, type);
+		}catch(Exception e){
+			additionalInformationSaveData=null;
+		}
+		
 		if(additionalInformationSaveData!=null){
 			if(additionalInformationSaveData.getType()==0){
 				type = new TypeToken<List<AuxiliaryDeviceConfig.AdditionalInfo>>() {}.getType();

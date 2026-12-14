@@ -156,17 +156,15 @@ Ext.define("AP.view.well.DeviceManagerInfoView", {
             			
             		},
         			beforeclose: function ( panel, eOpts) {
-        				if(deviceInfoHandsontableHelper!=null){
-        					if(deviceInfoHandsontableHelper.hot!=undefined){
-        						deviceInfoHandsontableHelper.hot.destroy();
+        				if(isNew&&deviceInfoJspreadsheetHelper!=null){
+        					if (deviceInfoJspreadsheetHelper.sheet != undefined) {
+        						deviceInfoJspreadsheetHelper.destroy();
         					}
-        					deviceInfoHandsontableHelper=null;
+        					deviceInfoJspreadsheetHelper = null;
         				}
-        				if(productionHandsontableHelper!=null){
-        					if(productionHandsontableHelper.hot!=undefined){
-        						productionHandsontableHelper.hot.destroy();
-        					}
-        					productionHandsontableHelper=null;
+        				if(window.productionJspreadsheetHelper!=null){
+        					productionJspreadsheetHelper.destroy();
+        					productionJspreadsheetHelper=null;
         				}
         				if(pumpingInfoJspreadsheetHelper!=null){
         					pumpingInfoJspreadsheetHelper.destroy();

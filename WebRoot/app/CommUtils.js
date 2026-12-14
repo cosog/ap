@@ -2459,7 +2459,7 @@ function handsontableDataCheck_Org(val, callback,row,col,handsontableHelper){
 	var orgArr=leftOrg_Name.split(",");
 	var orgCount=isExist(orgArr,val);
 	if(orgCount!=1){
-		var cell = handsontableHelper.hot.getCell(row, col);  
+		var cell = (typeof handsontableHelper.getCellAt === "function") ? handsontableHelper.getCellAt(row, col) : handsontableHelper.hot.getCell(row, col);  
         cell.style.background = "#f09614";
 		return callback(false);
 	}else{
@@ -2472,7 +2472,7 @@ function handsontableDataCheck_Num(val, callback,row,col,handsontableHelper){
 	if(isNotVal(val) && !isNaN(val)){
 		return callback(true);
 	}else{
-		var cell = handsontableHelper.hot.getCell(row, col);  
+		var cell = (typeof handsontableHelper.getCellAt === "function") ? handsontableHelper.getCellAt(row, col) : handsontableHelper.hot.getCell(row, col);  
         cell.style.background = "#f09614";
 		return callback(false);
 	}
@@ -2483,7 +2483,7 @@ function handsontableDataCheck_Num_Nullable(val, callback,row,col,handsontableHe
 	if(val==='' || !isNaN(val)){
 		return callback(true);
 	}else{
-		var cell = handsontableHelper.hot.getCell(row, col);  
+		var cell = (typeof handsontableHelper.getCellAt === "function") ? handsontableHelper.getCellAt(row, col) : handsontableHelper.hot.getCell(row, col);  
         cell.style.background = "#f09614";
 		return callback(false);
 	}
@@ -2493,7 +2493,7 @@ function handsontableDataCheck_NotNull(val, callback,row,col,handsontableHelper)
 	if(isNotVal(val)){
 		return callback(true);
 	}else{
-		var cell = handsontableHelper.hot.getCell(row, col);  
+		var cell = (typeof handsontableHelper.getCellAt === "function") ? handsontableHelper.getCellAt(row, col) : handsontableHelper.hot.getCell(row, col);  
         cell.style.background = "#f09614";
 		return callback(false);
 	}
@@ -2503,7 +2503,7 @@ function handsontableDataCheck_PumpGrade(val, callback,row,col,handsontableHelpe
 	if(val==1 || val==2 || val==3 || val==4 || val==5){
 		return callback(true);
 	}else{
-		var cell = handsontableHelper.hot.getCell(row, col);  
+		var cell = (typeof handsontableHelper.getCellAt === "function") ? handsontableHelper.getCellAt(row, col) : handsontableHelper.hot.getCell(row, col);  
         cell.style.background = "#f09614";
 		return callback(false);
 	}
@@ -2516,7 +2516,7 @@ function handsontableDataCheck_RodType(val, callback,row,col,handsontableHelper)
 		||val.toUpperCase()=='空心抽油杆'){
 		return callback(true);
 	}else{
-		var cell = handsontableHelper.hot.getCell(row, col);  
+		var cell = (typeof handsontableHelper.getCellAt === "function") ? handsontableHelper.getCellAt(row, col) : handsontableHelper.hot.getCell(row, col);  
         cell.style.background = "#f09614";
 		return callback(false);
 	}
@@ -2530,7 +2530,7 @@ function handsontableDataCheck_RodGrade(val, callback,row,col,handsontableHelper
 		||val.toUpperCase()=='HL'||val.toUpperCase()=='HY'){
 		return callback(true);
 	}else{
-		var cell = handsontableHelper.hot.getCell(row, col);  
+		var cell = (typeof handsontableHelper.getCellAt === "function") ? handsontableHelper.getCellAt(row, col) : handsontableHelper.hot.getCell(row, col);  
         cell.style.background = "#f09614";
 		return callback(false);
 	}
@@ -2546,7 +2546,7 @@ function handsontableDataCheck_IpPort_Nullable(val, callback,row,col,handsontabl
 	if(val==='' || val==null || ipPortPattern.test(val) || ipv6PortPattern.test(val)){
 		return callback(true);
 	}else{
-		var cell = handsontableHelper.hot.getCell(row, col);  
+		var cell = (typeof handsontableHelper.getCellAt === "function") ? handsontableHelper.getCellAt(row, col) : handsontableHelper.hot.getCell(row, col);  
         cell.style.background = "#f09614";
 		return callback(false);
 	}
@@ -2558,7 +2558,7 @@ function handsontableDataCheck_HexStr_Nullable(val, callback,row,col,handsontabl
 	if(val==='' || val==null || pattern.test(val) ){
 		return callback(true);
 	}else{
-		var cell = handsontableHelper.hot.getCell(row, col);  
+		var cell = (typeof handsontableHelper.getCellAt === "function") ? handsontableHelper.getCellAt(row, col) : handsontableHelper.hot.getCell(row, col);  
         cell.style.background = "#f09614";
 		return callback(false);
 	}
@@ -2583,7 +2583,7 @@ function handsontableDataCheck_IdAndIpPort(val, callback,row,col,handsontableHel
 		}
 		if(tcpTypeColIndex>=0){
 			var tcpType=handsontableHelper.hot.getDataAtCell(row,tcpTypeColIndex);
-			var cell = handsontableHelper.hot.getCell(row, col);  
+			var cell = (typeof handsontableHelper.getCellAt === "function") ? handsontableHelper.getCellAt(row, col) : handsontableHelper.hot.getCell(row, col);  
 			var prop=columns[col].data;
 			if(tcpType==''|| tcpType==null){
 				return callback(true);

@@ -776,17 +776,6 @@ var ProtocolItemsConfigJspreadsheetHelper = {
 	                }
 	            }, 50);
 	        };
-
-//	        helper.contextMenuHandler = function (instance, x, y, e, items, section) {
-//	            return {
-//	                row_above: { name: loginUserLanguageResource.contextMenu_insertRowAbove, onclick: function () { instance.insertRow(1, y); } },
-//	                row_below: { name: loginUserLanguageResource.contextMenu_insertRowBelow, onclick: function () { instance.insertRow(1, y + 1); } },
-//	                remove_row: { name: loginUserLanguageResource.contextMenu_removeRow, onclick: function () { instance.deleteRow(y, 1); } },
-//	                copy: { name: loginUserLanguageResource.contextMenu_copy },
-//	                cut: { name: loginUserLanguageResource.contextMenu_cut },
-//	                paste: { name: loginUserLanguageResource.contextMenu_paste }
-//	            };
-//	        };
 	        
 	        helper.contextMenuHandler = function (worksheet, x, y, e, items, section) {
 	            // 1. 仅对单元格区域进行定制，其他区域（行头、列头）保持原生默认

@@ -168,11 +168,9 @@ Ext.define("AP.view.well.DeviceManagerInfoView", {
         					}
         					productionHandsontableHelper=null;
         				}
-        				if(pumpingInfoHandsontableHelper!=null){
-        					if(pumpingInfoHandsontableHelper.hot!=undefined){
-        						pumpingInfoHandsontableHelper.hot.destroy();
-        					}
-        					pumpingInfoHandsontableHelper=null;
+        				if(pumpingInfoJspreadsheetHelper!=null){
+        					pumpingInfoJspreadsheetHelper.destroy();
+        					pumpingInfoJspreadsheetHelper=null;
         				}
         				if (videoInfoJspreadsheetHelper != null) {
         			        videoInfoJspreadsheetHelper.destroy();
@@ -194,6 +192,18 @@ Ext.define("AP.view.well.DeviceManagerInfoView", {
         			        deviceCBMParametersInfoJspreadsheetHelper.destroy();
         			        deviceCBMParametersInfoJspreadsheetHelper = null;
         			    }
+        				if (deviceSystemParameterJspreadsheetHelper != null) {
+        			        deviceSystemParameterJspreadsheetHelper.destroy();
+        			        deviceSystemParameterJspreadsheetHelper = null;
+        			    }
+        				if (deviceInterlockProtectionJspreadsheetHelper != null) {
+        			        deviceInterlockProtectionJspreadsheetHelper.destroy();
+        			        deviceInterlockProtectionJspreadsheetHelper = null;
+        			    }
+        				if (deviceIntelligentFrequencyConversionJspreadsheetHelper != null) {
+        			        deviceIntelligentFrequencyConversionJspreadsheetHelper.destroy();
+        			        deviceIntelligentFrequencyConversionJspreadsheetHelper = null;
+        			    }    
         			}
         		}
         });

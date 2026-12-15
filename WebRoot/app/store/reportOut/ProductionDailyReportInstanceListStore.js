@@ -65,11 +65,11 @@ Ext.define('AP.store.reportOut.ProductionDailyReportInstanceListStore', {
                 }else{
                 	Ext.getCmp("ProductionDailyReportInstanceListSelectRow_Id").setValue(-1);
                 	Ext.getCmp("ProductionDailyReportInstanceListPanel_Id").hide();
-//                	if(productionDailyReportHelper!=null){
-//            			if(productionDailyReportHelper.hot!=undefined){
-//            				productionDailyReportHelper.hot.destroy();
+//                	if(productionDailyReportJspreadsheetHelper!=null){
+//            			if(typeof productionDailyReportJspreadsheetHelper.destroy === 'function'){
+//            				productionDailyReportJspreadsheetHelper.destroy();
 //            			}
-//            			productionDailyReportHelper=null;
+//            			productionDailyReportJspreadsheetHelper=null;
 //            		}
 //                	$("#ProductionDailyReportDiv_id").html('');
 //                    $("#ProductionDailyReportCurveDiv_Id").html('');

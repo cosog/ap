@@ -84,12 +84,18 @@ Ext.define("AP.view.well.AuxiliaryDeviceInfoView", {
             			
             		},
         			beforeclose: function ( panel, eOpts) {
-        				if (auxiliaryDeviceInfoHandsontableHelper != null) {
-                            if (auxiliaryDeviceInfoHandsontableHelper.hot != undefined) {
-                                auxiliaryDeviceInfoHandsontableHelper.hot.destroy();
-                            }
-                            auxiliaryDeviceInfoHandsontableHelper = null;
-                        }
+        				if (auxiliaryDeviceDetailsJspreadsheetHelper != null) {
+        			        auxiliaryDeviceDetailsJspreadsheetHelper.destroy();
+        			        auxiliaryDeviceDetailsJspreadsheetHelper = null;
+        			    }
+        			    if (pumpingUnitPRTFJspreadsheetHelper != null) {
+        			        pumpingUnitPRTFJspreadsheetHelper.destroy();
+        			        pumpingUnitPRTFJspreadsheetHelper = null;
+        			    }
+        			    if (auxiliaryDeviceInfoJspreadsheetHelper != null) {
+        			        auxiliaryDeviceInfoJspreadsheetHelper.destroy();
+        			        auxiliaryDeviceInfoJspreadsheetHelper = null;
+        			    }
         			}
         		}
         });

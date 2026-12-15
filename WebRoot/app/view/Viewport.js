@@ -485,10 +485,10 @@ function handleBusinessMessage(data) {
                         }
                     } else if (activeId == "RealTimeMonitoringTableTabPanel_Id") {
                         //更新实时数据表
-                        if (isNotVal(deviceRealTimeMonitoringDataHandsontableHelper) && isNotVal(deviceRealTimeMonitoringDataHandsontableHelper.hot)) {
-                            deviceRealTimeMonitoringDataHandsontableHelper.CellInfo = data.CellInfo;
-                            deviceRealTimeMonitoringDataHandsontableHelper.sourceData=data.totalRoot;
-                            deviceRealTimeMonitoringDataHandsontableHelper.hot.loadData(data.totalRoot);
+                        if (isNotVal(deviceRealTimeMonitoringDataJspreadsheetHelper) && isNotVal(deviceRealTimeMonitoringDataJspreadsheetHelper.sheet)) {
+                            deviceRealTimeMonitoringDataJspreadsheetHelper.CellInfo = data.CellInfo;
+                            deviceRealTimeMonitoringDataJspreadsheetHelper.sourceData=data.totalRoot;
+                            deviceRealTimeMonitoringDataJspreadsheetHelper.loadData(data.totalRoot);
                         }
                     } else if (activeId == "RealTimeMonitoringFSDiagramAnalysisTabPanel_Id") {
                         //井筒分析
@@ -682,9 +682,11 @@ function handleBusinessMessage(data) {
                         var tabPanel = Ext.getCmp("RealTimeMonitoringCurveAndTableTabPanel");
                         var activeId = tabPanel.getActiveTab().id;
                         if (activeId == "RealTimeMonitoringTableTabPanel_Id") {
-                            if (isNotVal(deviceRealTimeMonitoringDataHandsontableHelper) && isNotVal(deviceRealTimeMonitoringDataHandsontableHelper.hot)) {
+                            if (isNotVal(deviceRealTimeMonitoringDataJspreadsheetHelper) && isNotVal(deviceRealTimeMonitoringDataJspreadsheetHelper.sheet)) {
                                 var value = data.deviceName + ":" + data.acqTime + " " + (data.commStatus > 0 ? loginUserLanguageResource.goOnline : "离线");
-                                deviceRealTimeMonitoringDataHandsontableHelper.hot.setDataAtCell(0, 0, value);
+                                try {
+                                    deviceRealTimeMonitoringDataJspreadsheetHelper.setTitleCell(value);
+                                } catch (e) {}
                             }
                         }
                         if (commStatusChange) {

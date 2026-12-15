@@ -1,5 +1,5 @@
-var singleWellAcquisitionDataReportHelper=null;
-var productionAcquisitionDataReportHelper=null;
+var singleWellAcquisitionDataReportJspreadsheetHelper=null;
+var productionAcquisitionDataReportJspreadsheetHelper=null;
 Ext.define("AP.view.reportOut.AcquisitionDataReportPanel", {
     extend: 'Ext.panel.Panel',
     alias: 'widget.AcquisitionDataReportPanel',
@@ -213,6 +213,8 @@ Ext.define("AP.view.reportOut.AcquisitionDataReportPanel", {
                     		region: 'center',
                     		title:loginUserLanguageResource.reportData,
                             layout: "fit",
+                            autoScroll: true,
+                        	scrollable: true,
                         	id:'SingleWellAcquisitionDataReportPanel_id',
                         	tbar:['->',{
                                 xtype: 'button',
@@ -227,7 +229,7 @@ Ext.define("AP.view.reportOut.AcquisitionDataReportPanel", {
                                 iconCls: 'save',
                                 disabled: loginUserRoleReportEdit!=1,
                                 handler: function (v, o) {
-                                	singleWellAcquisitionDataReportHelper.saveData();
+                                	singleWellAcquisitionDataReportJspreadsheetHelper.saveData();
                                 }
                             },'-', {
                                 id: 'SingleWellAcquisitionDataReportTotalCount_Id',
@@ -238,20 +240,9 @@ Ext.define("AP.view.reportOut.AcquisitionDataReportPanel", {
                             html:'<div class="SingleWellAcquisitionDataReportContainer" style="width:100%;height:100%;"><div class="con" id="SingleWellAcquisitionDataReportDiv_id"></div></div>',
                             listeners: {
                             	resize: function (thisPanel, width, height, oldWidth, oldHeight, eOpts) {
-                            		if(singleWellAcquisitionDataReportHelper!=null 
-                            				&& singleWellAcquisitionDataReportHelper.hot!=undefined
-                            				&& typeof singleWellAcquisitionDataReportHelper.hot.updateSettings === 'function'){
-                            			var newWidth=width;
-                            			var newHeight=height-22-1;//减去工具条高度
-                                		var header=thisPanel.getHeader();
-                                		if(header){
-                                			newHeight=newHeight-header.lastBox.height-2;
-                                		}
-                                		singleWellAcquisitionDataReportHelper.hot.updateSettings({
-                                			width:newWidth,
-                                			height:newHeight
-                                		});
-                                	}
+                            		if(singleWellAcquisitionDataReportJspreadsheetHelper!=null && singleWellAcquisitionDataReportJspreadsheetHelper.sheet!=null){
+                            			singleWellAcquisitionDataReportJspreadsheetHelper.fitColumns(width);
+                            		}
                             	}
                             }
                     	}]
@@ -363,6 +354,8 @@ Ext.define("AP.view.reportOut.AcquisitionDataReportPanel", {
                 		region: 'center',
                 		title:loginUserLanguageResource.reportData,
                         layout: "fit",
+                        autoScroll: true,
+                    	scrollable: true,
                     	id:'ProductionAcquisitionDataReportPanel_id',
                         border: false,
                         tbar:[{
@@ -516,7 +509,7 @@ Ext.define("AP.view.reportOut.AcquisitionDataReportPanel", {
                             iconCls: 'save',
                             disabled: loginUserRoleReportEdit!=1,
                             handler: function (v, o) {
-                            	productionAcquisitionDataReportHelper.saveData();
+                            	productionAcquisitionDataReportJspreadsheetHelper.saveData();
                             }
                         },'-', {
                             id: 'ProductionAcquisitionDataReportTotalCount_Id',
@@ -527,23 +520,10 @@ Ext.define("AP.view.reportOut.AcquisitionDataReportPanel", {
                         html:'<div class="ProductionAcquisitionDataReportContainer" style="width:100%;height:100%;"><div class="con" id="ProductionAcquisitionDataReportDiv_id"></div></div>',
                         listeners: {
                         	resize: function (thisPanel, width, height, oldWidth, oldHeight, eOpts) {
-                        		if(productionAcquisitionDataReportHelper!=null 
-                        				&& productionAcquisitionDataReportHelper.hot!=undefined
-                        				&& typeof productionAcquisitionDataReportHelper.hot.updateSettings === 'function'
-                        					){
-//                        			productionAcquisitionDataReportHelper.hot.refreshDimensions();
-                        			var newWidth=width;
-                            		var newHeight=height-22-1;//减去工具条高度
-                            		var header=thisPanel.getHeader();
-                            		if(header){
-                            			newHeight=newHeight-header.lastBox.height-2;
+                            		if(productionAcquisitionDataReportJspreadsheetHelper!=null && productionAcquisitionDataReportJspreadsheetHelper.sheet!=null){
+                            			productionAcquisitionDataReportJspreadsheetHelper.fitColumns(width);
                             		}
-                            		productionAcquisitionDataReportHelper.hot.updateSettings({
-                            			width:newWidth,
-                            			height:newHeight
-                            		});
                             	}
-                        	}
                         }
                 	}]
     			}],
@@ -616,17 +596,15 @@ function CreateSingleWellAcquisitionDataReportTable(){
             	endDate.setValue(result.endDate);
             }
             
-			if(singleWellAcquisitionDataReportHelper!=null){
-				if(singleWellAcquisitionDataReportHelper.hot!=undefined){
-					singleWellAcquisitionDataReportHelper.hot.destroy();
+			if(singleWellAcquisitionDataReportJspreadsheetHelper!=null){
+				if(typeof singleWellAcquisitionDataReportJspreadsheetHelper.destroy === 'function'){
+					singleWellAcquisitionDataReportJspreadsheetHelper.destroy();
 				}
-				singleWellAcquisitionDataReportHelper=null;
+				singleWellAcquisitionDataReportJspreadsheetHelper=null;
 			}
 			if(result.success){
-				if(singleWellAcquisitionDataReportHelper==null || singleWellAcquisitionDataReportHelper.hot==undefined){
-					singleWellAcquisitionDataReportHelper = SingleWellAcquisitionDataReportHelper.createNew("SingleWellAcquisitionDataReportDiv_id","SingleWellAcquisitionDataReportContainer",result.template,result.data,result.columns);
-					singleWellAcquisitionDataReportHelper.createTable();
-				}
+				singleWellAcquisitionDataReportJspreadsheetHelper = SingleWellAcquisitionDataReportJspreadsheetHelper.createNew("SingleWellAcquisitionDataReportDiv_id","SingleWellAcquisitionDataReportContainer",result.template,result.data,result.columns);
+					singleWellAcquisitionDataReportJspreadsheetHelper.createTable();
 			}else{
 				$("#SingleWellAcquisitionDataReportDiv_id").html('');
 			}
@@ -653,372 +631,489 @@ function CreateSingleWellAcquisitionDataReportTable(){
 };
 
 
-var SingleWellAcquisitionDataReportHelper = {
-	    createNew: function (divId, containerid,templateData,contentData,columns) {
-	        var singleWellAcquisitionDataReportHelper = {};
-	        singleWellAcquisitionDataReportHelper.templateData=templateData;
-	        singleWellAcquisitionDataReportHelper.contentData=contentData;
-	        singleWellAcquisitionDataReportHelper.columns=columns;
-	        singleWellAcquisitionDataReportHelper.get_data = {};
-	        singleWellAcquisitionDataReportHelper.data=[];
-	        singleWellAcquisitionDataReportHelper.sourceData=[];
-	        singleWellAcquisitionDataReportHelper.hot = null;
-	        singleWellAcquisitionDataReportHelper.container = document.getElementById(divId);
-	        singleWellAcquisitionDataReportHelper.columnCount=0;
-	        singleWellAcquisitionDataReportHelper.editData={};
-	        singleWellAcquisitionDataReportHelper.contentUpdateList = [];
-	        
-	        singleWellAcquisitionDataReportHelper.hiddenColumns=[];
-	        if(singleWellAcquisitionDataReportHelper.templateData.hiddenColumns!=undefined){
-	        	singleWellAcquisitionDataReportHelper.hiddenColumns=singleWellAcquisitionDataReportHelper.templateData.hiddenColumns
-	        }
-	        
-	        
-	        
-	        singleWellAcquisitionDataReportHelper.colWidths=[];
-	        if(loginUserLanguage=='zh_CN'){
-	        	singleWellAcquisitionDataReportHelper.colWidths=singleWellAcquisitionDataReportHelper.templateData.columnWidths_zh_CN
-	        }else if(loginUserLanguage=='en'){
-	        	singleWellAcquisitionDataReportHelper.colWidths=singleWellAcquisitionDataReportHelper.templateData.columnWidths_en
-		    }else if(loginUserLanguage=='ru'){
-	        	singleWellAcquisitionDataReportHelper.colWidths=singleWellAcquisitionDataReportHelper.templateData.columnWidths_ru
-		    }
-	        
-	        singleWellAcquisitionDataReportHelper.initData=function(){
-	        	singleWellAcquisitionDataReportHelper.data=[];
-	        	for(var i=0;i<singleWellAcquisitionDataReportHelper.templateData.header.length;i++){
-	        		if(loginUserLanguage=='zh_CN'){
-	        			singleWellAcquisitionDataReportHelper.templateData.header[i].title=singleWellAcquisitionDataReportHelper.templateData.header[i].title_zh_CN;
-	        		}else if(loginUserLanguage=='en'){
-	        			singleWellAcquisitionDataReportHelper.templateData.header[i].title=singleWellAcquisitionDataReportHelper.templateData.header[i].title_en;
-	        		}else if(loginUserLanguage=='ru'){
-	        			singleWellAcquisitionDataReportHelper.templateData.header[i].title=singleWellAcquisitionDataReportHelper.templateData.header[i].title_ru;
-	        		}
-	        		
-	        		singleWellAcquisitionDataReportHelper.templateData.header[i].title.push('');
-	        		singleWellAcquisitionDataReportHelper.columnCount=singleWellAcquisitionDataReportHelper.templateData.header[i].title.length;
-	        		singleWellAcquisitionDataReportHelper.hiddenColumns.push(singleWellAcquisitionDataReportHelper.columnCount-1);
-	        		
-	        		var valueArr=[];
-	        		var sourceValueArr=[];
-	        		for(var j=0;j<singleWellAcquisitionDataReportHelper.templateData.header[i].title.length;j++){
-	        			valueArr.push(singleWellAcquisitionDataReportHelper.templateData.header[i].title[j]);
-	        			sourceValueArr.push(singleWellAcquisitionDataReportHelper.templateData.header[i].title[j]);
-	        		}
-	        		
-	        		singleWellAcquisitionDataReportHelper.data.push(valueArr);
-	        		singleWellAcquisitionDataReportHelper.sourceData.push(sourceValueArr);
-		        }
-	        	for(var i=0;i<singleWellAcquisitionDataReportHelper.contentData.length;i++){
-	        		var valueArr=[];
-	        		var sourceValueArr=[];
-	        		for(var j=0;j<singleWellAcquisitionDataReportHelper.contentData[i].length;j++){
-	        			valueArr.push(singleWellAcquisitionDataReportHelper.contentData[i][j]);
-	        			sourceValueArr.push(singleWellAcquisitionDataReportHelper.contentData[i][j]);
-	        		}
-	        		
-	        		singleWellAcquisitionDataReportHelper.data.push(valueArr);
-		        	singleWellAcquisitionDataReportHelper.sourceData.push(sourceValueArr);
-		        }
-	        	for(var i=singleWellAcquisitionDataReportHelper.templateData.header.length;i<singleWellAcquisitionDataReportHelper.data.length;i++){
-	        		for(var j=0;j<singleWellAcquisitionDataReportHelper.data[i].length;j++){
-	        			var editable=false
-	        			for(var k=0;k<singleWellAcquisitionDataReportHelper.templateData.editable.length;k++){
-	        				if( i>=singleWellAcquisitionDataReportHelper.templateData.editable[k].startRow 
-	                				&& i<=singleWellAcquisitionDataReportHelper.templateData.editable[k].endRow
-	                				&& j>=singleWellAcquisitionDataReportHelper.templateData.editable[k].startColumn 
-	                				&& j<=singleWellAcquisitionDataReportHelper.templateData.editable[k].endColumn
-	                		){
-	        					editable=true;
-	        					break;
-	                		}
-	        			}
-	        			
-	        			var value=singleWellAcquisitionDataReportHelper.data[i][j];
-		                if((!editable)&&value.length>12){
-		                	value=value.substring(0, 11)+"...";
-		                	singleWellAcquisitionDataReportHelper.data[i][j]=value;
-		                }
-	        		}
-	        	}
-	        }
-	        
-	        singleWellAcquisitionDataReportHelper.addStyle = function (instance, td, row, col, prop, value, cellProperties) {
-	        	Handsontable.renderers.TextRenderer.apply(this, arguments);
-	        	if(singleWellAcquisitionDataReportHelper!=null && singleWellAcquisitionDataReportHelper.hot!=null){
-	        		for(var i=0;i<singleWellAcquisitionDataReportHelper.templateData.header.length;i++){
-		        		if(row==i){
-		        			if(isNotVal(singleWellAcquisitionDataReportHelper.templateData.header[i].tdStyle)){
-		        				if(isNotVal(singleWellAcquisitionDataReportHelper.templateData.header[i].tdStyle.fontWeight)){
-		        					td.style.fontWeight = singleWellAcquisitionDataReportHelper.templateData.header[i].tdStyle.fontWeight;
-		        				}
-		        				if(isNotVal(singleWellAcquisitionDataReportHelper.templateData.header[i].tdStyle.fontSize)){
-		        					td.style.fontSize = singleWellAcquisitionDataReportHelper.templateData.header[i].tdStyle.fontSize;
-		        				}
-		        				if(isNotVal(singleWellAcquisitionDataReportHelper.templateData.header[i].tdStyle.fontFamily)){
-//		        					td.style.fontFamily = singleWellAcquisitionDataReportHelper.templateData.header[i].tdStyle.fontFamily;
-		        				}
-		        				if(isNotVal(singleWellAcquisitionDataReportHelper.templateData.header[i].tdStyle.height)){
-		        					td.style.height = singleWellAcquisitionDataReportHelper.templateData.header[i].tdStyle.height;
-		        				}
-		        				if(isNotVal(singleWellAcquisitionDataReportHelper.templateData.header[i].tdStyle.color)){
-		        					td.style.color = singleWellAcquisitionDataReportHelper.templateData.header[i].tdStyle.color;
-		        				}
-		        				if(isNotVal(singleWellAcquisitionDataReportHelper.templateData.header[i].tdStyle.backgroundColor)){
-		        					td.style.backgroundColor = singleWellAcquisitionDataReportHelper.templateData.header[i].tdStyle.backgroundColor;
-		        				}
-		        				if(isNotVal(singleWellAcquisitionDataReportHelper.templateData.header[i].tdStyle.textAlign)){
-		        					td.style.textAlign = singleWellAcquisitionDataReportHelper.templateData.header[i].tdStyle.textAlign;
-		        				}
-		        			}
-		        			break;
-		        		}
-		        	}
-	        		if(row>=singleWellAcquisitionDataReportHelper.templateData.header.length){
-	        			td.style.whiteSpace='nowrap'; //文本不换行
-		            	td.style.overflow='hidden';//超出部分隐藏
-		            	td.style.textOverflow='ellipsis';//使用省略号表示溢出的文本
-	        		}
-	        		
-	        	}
-	        }
-	        
-	        singleWellAcquisitionDataReportHelper.addEditableColor = function (instance, td, row, col, prop, value, cellProperties) {
-	             Handsontable.renderers.TextRenderer.apply(this, arguments);
-	             td.style.color='#ff0000'; 
-	             td.style.whiteSpace='nowrap'; //文本不换行
-	             td.style.overflow='hidden';//超出部分隐藏
-	             td.style.textOverflow='ellipsis';//使用省略号表示溢出的文本
-	        }
-	        
-	        singleWellAcquisitionDataReportHelper.hiddenColumn = function (instance, td, row, col, prop, value, cellProperties) {
-	            Handsontable.renderers.TextRenderer.apply(this, arguments);
-	            td.style.display = 'none';
-	        }
+function buildReportOutJspreadsheetHelper(helper, eventNamespace, saveConfig) {
+    saveConfig = saveConfig || {};
+    helper.sheet = null;
+    helper._resizeTimer = null;
+    helper._tips = [];
+    helper._loading = false;
+    helper._applyingLayout = false;
+    helper.data = [];
+    helper.sourceData = [];
+    helper.columnCount = 0;
+    helper.editData = helper.editData || {};
+    helper.contentUpdateList = helper.contentUpdateList || [];
+    helper.colWidths = [];
+    helper.columns = helper.columns || [];
 
-	        // 实现标题居中
-	        singleWellAcquisitionDataReportHelper.titleCenter = function () {
-	            $(containerid).width($($('.wtHider')[0]).width());
-	        }
+    if (loginUserLanguage == 'zh_CN') helper.colWidths = helper.templateData.columnWidths_zh_CN || [];
+    else if (loginUserLanguage == 'en') helper.colWidths = helper.templateData.columnWidths_en || [];
+    else if (loginUserLanguage == 'ru') helper.colWidths = helper.templateData.columnWidths_ru || [];
 
-	        singleWellAcquisitionDataReportHelper.createTable = function () {
-	            singleWellAcquisitionDataReportHelper.container.innerHTML = "";
-	            singleWellAcquisitionDataReportHelper.hot = new Handsontable(singleWellAcquisitionDataReportHelper.container, {
-	            	licenseKey: '96860-f3be6-b4941-2bd32-fd62b',
-	        		theme: 'ht-theme-classic',
-	            	data: singleWellAcquisitionDataReportHelper.data,
-	            	hiddenColumns: {
-	                    columns: singleWellAcquisitionDataReportHelper.hiddenColumns,
-	                    indicators: false,
-	                    copyPasteEnabled: false
-	                },
-//	            	columns:singleWellAcquisitionDataReportHelper.columns,
-	            	fixedRowsTop:singleWellAcquisitionDataReportHelper.templateData.fixedRowsTop, 
-	                fixedRowsBottom: singleWellAcquisitionDataReportHelper.templateData.fixedRowsBottom,
-//	                fixedColumnsLeft:1, //固定左侧多少列不能水平滚动
-	                rowHeaders: false,
-	                colHeaders: false,
-					rowHeights: singleWellAcquisitionDataReportHelper.templateData.rowHeights,
-					colWidths: singleWellAcquisitionDataReportHelper.colWidths,
-//					colWidths: [50, 120, 105, 100, 130, 105, 100, 130, 140, 120, 100, 100, 100, 80, 140, 120, 150, 120, 140, 140, 100, 130, 130, 130, 150, 120, 75],
-					rowHeaders: false, //显示行头
-//					rowHeaders(index) {
-//					    return 'Row ' + (index + 1);
-//					},
-					colHeaders: false, //显示列头
-//					colHeaders(index) {
-//					    return 'Col ' + (index + 1);
-//					},
-					stretchH: 'all',
-					columnSorting: true, //允许排序
-	                allowInsertRow:false,
-	                sortIndicator: true,
-	                manualColumnResize: true, //当值为true时，允许拖动，当为false时禁止拖动
-	                manualRowResize: true, //当值为true时，允许拖动，当为false时禁止拖动
-	                filters: true,
-	                renderAllRows: true,
-	                search: true,
-	                mergeCells: singleWellAcquisitionDataReportHelper.templateData.mergeCells,
-	                contextMenu: {
-	                    items: {
-	                        "copy": {
-	                            name: loginUserLanguageResource.contextMenu_copy
-	                        },
-	                        "cut": {
-	                            name: loginUserLanguageResource.contextMenu_cut
-	                        }
-	                    }
-	                }, 
-	                cells: function (row, col, prop) {
-	                	var cellProperties = {};
-	                    var visualRowIndex = this.instance.toVisualRow(row);
-	                    var visualColIndex = this.instance.toVisualColumn(col);
-	                    var colConfig = singleWellAcquisitionDataReportHelper.columns[col];
-	                    var colType = colConfig.type || 'text'; 
-	                    cellProperties.renderer = singleWellAcquisitionDataReportHelper.addStyle;
-	                    cellProperties.editor = false;
-	                    if(singleWellAcquisitionDataReportHelper.templateData.editable!=null && singleWellAcquisitionDataReportHelper.templateData.editable.length>0){
-	                    	for(var i=0;i<singleWellAcquisitionDataReportHelper.templateData.editable.length;i++){
-	                    		if( row>=singleWellAcquisitionDataReportHelper.templateData.editable[i].startRow 
-	                    				&& row<=singleWellAcquisitionDataReportHelper.templateData.editable[i].endRow
-	                    				&& col>=singleWellAcquisitionDataReportHelper.templateData.editable[i].startColumn 
-	                    				&& col<=singleWellAcquisitionDataReportHelper.templateData.editable[i].endColumn
-	                    		){
-	                    			cellProperties.editor = colType;
-	                    			cellProperties.renderer = singleWellAcquisitionDataReportHelper.addEditableColor;
-	                    		}
-	                    	}
-	                    }
-	                    
-	                    return cellProperties;
-	                },
-	                afterOnCellMouseOver: function(event, coords, TD){
-	                	if(coords.col>=0 && coords.row>=0 && singleWellAcquisitionDataReportHelper!=null&&singleWellAcquisitionDataReportHelper.hot!=''&&singleWellAcquisitionDataReportHelper.hot!=undefined && singleWellAcquisitionDataReportHelper.hot.getDataAtCell!=undefined){
-	                		var rawValue=singleWellAcquisitionDataReportHelper.sourceData[coords.row][coords.col];
-	                		if(coords.row>=singleWellAcquisitionDataReportHelper.templateData.header.length){
-	                			if(isNotVal(rawValue)){
-	                				var showValue=rawValue;
-	            					var rowChar=90;
-	            					var maxWidth=rowChar*10;
-	            					if(rawValue.length>rowChar){
-	            						showValue='';
-	            						let arr = [];
-	            						let index = 0;
-	            						while(index<rawValue.length){
-	            							arr.push(rawValue.slice(index,index +=rowChar));
-	            						}
-	            						for(var i=0;i<arr.length;i++){
-	            							showValue+=arr[i];
-	            							if(i<arr.length-1){
-	            								showValue+='<br>';
-	            							}
-	            						}
-	            					}
-	                				if(!isNotVal(TD.tip)){
-	                					TD.tip = Ext.create('Ext.tip.ToolTip', {
-			                			    target: event.target,
-			                			    maxWidth:maxWidth,
-			                			    html: showValue,
-			                			    listeners: {
-			                			    	hide: function (thisTip, eOpts) {
-			                                	},
-			                                	close: function (thisTip, eOpts) {
-			                                	}
-			                                }
-			                			});
-	                				}else{
-	                					TD.tip.setHtml(showValue);
-	                				}
-	                			}
-	                		}
-	                	}
-	                },
-	                afterOnCellMouseOut: function(event, coords, TD){
-	                	if(singleWellAcquisitionDataReportHelper!=null&&singleWellAcquisitionDataReportHelper.hot!=''&&singleWellAcquisitionDataReportHelper.hot!=undefined && singleWellAcquisitionDataReportHelper.hot.getDataAtCell!=undefined){
-	                		var value=singleWellAcquisitionDataReportHelper.sourceData[coords.row][coords.col];
-	                		if(coords.row>=singleWellAcquisitionDataReportHelper.templateData.header.length){
-//	                			TD.outerHTML='<td class="htDimmed">'+TD.innerText+'</td>';
-	                		}
-	                	}
-	                },
-	                afterChange: function (changes, source) {
-	                    //params 参数 1.column num , 2,id, 3,oldvalue , 4.newvalue
-	                    if (singleWellAcquisitionDataReportHelper!=null && singleWellAcquisitionDataReportHelper.hot!=undefined && singleWellAcquisitionDataReportHelper.hot!='' && changes != null) {
-	                        for (var i = 0; i < changes.length; i++) {
-	                            var params = [];
-	                            var index = changes[i][0]; //行号码
-	                            var rowdata = singleWellAcquisitionDataReportHelper.hot.getDataAtRow(index);
-	                            
-	                            var editCellInfo={};
-	                            var editRow=changes[i][0];
-	                            var editCol=changes[i][1];
-	                            var column=singleWellAcquisitionDataReportHelper.columns[editCol];
-	                            
-	                            editCellInfo.editRow=editRow;
-	                            editCellInfo.editCol=editCol;
-	                            editCellInfo.column=column;
-	                            editCellInfo.recordId=rowdata[rowdata.length-1]
-	                            editCellInfo.oldValue=changes[i][2];
-	                            editCellInfo.newValue=changes[i][3];
-	                            editCellInfo.header=false;
-	                            if(editCellInfo.editRow<singleWellAcquisitionDataReportHelper.templateData.header.length){
-	                            	editCellInfo.header=true;
-	                            }
-	                            
-	                            var isExit=false;
-	                            for(var j=0;j<singleWellAcquisitionDataReportHelper.contentUpdateList.length;j++){
-	                            	if(editCellInfo.editRow==singleWellAcquisitionDataReportHelper.contentUpdateList[j].editRow && editCellInfo.editCol==singleWellAcquisitionDataReportHelper.contentUpdateList[j].editCol){
-	                            		singleWellAcquisitionDataReportHelper.contentUpdateList[j].newValue=editCellInfo.newValue;
-	                            		isExit=true;
-	                            		break;
-	                            	}
-	                            }
-	                            if(!isExit){
-	                            	singleWellAcquisitionDataReportHelper.contentUpdateList.push(editCellInfo);
-	                            }
-	                        }
-	                    }
-	                }
-	            });
-	        }
-	        singleWellAcquisitionDataReportHelper.getData = function (data) {
-	        	
-	        }
-	        
-	        singleWellAcquisitionDataReportHelper.saveData = function () {
-	        	if(singleWellAcquisitionDataReportHelper.contentUpdateList.length>0){
-	        		singleWellAcquisitionDataReportHelper.editData.contentUpdateList=singleWellAcquisitionDataReportHelper.contentUpdateList;
-	        		var deviceName='';
-	        	    var deviceId=0;
-	        	    var deviceType=getDeviceTypeFromTabId("AcquisitionDataReportRootTabPanel");
-	        	    var selectRow= Ext.getCmp("SingleWellAcquisitionDataReportDeviceListSelectRow_Id").getValue();
-	        	    if(Ext.getCmp("SingleWellAcquisitionDataReportDeviceListGridPanel_Id").getSelectionModel().getSelection().length>0){
-	        	    	deviceName=Ext.getCmp("SingleWellAcquisitionDataReportDeviceListGridPanel_Id").getSelectionModel().getSelection()[0].data.deviceName;
-	        	    	deviceId=Ext.getCmp("SingleWellAcquisitionDataReportDeviceListGridPanel_Id").getSelectionModel().getSelection()[0].data.id;
-	        	    }
-//	        		alert(JSON.stringify(singleWellAcquisitionDataReportHelper.editData));
-	        		Ext.Ajax.request({
-	                    method: 'POST',
-	                    url: context + '/reportDataMamagerController/saveSingleWellRangeDailyReportData',
-	                    success: function (response) {
-	                        rdata = Ext.JSON.decode(response.responseText);
-	                        if (rdata.success) {
-	                        	Ext.MessageBox.alert(loginUserLanguageResource.tip, loginUserLanguageResource.savedSuccessfully);
-	                        	singleWellAcquisitionDataReportHelper.clearContainer();
-	                        	CreateSingleWellAcquisitionDataReportTable();
-	                        	CreateSingleWellAcquisitionDataReportCurve();
-	                        } else {
-	                        	singleWellAcquisitionDataReportHelper.clearContainer();
-	                        	Ext.MessageBox.alert(loginUserLanguageResource.tip, "<font color=red>"+loginUserLanguageResource.saveFailed+"</font>");
-	                        }
-	                    },
-	                    failure: function () {
-	                        Ext.MessageBox.alert(loginUserLanguageResource.tip, loginUserLanguageResource.requestFailed);
-	                    },
-	                    params: {
-	                    	deviceId:deviceId,
-	                    	deviceName:deviceName,
-	                    	data: JSON.stringify(singleWellAcquisitionDataReportHelper.editData),
-	                        deviceType: deviceType
-	                    }
-	                });
-	        	}else{
-	        		Ext.MessageBox.alert(loginUserLanguageResource.tip, loginUserLanguageResource.noDataChange);
-	        	}
-	        }
-	        singleWellAcquisitionDataReportHelper.clearContainer = function () {
-	        	singleWellAcquisitionDataReportHelper.editData={};
-            	singleWellAcquisitionDataReportHelper.contentUpdateList=[];
-	        }
+    // 隐藏列：模板声明的若干列 + 末尾追加的 recordId 列，统一按 jspreadsheet 的 type:'hidden' 处理。
+    helper.hiddenColumns = [];
+    var tplHidden = helper.templateData.hiddenColumns || [];
+    for (var hi = 0; hi < tplHidden.length; hi++) {
+        var hx = parseInt(tplHidden[hi], 10);
+        if (!isNaN(hx) && hx >= 0 && helper.hiddenColumns.indexOf(hx) < 0) helper.hiddenColumns.push(hx);
+    }
 
-	        var init = function () {
-	        	singleWellAcquisitionDataReportHelper.initData();
-	        }
+    helper.getColumnName = function (colIndex) {
+        var name = '';
+        var n = colIndex;
+        while (n >= 0) {
+            name = String.fromCharCode((n % 26) + 65) + name;
+            n = Math.floor(n / 26) - 1;
+        }
+        return name;
+    };
 
-	        init();
-	        return singleWellAcquisitionDataReportHelper;
-	    }
-	};
+    helper.isEditable = function (x, y) {
+        if (helper.maxEditableRow != null && y >= helper.maxEditableRow) return false;
+        var ranges = helper.templateData && helper.templateData.editable;
+        if (!ranges || !ranges.length) return false;
+        for (var i = 0; i < ranges.length; i++) {
+            if (y >= ranges[i].startRow && y <= ranges[i].endRow
+                    && x >= ranges[i].startColumn && x <= ranges[i].endColumn) {
+                return true;
+            }
+        }
+        return false;
+    };
+
+    helper.initData = function () {
+        helper.data = [];
+        helper.sourceData = [];
+        var headers = helper.templateData.header || [];
+        for (var i = 0; i < headers.length; i++) {
+            var titles;
+            if (loginUserLanguage == 'zh_CN') titles = headers[i].title_zh_CN;
+            else if (loginUserLanguage == 'en') titles = headers[i].title_en;
+            else if (loginUserLanguage == 'ru') titles = headers[i].title_ru;
+            else titles = headers[i].title_zh_CN;
+            titles = (titles || []).slice();
+            titles.push('');
+            helper.columnCount = titles.length;
+            helper.data.push(titles.slice());
+            helper.sourceData.push(titles.slice());
+        }
+        // 末尾 recordId 隐藏列（原版在 initData 里 push columnCount-1）
+        if (helper.hiddenColumns.indexOf(helper.columnCount - 1) < 0) {
+            helper.hiddenColumns.push(helper.columnCount - 1);
+        }
+        var content = helper.contentData || [];
+        for (var r = 0; r < content.length; r++) {
+            var row = [];
+            for (var c = 0; c < content[r].length; c++) row.push(content[r][c]);
+            helper.data.push(row);
+            helper.sourceData.push(row.slice());
+        }
+        var stats = helper.statData || [];
+        for (var s = 0; s < stats.length; s++) {
+            var statRow = [];
+            for (var k = 0; k < stats[s].length; k++) statRow.push(stats[s][k]);
+            helper.data.push(statRow);
+            helper.sourceData.push(statRow.slice());
+        }
+        for (var y = 0; y < helper.data.length; y++) {
+            while (helper.data[y].length < helper.columnCount) {
+                helper.data[y].push('');
+                helper.sourceData[y].push('');
+            }
+            if (y < headers.length) continue;
+            for (var x = 0; x < helper.columnCount; x++) {
+                if (helper.isEditable(x, y)) continue;
+                var value = helper.data[y][x];
+                if (typeof value === 'string' && value.length > 12) {
+                    helper.data[y][x] = value.substring(0, 11) + '...';
+                }
+            }
+        }
+    };
+
+    helper.renderCell = function (td, value, x, y) {
+        if (!td) return;
+        x = parseInt(x, 10);
+        y = parseInt(y, 10);
+        td.style.whiteSpace = 'nowrap';
+        td.style.overflow = 'hidden';
+        td.style.textOverflow = 'ellipsis';
+        td.style.color = '#000000';
+        td.style.backgroundColor = '';
+        td.style.fontWeight = '';
+        td.style.fontSize = '';
+        td.style.height = '';
+        td.style.textAlign = 'center';
+        var headers = helper.templateData.header || [];
+        var header = headers[y];
+        if (header && isNotVal(header.tdStyle)) {
+            var st = header.tdStyle;
+            if (isNotVal(st.fontWeight)) td.style.fontWeight = st.fontWeight;
+            if (isNotVal(st.fontSize)) td.style.fontSize = st.fontSize;
+            if (isNotVal(st.height)) td.style.height = st.height;
+            if (isNotVal(st.color)) td.style.color = st.color;
+            if (isNotVal(st.backgroundColor)) td.style.backgroundColor = st.backgroundColor;
+        } else if (helper.isEditable(x, y)) {
+            td.style.color = '#ff0000';
+        }
+    };
+
+    helper.buildColumns = function () {
+        var cols = [];
+        var n = Math.max(helper.columnCount, helper.colWidths.length, helper.columns.length);
+        var allowed = { text: 1, numeric: 1, checkbox: 1, dropdown: 1, autocomplete: 1 };
+        for (var i = 0; i < n; i++) {
+            var conf = helper.columns[i] || {};
+            var type = (helper.hiddenColumns.indexOf(i) >= 0) ? 'hidden' : (allowed[conf.type] ? conf.type : 'text');
+            var width = parseInt(helper.colWidths[i], 10) || 100;
+            cols.push({
+                type: type,
+                title: '',
+                name: 'c' + i,
+                width: width,
+                _baseWidth: width,
+                align: 'center',
+                readOnly: false,
+                render: (function () {
+                    return function (td, value, x, y) {
+                        helper.renderCell(td, value, x, y);
+                    };
+                })()
+            });
+        }
+        return cols;
+    };
+
+    helper.applyRowHeights = function () {
+        var heights = helper.templateData.rowHeights;
+        if (!helper.sheet || heights == null) return;
+        if (Array.isArray(heights)) {
+            for (var i = 0; i < heights.length && i < helper.data.length; i++) {
+                var h = parseInt(heights[i], 10);
+                if (h > 0) {
+                    try { helper.sheet.setHeight(i, h); } catch (e) {}
+                }
+            }
+        } else {
+            var h2 = parseInt(heights, 10);
+            if (h2 > 0) {
+                for (var r = 0; r < helper.data.length; r++) {
+                    try { helper.sheet.setHeight(r, h2); } catch (e2) {}
+                }
+            }
+        }
+    };
+
+    // 锁定顶部/底部行：委托给 CommUtils.js 的公共函数。
+    helper.applyFrozenRows = function () {
+        var tpl = helper.templateData || {};
+        applyJspFrozenRows(helper.sheet, helper.divid, tpl.fixedRowsTop, tpl.fixedRowsBottom);
+    };
+
+    helper.applyReadOnly = function () {
+        if (!helper.sheet) return;
+        for (var y = 0; y < helper.data.length; y++) {
+            for (var x = 0; x < helper.columnCount; x++) {
+                if (helper.hiddenColumns.indexOf(x) >= 0) continue;
+                var td = helper.sheet.getCell(x, y);
+                if (!td) continue;
+                try {
+                    helper.sheet.setReadOnly(td, !helper.isEditable(x, y));
+                } catch (e) {}
+            }
+        }
+    };
+
+    helper.destroyTips = function () {
+        for (var i = 0; i < helper._tips.length; i++) {
+            try {
+                if (helper._tips[i] && !helper._tips[i].isDestroyed) helper._tips[i].destroy();
+            } catch (e) {}
+        }
+        helper._tips = [];
+    };
+
+    helper.applyLayout = function (element) {
+        if (!element) element = document.getElementById(helper.divid);
+        if (!element || !helper.sheet) return;
+        try {
+            var thead = element.querySelector('.jss_worksheet thead');
+            if (thead) thead.style.display = 'none';
+        } catch (e) {}
+        try {
+            if (typeof helper.sheet.hideIndex === 'function') helper.sheet.hideIndex();
+        } catch (e2) {}
+        var merges = helper.templateData.mergeCells || [];
+        helper._applyingLayout = true;
+        try {
+            for (var i = 0; i < merges.length; i++) {
+                var m = merges[i];
+                var colspan = parseInt(m.colspan, 10) || 1;
+                var rowspan = parseInt(m.rowspan, 10) || 1;
+                if (colspan <= 1 && rowspan <= 1) continue;
+                try {
+                    helper.sheet.setMerge(helper.getColumnName(parseInt(m.col, 10)) + (parseInt(m.row, 10) + 1), colspan, rowspan);
+                } catch (e3) {
+                    console.warn('report merge failed:', m, e3);
+                }
+            }
+        } finally {
+            helper._applyingLayout = false;
+        }
+        helper.applyRowHeights();
+        helper.applyFrozenRows();
+        helper.applyReadOnly();
+        try {
+            if (typeof helper.sheet.resetSelection === 'function') helper.sheet.resetSelection();
+        } catch (e4) {}
+    };
+
+    helper.bindEvents = function (element) {
+        $(element).off('.' + eventNamespace);
+        $(element).on('mouseover.' + eventNamespace, 'td[data-y]', function (e) {
+            var x = parseInt($(this).attr('data-x'), 10);
+            var y = parseInt($(this).attr('data-y'), 10);
+            if (isNaN(x) || isNaN(y) || !helper.sheet) return;
+            var headers = helper.templateData.header || [];
+            if (y < headers.length) return;
+            var rawValue = helper.sourceData[y] && helper.sourceData[y][x];
+            if (rawValue === null || rawValue === undefined || rawValue === '') return;
+            var showValue = String(rawValue);
+            var rowChar = 90;
+            if (showValue.length > rowChar) {
+                var arr = [];
+                var index = 0;
+                while (index < showValue.length) {
+                    arr.push(showValue.slice(index, index += rowChar));
+                }
+                showValue = arr.join('<br>');
+            }
+            var td = this;
+            if (!td.tip) {
+                td.tip = Ext.create('Ext.tip.ToolTip', {
+                    target: e.target,
+                    maxWidth: rowChar * 10,
+                    html: showValue
+                });
+            } else {
+                td.tip.setHtml(showValue);
+            }
+        });
+    };
+
+    helper.fitColumns = function (containerWidth) {
+        if (!helper.sheet) return;
+        if (!containerWidth) {
+            var container = document.getElementById(helper.divid);
+            if (container) containerWidth = container.clientWidth;
+        }
+        if (!containerWidth || containerWidth <= 0) return;
+        if (helper._resizeTimer) clearTimeout(helper._resizeTimer);
+        helper._resizeTimer = setTimeout(function () {
+            if (!helper.sheet) return;
+            var cols = helper.sheet.options.columns || [];
+            var visible = [];
+            var totalBase = 0;
+            for (var i = 0; i < cols.length; i++) {
+                if (cols[i].type === 'hidden') continue;
+                var baseW = parseInt(cols[i]._baseWidth, 10) || parseInt(cols[i].width, 10) || 100;
+                visible.push({ index: i, baseWidth: baseW });
+                totalBase += baseW;
+            }
+            if (!visible.length || totalBase <= 0) return;
+            var avail = containerWidth - 5;
+            if (avail <= totalBase) return;
+            var widths = [];
+            var total = 0;
+            for (var j = 0; j < visible.length; j++) {
+                var w = Math.floor(visible[j].baseWidth * avail / totalBase);
+                if (w < 20) w = 20;
+                widths.push(w);
+                total += w;
+            }
+            if (total < avail) widths[widths.length - 1] += (avail - total);
+            for (var k = 0; k < visible.length; k++) {
+                try { helper.sheet.setWidth(visible[k].index, widths[k]); } catch (e) {}
+            }
+        }, 40);
+    };
+
+    helper.createTable = function () {
+        $('#' + helper.divid).empty();
+        var element = document.getElementById(helper.divid);
+        if (!element) return;
+        helper.destroyTips();
+        var cols = helper.buildColumns();
+        var worksheets = jspreadsheet(element, {
+            tableOverflow: true,
+            tableHeight: '100%',
+            tableWidth: '100%',
+            contextMenu: false,
+            onload: function () {
+                if (!helper.sheet && typeof worksheets !== 'undefined' && worksheets) {
+                    helper.sheet = worksheets[0];
+                }
+                helper.applyLayout(element);
+                helper.bindEvents(element);
+                helper.fitColumns(element.clientWidth);
+            },
+            onbeforechange: function (instance, cell, x, y, value) {
+                if (helper._applyingLayout) return value;
+                if (helper._loading) return value;
+                if (!helper.isEditable(x, y)) return instance.getValueFromCoords(x, y);
+                return value;
+            },
+            onchange: function (instance, cell, x, y, value) {
+                if (helper._applyingLayout || helper._loading || !helper.isEditable(x, y)) return;
+                var oldValue = helper.sourceData[y] && helper.sourceData[y][x];
+                if (oldValue === value) return;
+                if (!helper.sourceData[y]) helper.sourceData[y] = [];
+                helper.sourceData[y][x] = value;
+                var rowdata = instance.getData()[y] || [];
+                var column = helper.columns[x];
+                var editCellInfo = {
+                    editRow: y,
+                    editCol: x,
+                    column: column,
+                    recordId: rowdata[rowdata.length - 1],
+                    oldValue: oldValue,
+                    newValue: value,
+                    header: y < (helper.templateData.header || []).length
+                };
+                var exists = false;
+                for (var i = 0; i < helper.contentUpdateList.length; i++) {
+                    if (helper.contentUpdateList[i].editRow === y && helper.contentUpdateList[i].editCol === x) {
+                        helper.contentUpdateList[i].newValue = value;
+                        exists = true;
+                        break;
+                    }
+                }
+                if (!exists) helper.contentUpdateList.push(editCellInfo);
+            },
+            worksheets: [{
+                data: helper.data,
+                columns: cols,
+                minDimensions: [cols.length, Math.max(helper.data.length, 1)],
+                defaultRowHeight: 23,
+                allowInsertRow: false,
+                allowManualInsertRow: false,
+                allowInsertColumn: false,
+                allowDeleteRow: false,
+                allowDeleteColumn: false,
+                columnSorting: false,
+                columnResize: true,
+                rowResize: true,
+                columnDrag: false,
+                rowDrag: false
+            }]
+        });
+        helper.sheet = worksheets[0];
+    };
+
+    helper.destroy = function () {
+        if (helper._resizeTimer) clearTimeout(helper._resizeTimer);
+        helper._resizeTimer = null;
+        helper.destroyTips();
+        var element = document.getElementById(helper.divid);
+        if (element) $(element).off('.' + eventNamespace);
+        if (helper.sheet) {
+            try { jspreadsheet.destroy(helper.sheet); } catch (e) {}
+            helper.sheet = null;
+        }
+    };
+
+    helper.clearContainer = function () {
+        helper.editData = {};
+        helper.contentUpdateList = [];
+    };
+
+    helper.saveData = function () {
+        if (!helper.contentUpdateList.length) {
+            Ext.MessageBox.alert(loginUserLanguageResource.tip, loginUserLanguageResource.noDataChange);
+            return;
+        }
+        helper.editData.contentUpdateList = helper.contentUpdateList;
+        var params = saveConfig.getParams ? saveConfig.getParams() : {};
+        params.data = JSON.stringify(helper.editData);
+        Ext.Ajax.request({
+            method: 'POST',
+            url: context + '/reportDataMamagerController/' + saveConfig.url,
+            success: function (response) {
+                var rdata = Ext.JSON.decode(response.responseText);
+                if (rdata.success) {
+                    Ext.MessageBox.alert(loginUserLanguageResource.tip, loginUserLanguageResource.savedSuccessfully);
+                    helper.clearContainer();
+                    if (saveConfig.reload) saveConfig.reload();
+                } else {
+                    helper.clearContainer();
+                    Ext.MessageBox.alert(loginUserLanguageResource.tip, "<font color=red>" + loginUserLanguageResource.saveFailed + "</font>");
+                }
+            },
+            failure: function () {
+                Ext.MessageBox.alert(loginUserLanguageResource.tip, loginUserLanguageResource.requestFailed);
+            },
+            params: params
+        });
+    };
+
+    helper.initData();
+    return helper;
+}
+
+var SingleWellAcquisitionDataReportJspreadsheetHelper = {
+    createNew: function (divId, containerid, templateData, contentData, columns) {
+        var helper = {
+            divid: divId,
+            containerid: containerid,
+            templateData: templateData,
+            contentData: contentData,
+            columns: columns
+        };
+        return buildReportOutJspreadsheetHelper(helper, 'jspSingleWellAcqReportTip', {
+            url: 'saveSingleWellRangeDailyReportData',
+            getParams: function () {
+                var deviceName = '';
+                var deviceId = 0;
+                var deviceType = getDeviceTypeFromTabId("AcquisitionDataReportRootTabPanel");
+                var gridPanel = Ext.getCmp("SingleWellAcquisitionDataReportDeviceListGridPanel_Id");
+                if (gridPanel && gridPanel.getSelectionModel().getSelection().length > 0) {
+                    var record = gridPanel.getSelectionModel().getSelection()[0].data;
+                    deviceName = record.deviceName;
+                    deviceId = record.id;
+                }
+                return { deviceId: deviceId, deviceName: deviceName, deviceType: deviceType };
+            },
+            reload: function () {
+                CreateSingleWellAcquisitionDataReportTable();
+                CreateSingleWellAcquisitionDataReportCurve();
+            }
+        });
+    }
+};
+
+var ProductionAcquisitionDataReportJspreadsheetHelper = {
+    createNew: function (divId, containerid, templateData, contentData, statData, columns) {
+        var helper = {
+            divid: divId,
+            containerid: containerid,
+            templateData: templateData,
+            contentData: contentData,
+            statData: statData,
+            columns: columns
+        };
+        helper.maxEditableRow = (templateData.header || []).length + (contentData || []).length;
+        return buildReportOutJspreadsheetHelper(helper, 'jspProductionAcqReportTip', {
+            url: 'saveSingleWellRangeDailyReportData',
+            getParams: function () {
+                return { deviceType: 1 };
+            },
+            reload: function () {
+                CreateProductionAcquisitionDataReportTable();
+                CreateProductionAcquisitionDataReportCurve();
+            }
+        });
+    }
+};
 
 function CreateSingleWellAcquisitionDataReportCurve(){
 	var orgId = Ext.getCmp('leftOrg_Id').getValue();
@@ -1405,17 +1500,15 @@ function CreateProductionAcquisitionDataReportTable(){
             if(reportDate.rawValue==''||null==reportDate.rawValue){
             	reportDate.setValue(result.reportDate);
             }
-			if(productionAcquisitionDataReportHelper!=null){
-				if(productionAcquisitionDataReportHelper.hot!=undefined){
-					productionAcquisitionDataReportHelper.hot.destroy();
+			if(productionAcquisitionDataReportJspreadsheetHelper!=null){
+				if(typeof productionAcquisitionDataReportJspreadsheetHelper.destroy === 'function'){
+					productionAcquisitionDataReportJspreadsheetHelper.destroy();
 				}
-				productionAcquisitionDataReportHelper=null;
+				productionAcquisitionDataReportJspreadsheetHelper=null;
 			}
 			if(result.success){
-				if(productionAcquisitionDataReportHelper==null || productionAcquisitionDataReportHelper.hot==undefined){
-					productionAcquisitionDataReportHelper = ProductionAcquisitionDataReportHelper.createNew("ProductionAcquisitionDataReportDiv_id","ProductionAcquisitionDataReportContainer",result.template,result.data,result.statData,result.columns);
-					productionAcquisitionDataReportHelper.createTable();
-				}
+				productionAcquisitionDataReportJspreadsheetHelper = ProductionAcquisitionDataReportJspreadsheetHelper.createNew("ProductionAcquisitionDataReportDiv_id","ProductionAcquisitionDataReportContainer",result.template,result.data,result.statData,result.columns);
+					productionAcquisitionDataReportJspreadsheetHelper.createTable();
 			}else{
 				$("#ProductionAcquisitionDataReportDiv_id").html('');
 			}
@@ -1440,375 +1533,6 @@ function CreateProductionAcquisitionDataReportTable(){
 	});
 };
 
-
-var ProductionAcquisitionDataReportHelper = {
-	    createNew: function (divId, containerid,templateData,contentData,statData,columns) {
-	        var productionAcquisitionDataReportHelper = {};
-	        productionAcquisitionDataReportHelper.templateData=templateData;
-	        productionAcquisitionDataReportHelper.contentData=contentData;
-	        productionAcquisitionDataReportHelper.statData=statData;
-	        productionAcquisitionDataReportHelper.columns=columns;
-	        productionAcquisitionDataReportHelper.get_data = {};
-	        productionAcquisitionDataReportHelper.data=[];
-	        productionAcquisitionDataReportHelper.sourceData=[];
-	        productionAcquisitionDataReportHelper.hot = null;
-	        productionAcquisitionDataReportHelper.container = document.getElementById(divId);
-	        productionAcquisitionDataReportHelper.columnCount=0;
-	        productionAcquisitionDataReportHelper.editData={};
-	        productionAcquisitionDataReportHelper.contentUpdateList = [];
-	        
-	        productionAcquisitionDataReportHelper.hiddenColumns=[];
-	        if(productionAcquisitionDataReportHelper.templateData.hiddenColumns!=undefined){
-	        	productionAcquisitionDataReportHelper.hiddenColumns=productionAcquisitionDataReportHelper.templateData.hiddenColumns
-	        }
-	        
-	        productionAcquisitionDataReportHelper.colWidths=[];
-	        if(loginUserLanguage=='zh_CN'){
-	        	productionAcquisitionDataReportHelper.colWidths=productionAcquisitionDataReportHelper.templateData.columnWidths_zh_CN
-	        }else if(loginUserLanguage=='en'){
-	        	productionAcquisitionDataReportHelper.colWidths=productionAcquisitionDataReportHelper.templateData.columnWidths_en
-		    }else if(loginUserLanguage=='ru'){
-	        	productionAcquisitionDataReportHelper.colWidths=productionAcquisitionDataReportHelper.templateData.columnWidths_ru
-		    }
-	        
-	        productionAcquisitionDataReportHelper.initData=function(){
-	        	productionAcquisitionDataReportHelper.data=[];
-	        	for(var i=0;i<productionAcquisitionDataReportHelper.templateData.header.length;i++){
-	        		if(loginUserLanguage=='zh_CN'){
-	        			productionAcquisitionDataReportHelper.templateData.header[i].title=productionAcquisitionDataReportHelper.templateData.header[i].title_zh_CN;
-	        		}else if(loginUserLanguage=='en'){
-	        			productionAcquisitionDataReportHelper.templateData.header[i].title=productionAcquisitionDataReportHelper.templateData.header[i].title_en;
-	        		}else if(loginUserLanguage=='ru'){
-	        			productionAcquisitionDataReportHelper.templateData.header[i].title=productionAcquisitionDataReportHelper.templateData.header[i].title_ru;
-	        		}
-	        		productionAcquisitionDataReportHelper.templateData.header[i].title.push('');
-	        		productionAcquisitionDataReportHelper.columnCount=productionAcquisitionDataReportHelper.templateData.header[i].title.length;
-	        		productionAcquisitionDataReportHelper.hiddenColumns.push(productionAcquisitionDataReportHelper.columnCount-1);
-	        		
-	        		var valueArr=[];
-	        		var sourceValueArr=[];
-	        		for(var j=0;j<productionAcquisitionDataReportHelper.templateData.header[i].title.length;j++){
-	        			valueArr.push(productionAcquisitionDataReportHelper.templateData.header[i].title[j]);
-	        			sourceValueArr.push(productionAcquisitionDataReportHelper.templateData.header[i].title[j]);
-	        		}
-	        		
-	        		productionAcquisitionDataReportHelper.data.push(valueArr);
-	        		productionAcquisitionDataReportHelper.sourceData.push(sourceValueArr);
-		        }
-	        	for(var i=0;i<productionAcquisitionDataReportHelper.contentData.length;i++){
-	        		var valueArr=[];
-	        		var sourceValueArr=[];
-	        		for(var j=0;j<productionAcquisitionDataReportHelper.contentData[i].length;j++){
-	        			valueArr.push(productionAcquisitionDataReportHelper.contentData[i][j]);
-	        			sourceValueArr.push(productionAcquisitionDataReportHelper.contentData[i][j]);
-	        		}
-	        		
-	        		productionAcquisitionDataReportHelper.data.push(valueArr);
-		        	productionAcquisitionDataReportHelper.sourceData.push(sourceValueArr);
-		        }
-	        	
-	        	for(var i=0;i<productionAcquisitionDataReportHelper.statData.length;i++){
-	        		var valueArr=[];
-	        		var sourceValueArr=[];
-	        		for(var j=0;j<productionAcquisitionDataReportHelper.statData[i].length;j++){
-	        			valueArr.push(productionAcquisitionDataReportHelper.statData[i][j]);
-	        			sourceValueArr.push(productionAcquisitionDataReportHelper.statData[i][j]);
-	        		}
-	        		
-	        		productionAcquisitionDataReportHelper.data.push(valueArr);
-		        	productionAcquisitionDataReportHelper.sourceData.push(sourceValueArr);
-		        }
-	        	
-	        	
-	        	
-	        	for(var i=productionAcquisitionDataReportHelper.templateData.header.length;i<productionAcquisitionDataReportHelper.data.length;i++){
-	        		for(var j=0;j<productionAcquisitionDataReportHelper.data[i].length;j++){
-	        			var editable=false
-	        			for(var k=0;k<productionAcquisitionDataReportHelper.templateData.editable.length;k++){
-	        				if( i>=productionAcquisitionDataReportHelper.templateData.editable[k].startRow 
-	                				&& i<=productionAcquisitionDataReportHelper.templateData.editable[k].endRow
-	                				&& j>=productionAcquisitionDataReportHelper.templateData.editable[k].startColumn 
-	                				&& j<=productionAcquisitionDataReportHelper.templateData.editable[k].endColumn
-	                		){
-	        					editable=true;
-	        					break;
-	                		}
-	        			}
-	        			
-	        			var value=productionAcquisitionDataReportHelper.data[i][j];
-		                if((!editable)&&value.length>12){
-		                	value=value.substring(0, 11)+"...";
-		                	productionAcquisitionDataReportHelper.data[i][j]=value;
-		                }
-	        		}
-	        	}
-	        }
-	        
-	        productionAcquisitionDataReportHelper.addStyle = function (instance, td, row, col, prop, value, cellProperties) {
-	        	Handsontable.renderers.TextRenderer.apply(this, arguments);
-	        	if(productionAcquisitionDataReportHelper!=null && productionAcquisitionDataReportHelper.hot!=null){
-	        		for(var i=0;i<productionAcquisitionDataReportHelper.templateData.header.length;i++){
-		        		if(row==i){
-		        			if(isNotVal(productionAcquisitionDataReportHelper.templateData.header[i].tdStyle)){
-		        				if(isNotVal(productionAcquisitionDataReportHelper.templateData.header[i].tdStyle.fontWeight)){
-		        					td.style.fontWeight = productionAcquisitionDataReportHelper.templateData.header[i].tdStyle.fontWeight;
-		        				}
-		        				if(isNotVal(productionAcquisitionDataReportHelper.templateData.header[i].tdStyle.fontSize)){
-		        					td.style.fontSize = productionAcquisitionDataReportHelper.templateData.header[i].tdStyle.fontSize;
-		        				}
-		        				if(isNotVal(productionAcquisitionDataReportHelper.templateData.header[i].tdStyle.fontFamily)){
-//		        					td.style.fontFamily = productionAcquisitionDataReportHelper.templateData.header[i].tdStyle.fontFamily;
-		        				}
-		        				if(isNotVal(productionAcquisitionDataReportHelper.templateData.header[i].tdStyle.height)){
-		        					td.style.height = productionAcquisitionDataReportHelper.templateData.header[i].tdStyle.height;
-		        				}
-		        				if(isNotVal(productionAcquisitionDataReportHelper.templateData.header[i].tdStyle.color)){
-		        					td.style.color = productionAcquisitionDataReportHelper.templateData.header[i].tdStyle.color;
-		        				}
-		        				if(isNotVal(productionAcquisitionDataReportHelper.templateData.header[i].tdStyle.backgroundColor)){
-		        					td.style.backgroundColor = productionAcquisitionDataReportHelper.templateData.header[i].tdStyle.backgroundColor;
-		        				}
-		        				if(isNotVal(productionAcquisitionDataReportHelper.templateData.header[i].tdStyle.textAlign)){
-		        					td.style.textAlign = productionAcquisitionDataReportHelper.templateData.header[i].tdStyle.textAlign;
-		        				}
-		        			}
-		        			break;
-		        		}
-		        	}
-	        		if(row>=productionAcquisitionDataReportHelper.templateData.header.length){
-	        			td.style.whiteSpace='nowrap'; //文本不换行
-			            td.style.overflow='hidden';//超出部分隐藏
-			            td.style.textOverflow='ellipsis';//使用省略号表示溢出的文本
-	        		}
-	        		
-	        	}
-	        }
-	        
-	        productionAcquisitionDataReportHelper.addEditableColor = function (instance, td, row, col, prop, value, cellProperties) {
-	             Handsontable.renderers.TextRenderer.apply(this, arguments);
-	             td.style.color='#ff0000';
-	             td.style.whiteSpace='nowrap'; //文本不换行
-	             td.style.overflow='hidden';//超出部分隐藏
-	             td.style.textOverflow='ellipsis';//使用省略号表示溢出的文本
-	        }
-	        
-	        productionAcquisitionDataReportHelper.hiddenColumn = function (instance, td, row, col, prop, value, cellProperties) {
-	            Handsontable.renderers.TextRenderer.apply(this, arguments);
-	            td.style.display = 'none';
-	        }
-
-	        // 实现标题居中
-	        productionAcquisitionDataReportHelper.titleCenter = function () {
-	            $(containerid).width($($('.wtHider')[0]).width());
-	        }
-
-	        productionAcquisitionDataReportHelper.createTable = function () {
-	            productionAcquisitionDataReportHelper.container.innerHTML = "";
-	            productionAcquisitionDataReportHelper.hot = new Handsontable(productionAcquisitionDataReportHelper.container, {
-	            	licenseKey: '96860-f3be6-b4941-2bd32-fd62b',
-	        		theme: 'ht-theme-classic',
-	            	data: productionAcquisitionDataReportHelper.data,
-	            	hiddenColumns: {
-	                    columns: productionAcquisitionDataReportHelper.hiddenColumns,
-	                    indicators: false,
-	                    copyPasteEnabled: false
-	                },
-//	            	columns:productionAcquisitionDataReportHelper.columns,
-	            	fixedRowsTop:productionAcquisitionDataReportHelper.templateData.fixedRowsTop, 
-	                fixedRowsBottom: productionAcquisitionDataReportHelper.templateData.fixedRowsBottom,
-//	                fixedColumnsLeft:1, //固定左侧多少列不能水平滚动
-	                rowHeaders: false,
-	                colHeaders: false,
-					rowHeights: productionAcquisitionDataReportHelper.templateData.rowHeights,
-					colWidths: productionAcquisitionDataReportHelper.colWidths,
-//					colWidths: [50, 90, 120, 105, 100, 130, 105, 100, 130, 140, 120, 100, 100, 100, 80, 140, 120, 150, 120, 140, 140, 100, 130, 130, 130, 150, 120, 75],
-					rowHeaders: false, //显示行头
-//					rowHeaders(index) {
-//					    return 'Row ' + (index + 1);
-//					},
-					colHeaders: false, //显示列头
-//					colHeaders(index) {
-//					    return 'Col ' + (index + 1);
-//					},
-					stretchH: 'all',
-					columnSorting: true, //允许排序
-	                allowInsertRow:false,
-	                sortIndicator: true,
-	                manualColumnResize: true, //当值为true时，允许拖动，当为false时禁止拖动
-	                manualRowResize: true, //当值为true时，允许拖动，当为false时禁止拖动
-	                filters: true,
-	                renderAllRows: true,
-	                search: true,
-	                mergeCells: productionAcquisitionDataReportHelper.templateData.mergeCells,
-	                contextMenu: {
-	                    items: {
-	                        "copy": {
-	                            name: loginUserLanguageResource.contextMenu_copy
-	                        },
-	                        "cut": {
-	                            name: loginUserLanguageResource.contextMenu_cut
-	                        }
-	                    }
-	                }, 
-	                cells: function (row, col, prop) {
-	                	var cellProperties = {};
-	                    var visualRowIndex = this.instance.toVisualRow(row);
-	                    var visualColIndex = this.instance.toVisualColumn(col);
-	                    var colConfig = productionAcquisitionDataReportHelper.columns[col];
-	                    var colType = colConfig.type || 'text'; 
-	                    cellProperties.renderer = productionAcquisitionDataReportHelper.addStyle;
-	                    cellProperties.editor = false;
-	                    if(productionAcquisitionDataReportHelper.templateData.editable!=null && productionAcquisitionDataReportHelper.templateData.editable.length>0){
-	                    	for(var i=0;i<productionAcquisitionDataReportHelper.templateData.editable.length;i++){
-	                    		if( row>=productionAcquisitionDataReportHelper.templateData.editable[i].startRow 
-	                    				&& row<=productionAcquisitionDataReportHelper.templateData.editable[i].endRow
-	                    				&& col>=productionAcquisitionDataReportHelper.templateData.editable[i].startColumn 
-	                    				&& col<=productionAcquisitionDataReportHelper.templateData.editable[i].endColumn
-	                    				&& row<productionAcquisitionDataReportHelper.templateData.header.length+productionAcquisitionDataReportHelper.contentData.length
-	                    		){
-	                    			cellProperties.editor = colType;
-	                    			cellProperties.renderer = productionAcquisitionDataReportHelper.addEditableColor;
-	                    		}
-	                    	}
-	                    }
-	                    return cellProperties;
-	                },
-	                afterOnCellMouseOver: function(event, coords, TD){
-	                	if(coords.col>=0 && coords.row>=0 && productionAcquisitionDataReportHelper!=null&&productionAcquisitionDataReportHelper.hot!=''&&productionAcquisitionDataReportHelper.hot!=undefined && productionAcquisitionDataReportHelper.hot.getDataAtCell!=undefined){
-	                		var rawValue=productionAcquisitionDataReportHelper.sourceData[coords.row][coords.col];
-	                		if(coords.row>=productionAcquisitionDataReportHelper.templateData.header.length){
-	                			if(isNotVal(rawValue)){
-	                				var showValue=rawValue;
-	            					var rowChar=90;
-	            					var maxWidth=rowChar*10;
-	            					if(rawValue.length>rowChar){
-	            						showValue='';
-	            						let arr = [];
-	            						let index = 0;
-	            						while(index<rawValue.length){
-	            							arr.push(rawValue.slice(index,index +=rowChar));
-	            						}
-	            						for(var i=0;i<arr.length;i++){
-	            							showValue+=arr[i];
-	            							if(i<arr.length-1){
-	            								showValue+='<br>';
-	            							}
-	            						}
-	            					}
-	                				if(!isNotVal(TD.tip)){
-	                					TD.tip = Ext.create('Ext.tip.ToolTip', {
-			                			    target: event.target,
-			                			    maxWidth:maxWidth,
-			                			    html: showValue,
-			                			    listeners: {
-			                			    	hide: function (thisTip, eOpts) {
-			                                	},
-			                                	close: function (thisTip, eOpts) {
-			                                	}
-			                                }
-			                			});
-	                				}else{
-	                					TD.tip.setHtml(showValue);
-	                				}
-	                			}
-	                		}
-	                	}
-	                },
-	                afterOnCellMouseOut: function(event, coords, TD){
-	                	if(productionAcquisitionDataReportHelper!=null&&productionAcquisitionDataReportHelper.hot!=''&&productionAcquisitionDataReportHelper.hot!=undefined && productionAcquisitionDataReportHelper.hot.getDataAtCell!=undefined){
-	                		var value=productionAcquisitionDataReportHelper.sourceData[coords.row][coords.col];
-	                		if(coords.row>=productionAcquisitionDataReportHelper.templateData.header.length){
-//	                			TD.outerHTML='<td class="htDimmed">'+TD.innerText+'</td>';
-	                		}
-	                	}
-	                },
-	                afterChange: function (changes, source) {
-	                    //params 参数 1.column num , 2,id, 3,oldvalue , 4.newvalue
-	                    if (productionAcquisitionDataReportHelper!=null && productionAcquisitionDataReportHelper.hot!=undefined && productionAcquisitionDataReportHelper.hot!='' && changes != null) {
-	                        for (var i = 0; i < changes.length; i++) {
-	                            var params = [];
-	                            var index = changes[i][0]; //行号码
-	                            var rowdata = productionAcquisitionDataReportHelper.hot.getDataAtRow(index);
-	                            
-	                            var editCellInfo={};
-	                            var editRow=changes[i][0];
-	                            var editCol=changes[i][1];
-	                            var column=productionAcquisitionDataReportHelper.columns[editCol];
-	                            
-	                            editCellInfo.editRow=editRow;
-	                            editCellInfo.editCol=editCol;
-	                            editCellInfo.column=column;
-	                            editCellInfo.recordId=rowdata[rowdata.length-1]
-	                            editCellInfo.oldValue=changes[i][2];
-	                            editCellInfo.newValue=changes[i][3];
-	                            editCellInfo.header=false;
-	                            if(editCellInfo.editRow<productionAcquisitionDataReportHelper.templateData.header.length){
-	                            	editCellInfo.header=true;
-	                            }
-	                            
-	                            var isExit=false;
-	                            for(var j=0;j<productionAcquisitionDataReportHelper.contentUpdateList.length;j++){
-	                            	if(editCellInfo.editRow==productionAcquisitionDataReportHelper.contentUpdateList[j].editRow && editCellInfo.editCol==productionAcquisitionDataReportHelper.contentUpdateList[j].editCol){
-	                            		productionAcquisitionDataReportHelper.contentUpdateList[j].newValue=editCellInfo.newValue;
-	                            		isExit=true;
-	                            		break;
-	                            	}
-	                            }
-	                            if(!isExit){
-	                            	productionAcquisitionDataReportHelper.contentUpdateList.push(editCellInfo);
-	                            }
-	                        }
-	                    }
-	                }
-	            });
-	        }
-	        productionAcquisitionDataReportHelper.getData = function (data) {
-	        	
-	        }
-	        
-	        productionAcquisitionDataReportHelper.saveData = function () {
-	        	if(productionAcquisitionDataReportHelper.contentUpdateList.length>0){
-	        		productionAcquisitionDataReportHelper.editData.contentUpdateList=productionAcquisitionDataReportHelper.contentUpdateList;
-	        		Ext.Ajax.request({
-	                    method: 'POST',
-	                    url: context + '/reportDataMamagerController/saveSingleWellRangeDailyReportData',
-	                    success: function (response) {
-	                        rdata = Ext.JSON.decode(response.responseText);
-	                        if (rdata.success) {
-	                        	Ext.MessageBox.alert(loginUserLanguageResource.tip, loginUserLanguageResource.savedSuccessfully);
-	                        	productionAcquisitionDataReportHelper.clearContainer();
-	                        	CreateProductionAcquisitionDataReportTable();
-	                        	CreateProductionAcquisitionDataReportCurve();
-	                        } else {
-	                        	productionAcquisitionDataReportHelper.clearContainer();
-	                        	Ext.MessageBox.alert(loginUserLanguageResource.tip, "<font color=red>"+loginUserLanguageResource.saveFailed+"</font>");
-	                        }
-	                    },
-	                    failure: function () {
-	                        Ext.MessageBox.alert(loginUserLanguageResource.tip, loginUserLanguageResource.requestFailed);
-	                    },
-	                    params: {
-	                    	data: JSON.stringify(productionAcquisitionDataReportHelper.editData),
-	                        deviceType: 1
-	                    }
-	                });
-	        	}else{
-	        		Ext.MessageBox.alert(loginUserLanguageResource.tip, loginUserLanguageResource.noDataChange);
-	        	}
-	        }
-	        productionAcquisitionDataReportHelper.clearContainer = function () {
-	        	productionAcquisitionDataReportHelper.editData={};
-            	productionAcquisitionDataReportHelper.contentUpdateList=[];
-	        }
-
-	        var init = function () {
-	        	productionAcquisitionDataReportHelper.initData();
-	        }
-
-	        init();
-	        return productionAcquisitionDataReportHelper;
-	    }
-	};
 
 function CreateProductionAcquisitionDataReportCurve(){
 	var selectedOrgName="";

@@ -2087,39 +2087,9 @@ var DeviceInfoJspreadsheetHelper = {
             return custom;
         };
 
-        // 冻结行号列 + 设备名称列：CE 版内置 freezeColumns 对 hidden 首列(id)偏移计算有缺陷，
-        // 改用 CSS sticky 固定 td.jss_row（行号）与 deviceName 数据列，横向滚动时保持可见。
+        // 冻结行号列 + 设备名称列（CSS sticky 实现统一在 CommUtils.js：applyJspFrozenColumns）
         helper.applyFrozenColumns = function (instance) {
-            if (!instance || !instance.table) return;
-            var deviceNameIdx = helper.fieldToIndex['devicename'];
-            if (deviceNameIdx === undefined || deviceNameIdx === null) return;
-            var styleId = 'deviceInfoFrozenCss';
-            var st = document.getElementById(styleId);
-            if (!st) {
-                st = document.createElement('style');
-                st.id = styleId;
-                st.type = 'text/css';
-                (document.head || document.getElementsByTagName('head')[0]).appendChild(st);
-            }
-            // 行号列实际宽度：取第一行的 jss_row td
-            var rowHeadW = 50;
-            try {
-                var firstRowHead = instance.table.querySelector('td.jss_row');
-                if (firstRowHead) rowHeadW = firstRowHead.offsetWidth || 50;
-            } catch (e) {}
-            // deviceName 左侧偏移 = 行号列宽；id(hidden,width0) 不占位
-            // 必须限定在主设备表容器内，否则会影响页面其它 Jspreadsheet 表
-            var scope = '#' + helper.divid;
-            var rule =
-                scope + ' .jss_worksheet thead td.jss_selectall,' +
-                scope + ' .jss_worksheet thead td.jss_row,' + scope + ' .jss_worksheet tbody td.jss_row{' +
-                'position:sticky!important;left:0!important;z-index:5!important;' +
-                'background-color:#f5f5f5!important;box-shadow:1px 0 2px rgba(0,0,0,.12)!important;}' +
-                scope + ' .jss_worksheet thead td[data-x="' + deviceNameIdx + '"],' +
-                scope + ' .jss_worksheet tbody td[data-x="' + deviceNameIdx + '"]{' +
-                'position:sticky!important;left:' + rowHeadW + 'px!important;z-index:4!important;' +
-                'background-color:#fff!important;box-shadow:1px 0 2px rgba(0,0,0,.12)!important;}';
-            if (st.styleSheet) st.styleSheet.cssText = rule; else st.textContent = rule;
+            applyJspFrozenColumns(instance, helper.divid, helper.fieldToIndex['devicename']);
         };
 
         helper.createTable = function (data) {

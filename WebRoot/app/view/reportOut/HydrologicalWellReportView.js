@@ -1,4 +1,4 @@
-var hydrologicalWellReportHelper=null;
+var hydrologicalWellReportJspreadsheetHelper=null;
 Ext.define("AP.view.reportOut.HydrologicalWellReportView", {
     extend: 'Ext.panel.Panel',
     alias: 'widget.HydrologicalWellReportView',
@@ -169,6 +169,8 @@ Ext.define("AP.view.reportOut.HydrologicalWellReportView", {
                         collapsed:false,//是否折叠
                         split: true, // 竖折叠条
                     	layout: "fit",
+                        autoScroll: true,
+                    	scrollable: true,
                     	tbar:[{
                             xtype: 'button',
                             text: loginUserLanguageResource.forward,
@@ -249,7 +251,7 @@ Ext.define("AP.view.reportOut.HydrologicalWellReportView", {
                             disabled: loginUserRoleReportEdit!=1,
                             hidden:false,
                             handler: function (v, o) {
-                            	hydrologicalWellReportHelper.saveData();
+                            	hydrologicalWellReportJspreadsheetHelper.saveData();
                             }
                         },'-', {
                             id: 'HydrologicalWellReport1TotalCount_Id',
@@ -260,20 +262,9 @@ Ext.define("AP.view.reportOut.HydrologicalWellReportView", {
                         html:'<div class="HydrologicalWellReport1Container" style="width:100%;height:100%;"><div class="con" id="HydrologicalWellReport1Div_id"></div></div>',
                         listeners: {
                         	resize: function (thisPanel, width, height, oldWidth, oldHeight, eOpts) {
-                        		if(hydrologicalWellReportHelper!=null 
-                        				&& hydrologicalWellReportHelper.hot!=undefined
-                        				&& typeof hydrologicalWellReportHelper.hot.updateSettings === 'function'){
-                        			var newWidth=width;
-                            		var newHeight=height-22-1;//减去工具条高度
-                            		var header=thisPanel.getHeader();
-                            		if(header){
-                            			newHeight=newHeight-header.lastBox.height-2;
-                            		}
-                            		hydrologicalWellReportHelper.hot.updateSettings({
-                            			width:newWidth,
-                            			height:newHeight
-                            		});
-                            	}
+                        		if(hydrologicalWellReportJspreadsheetHelper!=null && hydrologicalWellReportJspreadsheetHelper.sheet!=null){
+                        		hydrologicalWellReportJspreadsheetHelper.fitColumns(width);
+                        	}
                         	}
                         }
                     },{
@@ -310,6 +301,8 @@ Ext.define("AP.view.reportOut.HydrologicalWellReportView", {
                         collapsed:false,//是否折叠
                         split: true, // 竖折叠条
                     	layout: "fit",
+                        autoScroll: true,
+                    	scrollable: true,
                     	tbar:[{
                             xtype: 'button',
                             text: loginUserLanguageResource.forward,
@@ -390,7 +383,7 @@ Ext.define("AP.view.reportOut.HydrologicalWellReportView", {
                             disabled: loginUserRoleReportEdit!=1,
                             hidden:false,
                             handler: function (v, o) {
-                            	hydrologicalWellReportHelper.saveData();
+                            	hydrologicalWellReportJspreadsheetHelper.saveData();
                             }
                         },'-', {
                             id: 'HydrologicalWellReport2TotalCount_Id',
@@ -401,20 +394,9 @@ Ext.define("AP.view.reportOut.HydrologicalWellReportView", {
                         html:'<div class="HydrologicalWellReport2Container" style="width:100%;height:100%;"><div class="con" id="HydrologicalWellReport2Div_id"></div></div>',
                         listeners: {
                         	resize: function (thisPanel, width, height, oldWidth, oldHeight, eOpts) {
-                        		if(hydrologicalWellReportHelper!=null 
-                        				&& hydrologicalWellReportHelper.hot!=undefined
-                        				&& typeof hydrologicalWellReportHelper.hot.updateSettings === 'function'){
-                        			var newWidth=width;
-                            		var newHeight=height-22-1;//减去工具条高度
-                            		var header=thisPanel.getHeader();
-                            		if(header){
-                            			newHeight=newHeight-header.lastBox.height-2;
-                            		}
-                            		hydrologicalWellReportHelper.hot.updateSettings({
-                            			width:newWidth,
-                            			height:newHeight
-                            		});
-                            	}
+                        		if(hydrologicalWellReportJspreadsheetHelper!=null && hydrologicalWellReportJspreadsheetHelper.sheet!=null){
+                        		hydrologicalWellReportJspreadsheetHelper.fitColumns(width);
+                        	}
                         	}
                         }
                     },{
@@ -444,6 +426,8 @@ Ext.define("AP.view.reportOut.HydrologicalWellReportView", {
                         collapsed:false,//是否折叠
                         split: true, // 竖折叠条
                     	layout: "fit",
+                        autoScroll: true,
+                    	scrollable: true,
                     	tbar:['->',{
                             xtype: 'button',
                             text: loginUserLanguageResource.exportData,
@@ -458,7 +442,7 @@ Ext.define("AP.view.reportOut.HydrologicalWellReportView", {
                             disabled: loginUserRoleReportEdit!=1,
                             hidden:false,
                             handler: function (v, o) {
-                            	hydrologicalWellReportHelper.saveData();
+                            	hydrologicalWellReportJspreadsheetHelper.saveData();
                             }
                         },'-', {
                             id: 'HydrologicalWellReport3TotalCount_Id',
@@ -469,20 +453,9 @@ Ext.define("AP.view.reportOut.HydrologicalWellReportView", {
                         html:'<div class="HydrologicalWellReport3Container" style="width:100%;height:100%;"><div class="con" id="HydrologicalWellReport3Div_id"></div></div>',
                         listeners: {
                         	resize: function (thisPanel, width, height, oldWidth, oldHeight, eOpts) {
-                        		if(hydrologicalWellReportHelper!=null 
-                        				&& hydrologicalWellReportHelper.hot!=undefined
-                        				&& typeof hydrologicalWellReportHelper.hot.updateSettings === 'function'){
-                        			var newWidth=width;
-                            		var newHeight=height-22-1;//减去工具条高度
-                            		var header=thisPanel.getHeader();
-                            		if(header){
-                            			newHeight=newHeight-header.lastBox.height-2;
-                            		}
-                            		hydrologicalWellReportHelper.hot.updateSettings({
-                            			width:newWidth,
-                            			height:newHeight
-                            		});
-                            	}
+                        		if(hydrologicalWellReportJspreadsheetHelper!=null && hydrologicalWellReportJspreadsheetHelper.sheet!=null){
+                        		hydrologicalWellReportJspreadsheetHelper.fitColumns(width);
+                        	}
                         	}
                         }
                     },{
@@ -512,6 +485,8 @@ Ext.define("AP.view.reportOut.HydrologicalWellReportView", {
                         collapsed:false,//是否折叠
                         split: true, // 竖折叠条
                     	layout: "fit",
+                        autoScroll: true,
+                    	scrollable: true,
                     	tbar:['->',{
                             xtype: 'button',
                             text: loginUserLanguageResource.exportData,
@@ -526,7 +501,7 @@ Ext.define("AP.view.reportOut.HydrologicalWellReportView", {
                             disabled: loginUserRoleReportEdit!=1,
                             hidden:false,
                             handler: function (v, o) {
-                            	hydrologicalWellReportHelper.saveData();
+                            	hydrologicalWellReportJspreadsheetHelper.saveData();
                             }
                         },'-', {
                             id: 'HydrologicalWellReport4TotalCount_Id',
@@ -537,20 +512,9 @@ Ext.define("AP.view.reportOut.HydrologicalWellReportView", {
                         html:'<div class="HydrologicalWellReport4Container" style="width:100%;height:100%;"><div class="con" id="HydrologicalWellReport4Div_id"></div></div>',
                         listeners: {
                         	resize: function (thisPanel, width, height, oldWidth, oldHeight, eOpts) {
-                        		if(hydrologicalWellReportHelper!=null 
-                        				&& hydrologicalWellReportHelper.hot!=undefined
-                        				&& typeof hydrologicalWellReportHelper.hot.updateSettings === 'function'){
-                        			var newWidth=width;
-                            		var newHeight=height-22-1;//减去工具条高度
-                            		var header=thisPanel.getHeader();
-                            		if(header){
-                            			newHeight=newHeight-header.lastBox.height-2;
-                            		}
-                            		hydrologicalWellReportHelper.hot.updateSettings({
-                            			width:newWidth,
-                            			height:newHeight
-                            		});
-                            	}
+                        		if(hydrologicalWellReportJspreadsheetHelper!=null && hydrologicalWellReportJspreadsheetHelper.sheet!=null){
+                        		hydrologicalWellReportJspreadsheetHelper.fitColumns(width);
+                        	}
                         	}
                         }
                     },{
@@ -580,6 +544,8 @@ Ext.define("AP.view.reportOut.HydrologicalWellReportView", {
                         collapsed:false,//是否折叠
                         split: true, // 竖折叠条
                     	layout: "fit",
+                        autoScroll: true,
+                    	scrollable: true,
                     	tbar:['->',{
                             xtype: 'button',
                             text: loginUserLanguageResource.exportData,
@@ -594,7 +560,7 @@ Ext.define("AP.view.reportOut.HydrologicalWellReportView", {
                             disabled: loginUserRoleReportEdit!=1,
                             hidden:false,
                             handler: function (v, o) {
-                            	hydrologicalWellReportHelper.saveData();
+                            	hydrologicalWellReportJspreadsheetHelper.saveData();
                             }
                         },'-', {
                             id: 'HydrologicalWellReport5TotalCount_Id',
@@ -605,20 +571,9 @@ Ext.define("AP.view.reportOut.HydrologicalWellReportView", {
                         html:'<div class="HydrologicalWellReport5Container" style="width:100%;height:100%;"><div class="con" id="HydrologicalWellReport5Div_id"></div></div>',
                         listeners: {
                         	resize: function (thisPanel, width, height, oldWidth, oldHeight, eOpts) {
-                        		if(hydrologicalWellReportHelper!=null 
-                        				&& hydrologicalWellReportHelper.hot!=undefined
-                        				&& typeof hydrologicalWellReportHelper.hot.updateSettings === 'function'){
-                        			var newWidth=width;
-                            		var newHeight=height-22-1;//减去工具条高度
-                            		var header=thisPanel.getHeader();
-                            		if(header){
-                            			newHeight=newHeight-header.lastBox.height-2;
-                            		}
-                            		hydrologicalWellReportHelper.hot.updateSettings({
-                            			width:newWidth,
-                            			height:newHeight
-                            		});
-                            	}
+                        		if(hydrologicalWellReportJspreadsheetHelper!=null && hydrologicalWellReportJspreadsheetHelper.sheet!=null){
+                        		hydrologicalWellReportJspreadsheetHelper.fitColumns(width);
+                        	}
                         	}
                         }
                     },{
@@ -698,11 +653,9 @@ function createHydrologicalWellReportDeviceListDataColumn(columnInfo) {
 
 
 function CreateHydrologicalWellReportTable(){
-	if(hydrologicalWellReportHelper!=null){
-		if(hydrologicalWellReportHelper.hot!=undefined){
-			hydrologicalWellReportHelper.hot.destroy();
-		}
-		hydrologicalWellReportHelper=null;
+	if(hydrologicalWellReportJspreadsheetHelper!=null){
+		hydrologicalWellReportJspreadsheetHelper.destroy();
+		hydrologicalWellReportJspreadsheetHelper=null;
 	}
 	
 	
@@ -795,7 +748,7 @@ function CreateHydrologicalWellReportTable(){
             }
 			
 			if(result.success){
-				if(hydrologicalWellReportHelper==null || hydrologicalWellReportHelper.hot==undefined){
+				if(hydrologicalWellReportJspreadsheetHelper==null || hydrologicalWellReportJspreadsheetHelper.sheet==null){
 //					if(timeType==1 || timeType==2){
 //						result.template.mergeCells.push({
 //				            "row": result.template.header.length,
@@ -815,8 +768,8 @@ function CreateHydrologicalWellReportTable(){
 					        "recordId"
 					    ];
 					}
-					hydrologicalWellReportHelper = HydrologicalWellReportHelper.createNew(divId,containerId,result.template,result.data,columns);
-					hydrologicalWellReportHelper.createTable();
+					hydrologicalWellReportJspreadsheetHelper = HydrologicalWellReportJspreadsheetHelper.createNew(divId,containerId,result.template,result.data,columns);
+					hydrologicalWellReportJspreadsheetHelper.createTable();
 				}
 			}else{
 				$("#"+divId).html('');
@@ -843,363 +796,464 @@ function CreateHydrologicalWellReportTable(){
 };
 
 
-var HydrologicalWellReportHelper = {
-	    createNew: function (divId, containerid,templateData,contentData,columns) {
-	        var hydrologicalWellReportHelper = {};
-	        hydrologicalWellReportHelper.templateData=templateData;
-	        hydrologicalWellReportHelper.contentData=contentData;
-	        hydrologicalWellReportHelper.columns=columns;
-	        hydrologicalWellReportHelper.get_data = {};
-	        hydrologicalWellReportHelper.data=[];
-	        hydrologicalWellReportHelper.sourceData=[];
-	        hydrologicalWellReportHelper.hot = null;
-	        hydrologicalWellReportHelper.container = document.getElementById(divId);
-	        hydrologicalWellReportHelper.columnCount=0;
-	        hydrologicalWellReportHelper.editData={};
-	        hydrologicalWellReportHelper.contentUpdateList = [];
-	        
-	        hydrologicalWellReportHelper.colWidths=[];
-	        if(loginUserLanguage=='zh_CN'){
-	        	hydrologicalWellReportHelper.colWidths=hydrologicalWellReportHelper.templateData.columnWidths_zh_CN
-	        }else if(loginUserLanguage=='en'){
-	        	hydrologicalWellReportHelper.colWidths=hydrologicalWellReportHelper.templateData.columnWidths_en
-		    }else if(loginUserLanguage=='ru'){
-	        	hydrologicalWellReportHelper.colWidths=hydrologicalWellReportHelper.templateData.columnWidths_ru
-		    }
-	        
-	        hydrologicalWellReportHelper.initData=function(){
-	        	hydrologicalWellReportHelper.data=[];
-	        	for(var i=0;i<hydrologicalWellReportHelper.templateData.header.length;i++){
-	        		if(loginUserLanguage=='zh_CN'){
-	        			hydrologicalWellReportHelper.templateData.header[i].title=hydrologicalWellReportHelper.templateData.header[i].title_zh_CN;
-	        		}else if(loginUserLanguage=='en'){
-	        			hydrologicalWellReportHelper.templateData.header[i].title=hydrologicalWellReportHelper.templateData.header[i].title_en;
-	        		}else if(loginUserLanguage=='ru'){
-	        			hydrologicalWellReportHelper.templateData.header[i].title=hydrologicalWellReportHelper.templateData.header[i].title_ru;
-	        		}
-	        		
-	        		hydrologicalWellReportHelper.templateData.header[i].title.push('');
-	        		hydrologicalWellReportHelper.columnCount=hydrologicalWellReportHelper.templateData.header[i].title.length;
-	        		
-	        		var valueArr=[];
-	        		var sourceValueArr=[];
-	        		for(var j=0;j<hydrologicalWellReportHelper.templateData.header[i].title.length;j++){
-	        			valueArr.push(hydrologicalWellReportHelper.templateData.header[i].title[j]);
-	        			sourceValueArr.push(hydrologicalWellReportHelper.templateData.header[i].title[j]);
-	        		}
-	        		
-	        		hydrologicalWellReportHelper.data.push(valueArr);
-	        		hydrologicalWellReportHelper.sourceData.push(sourceValueArr);
-		        }
-	        	for(var i=0;i<hydrologicalWellReportHelper.contentData.length;i++){
-	        		var valueArr=[];
-	        		var sourceValueArr=[];
-	        		for(var j=0;j<hydrologicalWellReportHelper.contentData[i].length;j++){
-	        			valueArr.push(hydrologicalWellReportHelper.contentData[i][j]);
-	        			sourceValueArr.push(hydrologicalWellReportHelper.contentData[i][j]);
-	        		}
-	        		
-	        		hydrologicalWellReportHelper.data.push(valueArr);
-		        	hydrologicalWellReportHelper.sourceData.push(sourceValueArr);
-		        }
-	        	for(var i=hydrologicalWellReportHelper.templateData.header.length;i<hydrologicalWellReportHelper.data.length;i++){
-	        		for(var j=0;j<hydrologicalWellReportHelper.data[i].length;j++){
-	        			var editable=false
-	        			for(var k=0;k<hydrologicalWellReportHelper.templateData.editable.length;k++){
-	        				if( i>=hydrologicalWellReportHelper.templateData.editable[k].startRow 
-	                				&& i<=hydrologicalWellReportHelper.templateData.editable[k].endRow
-	                				&& j>=hydrologicalWellReportHelper.templateData.editable[k].startColumn 
-	                				&& j<=hydrologicalWellReportHelper.templateData.editable[k].endColumn
-	                		){
-	        					editable=true;
-	        					break;
-	                		}
-	        			}
-	        			
-	        			var value=hydrologicalWellReportHelper.data[i][j];
-		                if((!editable)&&value.length>12){
-		                	value=value.substring(0, 11)+"...";
-		                	hydrologicalWellReportHelper.data[i][j]=value;
-		                }
-	        		}
-	        	}
-	        }
-	        
-	        hydrologicalWellReportHelper.addStyle = function (instance, td, row, col, prop, value, cellProperties) {
-	        	Handsontable.renderers.TextRenderer.apply(this, arguments);
-	        	if(hydrologicalWellReportHelper!=null && hydrologicalWellReportHelper.hot!=null){
-	        		for(var i=0;i<hydrologicalWellReportHelper.templateData.header.length;i++){
-		        		if(row==i){
-		        			if(isNotVal(hydrologicalWellReportHelper.templateData.header[i].tdStyle)){
-		        				if(isNotVal(hydrologicalWellReportHelper.templateData.header[i].tdStyle.fontWeight)){
-		        					td.style.fontWeight = hydrologicalWellReportHelper.templateData.header[i].tdStyle.fontWeight;
-		        				}
-		        				if(isNotVal(hydrologicalWellReportHelper.templateData.header[i].tdStyle.fontSize)){
-		        					td.style.fontSize = hydrologicalWellReportHelper.templateData.header[i].tdStyle.fontSize;
-		        				}
-		        				if(isNotVal(hydrologicalWellReportHelper.templateData.header[i].tdStyle.fontFamily)){
-//		        					td.style.fontFamily = hydrologicalWellReportHelper.templateData.header[i].tdStyle.fontFamily;
-		        				}
-		        				if(isNotVal(hydrologicalWellReportHelper.templateData.header[i].tdStyle.height)){
-		        					td.style.height = hydrologicalWellReportHelper.templateData.header[i].tdStyle.height;
-		        				}
-		        				if(isNotVal(hydrologicalWellReportHelper.templateData.header[i].tdStyle.color)){
-		        					td.style.color = hydrologicalWellReportHelper.templateData.header[i].tdStyle.color;
-		        				}
-		        				if(isNotVal(hydrologicalWellReportHelper.templateData.header[i].tdStyle.backgroundColor)){
-		        					td.style.backgroundColor = hydrologicalWellReportHelper.templateData.header[i].tdStyle.backgroundColor;
-		        				}
-		        				if(isNotVal(hydrologicalWellReportHelper.templateData.header[i].tdStyle.textAlign)){
-		        					td.style.textAlign = hydrologicalWellReportHelper.templateData.header[i].tdStyle.textAlign;
-		        				}
-		        			}
-		        			break;
-		        		}
-		        	}
-	        		if(row>=hydrologicalWellReportHelper.templateData.header.length){
-	        			td.style.whiteSpace='nowrap'; //文本不换行
-		            	td.style.overflow='hidden';//超出部分隐藏
-		            	td.style.textOverflow='ellipsis';//使用省略号表示溢出的文本
-	        		}
-	        		
-	        	}
-	        }
-	        
-	        hydrologicalWellReportHelper.addEditableColor = function (instance, td, row, col, prop, value, cellProperties) {
-	             Handsontable.renderers.TextRenderer.apply(this, arguments);
-	             td.style.color='#ff0000'; 
-	             td.style.whiteSpace='nowrap'; //文本不换行
-	             td.style.overflow='hidden';//超出部分隐藏
-	             td.style.textOverflow='ellipsis';//使用省略号表示溢出的文本
-	        }
-	        
-	        hydrologicalWellReportHelper.hiddenColumn = function (instance, td, row, col, prop, value, cellProperties) {
-	            Handsontable.renderers.TextRenderer.apply(this, arguments);
-	            td.style.display = 'none';
-	        }
+function buildReportOutJspreadsheetHelper(helper, eventNamespace, saveConfig) {
+    saveConfig = saveConfig || {};
+    helper.sheet = null;
+    helper._resizeTimer = null;
+    helper._tips = [];
+    helper._loading = false;
+    helper._applyingLayout = false;
+    helper.data = [];
+    helper.sourceData = [];
+    helper.columnCount = 0;
+    helper.editData = helper.editData || {};
+    helper.contentUpdateList = helper.contentUpdateList || [];
+    helper.colWidths = [];
+    helper.columns = helper.columns || [];
 
-	        // 实现标题居中
-	        hydrologicalWellReportHelper.titleCenter = function () {
-	            $(containerid).width($($('.wtHider')[0]).width());
-	        }
+    if (loginUserLanguage == 'zh_CN') helper.colWidths = helper.templateData.columnWidths_zh_CN || [];
+    else if (loginUserLanguage == 'en') helper.colWidths = helper.templateData.columnWidths_en || [];
+    else if (loginUserLanguage == 'ru') helper.colWidths = helper.templateData.columnWidths_ru || [];
 
-	        hydrologicalWellReportHelper.createTable = function () {
-	            hydrologicalWellReportHelper.container.innerHTML = "";
-	            hydrologicalWellReportHelper.hot = new Handsontable(hydrologicalWellReportHelper.container, {
-	            	licenseKey: '96860-f3be6-b4941-2bd32-fd62b',
-	        		theme: 'ht-theme-classic',
-	            	data: hydrologicalWellReportHelper.data,
-	            	hiddenColumns: {
-	                    columns: [hydrologicalWellReportHelper.columnCount-1],
-	                    indicators: false,
-	                    copyPasteEnabled: false
-	                },
-//	            	columns:hydrologicalWellReportHelper.columns,
-	            	fixedRowsTop:hydrologicalWellReportHelper.templateData.fixedRowsTop, 
-	                fixedRowsBottom: hydrologicalWellReportHelper.templateData.fixedRowsBottom,
-//	                fixedColumnsLeft:1, //固定左侧多少列不能水平滚动
-	                rowHeaders: false,
-	                colHeaders: false,
-					rowHeights: hydrologicalWellReportHelper.templateData.rowHeights,
-					colWidths: hydrologicalWellReportHelper.colWidths,
-//					colWidths: [50, 120, 105, 100, 130, 105, 100, 130, 140, 120, 100, 100, 100, 80, 140, 120, 150, 120, 140, 140, 100, 130, 130, 130, 150, 120, 75],
-					rowHeaders: false, //显示行头
-//					rowHeaders(index) {
-//					    return 'Row ' + (index + 1);
-//					},
-					colHeaders: false, //显示列头
-//					colHeaders(index) {
-//					    return 'Col ' + (index + 1);
-//					},
-					stretchH: 'all',
-					columnSorting: true, //允许排序
-	                allowInsertRow:false,
-	                sortIndicator: true,
-	                manualColumnResize: true, //当值为true时，允许拖动，当为false时禁止拖动
-	                manualRowResize: true, //当值为true时，允许拖动，当为false时禁止拖动
-	                filters: true,
-	                renderAllRows: true,
-	                search: true,
-	                mergeCells: hydrologicalWellReportHelper.templateData.mergeCells,
-	                contextMenu: {
-	                    items: {
-	                        "copy": {
-	                            name: loginUserLanguageResource.contextMenu_copy
-	                        },
-	                        "cut": {
-	                            name: loginUserLanguageResource.contextMenu_cut
-	                        }
-	                    }
-	                }, 
-	                cells: function (row, col, prop) {
-	                	var cellProperties = {};
-	                    var visualRowIndex = this.instance.toVisualRow(row);
-	                    var visualColIndex = this.instance.toVisualColumn(col);
-	                    var colConfig = hydrologicalWellReportHelper.columns[col];
-	                    var colType = (colConfig?colConfig.type:'') || 'text';
-	                    cellProperties.renderer = hydrologicalWellReportHelper.addStyle;
-	                    cellProperties.editor = false;
-	                    if(hydrologicalWellReportHelper.templateData.editable!=null && hydrologicalWellReportHelper.templateData.editable.length>0){
-	                    	for(var i=0;i<hydrologicalWellReportHelper.templateData.editable.length;i++){
-	                    		if( row>=hydrologicalWellReportHelper.templateData.editable[i].startRow 
-	                    				&& row<=hydrologicalWellReportHelper.templateData.editable[i].endRow
-	                    				&& col>=hydrologicalWellReportHelper.templateData.editable[i].startColumn 
-	                    				&& col<=hydrologicalWellReportHelper.templateData.editable[i].endColumn
-	                    		){
-	                    			cellProperties.editor = colType;
-	                    			cellProperties.renderer = hydrologicalWellReportHelper.addEditableColor;
-	                    		}
-	                    	}
-	                    }
-	                    
-	                    return cellProperties;
-	                },
-	                afterOnCellMouseOver: function(event, coords, TD){
-	                	if(coords.col>=0 && coords.row>=0 && hydrologicalWellReportHelper!=null&&hydrologicalWellReportHelper.hot!=''&&hydrologicalWellReportHelper.hot!=undefined && hydrologicalWellReportHelper.hot.getDataAtCell!=undefined){
-	                		var rawValue=hydrologicalWellReportHelper.sourceData[coords.row][coords.col];
-	                		if(coords.row>=hydrologicalWellReportHelper.templateData.header.length){
-	                			if(isNotVal(rawValue)){
-	                				var showValue=rawValue;
-	            					var rowChar=90;
-	            					var maxWidth=rowChar*10;
-	            					if(rawValue.length>rowChar){
-	            						showValue='';
-	            						let arr = [];
-	            						let index = 0;
-	            						while(index<rawValue.length){
-	            							arr.push(rawValue.slice(index,index +=rowChar));
-	            						}
-	            						for(var i=0;i<arr.length;i++){
-	            							showValue+=arr[i];
-	            							if(i<arr.length-1){
-	            								showValue+='<br>';
-	            							}
-	            						}
-	            					}
-	                				if(!isNotVal(TD.tip)){
-	                					TD.tip = Ext.create('Ext.tip.ToolTip', {
-			                			    target: event.target,
-			                			    maxWidth:maxWidth,
-			                			    html: showValue,
-			                			    listeners: {
-			                			    	hide: function (thisTip, eOpts) {
-			                                	},
-			                                	close: function (thisTip, eOpts) {
-			                                	}
-			                                }
-			                			});
-	                				}else{
-	                					TD.tip.setHtml(showValue);
-	                				}
-	                			}
-	                		}
-	                	}
-	                },
-	                afterOnCellMouseOut: function(event, coords, TD){
-	                	if(hydrologicalWellReportHelper!=null&&hydrologicalWellReportHelper.hot!=''&&hydrologicalWellReportHelper.hot!=undefined && hydrologicalWellReportHelper.hot.getDataAtCell!=undefined){
-	                		var value=hydrologicalWellReportHelper.sourceData[coords.row][coords.col];
-	                		if(coords.row>=hydrologicalWellReportHelper.templateData.header.length){
-//	                			TD.outerHTML='<td class="htDimmed">'+TD.innerText+'</td>';
-	                		}
-	                	}
-	                },
-	                afterChange: function (changes, source) {
-	                    //params 参数 1.column num , 2,id, 3,oldvalue , 4.newvalue
-	                    if (hydrologicalWellReportHelper!=null && hydrologicalWellReportHelper.hot!=undefined && hydrologicalWellReportHelper.hot!='' && changes != null) {
-	                        for (var i = 0; i < changes.length; i++) {
-	                            var params = [];
-	                            var index = changes[i][0]; //行号码
-	                            var rowdata = hydrologicalWellReportHelper.hot.getDataAtRow(index);
-	                            
-	                            var editCellInfo={};
-	                            var editRow=changes[i][0];
-	                            var editCol=changes[i][1];
-	                            var column=hydrologicalWellReportHelper.columns[editCol];
-	                            
-	                            editCellInfo.editRow=editRow;
-	                            editCellInfo.editCol=editCol;
-	                            editCellInfo.column=column;
-	                            editCellInfo.recordId=rowdata[rowdata.length-1]
-	                            editCellInfo.oldValue=changes[i][2];
-	                            editCellInfo.newValue=changes[i][3];
-	                            editCellInfo.header=false;
-	                            if(editCellInfo.editRow<hydrologicalWellReportHelper.templateData.header.length){
-	                            	editCellInfo.header=true;
-	                            }
-	                            
-	                            var isExit=false;
-	                            for(var j=0;j<hydrologicalWellReportHelper.contentUpdateList.length;j++){
-	                            	if(editCellInfo.editRow==hydrologicalWellReportHelper.contentUpdateList[j].editRow && editCellInfo.editCol==hydrologicalWellReportHelper.contentUpdateList[j].editCol){
-	                            		hydrologicalWellReportHelper.contentUpdateList[j].newValue=editCellInfo.newValue;
-	                            		isExit=true;
-	                            		break;
-	                            	}
-	                            }
-	                            if(!isExit){
-	                            	hydrologicalWellReportHelper.contentUpdateList.push(editCellInfo);
-	                            }
-	                        }
-	                    }
-	                }
-	            });
-	        }
-	        hydrologicalWellReportHelper.getData = function (data) {
-	        	
-	        }
-	        
-	        hydrologicalWellReportHelper.saveData = function () {
-	        	if(hydrologicalWellReportHelper.contentUpdateList.length>0){
-	        		hydrologicalWellReportHelper.editData.contentUpdateList=hydrologicalWellReportHelper.contentUpdateList;
-	        		var deviceName='';
-	        	    var deviceId=0;
-	        	    var selectRow= Ext.getCmp("HydrologicalWellReportDeviceListSelectRow_Id").getValue();
-	        	    if(Ext.getCmp("HydrologicalWellReportDeviceListGridPanel_Id").getSelectionModel().getSelection().length>0){
-	        	    	deviceName=Ext.getCmp("HydrologicalWellReportDeviceListGridPanel_Id").getSelectionModel().getSelection()[0].data.deviceName;
-	        	    	deviceId=Ext.getCmp("HydrologicalWellReportDeviceListGridPanel_Id").getSelectionModel().getSelection()[0].data.id;
-	        	    }
-//	        		alert(JSON.stringify(hydrologicalWellReportHelper.editData));
-	        		Ext.Ajax.request({
-	                    method: 'POST',
-	                    url: context + '/reportDataMamagerController/saveHydrologicalWellReportData',
-	                    success: function (response) {
-	                        rdata = Ext.JSON.decode(response.responseText);
-	                        if (rdata.success) {
-	                        	Ext.MessageBox.alert(loginUserLanguageResource.tip, loginUserLanguageResource.savedSuccessfully);
-	                        	hydrologicalWellReportHelper.clearContainer();
-	                        	CreateHydrologicalWellReportTable();
-	                        	CreateHydrologicalWellReportCurve();
-	                        } else {
-	                        	hydrologicalWellReportHelper.clearContainer();
-	                        	Ext.MessageBox.alert(loginUserLanguageResource.tip, "<font color=red>"+loginUserLanguageResource.saveFailed+"</font>");
-	                        }
-	                    },
-	                    failure: function () {
-	                        Ext.MessageBox.alert(loginUserLanguageResource.tip, loginUserLanguageResource.requestFailed);
-	                    },
-	                    params: {
-	                    	deviceId:deviceId,
-	                    	deviceName:deviceName,
-	                    	data: JSON.stringify(hydrologicalWellReportHelper.editData)
-	                    }
-	                });
-	        	}else{
-	        		Ext.MessageBox.alert(loginUserLanguageResource.tip, loginUserLanguageResource.noDataChange);
-	        	}
-	        }
-	        hydrologicalWellReportHelper.clearContainer = function () {
-	        	hydrologicalWellReportHelper.editData={};
-            	hydrologicalWellReportHelper.contentUpdateList=[];
-	        }
+    // 隐藏列：模板声明的若干列 + 末尾追加的 recordId 列，统一按 jspreadsheet 的 type:'hidden' 处理。
+    helper.hiddenColumns = [];
+    var tplHidden = helper.templateData.hiddenColumns || [];
+    for (var hi = 0; hi < tplHidden.length; hi++) {
+        var hx = parseInt(tplHidden[hi], 10);
+        if (!isNaN(hx) && hx >= 0 && helper.hiddenColumns.indexOf(hx) < 0) helper.hiddenColumns.push(hx);
+    }
 
-	        var init = function () {
-	        	hydrologicalWellReportHelper.initData();
-	        }
+    helper.getColumnName = function (colIndex) {
+        var name = '';
+        var n = colIndex;
+        while (n >= 0) {
+            name = String.fromCharCode((n % 26) + 65) + name;
+            n = Math.floor(n / 26) - 1;
+        }
+        return name;
+    };
 
-	        init();
-	        return hydrologicalWellReportHelper;
-	    }
-	};
+    helper.isEditable = function (x, y) {
+        if (helper.maxEditableRow != null && y >= helper.maxEditableRow) return false;
+        var ranges = helper.templateData && helper.templateData.editable;
+        if (!ranges || !ranges.length) return false;
+        for (var i = 0; i < ranges.length; i++) {
+            if (y >= ranges[i].startRow && y <= ranges[i].endRow
+                    && x >= ranges[i].startColumn && x <= ranges[i].endColumn) {
+                return true;
+            }
+        }
+        return false;
+    };
 
+    helper.initData = function () {
+        helper.data = [];
+        helper.sourceData = [];
+        var headers = helper.templateData.header || [];
+        for (var i = 0; i < headers.length; i++) {
+            var titles;
+            if (loginUserLanguage == 'zh_CN') titles = headers[i].title_zh_CN;
+            else if (loginUserLanguage == 'en') titles = headers[i].title_en;
+            else if (loginUserLanguage == 'ru') titles = headers[i].title_ru;
+            else titles = headers[i].title_zh_CN;
+            titles = (titles || []).slice();
+            titles.push('');
+            helper.columnCount = titles.length;
+            helper.data.push(titles.slice());
+            helper.sourceData.push(titles.slice());
+        }
+        // 末尾 recordId 隐藏列（原版在 initData 里 push columnCount-1）
+        if (helper.hiddenColumns.indexOf(helper.columnCount - 1) < 0) {
+            helper.hiddenColumns.push(helper.columnCount - 1);
+        }
+        var content = helper.contentData || [];
+        for (var r = 0; r < content.length; r++) {
+            var row = [];
+            for (var c = 0; c < content[r].length; c++) row.push(content[r][c]);
+            helper.data.push(row);
+            helper.sourceData.push(row.slice());
+        }
+        var stats = helper.statData || [];
+        for (var s = 0; s < stats.length; s++) {
+            var statRow = [];
+            for (var k = 0; k < stats[s].length; k++) statRow.push(stats[s][k]);
+            helper.data.push(statRow);
+            helper.sourceData.push(statRow.slice());
+        }
+        for (var y = 0; y < helper.data.length; y++) {
+            while (helper.data[y].length < helper.columnCount) {
+                helper.data[y].push('');
+                helper.sourceData[y].push('');
+            }
+            if (y < headers.length) continue;
+            for (var x = 0; x < helper.columnCount; x++) {
+                if (helper.isEditable(x, y)) continue;
+                var value = helper.data[y][x];
+                if (typeof value === 'string' && value.length > 12) {
+                    helper.data[y][x] = value.substring(0, 11) + '...';
+                }
+            }
+        }
+    };
+
+    helper.renderCell = function (td, value, x, y) {
+        if (!td) return;
+        x = parseInt(x, 10);
+        y = parseInt(y, 10);
+        td.style.whiteSpace = 'nowrap';
+        td.style.overflow = 'hidden';
+        td.style.textOverflow = 'ellipsis';
+        td.style.color = '#000000';
+        td.style.backgroundColor = '';
+        td.style.fontWeight = '';
+        td.style.fontSize = '';
+        td.style.height = '';
+        td.style.textAlign = 'center';
+        var headers = helper.templateData.header || [];
+        var header = headers[y];
+        if (header && isNotVal(header.tdStyle)) {
+            var st = header.tdStyle;
+            if (isNotVal(st.fontWeight)) td.style.fontWeight = st.fontWeight;
+            if (isNotVal(st.fontSize)) td.style.fontSize = st.fontSize;
+            if (isNotVal(st.height)) td.style.height = st.height;
+            if (isNotVal(st.color)) td.style.color = st.color;
+            if (isNotVal(st.backgroundColor)) td.style.backgroundColor = st.backgroundColor;
+        } else if (helper.isEditable(x, y)) {
+            td.style.color = '#ff0000';
+        }
+    };
+
+    helper.buildColumns = function () {
+        var cols = [];
+        var n = Math.max(helper.columnCount, helper.colWidths.length, helper.columns.length);
+        var allowed = { text: 1, numeric: 1, checkbox: 1, dropdown: 1, autocomplete: 1 };
+        for (var i = 0; i < n; i++) {
+            var conf = helper.columns[i] || {};
+            var type = (helper.hiddenColumns.indexOf(i) >= 0) ? 'hidden' : (allowed[conf.type] ? conf.type : 'text');
+            var width = parseInt(helper.colWidths[i], 10) || 100;
+            cols.push({
+                type: type,
+                title: '',
+                name: 'c' + i,
+                width: width,
+                _baseWidth: width,
+                align: 'center',
+                readOnly: false,
+                render: (function () {
+                    return function (td, value, x, y) {
+                        helper.renderCell(td, value, x, y);
+                    };
+                })()
+            });
+        }
+        return cols;
+    };
+
+    helper.applyRowHeights = function () {
+        var heights = helper.templateData.rowHeights;
+        if (!helper.sheet || heights == null) return;
+        if (Array.isArray(heights)) {
+            for (var i = 0; i < heights.length && i < helper.data.length; i++) {
+                var h = parseInt(heights[i], 10);
+                if (h > 0) {
+                    try { helper.sheet.setHeight(i, h); } catch (e) {}
+                }
+            }
+        } else {
+            var h2 = parseInt(heights, 10);
+            if (h2 > 0) {
+                for (var r = 0; r < helper.data.length; r++) {
+                    try { helper.sheet.setHeight(r, h2); } catch (e2) {}
+                }
+            }
+        }
+    };
+
+    // 锁定顶部/底部行：委托给 CommUtils.js 的公共函数。
+    helper.applyFrozenRows = function () {
+        var tpl = helper.templateData || {};
+        applyJspFrozenRows(helper.sheet, helper.divid, tpl.fixedRowsTop, tpl.fixedRowsBottom);
+    };
+
+    helper.applyReadOnly = function () {
+        if (!helper.sheet) return;
+        for (var y = 0; y < helper.data.length; y++) {
+            for (var x = 0; x < helper.columnCount; x++) {
+                if (helper.hiddenColumns.indexOf(x) >= 0) continue;
+                var td = helper.sheet.getCell(x, y);
+                if (!td) continue;
+                try {
+                    helper.sheet.setReadOnly(td, !helper.isEditable(x, y));
+                } catch (e) {}
+            }
+        }
+    };
+
+    helper.destroyTips = function () {
+        for (var i = 0; i < helper._tips.length; i++) {
+            try {
+                if (helper._tips[i] && !helper._tips[i].isDestroyed) helper._tips[i].destroy();
+            } catch (e) {}
+        }
+        helper._tips = [];
+    };
+
+    helper.applyLayout = function (element) {
+        if (!element) element = document.getElementById(helper.divid);
+        if (!element || !helper.sheet) return;
+        try {
+            var thead = element.querySelector('.jss_worksheet thead');
+            if (thead) thead.style.display = 'none';
+        } catch (e) {}
+        try {
+            if (typeof helper.sheet.hideIndex === 'function') helper.sheet.hideIndex();
+        } catch (e2) {}
+        var merges = helper.templateData.mergeCells || [];
+        helper._applyingLayout = true;
+        try {
+            for (var i = 0; i < merges.length; i++) {
+                var m = merges[i];
+                var colspan = parseInt(m.colspan, 10) || 1;
+                var rowspan = parseInt(m.rowspan, 10) || 1;
+                if (colspan <= 1 && rowspan <= 1) continue;
+                try {
+                    helper.sheet.setMerge(helper.getColumnName(parseInt(m.col, 10)) + (parseInt(m.row, 10) + 1), colspan, rowspan);
+                } catch (e3) {
+                    console.warn('report merge failed:', m, e3);
+                }
+            }
+        } finally {
+            helper._applyingLayout = false;
+        }
+        helper.applyRowHeights();
+        helper.applyFrozenRows();
+        helper.applyReadOnly();
+        try {
+            if (typeof helper.sheet.resetSelection === 'function') helper.sheet.resetSelection();
+        } catch (e4) {}
+    };
+
+    helper.bindEvents = function (element) {
+        $(element).off('.' + eventNamespace);
+        $(element).on('mouseover.' + eventNamespace, 'td[data-y]', function (e) {
+            var x = parseInt($(this).attr('data-x'), 10);
+            var y = parseInt($(this).attr('data-y'), 10);
+            if (isNaN(x) || isNaN(y) || !helper.sheet) return;
+            var headers = helper.templateData.header || [];
+            if (y < headers.length) return;
+            var rawValue = helper.sourceData[y] && helper.sourceData[y][x];
+            if (rawValue === null || rawValue === undefined || rawValue === '') return;
+            var showValue = String(rawValue);
+            var rowChar = 90;
+            if (showValue.length > rowChar) {
+                var arr = [];
+                var index = 0;
+                while (index < showValue.length) {
+                    arr.push(showValue.slice(index, index += rowChar));
+                }
+                showValue = arr.join('<br>');
+            }
+            var td = this;
+            if (!td.tip) {
+                td.tip = Ext.create('Ext.tip.ToolTip', {
+                    target: e.target,
+                    maxWidth: rowChar * 10,
+                    html: showValue
+                });
+            } else {
+                td.tip.setHtml(showValue);
+            }
+        });
+    };
+
+    helper.fitColumns = function (containerWidth) {
+        if (!helper.sheet) return;
+        if (!containerWidth) {
+            var container = document.getElementById(helper.divid);
+            if (container) containerWidth = container.clientWidth;
+        }
+        if (!containerWidth || containerWidth <= 0) return;
+        if (helper._resizeTimer) clearTimeout(helper._resizeTimer);
+        helper._resizeTimer = setTimeout(function () {
+            if (!helper.sheet) return;
+            var cols = helper.sheet.options.columns || [];
+            var visible = [];
+            var totalBase = 0;
+            for (var i = 0; i < cols.length; i++) {
+                if (cols[i].type === 'hidden') continue;
+                var baseW = parseInt(cols[i]._baseWidth, 10) || parseInt(cols[i].width, 10) || 100;
+                visible.push({ index: i, baseWidth: baseW });
+                totalBase += baseW;
+            }
+            if (!visible.length || totalBase <= 0) return;
+            var avail = containerWidth - 5;
+            if (avail <= totalBase) return;
+            var widths = [];
+            var total = 0;
+            for (var j = 0; j < visible.length; j++) {
+                var w = Math.floor(visible[j].baseWidth * avail / totalBase);
+                if (w < 20) w = 20;
+                widths.push(w);
+                total += w;
+            }
+            if (total < avail) widths[widths.length - 1] += (avail - total);
+            for (var k = 0; k < visible.length; k++) {
+                try { helper.sheet.setWidth(visible[k].index, widths[k]); } catch (e) {}
+            }
+        }, 40);
+    };
+
+    helper.createTable = function () {
+        $('#' + helper.divid).empty();
+        var element = document.getElementById(helper.divid);
+        if (!element) return;
+        helper.destroyTips();
+        var cols = helper.buildColumns();
+        var worksheets = jspreadsheet(element, {
+            tableOverflow: true,
+            tableHeight: '100%',
+            tableWidth: '100%',
+            contextMenu: false,
+            onload: function () {
+                if (!helper.sheet && typeof worksheets !== 'undefined' && worksheets) {
+                    helper.sheet = worksheets[0];
+                }
+                helper.applyLayout(element);
+                helper.bindEvents(element);
+                helper.fitColumns(element.clientWidth);
+            },
+            onbeforechange: function (instance, cell, x, y, value) {
+                if (helper._applyingLayout) return value;
+                if (helper._loading) return value;
+                if (!helper.isEditable(x, y)) return instance.getValueFromCoords(x, y);
+                return value;
+            },
+            onchange: function (instance, cell, x, y, value) {
+                if (helper._applyingLayout || helper._loading || !helper.isEditable(x, y)) return;
+                var oldValue = helper.sourceData[y] && helper.sourceData[y][x];
+                if (oldValue === value) return;
+                if (!helper.sourceData[y]) helper.sourceData[y] = [];
+                helper.sourceData[y][x] = value;
+                var rowdata = instance.getData()[y] || [];
+                var column = helper.columns[x];
+                var editCellInfo = {
+                    editRow: y,
+                    editCol: x,
+                    column: column,
+                    recordId: rowdata[rowdata.length - 1],
+                    oldValue: oldValue,
+                    newValue: value,
+                    header: y < (helper.templateData.header || []).length
+                };
+                var exists = false;
+                for (var i = 0; i < helper.contentUpdateList.length; i++) {
+                    if (helper.contentUpdateList[i].editRow === y && helper.contentUpdateList[i].editCol === x) {
+                        helper.contentUpdateList[i].newValue = value;
+                        exists = true;
+                        break;
+                    }
+                }
+                if (!exists) helper.contentUpdateList.push(editCellInfo);
+            },
+            worksheets: [{
+                data: helper.data,
+                columns: cols,
+                minDimensions: [cols.length, Math.max(helper.data.length, 1)],
+                defaultRowHeight: 23,
+                allowInsertRow: false,
+                allowManualInsertRow: false,
+                allowInsertColumn: false,
+                allowDeleteRow: false,
+                allowDeleteColumn: false,
+                columnSorting: false,
+                columnResize: true,
+                rowResize: true,
+                columnDrag: false,
+                rowDrag: false
+            }]
+        });
+        helper.sheet = worksheets[0];
+    };
+
+    helper.destroy = function () {
+        if (helper._resizeTimer) clearTimeout(helper._resizeTimer);
+        helper._resizeTimer = null;
+        helper.destroyTips();
+        var element = document.getElementById(helper.divid);
+        if (element) $(element).off('.' + eventNamespace);
+        if (helper.sheet) {
+            try { jspreadsheet.destroy(helper.sheet); } catch (e) {}
+            helper.sheet = null;
+        }
+    };
+
+    helper.clearContainer = function () {
+        helper.editData = {};
+        helper.contentUpdateList = [];
+    };
+
+    helper.saveData = function () {
+        if (!helper.contentUpdateList.length) {
+            Ext.MessageBox.alert(loginUserLanguageResource.tip, loginUserLanguageResource.noDataChange);
+            return;
+        }
+        helper.editData.contentUpdateList = helper.contentUpdateList;
+        var params = saveConfig.getParams ? saveConfig.getParams() : {};
+        params.data = JSON.stringify(helper.editData);
+        Ext.Ajax.request({
+            method: 'POST',
+            url: context + '/reportDataMamagerController/' + saveConfig.url,
+            success: function (response) {
+                var rdata = Ext.JSON.decode(response.responseText);
+                if (rdata.success) {
+                    Ext.MessageBox.alert(loginUserLanguageResource.tip, loginUserLanguageResource.savedSuccessfully);
+                    helper.clearContainer();
+                    if (saveConfig.reload) saveConfig.reload();
+                } else {
+                    helper.clearContainer();
+                    Ext.MessageBox.alert(loginUserLanguageResource.tip, "<font color=red>" + loginUserLanguageResource.saveFailed + "</font>");
+                }
+            },
+            failure: function () {
+                Ext.MessageBox.alert(loginUserLanguageResource.tip, loginUserLanguageResource.requestFailed);
+            },
+            params: params
+        });
+    };
+
+    helper.initData();
+    return helper;
+}
+
+var HydrologicalWellReportJspreadsheetHelper = {
+    createNew: function (divId, containerid, templateData, contentData, columns) {
+        var helper = {
+            divid: divId,
+            containerid: containerid,
+            templateData: templateData,
+            contentData: contentData,
+            columns: columns
+        };
+        return buildReportOutJspreadsheetHelper(helper, 'jspHydrologicalWellReportTip', {
+            url: 'saveHydrologicalWellReportData',
+            getParams: function () {
+                var deviceName = '';
+                var deviceId = 0;
+                var gridPanel = Ext.getCmp("HydrologicalWellReportDeviceListGridPanel_Id");
+                if (gridPanel && gridPanel.getSelectionModel().getSelection().length > 0) {
+                    var record = gridPanel.getSelectionModel().getSelection()[0].data;
+                    deviceName = record.deviceName;
+                    deviceId = record.id;
+                }
+                return { deviceId: deviceId, deviceName: deviceName };
+            },
+            reload: function () {
+                CreateHydrologicalWellReportTable();
+                CreateHydrologicalWellReportCurve();
+            }
+        });
+    }
+};
 
 function CreateHydrologicalWellReportCurve(){
     var orgId = Ext.getCmp('leftOrg_Id').getValue();

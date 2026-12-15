@@ -80,11 +80,11 @@ Ext.define('AP.store.reportOut.SingleWellAcquisitionDataReportWellListStore', {
                 }else{
                 	Ext.getCmp("SingleWellAcquisitionDataReportDeviceListSelectRow_Id").setValue(-1);
                 	
-                	if(singleWellAcquisitionDataReportHelper!=null){
-            			if(singleWellAcquisitionDataReportHelper.hot!=undefined){
-            				singleWellAcquisitionDataReportHelper.hot.destroy();
+                	if(singleWellAcquisitionDataReportJspreadsheetHelper!=null){
+            			if(typeof singleWellAcquisitionDataReportJspreadsheetHelper.destroy === 'function'){
+            				singleWellAcquisitionDataReportJspreadsheetHelper.destroy();
             			}
-            			singleWellAcquisitionDataReportHelper=null;
+            			singleWellAcquisitionDataReportJspreadsheetHelper=null;
             		}
                 	$("#SingleWellAcquisitionDataReportDiv_id").html('');
                     $("#SingleWellAcquisitionDataReportCurveDiv_Id").html('');

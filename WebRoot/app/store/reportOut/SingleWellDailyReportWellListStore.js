@@ -82,20 +82,20 @@ Ext.define('AP.store.reportOut.SingleWellDailyReportWellListStore', {
                 	
                 	var SingleWellReportTabPanelActiveId=Ext.getCmp("SingleWellReportTabPanel_Id").getActiveTab().id;
                 	if(SingleWellReportTabPanelActiveId=='SingleWellDailyReportTabPanel_id'){
-                		if(singleWellDailyReportHelper!=null){
-                			if(singleWellDailyReportHelper.hot!=undefined){
-                				singleWellDailyReportHelper.hot.destroy();
+                		if(singleWellDailyReportJspreadsheetHelper!=null){
+                			if(typeof singleWellDailyReportJspreadsheetHelper.destroy === 'function'){
+                				singleWellDailyReportJspreadsheetHelper.destroy();
                 			}
-                			singleWellDailyReportHelper=null;
+                			singleWellDailyReportJspreadsheetHelper=null;
                 		}
                     	$("#SingleWellDailyReportDiv_id").html('');
                         $("#SingleWellDailyReportCurveDiv_Id").html('');
                 	}else if(SingleWellReportTabPanelActiveId=='SingleWellRangeReportTabPanel_id'){
-                		if(singleWellRangeReportHelper!=null){
-                			if(singleWellRangeReportHelper.hot!=undefined){
-                				singleWellRangeReportHelper.hot.destroy();
+                		if(singleWellRangeReportJspreadsheetHelper!=null){
+                			if(typeof singleWellRangeReportJspreadsheetHelper.destroy === 'function'){
+                				singleWellRangeReportJspreadsheetHelper.destroy();
                 			}
-                			singleWellRangeReportHelper=null;
+                			singleWellRangeReportJspreadsheetHelper=null;
                 		}
                     	$("#SingleWellRangeReportDiv_id").html('');
                         $("#SingleWellRangeReportCurveDiv_Id").html('');

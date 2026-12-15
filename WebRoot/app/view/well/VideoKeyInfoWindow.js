@@ -1,13 +1,15 @@
-var videoKeyDataHandsontableHelper=null;
+var videoKeyDataJspreadsheetHelper = null;
+var videoKeyDataLoading = false;
+
 Ext.define("AP.view.well.VideoKeyInfoWindow", {
     extend: 'Ext.window.Window',
     alias: 'widget.videoKeyInfoWindow',
     layout: 'fit',
-    title:loginUserLanguageResource.videoKey,
+    title: loginUserLanguageResource.videoKey,
     border: false,
     hidden: false,
     collapsible: true,
-    constrainHeader:true,//True表示为将window header约束在视图中显示， false表示为允许header在视图之外的地方显示（默认为false）
+    constrainHeader: true,//True表示为将window header约束在视图中显示， false表示为允许header在视图之外的地方显示（默认为false）
 //    constrain: true,
     closable: 'sides',
     closeAction: 'destroy',
@@ -29,12 +31,13 @@ Ext.define("AP.view.well.VideoKeyInfoWindow", {
             },{
                 id: 'VideoKeySelectRow_Id',
                 xtype: 'textfield',
-                value: 0,
+                // 初值为空：未选行时点删除应当提示“请选择一行”，而不是默认删第 0 行
+                value: '',
                 hidden: true
             },{
                 id: 'VideoKeySelectEndRow_Id',
                 xtype: 'textfield',
-                value: 0,
+                value: '',
                 hidden: true
             },'->', {
     			xtype: 'button',
@@ -70,96 +73,103 @@ Ext.define("AP.view.well.VideoKeyInfoWindow", {
     			text: loginUserLanguageResource.deleteVideoKey,
     			iconCls: 'delete',
     			handler: function (v, o) {
-    				var startRow= Ext.getCmp("VideoKeySelectRow_Id").getValue();
-    				var endRow= Ext.getCmp("VideoKeySelectEndRow_Id").getValue();
-    				var leftOrg_Id = Ext.getCmp('leftOrg_Id').getValue();
-    				if(startRow!='' && endRow!=''){
-    					startRow=parseInt(startRow);
-    					endRow=parseInt(endRow);
-    					var deleteInfo=loginUserLanguageResource.confirmDelete;
-    					if(startRow==endRow){
-    						deleteInfo=loginUserLanguageResource.confirmDelete;
-    					}
-    					
-    					Ext.Msg.confirm(loginUserLanguageResource.tip, deleteInfo, function (btn) {
-    			            if (btn == "yes") {
-    			            	for(var i=startRow;i<=endRow;i++){
-    	    						var rowdata = videoKeyDataHandsontableHelper.hot.getDataAtRow(i);
-    	    						if (rowdata[0] != null && parseInt(rowdata[0])>0) {
-    	    		                    videoKeyDataHandsontableHelper.delidslist.push(rowdata[0]);
-    	    		                }
-    	    					}
-    	    					var saveData={};
-    	    	            	saveData.updatelist=[];
-    	    	            	saveData.insertlist=[];
-    	    	            	saveData.delidslist=videoKeyDataHandsontableHelper.delidslist;
-    	    	            	Ext.Ajax.request({
-    	    	                    method: 'POST',
-    	    	                    url: context + '/wellInformationManagerController/saveVideoKeyHandsontableData',
-    	    	                    success: function (response) {
-    	    	                        rdata = Ext.JSON.decode(response.responseText);
-    	    	                        if (rdata.success) {
-    	    	                        	Ext.MessageBox.alert(loginUserLanguageResource.tip, loginUserLanguageResource.deleteSuccessfully);
-    	    	                            //保存以后重置全局容器
-    	    	                            videoKeyDataHandsontableHelper.clearContainer();
-    	    	                            Ext.getCmp("VideoKeySelectRow_Id").setValue(0);
-    	    	                        	Ext.getCmp("VideoKeySelectEndRow_Id").setValue(0);
-    	    	                            CreateDeviceKeyDataTable();
-    	    	                        } else {
-    	    	                            Ext.MessageBox.alert(loginUserLanguageResource.tip, "<font color=red>"+loginUserLanguageResource.saveFailed+"</font>");
-    	    	                        }
-    	    	                    },
-    	    	                    failure: function () {
-    	    	                        Ext.MessageBox.alert(loginUserLanguageResource.tip, loginUserLanguageResource.requestFailed);
-    	    	                        videoKeyDataHandsontableHelper.clearContainer();
-    	    	                    },
-    	    	                    params: {
-    	    	                        data: JSON.stringify(saveData)
-    	    	                    }
-    	    	                });
-    			            }
-    			        });
-    				}else{
-    					Ext.MessageBox.alert(loginUserLanguageResource.tip,loginUserLanguageResource.checkOne);
+    				if (videoKeyDataJspreadsheetHelper == null) {
+    					return;
     				}
+    				var startRow = Ext.getCmp("VideoKeySelectRow_Id").getValue();
+    				var endRow = Ext.getCmp("VideoKeySelectEndRow_Id").getValue();
+    				if (startRow === '' || endRow === '' || startRow === null || startRow === undefined
+    						|| endRow === null || endRow === undefined) {
+    					Ext.MessageBox.alert(loginUserLanguageResource.tip, loginUserLanguageResource.checkOne);
+    					return;
+    				}
+    				startRow = parseInt(startRow, 10);
+    				endRow = parseInt(endRow, 10);
+    				if (isNaN(startRow) || isNaN(endRow) || startRow < 0 || endRow < 0) {
+    					Ext.MessageBox.alert(loginUserLanguageResource.tip, loginUserLanguageResource.checkOne);
+    					return;
+    				}
+    				
+					Ext.Msg.confirm(loginUserLanguageResource.tip, loginUserLanguageResource.confirmDelete, function (btn) {
+			            if (btn != "yes") {
+			            	return;
+			            }
+			            // 只提交本次选中的 id，不再往全局 delidslist 里累积，
+			            // 否则同一条记录会被反复带上，重复点击删除就是重复提交
+			            var delIds = [];
+			            for (var i = startRow; i <= endRow; i++) {
+			            	var rowdata = videoKeyDataJspreadsheetHelper.getRowData(i) || [];
+			            	var id = videoKeyDataJspreadsheetHelper.normalize(rowdata[0]);
+			            	if (parseInt(id, 10) > 0 && delIds.indexOf(String(id)) < 0) {
+			            		delIds.push(String(id));
+			            	}
+			            }
+			            if (delIds.length == 0) {
+			            	Ext.MessageBox.alert(loginUserLanguageResource.tip, loginUserLanguageResource.checkOne);
+			            	return;
+			            }
+			            var saveData = {};
+			            saveData.updatelist = [];
+			            saveData.insertlist = [];
+			            saveData.delidslist = delIds;
+			            Ext.Ajax.request({
+		                    method: 'POST',
+		                    url: context + '/wellInformationManagerController/saveVideoKeyHandsontableData',
+		                    success: function (response) {
+		                        var rdata = Ext.JSON.decode(response.responseText);
+		                        if (rdata.success) {
+		                        	Ext.MessageBox.alert(loginUserLanguageResource.tip, loginUserLanguageResource.deleteSuccessfully);
+		                            //保存以后重置全局容器
+		                        	videoKeyDataJspreadsheetHelper.clearContainer();
+		                            Ext.getCmp("VideoKeySelectRow_Id").setValue('');
+		                            Ext.getCmp("VideoKeySelectEndRow_Id").setValue('');
+		                            CreateDeviceKeyDataTable();
+		                        } else {
+		                            Ext.MessageBox.alert(loginUserLanguageResource.tip, "<font color=red>"+loginUserLanguageResource.saveFailed+"</font>");
+		                        }
+		                    },
+		                    failure: function () {
+		                        Ext.MessageBox.alert(loginUserLanguageResource.tip, loginUserLanguageResource.requestFailed);
+		                    },
+		                    params: {
+		                        data: JSON.stringify(saveData),
+		                        orgId: Ext.getCmp('leftOrg_Id').getValue()
+		                    }
+		                });
+			        });
     			}
     		},"-", {
                 xtype: 'button',
                 text: loginUserLanguageResource.save,
                 iconCls: 'save',
                 handler: function (v, o) {
-                	videoKeyDataHandsontableHelper.saveData();
+    				if (videoKeyDataJspreadsheetHelper != null) {
+    					videoKeyDataJspreadsheetHelper.saveData();
+    				}
                 }
             }],
             id:'VideoKeyPanel_Id',
         	html: '<div id="VideoKeyDiv_Id" style="width:100%;height:100%;"></div>',
             listeners: {
+                // 表格宽高都是 100%，由容器自适应，不需要像 Handsontable 那样 updateSettings
                 resize: function (thisPanel, width, height, oldWidth, oldHeight, eOpts) {
-                	if(videoKeyDataHandsontableHelper!=null
-                			&& videoKeyDataHandsontableHelper.hot!=null
-                			&& videoKeyDataHandsontableHelper.hot!=undefined
-                			&& typeof videoKeyDataHandsontableHelper.hot.updateSettings === 'function'){
-                		var newWidth=width;
-                		var newHeight=height;
-                		var header=thisPanel.getHeader();
-                		if(header){
-                			newHeight=newHeight-header.lastBox.height-2;
-                		}
-                		videoKeyDataHandsontableHelper.hot.updateSettings({
-                			width:newWidth,
-                			height:newHeight
-                		});
-                	}else{
-              			CreateDeviceKeyDataTable();
+                	if (videoKeyDataJspreadsheetHelper == null) {
+                		CreateDeviceKeyDataTable();
+                	}
+                },
+                // 打开窗口时才建表：orgId 由调用方在 create 之后写入，不能用 afterrender
+                show: function () {
+                	if (videoKeyDataJspreadsheetHelper == null) {
+                		CreateDeviceKeyDataTable();
                 	}
                 },
                 beforeclose: function ( panel, eOpts) {
-                	if(videoKeyDataHandsontableHelper!=null){
-    					if(videoKeyDataHandsontableHelper.hot!=undefined){
-    						videoKeyDataHandsontableHelper.hot.destroy();
-    					}
-    					videoKeyDataHandsontableHelper=null;
-    				}
+                	if(videoKeyDataJspreadsheetHelper!=null){
+                		videoKeyDataJspreadsheetHelper.destroy();
+                		videoKeyDataJspreadsheetHelper=null;
+                	}
+                	// 关窗时请求可能还没回来，不清标志的话再次打开窗口会一直跳过建表
+                	videoKeyDataLoading = false;
                 },
                 minimize: function (win, opts) {
                     win.collapse();
@@ -175,51 +185,41 @@ function CreateDeviceKeyDataTable(){
 	if(Ext.getCmp("VideoKeyPanel_Id")!=undefined){
 		Ext.getCmp("VideoKeyPanel_Id").el.mask(loginUserLanguageResource.loadingData).show();
 	}
+	// 窗口 resize 与 show 会先后触发，这里用标志位挡住重复请求
+	if (videoKeyDataLoading) {
+		if(Ext.getCmp("VideoKeyPanel_Id")!=undefined){
+			Ext.getCmp("VideoKeyPanel_Id").getEl().unmask();
+		}
+		return;
+	}
+	if (document.getElementById("VideoKeyDiv_Id") == null) {
+		if(Ext.getCmp("VideoKeyPanel_Id")!=undefined){
+			Ext.getCmp("VideoKeyPanel_Id").getEl().unmask();
+		}
+		return;
+	}
+	videoKeyDataLoading = true;
 	var leftOrg_Id = Ext.getCmp('leftOrg_Id').getValue();
 	Ext.Ajax.request({
 		method:'POST',
 		url:context + '/wellInformationManagerController/getVideoKeyData',
 		success:function(response) {
+			videoKeyDataLoading = false;
 			if(Ext.getCmp("VideoKeyPanel_Id")!=undefined){
 				Ext.getCmp("VideoKeyPanel_Id").getEl().unmask();
 			}
-			var result =  Ext.JSON.decode(response.responseText);
-			if(videoKeyDataHandsontableHelper==null || videoKeyDataHandsontableHelper.hot==undefined){
-				videoKeyDataHandsontableHelper = VideoKeyDataHandsontableHelper.createNew("VideoKeyDiv_Id");
-				var colHeaders="['"+loginUserLanguageResource.idx+"','"+loginUserLanguageResource.name+"','appKey','secret']";
-				var columns="[" 
-					+"{data:'id'}," 	
-					+"{data:'account'}," 
-					+"{data:'appKey'}," 
-					+"{data:'secret'}"
-					+"]";
-				videoKeyDataHandsontableHelper.colHeaders=Ext.JSON.decode(colHeaders);
-				videoKeyDataHandsontableHelper.columns=Ext.JSON.decode(columns);
-				videoKeyDataHandsontableHelper.CellInfo=result.CellInfo;
-				if(result.totalRoot.length==0){
-					videoKeyDataHandsontableHelper.hiddenRows = [0];
-					videoKeyDataHandsontableHelper.createTable([{}]);
-				}else{
-					videoKeyDataHandsontableHelper.hiddenRows = [];
-					videoKeyDataHandsontableHelper.createTable(result.totalRoot);
-				}
-			}else{
-				if(result.totalRoot.length==0){
-            		videoKeyDataHandsontableHelper.hiddenRows = [0];
-            		videoKeyDataHandsontableHelper.hot.loadData([{}]);
-            	}else{
-            		videoKeyDataHandsontableHelper.hiddenRows = [];
-            		videoKeyDataHandsontableHelper.hot.loadData(result.totalRoot);
-            	}
+			// 窗口已关闭：此时建表会挂在已销毁的容器上，直接丢弃这次结果
+			if (document.getElementById("VideoKeyDiv_Id") == null) {
+				return;
 			}
-			
-			if(videoKeyDataHandsontableHelper.hiddenRows.length>0){
-            	const plugin = videoKeyDataHandsontableHelper.hot.getPlugin('hiddenRows');
-            	plugin.hideRows(videoKeyDataHandsontableHelper.hiddenRows);
-            	videoKeyDataHandsontableHelper.hot.render();
-            }
+			var result =  Ext.JSON.decode(response.responseText);
+			if(videoKeyDataJspreadsheetHelper==null){
+				videoKeyDataJspreadsheetHelper = VideoKeyDataJspreadsheetHelper.createNew("VideoKeyDiv_Id");
+			}
+			videoKeyDataJspreadsheetHelper.applyTableInfo(result);
 		},
 		failure:function(){
+			videoKeyDataLoading = false;
 			if(Ext.getCmp("VideoKeyPanel_Id")!=undefined){
 				Ext.getCmp("VideoKeyPanel_Id").getEl().unmask();
 			}
@@ -231,266 +231,456 @@ function CreateDeviceKeyDataTable(){
 	});
 };
 
-var VideoKeyDataHandsontableHelper = {
-		createNew: function (divid) {
-	        var videoKeyDataHandsontableHelper = {};
-	        videoKeyDataHandsontableHelper.divid = divid;
-	        videoKeyDataHandsontableHelper.validresult=true;//数据校验
-	        videoKeyDataHandsontableHelper.colHeaders=[];
-	        videoKeyDataHandsontableHelper.columns=[];
-	        videoKeyDataHandsontableHelper.hiddenRows = [];
-	        
-	        videoKeyDataHandsontableHelper.AllData = {};
-	        videoKeyDataHandsontableHelper.updatelist = [];
-	        videoKeyDataHandsontableHelper.delidslist = [];
-	        videoKeyDataHandsontableHelper.insertlist = [];
-	        videoKeyDataHandsontableHelper.createTable = function (data) {
-	        	$('#'+videoKeyDataHandsontableHelper.divid).empty();
-	        	var hotElement = document.querySelector('#'+videoKeyDataHandsontableHelper.divid);
-	        	videoKeyDataHandsontableHelper.hot = new Handsontable(hotElement, {
-	        		licenseKey: '96860-f3be6-b4941-2bd32-fd62b',
-	        		theme: 'ht-theme-classic',
-	        		data: data,
-	        		hiddenColumns: {
-	                    columns: [0],
-	                    indicators: false,
-	                    copyPasteEnabled: false
-	                },
-	                hiddenRows: {
-	                    rows: [],
-	                    indicators: false,
-	                    copyPasteEnabled: false
-	                },
-	        		colWidths: [2,3,10,10],
-	        		columns: videoKeyDataHandsontableHelper.columns,
-	                stretchH: 'all', //延伸列的宽度, last:延伸最后一列,all:延伸所有列,none默认不延伸
-//	                autoWrapRow: true,
-	                rowHeaders: true, //显示行头
-	                colHeaders: videoKeyDataHandsontableHelper.colHeaders, //显示列头
-	                columnSorting: true, //允许排序
-	                allowInsertRow:false,
-	                sortIndicator: true,
-	                manualColumnResize: true, //当值为true时，允许拖动，当为false时禁止拖动
-	                manualRowResize: true, //当值为true时，允许拖动，当为false时禁止拖动
-	                filters: true,
-	                renderAllRows: true,
-	                search: true,
-	                contextMenu: {
-	                    items: {
-	                        "copy": {
-	                            name: loginUserLanguageResource.contextMenu_copy
-	                        },
-	                        "cut": {
-	                            name: loginUserLanguageResource.contextMenu_cut
-	                        }
-	                    }
-	                },
-	                cells: function (row, col, prop) {
-	                	var cellProperties = {};
-	                    var visualRowIndex = this.instance.toVisualRow(row);
-	                    var visualColIndex = this.instance.toVisualColumn(col);
-	                    return cellProperties;
-	                },
-	                afterSelectionEnd : function (row,column,row2,column2, preventScrolling,selectionLayerLevel) {
-	                	if(row<0 && row2<0){//只选中表头
-	                		Ext.getCmp("VideoKeySelectRow_Id").setValue('');
-	                    	Ext.getCmp("VideoKeySelectEndRow_Id").setValue('');
-	                    	CreateAndLoadSRPPumoingModelInfoTable(0,'');
-	                    	CreateAndLoadSRPProductionDataTable(0,'');
-	                    	CreateAndLoadSRPVideoInfoTable(0,'');
-	                	}else{
-	                		if(row<0){
-	                    		row=0;
-	                    	}
-	                    	if(row2<0){
-	                    		row2=0;
-	                    	}
-	                    	var startRow=row;
-	                    	var endRow=row2;
-	                    	if(row>row2){
-	                    		startRow=row2;
-	                        	endRow=row;
-	                    	}
-	                    	
-	                    	var selectedRow=Ext.getCmp("VideoKeySelectRow_Id").getValue();
-	                    	if(selectedRow!=startRow){
-	                    		var row1=videoKeyDataHandsontableHelper.hot.getDataAtRow(startRow);
-	                        	var recordId=0;
-	                        	var deviceName='';
-	                        	if(isNotVal(row1[0])){
-	                        		recordId=row1[0];
-	                        	}
-	                        	if(isNotVal(row1[1])){
-	                        		deviceName=row1[1];
-	                        	}
-	                        	
-	                        	CreateAndLoadSRPPumoingModelInfoTable(recordId,deviceName);
-	                        	CreateAndLoadSRPProductionDataTable(recordId,deviceName);
-	                        	CreateAndLoadSRPVideoInfoTable(recordId,deviceName);
-	                        	
-	                        	Ext.getCmp("selectedDeviceId_global").setValue(recordId);
-	                    	}
-	                    	Ext.getCmp("VideoKeySelectRow_Id").setValue(startRow);
-	                    	Ext.getCmp("VideoKeySelectEndRow_Id").setValue(endRow);
-	                	}
-	                },
-	                afterDestroy: function () {
-	                },
-	                beforeRemoveRow: function (index, amount) {
-	                    var ids = [];
-	                    //封装id成array传入后台
-	                    if (amount != 0) {
-	                        for (var i = index; i < amount + index; i++) {
-	                            var rowdata = videoKeyDataHandsontableHelper.hot.getDataAtRow(i);
-	                            ids.push(rowdata[0]);
-	                        }
-	                        videoKeyDataHandsontableHelper.delExpressCount(ids);
-	                        videoKeyDataHandsontableHelper.screening();
-	                    }
-	                },
-	                afterChange: function (changes, source) {
-	                    //params 参数 1.column num , 2,id, 3,oldvalue , 4.newvalue
-	                    if (changes != null) {
-	                        for (var i = 0; i < changes.length; i++) {
-	                            var params = [];
-	                            var index = changes[i][0]; //行号码
-	                            var rowdata = videoKeyDataHandsontableHelper.hot.getDataAtRow(index);
-	                            params.push(rowdata[0]);
-	                            params.push(changes[i][1]);
-	                            params.push(changes[i][2]);
-	                            params.push(changes[i][3]);
+var VideoKeyDataJspreadsheetHelper = {
+    createNew: function (divid) {
+        var helper = {};
+        helper.divid = divid;
+        helper.sheet = null;
 
-	                            //仅当单元格发生改变的时候,id!=null,说明是更新
-	                            if (params[2] != params[3] && params[0] != null && params[0] > 0) {
-	                                var data = "{";
-	                                for (var j = 0; j < videoKeyDataHandsontableHelper.columns.length; j++) {
-	                                    data += videoKeyDataHandsontableHelper.columns[j].data + ":'" + rowdata[j] + "'";
-	                                    if (j < videoKeyDataHandsontableHelper.columns.length - 1) {
-	                                        data += ","
-	                                    }
-	                                }
-	                                data += "}"
-	                                videoKeyDataHandsontableHelper.updateExpressCount(Ext.JSON.decode(data));
-	                            }
-	                        }
-	                    }
-	                }
-	        	});
-	        }
-	      //插入的数据的获取
-	        videoKeyDataHandsontableHelper.insertExpressCount = function () {
-	            var idsdata = videoKeyDataHandsontableHelper.hot.getDataAtCol(0); //所有的id
-	            for (var i = 0; i < idsdata.length; i++) {
-	                //id=null时,是插入数据,此时的i正好是行号
-	                if (idsdata[i] == null || idsdata[i] < 0) {
-	                    //获得id=null时的所有数据封装进data
-	                    var rowdata = videoKeyDataHandsontableHelper.hot.getDataAtRow(i);
-	                    //var collength = hot.countCols();
-	                    if (rowdata != null) {
-	                        var data = "{";
-	                        for (var j = 0; j < videoKeyDataHandsontableHelper.columns.length; j++) {
-	                            data += videoKeyDataHandsontableHelper.columns[j].data + ":'" + rowdata[j] + "'";
-	                            if (j < videoKeyDataHandsontableHelper.columns.length - 1) {
-	                                data += ","
-	                            }
-	                        }
-	                        data += "}"
-	                        videoKeyDataHandsontableHelper.insertlist.push(Ext.JSON.decode(data));
-	                    }
-	                }
-	            }
-	            if (videoKeyDataHandsontableHelper.insertlist.length != 0) {
-	                videoKeyDataHandsontableHelper.AllData.insertlist = videoKeyDataHandsontableHelper.insertlist;
-	            }
-	        }
-	        //保存数据
-	        videoKeyDataHandsontableHelper.saveData = function () {
-	        	var srpDeviceInfoHandsontableData=videoKeyDataHandsontableHelper.hot.getData();
-	        	if(srpDeviceInfoHandsontableData.length>0){
-	            	var leftOrg_Id = Ext.getCmp('leftOrg_Id').getValue();
-	                //插入的数据的获取
-	                videoKeyDataHandsontableHelper.insertExpressCount();
-	            	Ext.Ajax.request({
-	                    method: 'POST',
-	                    url: context + '/wellInformationManagerController/saveVideoKeyHandsontableData',
-	                    success: function (response) {
-	                        rdata = Ext.JSON.decode(response.responseText);
-	                        if (rdata.success) {
-	                        	var saveInfo=loginUserLanguageResource.savedSuccessfully;
-	                        	Ext.MessageBox.alert(loginUserLanguageResource.tip, saveInfo);
-	                        	videoKeyDataHandsontableHelper.clearContainer();
-	                        	CreateDeviceKeyDataTable();
-	                        } else {
-	                            Ext.MessageBox.alert(loginUserLanguageResource.tip, "<font color=red>"+loginUserLanguageResource.saveFailed+"</font>");
-	                        }
-	                    },
-	                    failure: function () {
-	                        Ext.MessageBox.alert(loginUserLanguageResource.tip, loginUserLanguageResource.requestFailed);
-	                        videoKeyDataHandsontableHelper.clearContainer();
-	                    },
-	                    params: {
-	                    	data: JSON.stringify(videoKeyDataHandsontableHelper.AllData),
-	                        orgId: leftOrg_Id
-	                    }
-	                });
-	        	}else{
-	        		Ext.MessageBox.alert(loginUserLanguageResource.tip, loginUserLanguageResource.noDataChange);
-	        	}
-	        }
+        helper.colHeaders = [];
+        helper.rawColumns = [];      // 后端返回的列字典（dataIndex / flex）
+        helper.columnsConfig = [];   // buildColumns 之后交给 jspreadsheet 的列
+        helper.colMeta = [];         // 每列 key / type，供取值与样式复用
+        helper.fields = [];
+        helper.fieldToIndex = {};
 
+        helper.rows = [];
+        helper._styleTimer = null;
+        helper._saving = false;
+        helper._savingAt = 0;
+        helper._headerMouseDown = false;
 
-	        //删除的优先级最高
-	        videoKeyDataHandsontableHelper.delExpressCount = function (ids) {
-	            //传入的ids.length不可能为0
-	            $.each(ids, function (index, id) {
-	                if (id != null) {
-	                    videoKeyDataHandsontableHelper.delidslist.push(id);
-	                }
-	            });
-	            videoKeyDataHandsontableHelper.AllData.delidslist = videoKeyDataHandsontableHelper.delidslist;
-	        }
+        helper.AllData = {};
+        helper.updatelist = [];
+        helper.delidslist = [];
+        helper.insertlist = [];
 
-	        //updatelist数据更新
-	        videoKeyDataHandsontableHelper.screening = function () {
-	            if (videoKeyDataHandsontableHelper.updatelist.length != 0 && videoKeyDataHandsontableHelper.delidslist.lentgh != 0) {
-	                for (var i = 0; i < videoKeyDataHandsontableHelper.delidslist.length; i++) {
-	                    for (var j = 0; j < videoKeyDataHandsontableHelper.updatelist.length; j++) {
-	                        if (videoKeyDataHandsontableHelper.updatelist[j].id == videoKeyDataHandsontableHelper.delidslist[i]) {
-	                            //更新updatelist
-	                            videoKeyDataHandsontableHelper.updatelist.splice(j, 1);
-	                        }
-	                    }
-	                }
-	                //把updatelist封装进AllData
-	                videoKeyDataHandsontableHelper.AllData.updatelist = videoKeyDataHandsontableHelper.updatelist;
-	            }
-	        }
+        helper.normalize = function (v) {
+            if (v === null || v === undefined) return '';
+            return v;
+        };
 
-	        //更新数据
-	        videoKeyDataHandsontableHelper.updateExpressCount = function (data) {
-	            if (JSON.stringify(data) != "{}") {
-	                var flag = true;
-	                //判断记录是否存在,更新数据     
-	                $.each(videoKeyDataHandsontableHelper.updatelist, function (index, node) {
-	                    if (node.id == data.id) {
-	                        //此记录已经有了
-	                        flag = false;
-	                        //用新得到的记录替换原来的,不用新增
-	                        videoKeyDataHandsontableHelper.updatelist[index] = data;
-	                    }
-	                });
-	                flag && videoKeyDataHandsontableHelper.updatelist.push(data);
-	                //封装
-	                videoKeyDataHandsontableHelper.AllData.updatelist = videoKeyDataHandsontableHelper.updatelist;
-	            }
-	        }
+        // ---------- 字段索引 / 数据转换 ----------
+        helper.rebuildFieldMap = function () {
+            helper.fields = [];
+            helper.fieldToIndex = {};
+            for (var i = 0; i < helper.rawColumns.length; i++) {
+                var field = helper.rawColumns[i].dataIndex || '';
+                helper.fields.push(field);
+                helper.fieldToIndex[String(field).toLowerCase()] = i;
+            }
+        };
 
-	        videoKeyDataHandsontableHelper.clearContainer = function () {
-	            videoKeyDataHandsontableHelper.AllData = {};
-	            videoKeyDataHandsontableHelper.updatelist = [];
-	            videoKeyDataHandsontableHelper.delidslist = [];
-	            videoKeyDataHandsontableHelper.insertlist = [];
-	        }
-	        return videoKeyDataHandsontableHelper;
-	    }
+        helper.to2DArray = function (data) {
+            var rows = (data || []).map(function (row) {
+                if (Array.isArray(row)) return row;
+                return helper.fields.map(function (f) {
+                    var v = row[f];
+                    return (v === null || v === undefined) ? '' : String(v);
+                });
+            });
+            // 无数据时保留一行占位，建表后由 syncEmptyRow 隐藏
+            if (rows.length === 0) {
+                rows = [helper.fields.map(function () { return ''; })];
+            }
+            return rows;
+        };
+
+        helper.getData = function () {
+            if (!helper.sheet) return [];
+            return helper.sheet.getData();
+        };
+
+        // 行号就是数据行号（行号列由库自己渲染，不占数据索引）。
+        // 取 getData() 而不是 options.data：排序/粘贴后两者可能不同步，getData 始终反映当前表格
+        helper.getRowData = function (row) {
+            if (!helper.sheet) return [];
+            var r = parseInt(row, 10);
+            if (isNaN(r) || r < 0) return [];
+            var data = helper.sheet.getData() || [];
+            return data[r] || [];
+        };
+
+        // ---------- 建列：appKey / secret 均分剩余宽度，避免长密钥被挤成省略号 ----------
+        helper.buildColumns = function (element) {
+            var cols = [];
+            helper.colMeta = [];
+            var totalWidth = 0;
+            try { totalWidth = element.clientWidth || 0; } catch (e) { totalWidth = 0; }
+            if (!totalWidth || totalWidth < 300) totalWidth = 900;
+
+            var otherCount = 0;
+            for (var n = 0; n < helper.fields.length; n++) {
+                if (String(helper.fields[n]).toLowerCase() !== 'id') otherCount++;
+            }
+            var accountWidth = 150;
+            var restCount = Math.max(1, otherCount - 1);
+            var restWidth = Math.max(180, Math.floor((totalWidth - accountWidth - 2) / restCount));
+
+            for (var i = 0; i < helper.fields.length; i++) {
+                var field = helper.fields[i];
+                var key = String(field).toLowerCase();
+                var c = {
+                    title: helper.colHeaders[i] || field,
+                    data: field,
+                    width: restWidth,
+                    type: 'text'
+                };
+                if (key === 'id') {
+                    // id 列只做数据载体，不展示也不允许编辑
+                    c.type = 'hidden';
+                    c.width = 0;
+                    c.readOnly = true;
+                } else if (key === 'account') {
+                    c.width = accountWidth;
+                }
+                cols.push(c);
+                helper.colMeta.push({ key: key, type: c.type });
+            }
+            return cols;
+        };
+
+        // ---------- 样式：黑字 + 单行省略 ----------
+        helper.decorateCell = function (c, r) {
+            if (!helper.sheet) return;
+            var meta = helper.colMeta[c];
+            if (!meta || meta.type === 'hidden') return;
+            var el = helper.sheet.getCell(c, r);
+            if (!el) return;
+            el.style.setProperty('color', '#000000', 'important');
+            el.style.whiteSpace = 'nowrap';
+            el.style.overflow = 'hidden';
+            el.style.textOverflow = 'ellipsis';
+        };
+
+        helper.applyStyles = function () {
+            if (helper._styleTimer) clearTimeout(helper._styleTimer);
+            helper._styleTimer = setTimeout(function () {
+                if (!helper.sheet) return;
+                var d = helper.sheet.getData();
+                for (var r = 0; r < d.length; r++) {
+                    for (var c = 0; c < helper.colMeta.length; c++) {
+                        helper.decorateCell(c, r);
+                    }
+                }
+            }, 100);
+        };
+
+        // 无数据时隐藏占位行，视觉上就是只留表头
+        helper.syncEmptyRow = function (data) {
+            if (!helper.sheet) return;
+            try {
+                helper.sheet.showRow(0);
+                if ((data || []).length === 0) helper.sheet.hideRow(0);
+            } catch (e) {}
+        };
+
+        // ---------- 右键：库内菜单只在有配置时出来，原生菜单由捕获阶段一律拦掉 ----------
+        helper.bindNoContextMenu = function (element) {
+            if (element._videoKeyNoMenuBound) return;
+            element._videoKeyNoMenuBound = true;
+            element.addEventListener('contextmenu', function (e) { e.preventDefault(); }, true);
+        };
+
+        // 列头点击的识别：库点列头会把整列选中（y 从 0 到末行），
+        // 若当成正常选行，删除按钮会把整列数据全删掉。
+        // 用 mousedown 的落点是否在 thead 里判断，按下即清空行选择（与原 Handsontable 行为一致），
+        // 不等 onselection：即使库对列头不触发选区回调，也不会残留上一次的选中行
+        helper.bindHeaderGuard = function (element) {
+            if (element._videoKeyHeaderBound) return;
+            element._videoKeyHeaderBound = true;
+            element.addEventListener('mousedown', function (e) {
+                var node = e.target, inThead = false;
+                while (node && node !== element) {
+                    if (node.tagName && String(node.tagName).toLowerCase() === 'thead') {
+                        inThead = true;
+                        break;
+                    }
+                    node = node.parentNode;
+                }
+                helper._headerMouseDown = inThead;
+                if (inThead) {
+                    helper.resetSelectionInfo();
+                }
+            }, true);
+            element.addEventListener('mouseup', function () {
+                setTimeout(function () { helper._headerMouseDown = false; }, 0);
+            }, true);
+        };
+
+        // ---------- 联动其它表：原实现调用的三个函数目前工程里没有定义，
+        // 直接调用会中断选中行号同步，这里先判存在再调 ----------
+        helper.refreshRelatedTables = function (recordId, deviceName) {
+            if (typeof CreateAndLoadSRPPumoingModelInfoTable === 'function') {
+                CreateAndLoadSRPPumoingModelInfoTable(recordId, deviceName);
+            }
+            if (typeof CreateAndLoadSRPProductionDataTable === 'function') {
+                CreateAndLoadSRPProductionDataTable(recordId, deviceName);
+            }
+            if (typeof CreateAndLoadSRPVideoInfoTable === 'function') {
+                CreateAndLoadSRPVideoInfoTable(recordId, deviceName);
+            }
+        };
+
+        helper.resetSelectionInfo = function () {
+            var startCmp = Ext.getCmp("VideoKeySelectRow_Id");
+            var endCmp = Ext.getCmp("VideoKeySelectEndRow_Id");
+            if (startCmp) startCmp.setValue('');
+            if (endCmp) endCmp.setValue('');
+            helper.refreshRelatedTables(0, '');
+        };
+
+        // ---------- 选区：onselection(instance, x1, y1, x2, y2, origin) ----------
+        helper.handleSelection = function (instance, x1, y1, x2, y2) {
+            if (!helper.sheet) return;
+            var startCmp = Ext.getCmp("VideoKeySelectRow_Id");
+            var endCmp = Ext.getCmp("VideoKeySelectEndRow_Id");
+            if (!startCmp || !endCmp) return;
+
+            // 只点了列头：等价原 Handsontable 的“只选中表头”分支，清空行选择
+            if (helper._headerMouseDown) {
+                helper.resetSelectionInfo();
+                return;
+            }
+            if (y1 === null || y1 === undefined || y2 === null || y2 === undefined
+                    || parseInt(y1, 10) < 0 || parseInt(y2, 10) < 0) {
+                helper.resetSelectionInfo();
+                return;
+            }
+
+            var startRow = Math.min(parseInt(y1, 10), parseInt(y2, 10));
+            var endRow = Math.max(parseInt(y1, 10), parseInt(y2, 10));
+
+            if (startCmp.getValue() != startRow) {
+                var row1 = helper.getRowData(startRow) || [];
+                var recordId = 0;
+                var deviceName = '';
+                if (isNotVal(row1[0])) {
+                    recordId = row1[0];
+                }
+                if (isNotVal(row1[1])) {
+                    deviceName = row1[1];
+                }
+                helper.refreshRelatedTables(recordId, deviceName);
+                var globalCmp = Ext.getCmp("selectedDeviceId_global");
+                if (globalCmp) globalCmp.setValue(recordId);
+            }
+            startCmp.setValue(startRow);
+            endCmp.setValue(endRow);
+        };
+
+        // ---------- 更新数据收集 ----------
+        // 后台按整行 update（TBL_VIDEOKEY account/appkey/secret），所以每格改动都要带全行
+        helper.collectChange = function (row) {
+            if (!helper.sheet) return;
+            var rowIdx = parseInt(row, 10);
+            if (isNaN(rowIdx) || rowIdx < 0) return;
+            var idIdx = helper.fieldToIndex['id'];
+            if (idIdx === undefined) return;
+            var id = helper.normalize(helper.sheet.getValueFromCoords(idIdx, rowIdx));
+            // id<=0 表示库里没有这条记录（新增走“添加视频密钥”窗口），不提交更新
+            if (!(parseInt(id, 10) > 0)) return;
+
+            var record = { id: String(id) };
+            for (var i = 0; i < helper.fields.length; i++) {
+                var key = String(helper.fields[i]);
+                if (key.toLowerCase() === 'id') continue;
+                record[key] = helper.normalize(helper.sheet.getValueFromCoords(i, rowIdx));
+            }
+            helper.updateExpressCount(record);
+        };
+
+        helper.updateExpressCount = function (data) {
+            if (!data || data.id === undefined) return;
+            var exists = false;
+            for (var i = 0; i < helper.updatelist.length; i++) {
+                if (String(helper.updatelist[i].id) === String(data.id)) {
+                    helper.updatelist[i] = data;
+                    exists = true;
+                    break;
+                }
+            }
+            if (!exists) helper.updatelist.push(data);
+            helper.AllData.updatelist = helper.updatelist;
+        };
+
+        helper.clearContainer = function () {
+            helper.AllData = {};
+            helper.updatelist = [];
+            helper.delidslist = [];
+            helper.insertlist = [];
+        };
+
+        // ---------- 建表 ----------
+        helper.createTable = function (data) {
+            $('#' + helper.divid).empty();
+            var element = document.getElementById(helper.divid);
+            if (!element) return;
+
+            helper.rebuildFieldMap();
+            helper.rows = helper.to2DArray(data);
+            var columns = helper.buildColumns(element);
+            helper.columnsConfig = columns;
+            var self = helper;
+
+            var worksheets = jspreadsheet(element, {
+                tableOverflow: true,
+                tableHeight: '100%',
+                tableWidth: '100%',
+                // 禁用右键菜单：本版本库只要右键落在表内就会走 open(defaultItems) + preventDefault，
+                // 传 false 并不会关掉内置菜单；传函数返回 false 才会在 open 之前退出，
+                // 原生菜单再由 bindNoContextMenu 在捕获阶段拦掉
+                contextMenu: function () { return false; },
+                columnHeaderHeight: [30],
+                onload: function () {
+                    // onload 可能同步触发，此时 worksheets 还没赋值
+                    if (!helper.sheet && typeof worksheets !== 'undefined' && worksheets) {
+                        helper.sheet = worksheets[0];
+                    }
+                    helper.bindHeaderGuard(element);
+                    helper.bindNoContextMenu(element);
+                    helper.applyStyles();
+                },
+                onchange: function (instance, cell, x, y, value, oldValue) {
+                    if (helper._loading) return;
+                    var colIdx = parseInt(x, 10);
+                    var rowIdx = parseInt(y, 10);
+                    if (isNaN(colIdx) || isNaN(rowIdx)) return;
+                    var meta = helper.colMeta[colIdx];
+                    if (!meta || meta.key === 'id') return;
+                    if (String(helper.normalize(value)) === String(helper.normalize(oldValue))) return;
+                    helper.collectChange(rowIdx);
+                },
+                onselection: function (instance, x1, y1, x2, y2) {
+                    self.handleSelection(instance, x1, y1, x2, y2);
+                },
+                worksheets: [{
+                    data: helper.rows,
+                    columns: columns,
+                    defaultRowHeight: 23,
+                    freezeColumns: 0,
+                    // 新增走“添加视频密钥”窗口，删除走工具栏按钮，表内不开放插行/删行
+                    allowInsertRow: false,
+                    allowManualInsertRow: false,
+                    allowInsertColumn: false,
+                    allowDeleteRow: false,
+                    allowDeleteColumn: false,
+                    columnSorting: true,
+                    columnResize: true,
+                    rowResize: true,
+                    columnDrag: false,
+                    rowDrag: false
+                }]
+            });
+            helper.sheet = worksheets[0];
+            helper.applyStyles();
+            helper.syncEmptyRow(data);
+        };
+
+        helper.loadData = function (data) {
+            if (!helper.sheet) {
+                helper.createTable(data);
+                return;
+            }
+            helper._loading = true;
+            try {
+                helper.rows = helper.to2DArray(data);
+                helper.sheet.setData(helper.rows);
+            } finally {
+                helper._loading = false;
+            }
+            helper.applyStyles();
+            helper.syncEmptyRow(data);
+        };
+
+        // ---------- 后端结构 ----------
+        helper.applyTableInfo = function (result) {
+            helper.colHeaders = [];
+            helper.rawColumns = [];
+            var columns = (result && result.columns) ? result.columns : [];
+            for (var i = 0; i < columns.length; i++) {
+                helper.colHeaders.push(columns[i].header);
+                helper.rawColumns.push({
+                    dataIndex: columns[i].dataIndex,
+                    flex: columns[i].flex
+                });
+            }
+            var totalRoot = (result && result.totalRoot) ? result.totalRoot : [];
+            if (helper.sheet == null) {
+                helper.createTable(totalRoot);
+            } else {
+                helper.loadData(totalRoot);
+            }
+        };
+
+        helper.destroy = function () {
+            if (helper._styleTimer) clearTimeout(helper._styleTimer);
+            if (helper.sheet) {
+                try { jspreadsheet.destroy(helper.sheet); } catch (e) {}
+                helper.sheet = null;
+            }
+        };
+
+        // ---------- 保存 ----------
+        helper.saveData = function () {
+            if (!helper.sheet) {
+                Ext.MessageBox.alert(loginUserLanguageResource.tip, loginUserLanguageResource.noDataChange);
+                return;
+            }
+            var now = new Date().getTime();
+            // 30 秒兜底，防止请求异常没回调时保存按钮被永久锁死
+            if (helper._saving && (now - helper._savingAt) < 30000) return;
+            helper._saving = true;
+            helper._savingAt = now;
+
+            var updatelist = helper.updatelist.slice();
+            var delidslist = helper.delidslist.slice();
+            if (updatelist.length == 0 && delidslist.length == 0) {
+                helper._saving = false;
+                helper._savingAt = 0;
+                Ext.MessageBox.alert(loginUserLanguageResource.tip, loginUserLanguageResource.noDataChange);
+                return;
+            }
+
+            var leftOrg_Id = Ext.getCmp('leftOrg_Id').getValue();
+            var saveData = {};
+            saveData.updatelist = updatelist;
+            saveData.insertlist = [];
+            saveData.delidslist = delidslist;
+            Ext.Ajax.request({
+                method: 'POST',
+                url: context + '/wellInformationManagerController/saveVideoKeyHandsontableData',
+                success: function (response) {
+                    helper._saving = false;
+                    helper._savingAt = 0;
+                    var rdata = null;
+                    try {
+                        rdata = Ext.JSON.decode(response.responseText);
+                    } catch (e) {
+                        rdata = null;
+                    }
+                    // 提交完成即失效本次改动，否则再次点保存会把同一批数据重复提交
+                    helper.clearContainer();
+                    CreateDeviceKeyDataTable();
+                    if (!rdata || !rdata.success) {
+                        Ext.MessageBox.alert(loginUserLanguageResource.tip, "<font color=red>"+loginUserLanguageResource.saveFailed+"</font>");
+                        return;
+                    }
+                    Ext.MessageBox.alert(loginUserLanguageResource.tip, loginUserLanguageResource.savedSuccessfully);
+                },
+                failure: function () {
+                    // 失败时保留 updatelist，用户改完再点保存还能提交
+                    helper._saving = false;
+                    helper._savingAt = 0;
+                    Ext.MessageBox.alert(loginUserLanguageResource.tip, loginUserLanguageResource.requestFailed);
+                },
+                params: {
+                    data: JSON.stringify(saveData),
+                    orgId: leftOrg_Id
+                }
+            });
+        };
+
+        return helper;
+    }
 };

@@ -1,4 +1,5 @@
-var itemRealtimeDataHandsontableHelper = null;
+var itemRealtimeDataJspreadsheetHelper = null;
+var itemRealtimeDataLoading = false;
 
 Ext.define("AP.view.realTimeMonitoring.ItemRealtimeDataWindow", {
     extend: 'Ext.window.Window',
@@ -41,23 +42,15 @@ Ext.define("AP.view.realTimeMonitoring.ItemRealtimeDataWindow", {
             items: [{
                 id: 'ItemRealtimeDataPanel_Id',
                 layout: 'fit',
+            	autoScroll: true,
+            	scrollable: true,
                 autoScroll: false,
                 html: '<div id="ItemRealtimeDataDiv_Id" style="width:100%;height:100%;"></div>',
                 listeners: {
                     resize: function (thisPanel, adjWidth, adjHeight, options) {
-                        if (itemRealtimeDataHandsontableHelper !=null
-                        		&& itemRealtimeDataHandsontableHelper.hot!=null
-                        		&& typeof itemRealtimeDataHandsontableHelper.hot.updateSettings === 'function') {
-                            var newWidth = adjWidth;
-                            var newHeight = adjHeight;
-                            var header = thisPanel.getHeader();
-                            if (header) {
-                                newHeight = newHeight - header.lastBox.height - 2;
-                            }
-                            itemRealtimeDataHandsontableHelper.hot.updateSettings({
-                                width: newWidth,
-                                height: newHeight
-                            });
+                        if (itemRealtimeDataJspreadsheetHelper != null
+                        		&& itemRealtimeDataJspreadsheetHelper.sheet != null) {
+                            itemRealtimeDataJspreadsheetHelper.fitColumns(adjWidth);
                         } else {
                             CreateItemRealtimeDataTable();
                         }
@@ -66,11 +59,11 @@ Ext.define("AP.view.realTimeMonitoring.ItemRealtimeDataWindow", {
             }],
             listeners: {
                 beforeclose: function (panel) {
-                    if (itemRealtimeDataHandsontableHelper) {
-                        if (itemRealtimeDataHandsontableHelper.hot) {
-                            itemRealtimeDataHandsontableHelper.hot.destroy();
+                    if (itemRealtimeDataJspreadsheetHelper) {
+                        if (itemRealtimeDataJspreadsheetHelper.destroy) {
+                            itemRealtimeDataJspreadsheetHelper.destroy();
                         }
-                        itemRealtimeDataHandsontableHelper = null;
+                        itemRealtimeDataJspreadsheetHelper = null;
                     }
                 },
                 maximize: function (win) {
@@ -353,45 +346,51 @@ function CreateItemRealtimeDataTable() {
     var deviceName = dev.deviceName;
     var calculateType = dev.calculateType;
 
-    if (itemRealtimeDataHandsontableHelper != null) {
-        if (itemRealtimeDataHandsontableHelper.hot != undefined) {
-            itemRealtimeDataHandsontableHelper.hot.destroy();
+    if (itemRealtimeDataLoading) return;
+
+    if (itemRealtimeDataJspreadsheetHelper != null) {
+        if (itemRealtimeDataJspreadsheetHelper.destroy != undefined) {
+            itemRealtimeDataJspreadsheetHelper.destroy();
         }
-        itemRealtimeDataHandsontableHelper = null;
+        itemRealtimeDataJspreadsheetHelper = null;
     }
 
     if (Ext.getCmp("ItemRealtimeDataPanel_Id") != undefined) {
         Ext.getCmp("ItemRealtimeDataPanel_Id").el.mask(loginUserLanguageResource.loadingData).show();
     }
+    itemRealtimeDataLoading = true;
     Ext.Ajax.request({
         method: 'POST',
         url: context + '/realTimeMonitoringController/getItemRealTimeData',
         success: function (response) {
+            itemRealtimeDataLoading = false;
             if (isNotVal(Ext.getCmp("ItemRealtimeDataPanel_Id"))) {
                 Ext.getCmp("ItemRealtimeDataPanel_Id").getEl().unmask();
-            }
-
-            var result = Ext.JSON.decode(response.responseText);
-
-            updateTotalRecords(result.totalCount, "ItemRealtimeDataCount_Id");
-
-            if (itemRealtimeDataHandsontableHelper == null || itemRealtimeDataHandsontableHelper.hot == undefined) {
-                itemRealtimeDataHandsontableHelper = ItemRealtimeDataHandsontableHelper.createNew("ItemRealtimeDataDiv_Id");
-                var colHeaders = [loginUserLanguageResource.acqTime, itemName];
-                var columns = [{
-                    data: 'acqTime'
-                }, {
-                    data: 'data'
-                }];
-                itemRealtimeDataHandsontableHelper.colHeaders = colHeaders;
-                itemRealtimeDataHandsontableHelper.columns = columns;
-                itemRealtimeDataHandsontableHelper.createTable(result.totalRoot);
             } else {
-                itemRealtimeDataHandsontableHelper.hot.loadData(result.totalRoot);
+                return;
+            }
+            try {
+                var result = Ext.JSON.decode(response.responseText);
+                updateTotalRecords(result.totalCount, "ItemRealtimeDataCount_Id");
+                var totalRoot = result.totalRoot || [];
+                if (itemRealtimeDataJspreadsheetHelper == null || itemRealtimeDataJspreadsheetHelper.sheet == null) {
+                    itemRealtimeDataJspreadsheetHelper = ItemRealtimeDataJspreadsheetHelper.createNew("ItemRealtimeDataDiv_Id");
+                    itemRealtimeDataJspreadsheetHelper.colHeaders = [loginUserLanguageResource.acqTime, itemName];
+                    itemRealtimeDataJspreadsheetHelper.columns = [{ data: 'acqTime' }, { data: 'data' }];
+                    itemRealtimeDataJspreadsheetHelper.createTable(totalRoot);
+                } else {
+                    itemRealtimeDataJspreadsheetHelper.loadData(totalRoot);
+                }
+            } catch (e) {
+                console.error(e);
             }
         },
         failure: function () {
-            Ext.getCmp("ItemRealtimeDataPanel_Id").getEl().unmask();
+            itemRealtimeDataLoading = false;
+            var panel = Ext.getCmp("ItemRealtimeDataPanel_Id");
+            if (panel != undefined) {
+                panel.getEl().unmask();
+            }
             Ext.MessageBox.alert(loginUserLanguageResource.error, loginUserLanguageResource.ajaxError);
         },
         params: {
@@ -407,92 +406,359 @@ function CreateItemRealtimeDataTable() {
     });
 };
 
-var ItemRealtimeDataHandsontableHelper = {
-    createNew: function (divid) {
-        var itemRealtimeDataHandsontableHelper = {};
-        itemRealtimeDataHandsontableHelper.divid = divid;
-        itemRealtimeDataHandsontableHelper.validresult = true;
-        itemRealtimeDataHandsontableHelper.colHeaders = [];
-        itemRealtimeDataHandsontableHelper.columns = [];
+function fitItemRealtimeJspColumns(helper, instance, containerWidth) {
+	if (!helper || !instance) return;
+	if (!containerWidth) {
+		var container = document.getElementById(helper.divid);
+		if (container) {
+			containerWidth = container.clientWidth;
+			if ((!containerWidth || containerWidth <= 0) && container.parentNode) {
+				containerWidth = container.parentNode.clientWidth;
+			}
+		}
+	}
+	if (!containerWidth || containerWidth <= 0) return;
+	if (helper._resizeTimer) clearTimeout(helper._resizeTimer);
+	helper._resizeTimer = setTimeout(function () {
+		if (!helper.sheet || helper.sheet !== instance) return;
+		var cols = instance.options.columns || [];
+		var visible = [];
+		var totalBase = 0;
+		for (var i = 0; i < cols.length; i++) {
+			if (cols[i].type === 'hidden' || cols[i].hidden === true) continue;
+			var baseW = parseInt(cols[i]._baseWidth, 10) || parseInt(cols[i].width, 10) || 100;
+			visible.push({ index: i, baseWidth: baseW });
+			totalBase += baseW;
+		}
+		if (visible.length === 0 || totalBase <= 0) return;
+		var rowHeadW = 0;
+		try {
+			var rh = instance.table.querySelector('td.jss_row');
+			if (rh && rh.offsetWidth) rowHeadW = rh.offsetWidth;
+		} catch (e) {}
+		var avail = containerWidth - rowHeadW - 5;
+		if (avail <= 0) return;
+		var widths = [];
+		var total = 0;
+		for (var j = 0; j < visible.length; j++) {
+			var nw = Math.floor(avail * (visible[j].baseWidth / totalBase));
+			if (nw < 20) nw = 20;
+			widths.push(nw);
+			total += nw;
+		}
+		if (total < avail) {
+			widths[widths.length - 1] += (avail - total);
+		}
+		for (var k = 0; k < visible.length; k++) {
+			try {
+				instance.setWidth(visible[k].index, widths[k]);
+			} catch (e2) {}
+		}
+	}, 40);
+}
 
-        itemRealtimeDataHandsontableHelper.addCellStyle = function (instance, td, row, col, prop, value, cellProperties) {
-            Handsontable.renderers.TextRenderer.apply(this, arguments);
+function bindItemRealtimeJspTooltip(helper, element) {
+	$(element).off('.jspItemRealtimeTip');
+	$(element).on('mouseover.jspItemRealtimeTip', 'td[data-y]', function (e) {
+		var x = parseInt($(this).attr('data-x'), 10);
+		var y = parseInt($(this).attr('data-y'), 10);
+		if (isNaN(x) || isNaN(y) || !helper.sheet) return;
+		var rawValue = helper.sheet.getValueFromCoords(x, y);
+		if (helper.normalize) rawValue = helper.normalize(rawValue);
+		if (!isNotVal(rawValue)) return;
+		var showValue = String(rawValue);
+		var rowChar = 90;
+		if (showValue.length > rowChar) {
+			var arr = [];
+			var index = 0;
+			while (index < showValue.length) {
+				arr.push(showValue.slice(index, index += rowChar));
+			}
+			showValue = arr.join('<br>');
+		}
+		var td = this;
+		if (!isNotVal(td.tip)) {
+			td.tip = Ext.create('Ext.tip.ToolTip', {
+				target: e.target,
+				maxWidth: 900,
+				html: showValue
+			});
+			if (helper._tips) helper._tips.push(td.tip);
+		} else {
+			td.tip.setHtml(showValue);
+		}
+	});
+}
+
+var ItemRealtimeDataJspreadsheetHelper = {
+    createNew: function (divid) {
+        var helper = {};
+        helper.divid = divid;
+        helper.sheet = null;
+        helper.validresult = true;
+        helper.colHeaders = [];
+        helper.columns = [];
+        helper.fields = ['acqTime', 'data'];
+        helper._loading = false;
+        helper._resizeTimer = null;
+        helper._tips = [];
+
+        helper.normalize = function (v) {
+            if (v === '\u00A0') return '';
+            return (v === null || v === undefined) ? '' : String(v);
+        };
+
+        helper.to2DArray = function (data) {
+            var list = data || [];
+            var rows = [];
+            for (var i = 0; i < list.length; i++) {
+                var row = list[i] || {};
+                if (Array.isArray(row)) {
+                    rows.push([
+                        helper.normalize(row[0]),
+                        helper.normalize(row[1])
+                    ]);
+                } else {
+                    rows.push([
+                        helper.normalize(row.acqTime),
+                        helper.normalize(row.data)
+                    ]);
+                }
+            }
+            if (rows.length === 0) {
+                rows.push(['', '']);
+            }
+            return rows;
+        };
+
+        helper.renderCell = function (td, value, x, y) {
+            if (!td) return;
             td.style.whiteSpace = 'nowrap';
             td.style.overflow = 'hidden';
             td.style.textOverflow = 'ellipsis';
-        }
+            td.style.textAlign = 'center';
+            td.style.color = '#000000';
+        };
 
-        itemRealtimeDataHandsontableHelper.createTable = function (data) {
-            if ($('#' + itemRealtimeDataHandsontableHelper.divid) != undefined && $('#' + itemRealtimeDataHandsontableHelper.divid)[0] != undefined) {
-                $('#' + itemRealtimeDataHandsontableHelper.divid).empty();
-                var hotElement = document.querySelector('#' + itemRealtimeDataHandsontableHelper.divid);
-                itemRealtimeDataHandsontableHelper.hot = new Handsontable(hotElement, {
-                    licenseKey: '96860-f3be6-b4941-2bd32-fd62b',
-                    theme: 'ht-theme-classic',
-                    data: data,
-                    columns: itemRealtimeDataHandsontableHelper.columns,
-                    stretchH: 'all',
-                    rowHeaders: true,
-                    colHeaders: itemRealtimeDataHandsontableHelper.colHeaders,
-                    fixedColumnsStart: 1,
-                    autoWrapRow: false,
-                    columnSorting: true,
-                    allowInsertRow: false,
-                    sortIndicator: true,
-                    manualColumnResize: true,
-                    manualRowResize: true,
-                    filters: true,
-                    renderAllRows: true,
-                    search: true,
-                    cells: function (row, col, prop) {
-                        var cellProperties = {};
-                        var visualRowIndex = this.instance.toVisualRow(row);
-                        var visualColIndex = this.instance.toVisualColumn(col);
-                        cellProperties.renderer = itemRealtimeDataHandsontableHelper.addCellStyle;
-                        cellProperties.editor = false;
-                        return cellProperties;
-                    },
-                    afterOnCellMouseOver: function (event, coords, TD) {
-                        if (coords.col >= 0 && coords.row >= 0 && itemRealtimeDataHandsontableHelper != null && itemRealtimeDataHandsontableHelper.hot != '' && itemRealtimeDataHandsontableHelper.hot != undefined && itemRealtimeDataHandsontableHelper.hot.getDataAtCell != undefined) {
-                            var rawValue = itemRealtimeDataHandsontableHelper.hot.getDataAtCell(coords.row, coords.col);
-                            if (isNotVal(rawValue)) {
-                                var showValue = rawValue;
-                                var rowChar = 90;
-                                var maxWidth = rowChar * 10;
-                                if (rawValue.length > rowChar) {
-                                    showValue = '';
-                                    let arr = [];
-                                    let index = 0;
-                                    while (index < rawValue.length) {
-                                        arr.push(rawValue.slice(index, index += rowChar));
-                                    }
-                                    for (var i = 0; i < arr.length; i++) {
-                                        showValue += arr[i];
-                                        if (i < arr.length - 1) {
-                                            showValue += '<br>';
-                                        }
-                                    }
-                                }
-                                if (!isNotVal(TD.tip)) {
-                                    var height = 28;
-                                    TD.tip = Ext.create('Ext.tip.ToolTip', {
-                                        target: event.target,
-                                        maxWidth: maxWidth,
-                                        html: showValue,
-                                        listeners: {
-                                            hide: function (thisTip, eOpts) {},
-                                            close: function (thisTip, eOpts) {}
-                                        }
-                                    });
-                                } else {
-                                    TD.tip.setHtml(showValue);
-                                }
-                            }
-                        }
+        helper.buildColumns = function () {
+            var cols = [{
+                type: 'text',
+                title: helper.colHeaders[0] || loginUserLanguageResource.acqTime,
+                width: 200,
+                _baseWidth: 2,
+                readOnly: true,
+                align: 'center',
+                render: function (td, value, x, y) {
+                    helper.renderCell(td, value, x, y);
+                }
+            }, {
+                type: 'text',
+                title: helper.colHeaders[1] || '',
+                width: 300,
+                _baseWidth: 3,
+                readOnly: true,
+                align: 'center',
+                render: function (td, value, x, y) {
+                    helper.renderCell(td, value, x, y);
+                }
+            }];
+            helper.columns = cols;
+            return cols;
+        };
+
+        helper.destroyTips = function () {
+            if (!helper._tips) return;
+            for (var i = 0; i < helper._tips.length; i++) {
+                try {
+                    if (helper._tips[i] && !helper._tips[i].isDestroyed) {
+                        helper._tips[i].destroy();
                     }
-                });
+                } catch (e) {}
             }
-        }
-        return itemRealtimeDataHandsontableHelper;
+            helper._tips = [];
+        };
+
+        helper.applyLayout = function (instance) {
+            if (!instance) return;
+            try {
+                if (typeof applyJspFrozenColumns === 'function') {
+                    applyJspFrozenColumns(instance, helper.divid, 0);
+                }
+            } catch (e) {}
+        };
+
+        helper.getSheetRoot = function () {
+            var el = document.getElementById(helper.divid);
+            if (!el) return null;
+            return el.querySelector('.jss_spreadsheet') || el;
+        };
+
+        helper.focusSheet = function () {
+            var sheet = helper.sheet;
+            if (!sheet) return;
+            try { jspreadsheet.current = sheet; } catch (e) {}
+            var root = sheet.element || helper.getSheetRoot();
+            if (!root) return;
+            try { root.focus({ preventScroll: true }); } catch (e) {
+                try { root.focus(); } catch (e2) {}
+            }
+        };
+
+        helper.getSelectionText = function (sheet) {
+            if (!sheet || !sheet.selectedCell) return '';
+            var sel = sheet.selectedCell;
+            var x1 = Math.min(parseInt(sel[0], 10), parseInt(sel[2], 10));
+            var x2 = Math.max(parseInt(sel[0], 10), parseInt(sel[2], 10));
+            var y1 = Math.min(parseInt(sel[1], 10), parseInt(sel[3], 10));
+            var y2 = Math.max(parseInt(sel[1], 10), parseInt(sel[3], 10));
+            var lines = [];
+            for (var r = y1; r <= y2; r++) {
+                var cols = [];
+                for (var c = x1; c <= x2; c++) {
+                    var v = sheet.getValueFromCoords(c, r);
+                    v = (v === null || v === undefined) ? '' : String(v);
+                    if (/[\t\r\n"]/.test(v)) v = '"' + v.replace(/"/g, '""') + '"';
+                    cols.push(v);
+                }
+                lines.push(cols.join('\t'));
+            }
+            return lines.join('\r\n');
+        };
+
+        helper.copySelection = function () {
+            var sheet = helper.sheet;
+            if (!sheet) return;
+            var text = helper.getSelectionText(sheet);
+            if (!text) return;
+            if (navigator.clipboard && navigator.clipboard.writeText) {
+                try {
+                    navigator.clipboard.writeText(text);
+                    return;
+                } catch (e) {}
+            }
+            var ta = document.createElement('textarea');
+            ta.value = text;
+            ta.setAttribute('readonly', 'readonly');
+            ta.style.position = 'fixed';
+            ta.style.left = '-9999px';
+            ta.style.top = '0';
+            document.body.appendChild(ta);
+            try {
+                ta.select();
+                document.execCommand('copy');
+            } catch (e2) {}
+            document.body.removeChild(ta);
+        };
+
+        helper.bindEvents = function (element) {
+            $(element).off('.jspItemRealtimeEvents');
+            $(element).on('mousedown.jspItemRealtimeEvents', 'td[data-y]', function (e) {
+                if (!helper.sheet) return;
+                if (!helper.sheet.edition
+                        || !helper.sheet.edition[0]) {
+                    helper.focusSheet();
+                }
+            });
+            if (!element.__jspItemRealtimeKeys) {
+                element.__jspItemRealtimeKeys = true;
+                element.addEventListener('keydown', function (ev) {
+                    if (!ev || (!ev.ctrlKey && !ev.metaKey) || ev.altKey || ev.shiftKey) return;
+                    var key = String(ev.key || '').toLowerCase();
+                    if (key !== 'c') return;
+                    var sheet = helper.sheet;
+                    if (!sheet || (sheet.edition && sheet.edition[0])) return;
+                    if (window.getSelection && String(window.getSelection())) return;
+                    if (!sheet.selectedCell) return;
+                    ev.preventDefault();
+                    ev.stopPropagation();
+                    helper.copySelection();
+                }, true);
+            }
+            bindItemRealtimeJspTooltip(helper, element);
+        };
+
+        helper.fitColumns = function (containerWidth) {
+            if (!helper.sheet) return;
+            fitItemRealtimeJspColumns(helper, helper.sheet, containerWidth);
+        };
+
+        helper.createTable = function (data) {
+            $('#' + helper.divid).empty();
+            var element = document.getElementById(helper.divid);
+            if (!element) return;
+            var columns = helper.buildColumns();
+            var rows = helper.to2DArray(data);
+            var worksheets = jspreadsheet(element, {
+                tableOverflow: true,
+                tableHeight: '100%',
+                tableWidth: '100%',
+                contextMenu: function () { return false; },
+                columnHeaderHeight: [30],
+                onload: function () {
+                    if (!helper.sheet && typeof worksheets !== 'undefined' && worksheets) {
+                        helper.sheet = worksheets[0];
+                    }
+                    helper.applyLayout(helper.sheet);
+                    helper.bindEvents(element);
+                    helper.fitColumns(element.clientWidth);
+                },
+                onbeforechange: function (instance, cell, x, y, value) {
+                    return instance.getValueFromCoords(x, y);
+                },
+                worksheets: [{
+                    data: rows,
+                    columns: columns,
+                    defaultRowHeight: 23,
+                    minDimensions: [2, 1],
+                    allowInsertRow: false,
+                    allowManualInsertRow: false,
+                    allowInsertColumn: false,
+                    allowDeleteRow: false,
+                    allowDeleteColumn: false,
+                    columnSorting: true,
+                    columnResize: true,
+                    rowResize: true,
+                    columnDrag: false,
+                    rowDrag: false
+                }]
+            });
+            helper.sheet = worksheets[0];
+        };
+
+        helper.loadData = function (data) {
+            if (!helper.sheet) return;
+            var rows = helper.to2DArray(data);
+            helper.destroyTips();
+            helper._loading = true;
+            try {
+                helper.sheet.setData(rows);
+            } catch (e) {
+                console.error(e);
+            } finally {
+                helper._loading = false;
+            }
+            helper.applyLayout(helper.sheet);
+            helper.fitColumns();
+        };
+
+        helper.destroy = function () {
+            if (helper._resizeTimer) {
+                clearTimeout(helper._resizeTimer);
+            }
+            helper._resizeTimer = null;
+            helper.destroyTips();
+            var element = document.getElementById(helper.divid);
+            if (element) {
+                $(element).off('.jspItemRealtimeTip').off('.jspItemRealtimeEvents');
+            }
+            if (helper.sheet) {
+                try {
+                    jspreadsheet.destroy(helper.sheet);
+                } catch (e) {}
+                helper.sheet = null;
+            }
+        };
+
+        return helper;
     }
 };

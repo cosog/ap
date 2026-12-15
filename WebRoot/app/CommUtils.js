@@ -5766,3 +5766,128 @@ function isNumByCalculateItemCode(code){
 	}
 	return r;
 }
+
+// ==================== Jspreadsheet CE v5：冻结行号列 + 指定数据列（CSS sticky）====================
+// 库内置 freezeColumns 对 hidden 首列、行号列宽偏移、≤50px 滚动区间处理有缺陷（见库内冻结实现），
+// 这里统一用 position:sticky + 动态注入样式实现：
+//   1) 行号列（td.jss_row / thead 的 td.jss_selectall）固定 left:0；
+//   2) 目标数据列（td[data-x=colIndex]）固定 left:行号列实测宽度（行号列宽随行号位数会变，不能写死）；
+//   3) 表头只接管定位不写 background（保留库的 #f3f3f3、选中态、排序箭头底色）；
+//      表体目标列给不透明白底但不加 !important（让非法值橙底等内联样式优先）；
+//   4) 层级 thead 3 > tbody 1（避免纵向滚动时数据行压住表头）；
+//   5) 样式按容器 id 作用域 + 按容器生成 style 节点，同页多表互不影响。
+// 参数：
+//   instance  jspreadsheet 实例（worksheet，需已渲染）
+//   divid     表格容器 div 的 id
+//   colIndex  目标数据列索引（含 hidden 列的列下标，通常传 helper.fieldToIndex[...]）
+// 失效安全：入参缺失或 DOM 不满足时直接返回，不抛错（表现为不冻结，表格仍可正常滚动和编辑）。
+function applyJspFrozenColumns(instance, divid, colIndex) {
+    if (!instance || !instance.table || !divid) {
+        return;
+    }
+    var targetIdx = parseInt(colIndex, 10);
+    if (isNaN(targetIdx) || targetIdx < 0) {
+        return;
+    }
+    var styleId = 'jspFrozenCss_' + divid;
+    var st = document.getElementById(styleId);
+    if (!st) {
+        st = document.createElement('style');
+        st.id = styleId;
+        st.type = 'text/css';
+        (document.head || document.getElementsByTagName('head')[0]).appendChild(st);
+    }
+    var rowHeadW = 50;
+    try {
+        var firstRowHead = instance.table.querySelector('td.jss_row');
+        if (firstRowHead && firstRowHead.offsetWidth) {
+            rowHeadW = firstRowHead.offsetWidth;
+        }
+    } catch (e) {
+    }
+    var scope = '#' + divid;
+    var rule =
+        scope + ' .jss_worksheet thead td.jss_selectall,' +
+        scope + ' .jss_worksheet thead td.jss_row{' +
+        'position:sticky!important;left:0!important;z-index:3!important;' +
+        'box-shadow:1px 0 2px rgba(0,0,0,.12)!important;}' +
+        scope + ' .jss_worksheet thead td[data-x="' + targetIdx + '"]{' +
+        'position:sticky!important;left:' + rowHeadW + 'px!important;z-index:3!important;' +
+        'box-shadow:1px 0 2px rgba(0,0,0,.12)!important;}' +
+        scope + ' .jss_worksheet tbody td.jss_row{' +
+        'position:sticky!important;left:0!important;z-index:1!important;' +
+        'box-shadow:1px 0 2px rgba(0,0,0,.12)!important;}' +
+        scope + ' .jss_worksheet tbody td[data-x="' + targetIdx + '"]{' +
+        'position:sticky!important;left:' + rowHeadW + 'px!important;z-index:1!important;' +
+        'background-color:#fff;box-shadow:1px 0 2px rgba(0,0,0,.12)!important;}';
+    if (st.styleSheet) {
+        st.styleSheet.cssText = rule;
+    } else {
+        st.textContent = rule;
+    }
+}
+
+// ==================== Jspreadsheet CE v5：锁定顶部/底部行（CSS sticky）=====================
+// 库内置 freezeColumns 只处理列，没有 freezeRows 配置；滚动容器是 .jss_content（tableOverflow 时 overflow:auto）。
+// 沿用库表头 sticky 的做法，把 position:sticky 作用在 td 上（库 thead 也是作用在 td，tr 上 sticky 在部分浏览器不可靠）：
+//   1) 顶部 topCount 行：top 取前面锁定行的实测高度累加值，依次贴顶、互不遮挡；
+//   2) 底部 bottomCount 行：bottom 取后面锁定行的实测高度累加值，依次贴底；
+//   3) 锁定行给不透明白底 + 淡阴影，避免滚动内容透上来；层级 z-index:3 盖住普通数据行；
+//   4) 样式按容器 id 作用域 + 按容器生成 style 节点，同页多表互不影响。
+// 参数：
+//   instance    jspreadsheet 实例（worksheet，需已渲染）
+//   divid       表格容器 div 的 id
+//   topCount    顶部锁定行数（模板 fixedRowsTop）
+//   bottomCount 底部锁定行数（模板 fixedRowsBottom）
+// 失效安全：入参缺失或计数 <= 0 时移除本容器旧规则并返回，不抛错（表现为不冻结，表格仍可正常滚动和编辑）。
+function applyJspFrozenRows(instance, divid, topCount, bottomCount) {
+    if (!instance || !instance.table || !divid) {
+        return;
+    }
+    var styleId = 'jspFrozenRowsCss_' + divid;
+    var st = document.getElementById(styleId);
+    var top = parseInt(topCount, 10) || 0;
+    var bottom = parseInt(bottomCount, 10) || 0;
+    if (top <= 0 && bottom <= 0) {
+        if (st && st.parentNode) st.parentNode.removeChild(st);
+        return;
+    }
+    var tbody = instance.table.tBodies[0];
+    if (!tbody || !tbody.rows.length) return;
+    var rows = tbody.rows;
+    var total = rows.length;
+    if (!st) {
+        st = document.createElement('style');
+        st.id = styleId;
+        st.type = 'text/css';
+        (document.head || document.getElementsByTagName('head')[0]).appendChild(st);
+    }
+    var scope = '#' + divid + ' .jss_worksheet tbody ';
+    var rules = [];
+    var i, h, idx;
+
+    var accTop = 0;
+    for (i = 0; i < top && i < total; i++) {
+        h = rows[i].offsetHeight;
+        if (!(h > 0)) h = 23;
+        rules.push(scope + 'tr:nth-child(' + (i + 1) + ') td{position:sticky!important;top:' + accTop + 'px;z-index:3;background-color:#fff;box-shadow:0 1px 2px rgba(0,0,0,.12);}');
+        accTop += h;
+    }
+
+    var accBottom = 0;
+    for (i = 0; i < bottom && i < total; i++) {
+        idx = total - 1 - i;
+        if (idx < top) break;
+        h = rows[idx].offsetHeight;
+        if (!(h > 0)) h = 23;
+        rules.push(scope + 'tr:nth-child(' + (idx + 1) + ') td{position:sticky!important;bottom:' + accBottom + 'px;z-index:3;background-color:#fff;box-shadow:0 -1px 2px rgba(0,0,0,.12);}');
+        accBottom += h;
+    }
+
+    var css = rules.join('\n');
+    if (st.styleSheet) {
+        st.styleSheet.cssText = css;
+    } else {
+        st.textContent = css;
+    }
+}

@@ -1,28 +1,51 @@
+var jspreadsheetDataCheck_Num = (typeof handsontableDataCheck_Num === 'function') ? handsontableDataCheck_Num : function() { return true; };
+var jspreadsheetDataCheck_Num_Nullable = (typeof handsontableDataCheck_Num_Nullable === 'function') ? handsontableDataCheck_Num_Nullable : function() { return true; };
+var jspreadsheetDataCheck_NotNull = (typeof handsontableDataCheck_NotNull === 'function') ? handsontableDataCheck_NotNull : function() { return true; };
+// 安全销毁一组 Jspreadsheet helper
+function safeDestroyJspreadsheetHelpers(names) {
+    if (!names) return;
+    for (var i = 0; i < names.length; i++) {
+        var h = window[names[i]];
+        if (h && typeof h.destroy === 'function') {
+            try { h.destroy(); } catch (e) { /* ignore */ }
+        }
+        window[names[i]] = null;
+    }
+}
+// 按属性名读取某一行的值（Jspreadsheet getData() 返回对象数组）
+function jspGetRowProp(helper, rowIndex, prop) {
+    if (!helper || typeof helper.getData !== 'function') return '';
+    var d = helper.getData();
+    var row = d[rowIndex];
+    if (!row) return '';
+    var v = row[prop];
+    return v === undefined || v === null ? '' : v;
+}
 //协议配置
-var protocolItemsConfigHandsontableHelper = null;
-var protocolPropertiesHandsontableHelper = null;
-var protocolItemsMeaningConfigHandsontableHelper = null;
-var protocolSwitchingValueBitStatusConfigHandsontableHelper = null;
+var protocolItemsConfigJspreadsheetHelper = null;
+var protocolPropertiesJspreadsheetHelper = null;
+var protocolItemsMeaningConfigJspreadsheetHelper = null;
+var protocolSwitchingValueBitStatusConfigJspreadsheetHelper = null;
 
-var protocolExtendedFieldConfigHandsontableHelper = null;
-var protocolExtendedFieldHighLowByteConfigHandsontableHelper = null;
-var protocolExtendedFieldMeaningConfigHandsontableHelper = null;
-var protocolExtendedFieldSwitchingValueBitStatusConfigHandsontableHelper = null;
+var protocolExtendedFieldConfigJspreadsheetHelper = null;
+var protocolExtendedFieldHighLowByteConfigJspreadsheetHelper = null;
+var protocolExtendedFieldMeaningConfigJspreadsheetHelper = null;
+var protocolExtendedFieldSwitchingValueBitStatusConfigJspreadsheetHelper = null;
 
 //================================================================
 //协议树无数据时：清空右侧所有内容
 //================================================================
 function clearProtocolConfigRightSide() {
-	 // 1. 销毁所有 Handsontable
-	 safeDestroyHotHelpers([
-	     'protocolPropertiesHandsontableHelper',
-	     'protocolItemsConfigHandsontableHelper',
-	     'protocolItemsMeaningConfigHandsontableHelper',
-	     'protocolSwitchingValueBitStatusConfigHandsontableHelper',
-	     'protocolExtendedFieldConfigHandsontableHelper',
-	     'protocolExtendedFieldHighLowByteConfigHandsontableHelper',
-	     'protocolExtendedFieldMeaningConfigHandsontableHelper',
-	     'protocolExtendedFieldSwitchingValueBitStatusConfigHandsontableHelper'
+	 // 1. 销毁所有 Jspreadsheet helper
+	 safeDestroyJspreadsheetHelpers([
+	     'protocolPropertiesJspreadsheetHelper',
+	     'protocolItemsConfigJspreadsheetHelper',
+	     'protocolItemsMeaningConfigJspreadsheetHelper',
+	     'protocolSwitchingValueBitStatusConfigJspreadsheetHelper',
+	     'protocolExtendedFieldConfigJspreadsheetHelper',
+	     'protocolExtendedFieldHighLowByteConfigJspreadsheetHelper',
+	     'protocolExtendedFieldMeaningConfigJspreadsheetHelper',
+	     'protocolExtendedFieldSwitchingValueBitStatusConfigJspreadsheetHelper'
 	 ]);
 	
 	 // 2. 清空所有容器
@@ -254,8 +277,8 @@ function CreateProtocolConfigAddrMappingPropertiesInfoTable(data) {
             value: data.deviceTypeAllPath
         });
     }
-    if (protocolPropertiesHandsontableHelper === null || protocolPropertiesHandsontableHelper.hot === undefined) {
-        protocolPropertiesHandsontableHelper = ProtocolPropertiesHandsontableHelper.createNew("ModbusProtocolAddrMappingPropertiesTableInfoDiv_id");
+    if (protocolPropertiesJspreadsheetHelper === null || protocolPropertiesJspreadsheetHelper.sheet == null) {
+        protocolPropertiesJspreadsheetHelper = ProtocolPropertiesJspreadsheetHelper.createNew("ModbusProtocolAddrMappingPropertiesTableInfoDiv_id");
 
 
         var colHeaders = [_loginUserLanguageResource.idx, _loginUserLanguageResource.variable, _loginUserLanguageResource.value];
@@ -266,14 +289,13 @@ function CreateProtocolConfigAddrMappingPropertiesInfoTable(data) {
         }, {
             data: 'value'
         }];
-        protocolPropertiesHandsontableHelper.colHeaders = colHeaders;
-        protocolPropertiesHandsontableHelper.columns = columns;
-        protocolPropertiesHandsontableHelper.classes = data.classes;
-        protocolPropertiesHandsontableHelper.createTable(root);
+        protocolPropertiesJspreadsheetHelper.colHeaders = colHeaders;
+        protocolPropertiesJspreadsheetHelper.columns = columns;
+        protocolPropertiesJspreadsheetHelper.classes = data.classes;
+        protocolPropertiesJspreadsheetHelper.createTable(root);
     } else {
-        protocolPropertiesHandsontableHelper.classes = data.classes;
-        protocolPropertiesHandsontableHelper.hot.loadData(root);
-        protocolPropertiesHandsontableHelper.hot.render();
+        protocolPropertiesJspreadsheetHelper.classes = data.classes;
+        protocolPropertiesJspreadsheetHelper.setData(root);
     }
 }
 
@@ -312,128 +334,17 @@ function CreateModbusProtocolAddrMappingItemsConfigInfoTable(protocolName, class
                 for (var i = 0; i < 10; i++) tableData.push({});
             }
 
-            if (!protocolItemsConfigHandsontableHelper || !protocolItemsConfigHandsontableHelper.hot) {
-                protocolItemsConfigHandsontableHelper = ProtocolItemsConfigHandsontableHelper.createNew('ModbusProtocolAddrMappingItemsConfigTableInfoDiv_id');
+            if (!protocolItemsConfigJspreadsheetHelper || !protocolItemsConfigJspreadsheetHelper.sheet) {
+                protocolItemsConfigJspreadsheetHelper = ProtocolItemsConfigJspreadsheetHelper.createNew('ModbusProtocolAddrMappingItemsConfigTableInfoDiv_id');
 
-                var colHeaders = [
-                    ['', '', {
-                        label: (_loginUserLanguageResource.lowerComputer || 'Lower Computer'),
-                        colspan: 6
-                    }, {
-                        label: (_loginUserLanguageResource.upperComputer || 'Upper Computer'),
-                        colspan: 5
-                    }],
-                    [
-                        _loginUserLanguageResource.idx,
-                        _loginUserLanguageResource.name,
-                        _loginUserLanguageResource.startAddress,
-                        _loginUserLanguageResource.highLowByte,
-                        _loginUserLanguageResource.treeDataType,
-                        _loginUserLanguageResource.quantity,
-                        _loginUserLanguageResource.RWType,
-                        _loginUserLanguageResource.acqMode,
-                        _loginUserLanguageResource.IFDataType,
-                        _loginUserLanguageResource.prec,
-                        _loginUserLanguageResource.ratio,
-                        _loginUserLanguageResource.unit,
-                        _loginUserLanguageResource.resolutionMode
-                    ]
-                ];
-                var columns = [{
-                        data: 'id'
-                    },
-                    {
-                        data: 'title'
-                    },
-                    {
-                        data: 'addr',
-                        type: 'text',
-                        allowInvalid: true,
-                        validator: function(val, callback) {
-                            return handsontableDataCheck_Num(val, callback, this.row, this.col, protocolItemsConfigHandsontableHelper);
-                        }
-                    },
-                    {
-                        data: 'highLowByte',
-                        type: 'dropdown',
-                        strict: true,
-                        allowInvalid: false,
-                        source: ['', (_loginUserLanguageResource.highByte || 'High'), (_loginUserLanguageResource.lowByte || 'Low')]
-                    },
-                    {
-                        data: 'storeDataType',
-                        type: 'dropdown',
-                        strict: true,
-                        allowInvalid: false,
-                        source: ['bit', 'byte', 'int16', 'uint16', 'float32', 'float64', 'bcd']
-                    },
-                    {
-                        data: 'quantity',
-                        type: 'text',
-                        allowInvalid: true,
-                        validator: function(val, callback) {
-                            return handsontableDataCheck_Num(val, callback, this.row, this.col, protocolItemsConfigHandsontableHelper);
-                        }
-                    },
-                    {
-                        data: 'RWType',
-                        type: 'dropdown',
-                        strict: true,
-                        allowInvalid: false,
-                        source: [(_loginUserLanguageResource.readOnly || 'Read Only'), (_loginUserLanguageResource.writeOnly || 'Write Only'), (_loginUserLanguageResource.readWrite || 'Read Write')]
-                    },
-                    {
-                        data: 'acqMode',
-                        type: 'dropdown',
-                        strict: true,
-                        allowInvalid: false,
-                        source: [(_loginUserLanguageResource.activeAcqModel || 'Active'), (_loginUserLanguageResource.passiveAcqModel || 'Passive')]
-                    },
-                    {
-                        data: 'IFDataType',
-                        type: 'dropdown',
-                        strict: true,
-                        allowInvalid: false,
-                        source: ['bool', 'int', 'float32', 'float64', 'string']
-                    },
-                    {
-                        data: 'prec',
-                        type: 'text',
-                        allowInvalid: true,
-                        validator: function(val, callback) {
-                            return handsontableDataCheck_Num_Nullable(val, callback, this.row, this.col, protocolItemsConfigHandsontableHelper);
-                        }
-                    },
-                    {
-                        data: 'ratio',
-                        type: 'text',
-                        allowInvalid: true,
-                        validator: function(val, callback) {
-                            return handsontableDataCheck_Num(val, callback, this.row, this.col, protocolItemsConfigHandsontableHelper);
-                        }
-                    },
-                    {
-                        data: 'unit'
-                    },
-                    {
-                        data: 'resolutionMode',
-                        type: 'dropdown',
-                        strict: true,
-                        allowInvalid: false,
-                        source: [(_loginUserLanguageResource.switchingValue || 'Switching'), (_loginUserLanguageResource.enumValue || 'Enum'), (_loginUserLanguageResource.numericValue || 'Numeric')]
-                    }
-                ];
-                protocolItemsConfigHandsontableHelper.colHeaders = colHeaders;
-                protocolItemsConfigHandsontableHelper.columns = columns;
-                protocolItemsConfigHandsontableHelper.createTable(tableData);
+                protocolItemsConfigJspreadsheetHelper.createTable(tableData);
             } else {
-                protocolItemsConfigHandsontableHelper.hot.deselectCell();
-                protocolItemsConfigHandsontableHelper.hot.loadData(tableData);
+                                protocolItemsConfigJspreadsheetHelper.setData(tableData);
             }
 
             // 初始化数据映射（用于重复检查）
-            protocolItemsConfigHandsontableHelper.initTitleDataMap(tableData);
-            protocolItemsConfigHandsontableHelper.initAddressDataMap(tableData);
+            protocolItemsConfigJspreadsheetHelper.initTitleDataMap(tableData);
+            protocolItemsConfigJspreadsheetHelper.initAddressDataMap(tableData);
 
             // 选中第一行或保持之前的选中
             var selectedRow = 0;
@@ -441,14 +352,14 @@ function CreateModbusProtocolAddrMappingItemsConfigInfoTable(protocolName, class
             if (dataLength > savedRow) {
                 selectedRow = savedRow;
             }
-            protocolItemsConfigHandsontableHelper.hot.selectCell(selectedRow, 'title');
+            protocolItemsConfigJspreadsheetHelper.sheet.updateSelectionFromCoords(0, selectedRow, 0, selectedRow);
             // 更新含义表
             var protocolCode = getCurrentProtocolCode();
-            var itemTitle = protocolItemsConfigHandsontableHelper.hot.getDataAtRowProp(selectedRow, 'title');
-            var itemAddr = protocolItemsConfigHandsontableHelper.hot.getDataAtRowProp(selectedRow, 'addr');
-            var highLowByte = protocolItemsConfigHandsontableHelper.hot.getDataAtRowProp(selectedRow, 'highLowByte');
-            var resolutionMode = protocolItemsConfigHandsontableHelper.hot.getDataAtRowProp(selectedRow, 'resolutionMode');
-            var quantity = protocolItemsConfigHandsontableHelper.hot.getDataAtRowProp(selectedRow, 'quantity');
+            var itemTitle = jspGetRowProp(protocolItemsConfigJspreadsheetHelper, selectedRow, 'title');
+            var itemAddr = jspGetRowProp(protocolItemsConfigJspreadsheetHelper, selectedRow, 'addr');
+            var highLowByte = jspGetRowProp(protocolItemsConfigJspreadsheetHelper, selectedRow, 'highLowByte');
+            var resolutionMode = jspGetRowProp(protocolItemsConfigJspreadsheetHelper, selectedRow, 'resolutionMode');
+            var quantity = jspGetRowProp(protocolItemsConfigJspreadsheetHelper, selectedRow, 'quantity');
             setTimeout(function() {
                 CreateModbusProtocolAddrMappingItemsMeaningConfigInfoTable(protocolCode, itemTitle, itemAddr, highLowByte, resolutionMode, quantity, true);
             }, 50);
@@ -462,9 +373,9 @@ function CreateModbusProtocolAddrMappingItemsConfigInfoTable(protocolName, class
 
 function CreateModbusProtocolAddrMappingItemsMeaningConfigInfoTable(protocolCode, itemTitle, itemAddr, highLowByte, resolutionMode, quantity, isNew) {
     // 销毁旧的 helper
-    if (protocolItemsMeaningConfigHandsontableHelper && protocolItemsMeaningConfigHandsontableHelper.hot) {
-        protocolItemsMeaningConfigHandsontableHelper.hot.destroy();
-        protocolItemsMeaningConfigHandsontableHelper = null;
+    if (protocolItemsMeaningConfigJspreadsheetHelper && protocolItemsMeaningConfigJspreadsheetHelper.sheet) {
+        protocolItemsMeaningConfigJspreadsheetHelper.destroy();
+        protocolItemsMeaningConfigJspreadsheetHelper = null;
     }
 
     var highLow = '';
@@ -518,9 +429,9 @@ function CreateModbusProtocolAddrMappingItemsMeaningConfigInfoTable(protocolCode
                 if (splitter) {
                     splitter.hidePane(2);
                 }
-                if (protocolSwitchingValueBitStatusConfigHandsontableHelper && protocolSwitchingValueBitStatusConfigHandsontableHelper.hot) {
-                    protocolSwitchingValueBitStatusConfigHandsontableHelper.hot.destroy();
-                    protocolSwitchingValueBitStatusConfigHandsontableHelper = null;
+                if (protocolSwitchingValueBitStatusConfigJspreadsheetHelper && protocolSwitchingValueBitStatusConfigJspreadsheetHelper.sheet) {
+                    protocolSwitchingValueBitStatusConfigJspreadsheetHelper.destroy();
+                    protocolSwitchingValueBitStatusConfigJspreadsheetHelper = null;
                 }
             }
 
@@ -539,8 +450,8 @@ function CreateModbusProtocolAddrMappingItemsMeaningConfigInfoTable(protocolCode
                 }
             }
 
-            if (!protocolItemsMeaningConfigHandsontableHelper || !protocolItemsMeaningConfigHandsontableHelper.hot) {
-                protocolItemsMeaningConfigHandsontableHelper = ProtocolItemsMeaningConfigHandsontableHelper.createNew('ModbusProtocolAddrMappingItemsMeaningTableInfoDiv_id');
+            if (!protocolItemsMeaningConfigJspreadsheetHelper || !protocolItemsMeaningConfigJspreadsheetHelper.sheet) {
+                protocolItemsMeaningConfigJspreadsheetHelper = ProtocolItemsMeaningConfigJspreadsheetHelper.createNew('ModbusProtocolAddrMappingItemsMeaningTableInfoDiv_id');
                 var colHeaders, columns;
                 if (resolutionModeValue === 0) {
                     colHeaders = [(_loginUserLanguageResource.bit || 'Bit'), (_loginUserLanguageResource.meaning || 'Meaning'), ''];
@@ -554,8 +465,8 @@ function CreateModbusProtocolAddrMappingItemsMeaningConfigInfoTable(protocolCode
                             data: 'value'
                         }
                     ];
-                    protocolItemsMeaningConfigHandsontableHelper.hiddenColumns = [2];
-                    protocolItemsMeaningConfigHandsontableHelper.contextMenu = false;
+                    protocolItemsMeaningConfigJspreadsheetHelper.hiddenColumns = [2];
+                    protocolItemsMeaningConfigJspreadsheetHelper.contextMenu = false;
                 } else {
                     colHeaders = [(_loginUserLanguageResource.value || 'Value'), (_loginUserLanguageResource.meaning || 'Meaning')];
                     columns = [{
@@ -563,15 +474,15 @@ function CreateModbusProtocolAddrMappingItemsMeaningConfigInfoTable(protocolCode
                             type: 'text',
                             allowInvalid: true,
                             validator: function(val, callback) {
-                                return handsontableDataCheck_Num(val, callback, this.row, this.col, protocolItemsMeaningConfigHandsontableHelper);
+                                return jspreadsheetDataCheck_Num(val, callback, this.row, this.col, protocolItemsMeaningConfigJspreadsheetHelper);
                             }
                         },
                         {
                             data: 'meaning'
                         }
                     ];
-                    protocolItemsMeaningConfigHandsontableHelper.hiddenColumns = [];
-                    protocolItemsMeaningConfigHandsontableHelper.contextMenu = {
+                    protocolItemsMeaningConfigJspreadsheetHelper.hiddenColumns = [];
+                    protocolItemsMeaningConfigJspreadsheetHelper.contextMenu = {
                         items: {
                             "row_above": {
                                 name: (_loginUserLanguageResource.contextMenu_insertRowAbove || 'Insert row above')
@@ -603,13 +514,13 @@ function CreateModbusProtocolAddrMappingItemsMeaningConfigInfoTable(protocolCode
                         }
                     };
                 }
-                protocolItemsMeaningConfigHandsontableHelper.colHeaders = colHeaders;
-                protocolItemsMeaningConfigHandsontableHelper.columns = columns;
-                protocolItemsMeaningConfigHandsontableHelper.itemResolutionMode = resolutionModeValue;
-                protocolItemsMeaningConfigHandsontableHelper.createTable(data);
+                protocolItemsMeaningConfigJspreadsheetHelper.colHeaders = colHeaders;
+                protocolItemsMeaningConfigJspreadsheetHelper.columns = columns;
+                protocolItemsMeaningConfigJspreadsheetHelper.itemResolutionMode = resolutionModeValue;
+                protocolItemsMeaningConfigJspreadsheetHelper.createTable(data);
             } else {
-                protocolItemsMeaningConfigHandsontableHelper.hot.loadData(data);
-                protocolItemsMeaningConfigHandsontableHelper.itemResolutionMode = resolutionModeValue;
+                protocolItemsMeaningConfigJspreadsheetHelper.setData(data);
+                protocolItemsMeaningConfigJspreadsheetHelper.itemResolutionMode = resolutionModeValue;
             }
         },
         error: function() {
@@ -619,9 +530,9 @@ function CreateModbusProtocolAddrMappingItemsMeaningConfigInfoTable(protocolCode
 }
 
 function CreateProtocolSwitchingValueBitStatusConfigInfoTable(protocolCode, itemTitle, itemAddr, highLowByte, resolutionMode, quantity, isNew) {
-    if (protocolSwitchingValueBitStatusConfigHandsontableHelper && protocolSwitchingValueBitStatusConfigHandsontableHelper.hot) {
-        protocolSwitchingValueBitStatusConfigHandsontableHelper.hot.destroy();
-        protocolSwitchingValueBitStatusConfigHandsontableHelper = null;
+    if (protocolSwitchingValueBitStatusConfigJspreadsheetHelper && protocolSwitchingValueBitStatusConfigJspreadsheetHelper.sheet) {
+        protocolSwitchingValueBitStatusConfigJspreadsheetHelper.destroy();
+        protocolSwitchingValueBitStatusConfigJspreadsheetHelper = null;
     }
     $.ajax({
         type: 'POST',
@@ -645,8 +556,8 @@ function CreateProtocolSwitchingValueBitStatusConfigInfoTable(protocolCode, item
                 $('#ProtocolSwitchingValueBitStatusConfigPanel_Id .mini-panel-title').html(showInfo);
             }
 
-            if (!protocolSwitchingValueBitStatusConfigHandsontableHelper || !protocolSwitchingValueBitStatusConfigHandsontableHelper.hot) {
-                protocolSwitchingValueBitStatusConfigHandsontableHelper = ProtocolSwitchingValueBitStatusConfigHandsontableHelper.createNew('ProtocolSwitchingValueBitStatusTableInfoDiv_id');
+            if (!protocolSwitchingValueBitStatusConfigJspreadsheetHelper || !protocolSwitchingValueBitStatusConfigJspreadsheetHelper.sheet) {
+                protocolSwitchingValueBitStatusConfigJspreadsheetHelper = ProtocolSwitchingValueBitStatusConfigJspreadsheetHelper.createNew('ProtocolSwitchingValueBitStatusTableInfoDiv_id');
                 var colHeaders = [(_loginUserLanguageResource.bit || 'Bit') + '/' + (_loginUserLanguageResource.value || 'Value'), (_loginUserLanguageResource.switchingValuStatus || 'Status'), '', ''];
                 var columns = [{
                         data: 'title',
@@ -662,11 +573,11 @@ function CreateProtocolSwitchingValueBitStatusConfigInfoTable(protocolCode, item
                         data: 'value'
                     }
                 ];
-                protocolSwitchingValueBitStatusConfigHandsontableHelper.colHeaders = colHeaders;
-                protocolSwitchingValueBitStatusConfigHandsontableHelper.columns = columns;
-                protocolSwitchingValueBitStatusConfigHandsontableHelper.createTable(data);
+                protocolSwitchingValueBitStatusConfigJspreadsheetHelper.colHeaders = colHeaders;
+                protocolSwitchingValueBitStatusConfigJspreadsheetHelper.columns = columns;
+                protocolSwitchingValueBitStatusConfigJspreadsheetHelper.createTable(data);
             } else {
-                protocolSwitchingValueBitStatusConfigHandsontableHelper.hot.loadData(data);
+                protocolSwitchingValueBitStatusConfigJspreadsheetHelper.setData(data);
             }
         },
         error: function() {
@@ -680,9 +591,9 @@ function CreateProtocolSwitchingValueBitStatusConfigInfoTable(protocolCode, item
 // ================================================================
 function CreateProtocolExtendedFieldConfigInfoTable(protocolName, classes, code) {
     // 销毁旧的 helper
-    if (protocolExtendedFieldConfigHandsontableHelper && protocolExtendedFieldConfigHandsontableHelper.hot) {
-        protocolExtendedFieldConfigHandsontableHelper.hot.destroy();
-        protocolExtendedFieldConfigHandsontableHelper = null;
+    if (protocolExtendedFieldConfigJspreadsheetHelper && protocolExtendedFieldConfigJspreadsheetHelper.sheet) {
+        protocolExtendedFieldConfigJspreadsheetHelper.destroy();
+        protocolExtendedFieldConfigJspreadsheetHelper = null;
     }
 
     // 更新信息标签
@@ -719,11 +630,14 @@ function CreateProtocolExtendedFieldConfigInfoTable(protocolName, classes, code)
                 }
             }
 
-            if (!protocolExtendedFieldConfigHandsontableHelper) {
-                protocolExtendedFieldConfigHandsontableHelper = ProtocolExtendedFieldConfigHandsontableHelper.createNew('ProtocolExtendedFieldTableInfoDiv_id');
+            if (!protocolExtendedFieldConfigJspreadsheetHelper) {
+                protocolExtendedFieldConfigJspreadsheetHelper = ProtocolExtendedFieldConfigJspreadsheetHelper.createNew('ProtocolExtendedFieldTableInfoDiv_id');
 
                 var operationList = result.operationList || [];
                 var additionalConditionsList = result.additionalConditionsList || [];
+                // 同步给 helper 属性：helper.createTable 的下拉列 source 直接引用这两个列表
+                protocolExtendedFieldConfigJspreadsheetHelper.operationList = operationList;
+                protocolExtendedFieldConfigJspreadsheetHelper.additionalConditionsList = additionalConditionsList;
 
                 var colHeaders = [
                     _loginUserLanguageResource.idx || 'Idx',
@@ -742,11 +656,11 @@ function CreateProtocolExtendedFieldConfigInfoTable(protocolName, classes, code)
                     },
                     {
                         data: 'title',
-                        renderer: protocolExtendedFieldConfigHandsontableHelper.addCellStyle
+                        renderer: protocolExtendedFieldConfigJspreadsheetHelper.addCellStyle
                     },
                     {
                         data: 'title1',
-                        renderer: protocolExtendedFieldConfigHandsontableHelper.placeholderRenderer
+                        renderer: protocolExtendedFieldConfigJspreadsheetHelper.placeholderRenderer
                     },
                     {
                         data: 'operation',
@@ -754,33 +668,33 @@ function CreateProtocolExtendedFieldConfigInfoTable(protocolName, classes, code)
                         strict: true,
                         allowInvalid: false,
                         source: operationList,
-                        renderer: protocolExtendedFieldConfigHandsontableHelper.addCellStyle
+                        renderer: protocolExtendedFieldConfigJspreadsheetHelper.addCellStyle
                     },
                     {
                         data: 'title2',
-                        renderer: protocolExtendedFieldConfigHandsontableHelper.placeholderRenderer
+                        renderer: protocolExtendedFieldConfigJspreadsheetHelper.placeholderRenderer
                     },
                     {
                         data: 'prec',
                         type: 'text',
                         allowInvalid: true,
-                        renderer: protocolExtendedFieldConfigHandsontableHelper.addCellStyle,
+                        renderer: protocolExtendedFieldConfigJspreadsheetHelper.addCellStyle,
                         validator: function(val, callback) {
-                            return handsontableDataCheck_Num_Nullable(val, callback, this.row, this.col, protocolExtendedFieldConfigHandsontableHelper);
+                            return jspreadsheetDataCheck_Num_Nullable(val, callback, this.row, this.col, protocolExtendedFieldConfigJspreadsheetHelper);
                         }
                     },
                     {
                         data: 'ratio',
                         type: 'text',
                         allowInvalid: true,
-                        renderer: protocolExtendedFieldConfigHandsontableHelper.addCellStyle,
+                        renderer: protocolExtendedFieldConfigJspreadsheetHelper.addCellStyle,
                         validator: function(val, callback) {
-                            return handsontableDataCheck_Num_Nullable(val, callback, this.row, this.col, protocolExtendedFieldConfigHandsontableHelper);
+                            return jspreadsheetDataCheck_Num_Nullable(val, callback, this.row, this.col, protocolExtendedFieldConfigJspreadsheetHelper);
                         }
                     },
                     {
                         data: 'unit',
-                        renderer: protocolExtendedFieldConfigHandsontableHelper.addCellStyle
+                        renderer: protocolExtendedFieldConfigJspreadsheetHelper.addCellStyle
                     },
                     {
                         data: 'additionalConditions',
@@ -788,16 +702,15 @@ function CreateProtocolExtendedFieldConfigInfoTable(protocolName, classes, code)
                         strict: true,
                         allowInvalid: false,
                         source: additionalConditionsList,
-                        renderer: protocolExtendedFieldConfigHandsontableHelper.addCellStyle
+                        renderer: protocolExtendedFieldConfigJspreadsheetHelper.addCellStyle
                     }
                 ];
 
-                protocolExtendedFieldConfigHandsontableHelper.colHeaders = colHeaders;
-                protocolExtendedFieldConfigHandsontableHelper.columns = columns;
-                protocolExtendedFieldConfigHandsontableHelper.createTable(tableData);
+                protocolExtendedFieldConfigJspreadsheetHelper.colHeaders = colHeaders;
+                protocolExtendedFieldConfigJspreadsheetHelper.columns = columns;
+                protocolExtendedFieldConfigJspreadsheetHelper.createTable(tableData);
             } else {
-                protocolExtendedFieldConfigHandsontableHelper.hot.loadData(tableData);
-                protocolExtendedFieldConfigHandsontableHelper.hot.render();
+                protocolExtendedFieldConfigJspreadsheetHelper.setData(tableData);
             }
         },
         error: function() {
@@ -814,9 +727,9 @@ function CreateProtocolExtendedFieldConfigInfoTable(protocolName, classes, code)
 //加载高低字节主表
 //================================================================
 function CreateProtocolExtendedFieldHighLowByteConfigInfoTable(protocolName, classes, code) {
-    if (protocolExtendedFieldHighLowByteConfigHandsontableHelper && protocolExtendedFieldHighLowByteConfigHandsontableHelper.hot) {
-        protocolExtendedFieldHighLowByteConfigHandsontableHelper.hot.destroy();
-        protocolExtendedFieldHighLowByteConfigHandsontableHelper = null;
+    if (protocolExtendedFieldHighLowByteConfigJspreadsheetHelper && protocolExtendedFieldHighLowByteConfigJspreadsheetHelper.sheet) {
+        protocolExtendedFieldHighLowByteConfigJspreadsheetHelper.destroy();
+        protocolExtendedFieldHighLowByteConfigJspreadsheetHelper = null;
     }
 
     var showInfo = (_loginUserLanguageResource.extendedField || 'Extended Field');
@@ -852,8 +765,8 @@ function CreateProtocolExtendedFieldHighLowByteConfigInfoTable(protocolName, cla
                 }
             }
 
-            if (!protocolExtendedFieldHighLowByteConfigHandsontableHelper) {
-                protocolExtendedFieldHighLowByteConfigHandsontableHelper = ProtocolExtendedFieldHighLowByteConfigHandsontableHelper.createNew('ProtocolExtendedFieldHighLowByteTableInfoDiv_id');
+            if (!protocolExtendedFieldHighLowByteConfigJspreadsheetHelper) {
+                protocolExtendedFieldHighLowByteConfigJspreadsheetHelper = ProtocolExtendedFieldHighLowByteConfigJspreadsheetHelper.createNew('ProtocolExtendedFieldHighLowByteTableInfoDiv_id');
 
                 var colHeaders = [
                     _loginUserLanguageResource.idx || 'Idx',
@@ -871,11 +784,11 @@ function CreateProtocolExtendedFieldHighLowByteConfigInfoTable(protocolName, cla
                     },
                     {
                         data: 'title',
-                        renderer: protocolExtendedFieldHighLowByteConfigHandsontableHelper.addCellStyle
+                        renderer: protocolExtendedFieldHighLowByteConfigJspreadsheetHelper.addCellStyle
                     },
                     {
                         data: 'title1',
-                        renderer: protocolExtendedFieldHighLowByteConfigHandsontableHelper.placeholderRenderer
+                        renderer: protocolExtendedFieldHighLowByteConfigJspreadsheetHelper.placeholderRenderer
                     },
                     {
                         data: 'highLowByte',
@@ -883,7 +796,7 @@ function CreateProtocolExtendedFieldHighLowByteConfigInfoTable(protocolName, cla
                         strict: true,
                         allowInvalid: false,
                         source: [(_loginUserLanguageResource.highByte || 'High'), (_loginUserLanguageResource.lowByte || 'Low')],
-                        renderer: protocolExtendedFieldHighLowByteConfigHandsontableHelper.addCellStyle
+                        renderer: protocolExtendedFieldHighLowByteConfigJspreadsheetHelper.addCellStyle
                     },
                     {
                         data: 'resolutionMode',
@@ -891,47 +804,46 @@ function CreateProtocolExtendedFieldHighLowByteConfigInfoTable(protocolName, cla
                         strict: true,
                         allowInvalid: false,
                         source: [(_loginUserLanguageResource.switchingValue || 'Switching'), (_loginUserLanguageResource.enumValue || 'Enum'), (_loginUserLanguageResource.numericValue || 'Numeric')],
-                        renderer: protocolExtendedFieldHighLowByteConfigHandsontableHelper.addCellStyle
+                        renderer: protocolExtendedFieldHighLowByteConfigJspreadsheetHelper.addCellStyle
                     },
                     {
                         data: 'prec',
                         type: 'text',
                         allowInvalid: true,
-                        renderer: protocolExtendedFieldHighLowByteConfigHandsontableHelper.addCellStyle,
+                        renderer: protocolExtendedFieldHighLowByteConfigJspreadsheetHelper.addCellStyle,
                         validator: function(val, callback) {
-                            return handsontableDataCheck_Num_Nullable(val, callback, this.row, this.col, protocolExtendedFieldHighLowByteConfigHandsontableHelper);
+                            return jspreadsheetDataCheck_Num_Nullable(val, callback, this.row, this.col, protocolExtendedFieldHighLowByteConfigJspreadsheetHelper);
                         }
                     },
                     {
                         data: 'ratio',
                         type: 'text',
                         allowInvalid: true,
-                        renderer: protocolExtendedFieldHighLowByteConfigHandsontableHelper.addCellStyle,
+                        renderer: protocolExtendedFieldHighLowByteConfigJspreadsheetHelper.addCellStyle,
                         validator: function(val, callback) {
-                            return handsontableDataCheck_Num_Nullable(val, callback, this.row, this.col, protocolExtendedFieldHighLowByteConfigHandsontableHelper);
+                            return jspreadsheetDataCheck_Num_Nullable(val, callback, this.row, this.col, protocolExtendedFieldHighLowByteConfigJspreadsheetHelper);
                         }
                     },
                     {
                         data: 'unit',
-                        renderer: protocolExtendedFieldHighLowByteConfigHandsontableHelper.addCellStyle
+                        renderer: protocolExtendedFieldHighLowByteConfigJspreadsheetHelper.addCellStyle
                     }
                 ];
 
-                protocolExtendedFieldHighLowByteConfigHandsontableHelper.colHeaders = colHeaders;
-                protocolExtendedFieldHighLowByteConfigHandsontableHelper.columns = columns;
-                protocolExtendedFieldHighLowByteConfigHandsontableHelper.createTable(tableData);
+                protocolExtendedFieldHighLowByteConfigJspreadsheetHelper.colHeaders = colHeaders;
+                protocolExtendedFieldHighLowByteConfigJspreadsheetHelper.columns = columns;
+                protocolExtendedFieldHighLowByteConfigJspreadsheetHelper.createTable(tableData);
             } else {
-                protocolExtendedFieldHighLowByteConfigHandsontableHelper.hot.loadData(tableData);
-                protocolExtendedFieldHighLowByteConfigHandsontableHelper.hot.render();
+                protocolExtendedFieldHighLowByteConfigJspreadsheetHelper.setData(tableData);
             }
 
             // 默认选中第一行并加载含义表
             if (dataLength > 0) {
-                protocolExtendedFieldHighLowByteConfigHandsontableHelper.hot.selectCell(0, 'title');
+                protocolExtendedFieldHighLowByteConfigJspreadsheetHelper.sheet.updateSelectionFromCoords(1, 0, 1, 0);
                 $('#ProtocolExtendedFieldHighLowByteSelectRow_Id').val(0);
                 var protocolCode = getCurrentProtocolCode();
-                var itemTitle = protocolExtendedFieldHighLowByteConfigHandsontableHelper.hot.getDataAtRowProp(0, 'title');
-                var resolutionMode = protocolExtendedFieldHighLowByteConfigHandsontableHelper.hot.getDataAtRowProp(0, 'resolutionMode');
+                var itemTitle = jspGetRowProp(protocolExtendedFieldHighLowByteConfigJspreadsheetHelper, 0, 'title');
+                var resolutionMode = jspGetRowProp(protocolExtendedFieldHighLowByteConfigJspreadsheetHelper, 0, 'resolutionMode');
                 CreateProtocolExtendedFieldMeaningConfigInfoTable(protocolCode, itemTitle, resolutionMode, true);
             } else {
                 // 无数据，清空含义和位状态
@@ -952,9 +864,9 @@ function CreateProtocolExtendedFieldHighLowByteConfigInfoTable(protocolName, cla
 //加载高低字节含义表格
 //================================================================
 function CreateProtocolExtendedFieldMeaningConfigInfoTable(protocolCode, itemTitle, resolutionMode, isNew) {
-    if (protocolExtendedFieldMeaningConfigHandsontableHelper && protocolExtendedFieldMeaningConfigHandsontableHelper.hot) {
-        protocolExtendedFieldMeaningConfigHandsontableHelper.hot.destroy();
-        protocolExtendedFieldMeaningConfigHandsontableHelper = null;
+    if (protocolExtendedFieldMeaningConfigJspreadsheetHelper && protocolExtendedFieldMeaningConfigJspreadsheetHelper.sheet) {
+        protocolExtendedFieldMeaningConfigJspreadsheetHelper.destroy();
+        protocolExtendedFieldMeaningConfigJspreadsheetHelper = null;
     }
 
     var resolutionModeValue = 2;
@@ -1003,8 +915,8 @@ function CreateProtocolExtendedFieldMeaningConfigInfoTable(protocolCode, itemTit
                 }
             }
 
-            if (!protocolExtendedFieldMeaningConfigHandsontableHelper) {
-                protocolExtendedFieldMeaningConfigHandsontableHelper = ProtocolExtendedFieldMeaningConfigHandsontableHelper.createNew('ProtocolExtendedFieldConfigHighLowByteItemsMeaningTableInfoDiv_id');
+            if (!protocolExtendedFieldMeaningConfigJspreadsheetHelper) {
+                protocolExtendedFieldMeaningConfigJspreadsheetHelper = ProtocolExtendedFieldMeaningConfigJspreadsheetHelper.createNew('ProtocolExtendedFieldConfigHighLowByteItemsMeaningTableInfoDiv_id');
 
                 var colHeaders, columns;
                 if (resolutionModeValue === 0) {
@@ -1019,8 +931,8 @@ function CreateProtocolExtendedFieldMeaningConfigInfoTable(protocolCode, itemTit
                             data: 'value'
                         }
                     ];
-                    protocolExtendedFieldMeaningConfigHandsontableHelper.hiddenColumns = [2];
-                    protocolExtendedFieldMeaningConfigHandsontableHelper.contextMenu = false;
+                    protocolExtendedFieldMeaningConfigJspreadsheetHelper.hiddenColumns = [2];
+                    protocolExtendedFieldMeaningConfigJspreadsheetHelper.contextMenu = false;
                 } else {
                     colHeaders = [(_loginUserLanguageResource.value || 'Value'), (_loginUserLanguageResource.meaning || 'Meaning')];
                     columns = [{
@@ -1028,15 +940,15 @@ function CreateProtocolExtendedFieldMeaningConfigInfoTable(protocolCode, itemTit
                             type: 'text',
                             allowInvalid: true,
                             validator: function(val, callback) {
-                                return handsontableDataCheck_Num(val, callback, this.row, this.col, protocolExtendedFieldMeaningConfigHandsontableHelper);
+                                return jspreadsheetDataCheck_Num(val, callback, this.row, this.col, protocolExtendedFieldMeaningConfigJspreadsheetHelper);
                             }
                         },
                         {
                             data: 'meaning'
                         }
                     ];
-                    protocolExtendedFieldMeaningConfigHandsontableHelper.hiddenColumns = [];
-                    protocolExtendedFieldMeaningConfigHandsontableHelper.contextMenu = {
+                    protocolExtendedFieldMeaningConfigJspreadsheetHelper.hiddenColumns = [];
+                    protocolExtendedFieldMeaningConfigJspreadsheetHelper.contextMenu = {
                         items: {
                             "row_above": {
                                 name: (_loginUserLanguageResource.contextMenu_insertRowAbove || 'Insert row above')
@@ -1068,15 +980,14 @@ function CreateProtocolExtendedFieldMeaningConfigInfoTable(protocolCode, itemTit
                         }
                     };
                 }
-                protocolExtendedFieldMeaningConfigHandsontableHelper.colHeaders = colHeaders;
-                protocolExtendedFieldMeaningConfigHandsontableHelper.columns = columns;
-                protocolExtendedFieldMeaningConfigHandsontableHelper.itemResolutionMode = resolutionModeValue;
-                protocolExtendedFieldMeaningConfigHandsontableHelper.createTable(data);
+                protocolExtendedFieldMeaningConfigJspreadsheetHelper.colHeaders = colHeaders;
+                protocolExtendedFieldMeaningConfigJspreadsheetHelper.columns = columns;
+                protocolExtendedFieldMeaningConfigJspreadsheetHelper.itemResolutionMode = resolutionModeValue;
+                protocolExtendedFieldMeaningConfigJspreadsheetHelper.createTable(data);
             } else {
-                protocolExtendedFieldMeaningConfigHandsontableHelper.hot.loadData(data);
-                protocolExtendedFieldMeaningConfigHandsontableHelper.itemResolutionMode = resolutionModeValue;
-                protocolExtendedFieldMeaningConfigHandsontableHelper.hot.render();
-            }
+                protocolExtendedFieldMeaningConfigJspreadsheetHelper.setData(data);
+                protocolExtendedFieldMeaningConfigJspreadsheetHelper.itemResolutionMode = resolutionModeValue;
+                }
 
             // 控制位状态面板显示
             if (resolutionModeValue === 0) {
@@ -1091,9 +1002,9 @@ function CreateProtocolExtendedFieldMeaningConfigInfoTable(protocolCode, itemTit
                 if (splitter) {
                     splitter.hidePane(2);
                 }
-                if (protocolExtendedFieldSwitchingValueBitStatusConfigHandsontableHelper && protocolExtendedFieldSwitchingValueBitStatusConfigHandsontableHelper.hot) {
-                    protocolExtendedFieldSwitchingValueBitStatusConfigHandsontableHelper.hot.destroy();
-                    protocolExtendedFieldSwitchingValueBitStatusConfigHandsontableHelper = null;
+                if (protocolExtendedFieldSwitchingValueBitStatusConfigJspreadsheetHelper && protocolExtendedFieldSwitchingValueBitStatusConfigJspreadsheetHelper.sheet) {
+                    protocolExtendedFieldSwitchingValueBitStatusConfigJspreadsheetHelper.destroy();
+                    protocolExtendedFieldSwitchingValueBitStatusConfigJspreadsheetHelper = null;
                 }
             }
         },
@@ -1109,9 +1020,9 @@ function CreateProtocolExtendedFieldMeaningConfigInfoTable(protocolCode, itemTit
 //加载高低字节开关量位状态表格
 //================================================================
 function CreateProtocolExtendedFieldSwitchingValueBitStatusConfigInfoTable(protocolCode, itemTitle, resolutionMode, isNew) {
-    if (protocolExtendedFieldSwitchingValueBitStatusConfigHandsontableHelper && protocolExtendedFieldSwitchingValueBitStatusConfigHandsontableHelper.hot) {
-        protocolExtendedFieldSwitchingValueBitStatusConfigHandsontableHelper.hot.destroy();
-        protocolExtendedFieldSwitchingValueBitStatusConfigHandsontableHelper = null;
+    if (protocolExtendedFieldSwitchingValueBitStatusConfigJspreadsheetHelper && protocolExtendedFieldSwitchingValueBitStatusConfigJspreadsheetHelper.sheet) {
+        protocolExtendedFieldSwitchingValueBitStatusConfigJspreadsheetHelper.destroy();
+        protocolExtendedFieldSwitchingValueBitStatusConfigJspreadsheetHelper = null;
     }
 
     var quantity = 8;
@@ -1139,8 +1050,8 @@ function CreateProtocolExtendedFieldSwitchingValueBitStatusConfigInfoTable(proto
         success: function(result) {
             var data = result.totalRoot || [];
 
-            if (!protocolExtendedFieldSwitchingValueBitStatusConfigHandsontableHelper) {
-                protocolExtendedFieldSwitchingValueBitStatusConfigHandsontableHelper = ProtocolExtendedFieldSwitchingValueBitStatusConfigHandsontableHelper.createNew('ProtocolExtendedFieldSwitchingValueBitStatusConfigTableInfoDiv_id');
+            if (!protocolExtendedFieldSwitchingValueBitStatusConfigJspreadsheetHelper) {
+                protocolExtendedFieldSwitchingValueBitStatusConfigJspreadsheetHelper = ProtocolExtendedFieldSwitchingValueBitStatusConfigJspreadsheetHelper.createNew('ProtocolExtendedFieldSwitchingValueBitStatusConfigTableInfoDiv_id');
 
                 var colHeaders = [(_loginUserLanguageResource.bit || 'Bit') + '/' + (_loginUserLanguageResource.value || 'Value'), (_loginUserLanguageResource.switchingValuStatus || 'Status'), '', ''];
                 var columns = [{
@@ -1158,12 +1069,11 @@ function CreateProtocolExtendedFieldSwitchingValueBitStatusConfigInfoTable(proto
                     }
                 ];
 
-                protocolExtendedFieldSwitchingValueBitStatusConfigHandsontableHelper.colHeaders = colHeaders;
-                protocolExtendedFieldSwitchingValueBitStatusConfigHandsontableHelper.columns = columns;
-                protocolExtendedFieldSwitchingValueBitStatusConfigHandsontableHelper.createTable(data);
+                protocolExtendedFieldSwitchingValueBitStatusConfigJspreadsheetHelper.colHeaders = colHeaders;
+                protocolExtendedFieldSwitchingValueBitStatusConfigJspreadsheetHelper.columns = columns;
+                protocolExtendedFieldSwitchingValueBitStatusConfigJspreadsheetHelper.createTable(data);
             } else {
-                protocolExtendedFieldSwitchingValueBitStatusConfigHandsontableHelper.hot.loadData(data);
-                protocolExtendedFieldSwitchingValueBitStatusConfigHandsontableHelper.hot.render();
+                protocolExtendedFieldSwitchingValueBitStatusConfigJspreadsheetHelper.setData(data);
             }
         },
         error: function() {
@@ -1220,8 +1130,8 @@ function saveProtocolConfigData() {
     };
 
     // 4. 如果是属性标签，从属性表格获取最新名称和排序
-    if (saveType === 0 && protocolPropertiesHandsontableHelper && protocolPropertiesHandsontableHelper.hot) {
-        var propertiesData = protocolPropertiesHandsontableHelper.hot.getData();
+    if (saveType === 0 && protocolPropertiesJspreadsheetHelper && protocolPropertiesJspreadsheetHelper.sheet) {
+        var propertiesData = protocolPropertiesJspreadsheetHelper.sheet.getData();
         if (propertiesData && propertiesData.length > 0) {
             var nameVal = (propertiesData[0] && propertiesData[0][2] !== undefined) ? propertiesData[0][2] : '';
             var sortVal = (propertiesData[1] && propertiesData[1][2] !== undefined) ? propertiesData[1][2] : '';
@@ -1251,19 +1161,19 @@ function saveProtocolConfigData() {
     // 7. 根据 saveType 收集对应的表格数据
     if (saveType === 1) {
         // 配置项表格
-        if (protocolItemsConfigHandsontableHelper && protocolItemsConfigHandsontableHelper.hot) {
-            var itemsData = protocolItemsConfigHandsontableHelper.hot.getData();
+        if (protocolItemsConfigJspreadsheetHelper && protocolItemsConfigJspreadsheetHelper.sheet) {
+            var itemsData = protocolItemsConfigJspreadsheetHelper.getData();
             var selectedRow = parseInt($('#ModbusProtocolAddrMappingItemsSelectRow_Id').val() || 0);
 
             for (var i = 0; i < itemsData.length; i++) {
-                var itemTitle = protocolItemsConfigHandsontableHelper.hot.getDataAtRowProp(i, 'title');
+                var itemTitle = jspGetRowProp(protocolItemsConfigJspreadsheetHelper, i, 'title');
                 if (!isNotVal(itemTitle)) continue;
 
                 var item = {};
                 item.Title = itemTitle;
-                item.Addr = parseInt(protocolItemsConfigHandsontableHelper.hot.getDataAtRowProp(i, 'addr')) || 0;
+                item.Addr = parseInt(jspGetRowProp(protocolItemsConfigJspreadsheetHelper, i, 'addr')) || 0;
 
-                var highLow = protocolItemsConfigHandsontableHelper.hot.getDataAtRowProp(i, 'highLowByte');
+                var highLow = jspGetRowProp(protocolItemsConfigJspreadsheetHelper, i, 'highLowByte');
                 item.HighLowByte = '';
                 if (highLow === (_loginUserLanguageResource.highByte || '高字节')) {
                     item.HighLowByte = 'high';
@@ -1271,35 +1181,35 @@ function saveProtocolConfigData() {
                     item.HighLowByte = 'low';
                 }
 
-                item.StoreDataType = protocolItemsConfigHandsontableHelper.hot.getDataAtRowProp(i, 'storeDataType') || '';
-                item.Quantity = parseInt(protocolItemsConfigHandsontableHelper.hot.getDataAtRowProp(i, 'quantity')) || 0;
-                item.RWType = protocolItemsConfigHandsontableHelper.hot.getDataAtRowProp(i, 'RWType') || '';
-                item.AcqMode = protocolItemsConfigHandsontableHelper.hot.getDataAtRowProp(i, 'acqMode') || '';
-                item.IFDataType = protocolItemsConfigHandsontableHelper.hot.getDataAtRowProp(i, 'IFDataType') || '';
+                item.StoreDataType = jspGetRowProp(protocolItemsConfigJspreadsheetHelper, i, 'storeDataType') || '';
+                item.Quantity = parseInt(jspGetRowProp(protocolItemsConfigJspreadsheetHelper, i, 'quantity')) || 0;
+                item.RWType = jspGetRowProp(protocolItemsConfigJspreadsheetHelper, i, 'RWType') || '';
+                item.AcqMode = jspGetRowProp(protocolItemsConfigJspreadsheetHelper, i, 'acqMode') || '';
+                item.IFDataType = jspGetRowProp(protocolItemsConfigJspreadsheetHelper, i, 'IFDataType') || '';
 
-                var precStr = protocolItemsConfigHandsontableHelper.hot.getDataAtRowProp(i, 'prec') + '';
+                var precStr = jspGetRowProp(protocolItemsConfigJspreadsheetHelper, i, 'prec') + '';
                 precStr = precStr.replace(/\s/g, '');
                 item.Prec = (item.IFDataType && item.IFDataType.toLowerCase().indexOf('float') >= 0) ?
                     (isNumber(parseFloat(precStr)) ? parseFloat(precStr) : 0) : 0;
 
-                var ratioVal = protocolItemsConfigHandsontableHelper.hot.getDataAtRowProp(i, 'ratio');
+                var ratioVal = jspGetRowProp(protocolItemsConfigJspreadsheetHelper, i, 'ratio');
                 item.Ratio = isNumber(parseFloat(ratioVal)) ? parseFloat(ratioVal) : 1;
 
-                var unitVal = protocolItemsConfigHandsontableHelper.hot.getDataAtRowProp(i, 'unit') + '';
+                var unitVal = jspGetRowProp(protocolItemsConfigJspreadsheetHelper, i, 'unit') + '';
                 item.Unit = unitVal.replace(/\s/g, '');
 
-                item.ResolutionMode = protocolItemsConfigHandsontableHelper.hot.getDataAtRowProp(i, 'resolutionMode') || '';
+                item.ResolutionMode = jspGetRowProp(protocolItemsConfigJspreadsheetHelper, i, 'resolutionMode') || '';
 
                 // 只有选中行才收集含义/位状态
                 if (i === selectedRow) {
                     item.Meaning = [];
                     if (item.ResolutionMode === (_loginUserLanguageResource.enumValue || '枚举量')) {
                         // 枚举量：从含义表收集 value/meaning
-                        if (protocolItemsMeaningConfigHandsontableHelper && protocolItemsMeaningConfigHandsontableHelper.hot) {
-                            var meaningData = protocolItemsMeaningConfigHandsontableHelper.hot.getData();
+                        if (protocolItemsMeaningConfigJspreadsheetHelper && protocolItemsMeaningConfigJspreadsheetHelper.sheet) {
+                            var meaningData = protocolItemsMeaningConfigJspreadsheetHelper.getData();
                             for (var j = 0; j < meaningData.length; j++) {
-                                var val = protocolItemsMeaningConfigHandsontableHelper.hot.getDataAtRowProp(j, 'value');
-                                var meaning = protocolItemsMeaningConfigHandsontableHelper.hot.getDataAtRowProp(j, 'meaning');
+                                var val = jspGetRowProp(protocolItemsMeaningConfigJspreadsheetHelper, j, 'value');
+                                var meaning = jspGetRowProp(protocolItemsMeaningConfigJspreadsheetHelper, j, 'meaning');
                                 if (isNotVal(val) && isNotVal(meaning)) {
                                     item.Meaning.push({
                                         Value: val,
@@ -1310,12 +1220,12 @@ function saveProtocolConfigData() {
                         }
                     } else if (item.ResolutionMode === (_loginUserLanguageResource.switchingValue || '开关量')) {
                         // 开关量：从位状态表收集，并结合含义表补充 Meaning
-                        if (protocolSwitchingValueBitStatusConfigHandsontableHelper && protocolSwitchingValueBitStatusConfigHandsontableHelper.hot) {
-                            var bitData = protocolSwitchingValueBitStatusConfigHandsontableHelper.hot.getData();
+                        if (protocolSwitchingValueBitStatusConfigJspreadsheetHelper && protocolSwitchingValueBitStatusConfigJspreadsheetHelper.sheet) {
+                            var bitData = protocolSwitchingValueBitStatusConfigJspreadsheetHelper.getData();
                             for (var k = 0; k < bitData.length; k++) {
-                                var status = protocolSwitchingValueBitStatusConfigHandsontableHelper.hot.getDataAtRowProp(k, 'status');
-                                var bitIndex = protocolSwitchingValueBitStatusConfigHandsontableHelper.hot.getDataAtRowProp(k, 'bitIndex');
-                                var bitValue = protocolSwitchingValueBitStatusConfigHandsontableHelper.hot.getDataAtRowProp(k, 'value');
+                                var status = jspGetRowProp(protocolSwitchingValueBitStatusConfigJspreadsheetHelper, k, 'status');
+                                var bitIndex = jspGetRowProp(protocolSwitchingValueBitStatusConfigJspreadsheetHelper, k, 'bitIndex');
+                                var bitValue = jspGetRowProp(protocolSwitchingValueBitStatusConfigJspreadsheetHelper, k, 'value');
                                 if (isNotVal(status)) {
                                     var exist = false;
                                     for (var m = 0; m < item.Meaning.length; m++) {
@@ -1338,11 +1248,11 @@ function saveProtocolConfigData() {
                             }
                         }
                         // 补充含义表的 Meaning 字段
-                        if (protocolItemsMeaningConfigHandsontableHelper && protocolItemsMeaningConfigHandsontableHelper.hot) {
-                            var meaningData = protocolItemsMeaningConfigHandsontableHelper.hot.getData();
+                        if (protocolItemsMeaningConfigJspreadsheetHelper && protocolItemsMeaningConfigJspreadsheetHelper.sheet) {
+                            var meaningData = protocolItemsMeaningConfigJspreadsheetHelper.getData();
                             for (var j = 0; j < meaningData.length; j++) {
-                                var bitIdx = protocolItemsMeaningConfigHandsontableHelper.hot.getDataAtRowProp(j, 'value');
-                                var meaningText = protocolItemsMeaningConfigHandsontableHelper.hot.getDataAtRowProp(j, 'meaning');
+                                var bitIdx = jspGetRowProp(protocolItemsMeaningConfigJspreadsheetHelper, j, 'value');
+                                var meaningText = jspGetRowProp(protocolItemsMeaningConfigJspreadsheetHelper, j, 'meaning');
                                 for (var k = 0; k < item.Meaning.length; k++) {
                                     if (bitIdx == item.Meaning[k].Value) {
                                         item.Meaning[k].Meaning = meaningText;
@@ -1358,47 +1268,47 @@ function saveProtocolConfigData() {
         }
     } else if (saveType === 2) {
         // 扩展字段 - 数值运算
-        if (protocolExtendedFieldConfigHandsontableHelper && protocolExtendedFieldConfigHandsontableHelper.hot) {
-            var extData = protocolExtendedFieldConfigHandsontableHelper.hot.getData();
+        if (protocolExtendedFieldConfigJspreadsheetHelper && protocolExtendedFieldConfigJspreadsheetHelper.sheet) {
+            var extData = protocolExtendedFieldConfigJspreadsheetHelper.getData();
             for (var i = 0; i < extData.length; i++) {
-                var title = protocolExtendedFieldConfigHandsontableHelper.hot.getDataAtRowProp(i, 'title');
+                var title = jspGetRowProp(protocolExtendedFieldConfigJspreadsheetHelper, i, 'title');
                 if (!isNotVal(title)) continue;
                 var extItem = {};
                 extItem.Title = title;
-                var title1 = protocolExtendedFieldConfigHandsontableHelper.hot.getDataAtRowProp(i, 'title1');
+                var title1 = jspGetRowProp(protocolExtendedFieldConfigJspreadsheetHelper, i, 'title1');
                 extItem.Title1 = (title1 === (_loginUserLanguageResource.doubleClickCellTip + '...')) ? '' : title1;
-                extItem.Operation = protocolExtendedFieldConfigHandsontableHelper.hot.getDataAtRowProp(i, 'operation') || '';
-                var title2 = protocolExtendedFieldConfigHandsontableHelper.hot.getDataAtRowProp(i, 'title2');
+                extItem.Operation = jspGetRowProp(protocolExtendedFieldConfigJspreadsheetHelper, i, 'operation') || '';
+                var title2 = jspGetRowProp(protocolExtendedFieldConfigJspreadsheetHelper, i, 'title2');
                 extItem.Title2 = (title2 === (_loginUserLanguageResource.doubleClickCellTip + '...')) ? '' : title2;
 
-                var precStr = protocolExtendedFieldConfigHandsontableHelper.hot.getDataAtRowProp(i, 'prec') + '';
+                var precStr = jspGetRowProp(protocolExtendedFieldConfigJspreadsheetHelper, i, 'prec') + '';
                 precStr = precStr.replace(/\s/g, '');
                 extItem.Prec = isNumber(parseFloat(precStr)) ? parseFloat(precStr) : 0;
 
-                var ratioVal = protocolExtendedFieldConfigHandsontableHelper.hot.getDataAtRowProp(i, 'ratio');
+                var ratioVal = jspGetRowProp(protocolExtendedFieldConfigJspreadsheetHelper, i, 'ratio');
                 extItem.Ratio = isNumber(parseFloat(ratioVal)) ? parseFloat(ratioVal) : 1;
 
-                var unitVal = protocolExtendedFieldConfigHandsontableHelper.hot.getDataAtRowProp(i, 'unit') + '';
+                var unitVal = jspGetRowProp(protocolExtendedFieldConfigJspreadsheetHelper, i, 'unit') + '';
                 extItem.Unit = unitVal.replace(/\s/g, '');
-                extItem.AdditionalConditions = protocolExtendedFieldConfigHandsontableHelper.hot.getDataAtRowProp(i, 'additionalConditions') || '';
+                extItem.AdditionalConditions = jspGetRowProp(protocolExtendedFieldConfigJspreadsheetHelper, i, 'additionalConditions') || '';
 
                 configInfo.ExtendedFieldConfig.push(extItem);
             }
         }
     } else if (saveType === 3) {
         // 扩展字段 - 高低字节
-        if (protocolExtendedFieldHighLowByteConfigHandsontableHelper && protocolExtendedFieldHighLowByteConfigHandsontableHelper.hot) {
-            var extData = protocolExtendedFieldHighLowByteConfigHandsontableHelper.hot.getData();
+        if (protocolExtendedFieldHighLowByteConfigJspreadsheetHelper && protocolExtendedFieldHighLowByteConfigJspreadsheetHelper.sheet) {
+            var extData = protocolExtendedFieldHighLowByteConfigJspreadsheetHelper.getData();
             var selectedRow = parseInt($('#ProtocolExtendedFieldHighLowByteSelectRow_Id').val() || 0);
             for (var i = 0; i < extData.length; i++) {
-                var title = protocolExtendedFieldHighLowByteConfigHandsontableHelper.hot.getDataAtRowProp(i, 'title');
+                var title = jspGetRowProp(protocolExtendedFieldHighLowByteConfigJspreadsheetHelper, i, 'title');
                 if (!isNotVal(title)) continue;
                 var extItem = {};
                 extItem.Title = title;
-                var title1 = protocolExtendedFieldHighLowByteConfigHandsontableHelper.hot.getDataAtRowProp(i, 'title1');
+                var title1 = jspGetRowProp(protocolExtendedFieldHighLowByteConfigJspreadsheetHelper, i, 'title1');
                 extItem.Title1 = (title1 === (_loginUserLanguageResource.doubleClickCellTip + '...')) ? '' : title1;
 
-                var highLow = protocolExtendedFieldHighLowByteConfigHandsontableHelper.hot.getDataAtRowProp(i, 'highLowByte');
+                var highLow = jspGetRowProp(protocolExtendedFieldHighLowByteConfigJspreadsheetHelper, i, 'highLowByte');
                 extItem.HighLowByte = '';
                 if (highLow === (_loginUserLanguageResource.highByte || '高字节')) {
                     extItem.HighLowByte = 'high';
@@ -1406,27 +1316,27 @@ function saveProtocolConfigData() {
                     extItem.HighLowByte = 'low';
                 }
 
-                extItem.ResolutionMode = protocolExtendedFieldHighLowByteConfigHandsontableHelper.hot.getDataAtRowProp(i, 'resolutionMode') || '';
+                extItem.ResolutionMode = jspGetRowProp(protocolExtendedFieldHighLowByteConfigJspreadsheetHelper, i, 'resolutionMode') || '';
 
-                var precStr = protocolExtendedFieldHighLowByteConfigHandsontableHelper.hot.getDataAtRowProp(i, 'prec') + '';
+                var precStr = jspGetRowProp(protocolExtendedFieldHighLowByteConfigJspreadsheetHelper, i, 'prec') + '';
                 precStr = precStr.replace(/\s/g, '');
                 extItem.Prec = isNumber(parseFloat(precStr)) ? parseFloat(precStr) : 0;
 
-                var ratioVal = protocolExtendedFieldHighLowByteConfigHandsontableHelper.hot.getDataAtRowProp(i, 'ratio');
+                var ratioVal = jspGetRowProp(protocolExtendedFieldHighLowByteConfigJspreadsheetHelper, i, 'ratio');
                 extItem.Ratio = isNumber(parseFloat(ratioVal)) ? parseFloat(ratioVal) : 1;
 
-                var unitVal = protocolExtendedFieldHighLowByteConfigHandsontableHelper.hot.getDataAtRowProp(i, 'unit') + '';
+                var unitVal = jspGetRowProp(protocolExtendedFieldHighLowByteConfigJspreadsheetHelper, i, 'unit') + '';
                 extItem.Unit = unitVal.replace(/\s/g, '');
 
                 // 只有选中行才收集含义/位状态
                 if (i === selectedRow) {
                     extItem.Meaning = [];
                     if (extItem.ResolutionMode === (_loginUserLanguageResource.enumValue || '枚举量')) {
-                        if (protocolExtendedFieldMeaningConfigHandsontableHelper && protocolExtendedFieldMeaningConfigHandsontableHelper.hot) {
-                            var meaningData = protocolExtendedFieldMeaningConfigHandsontableHelper.hot.getData();
+                        if (protocolExtendedFieldMeaningConfigJspreadsheetHelper && protocolExtendedFieldMeaningConfigJspreadsheetHelper.sheet) {
+                            var meaningData = protocolExtendedFieldMeaningConfigJspreadsheetHelper.getData();
                             for (var j = 0; j < meaningData.length; j++) {
-                                var val = protocolExtendedFieldMeaningConfigHandsontableHelper.hot.getDataAtRowProp(j, 'value');
-                                var meaning = protocolExtendedFieldMeaningConfigHandsontableHelper.hot.getDataAtRowProp(j, 'meaning');
+                                var val = jspGetRowProp(protocolExtendedFieldMeaningConfigJspreadsheetHelper, j, 'value');
+                                var meaning = jspGetRowProp(protocolExtendedFieldMeaningConfigJspreadsheetHelper, j, 'meaning');
                                 if (isNotVal(val) && isNotVal(meaning)) {
                                     extItem.Meaning.push({
                                         Value: val,
@@ -1436,12 +1346,12 @@ function saveProtocolConfigData() {
                             }
                         }
                     } else if (extItem.ResolutionMode === (_loginUserLanguageResource.switchingValue || '开关量')) {
-                        if (protocolExtendedFieldSwitchingValueBitStatusConfigHandsontableHelper && protocolExtendedFieldSwitchingValueBitStatusConfigHandsontableHelper.hot) {
-                            var bitData = protocolExtendedFieldSwitchingValueBitStatusConfigHandsontableHelper.hot.getData();
+                        if (protocolExtendedFieldSwitchingValueBitStatusConfigJspreadsheetHelper && protocolExtendedFieldSwitchingValueBitStatusConfigJspreadsheetHelper.sheet) {
+                            var bitData = protocolExtendedFieldSwitchingValueBitStatusConfigJspreadsheetHelper.getData();
                             for (var k = 0; k < bitData.length; k++) {
-                                var status = protocolExtendedFieldSwitchingValueBitStatusConfigHandsontableHelper.hot.getDataAtRowProp(k, 'status');
-                                var bitIndex = protocolExtendedFieldSwitchingValueBitStatusConfigHandsontableHelper.hot.getDataAtRowProp(k, 'bitIndex');
-                                var bitValue = protocolExtendedFieldSwitchingValueBitStatusConfigHandsontableHelper.hot.getDataAtRowProp(k, 'value');
+                                var status = jspGetRowProp(protocolExtendedFieldSwitchingValueBitStatusConfigJspreadsheetHelper, k, 'status');
+                                var bitIndex = jspGetRowProp(protocolExtendedFieldSwitchingValueBitStatusConfigJspreadsheetHelper, k, 'bitIndex');
+                                var bitValue = jspGetRowProp(protocolExtendedFieldSwitchingValueBitStatusConfigJspreadsheetHelper, k, 'value');
                                 if (isNotVal(status)) {
                                     var exist = false;
                                     for (var m = 0; m < extItem.Meaning.length; m++) {
@@ -1463,11 +1373,11 @@ function saveProtocolConfigData() {
                                 }
                             }
                         }
-                        if (protocolExtendedFieldMeaningConfigHandsontableHelper && protocolExtendedFieldMeaningConfigHandsontableHelper.hot) {
-                            var meaningData = protocolExtendedFieldMeaningConfigHandsontableHelper.hot.getData();
+                        if (protocolExtendedFieldMeaningConfigJspreadsheetHelper && protocolExtendedFieldMeaningConfigJspreadsheetHelper.sheet) {
+                            var meaningData = protocolExtendedFieldMeaningConfigJspreadsheetHelper.getData();
                             for (var j = 0; j < meaningData.length; j++) {
-                                var bitIdx = protocolExtendedFieldMeaningConfigHandsontableHelper.hot.getDataAtRowProp(j, 'value');
-                                var meaningText = protocolExtendedFieldMeaningConfigHandsontableHelper.hot.getDataAtRowProp(j, 'meaning');
+                                var bitIdx = jspGetRowProp(protocolExtendedFieldMeaningConfigJspreadsheetHelper, j, 'value');
+                                var meaningText = jspGetRowProp(protocolExtendedFieldMeaningConfigJspreadsheetHelper, j, 'meaning');
                                 for (var k = 0; k < extItem.Meaning.length; k++) {
                                     if (bitIdx == extItem.Meaning[k].Value) {
                                         extItem.Meaning[k].Meaning = meaningText;
@@ -1485,9 +1395,9 @@ function saveProtocolConfigData() {
 
     // 8. 重复检查（仅配置项表格）
     var hasDuplicate = false;
-    if (saveType === 1 && protocolItemsConfigHandsontableHelper) {
-        var dupList = protocolItemsConfigHandsontableHelper.getDuplicateRowList();
-        var addrDupList = protocolItemsConfigHandsontableHelper.getAddrDuplicateRowList();
+    if (saveType === 1 && protocolItemsConfigJspreadsheetHelper) {
+        var dupList = protocolItemsConfigJspreadsheetHelper.getDuplicateRowList();
+        var addrDupList = protocolItemsConfigJspreadsheetHelper.getAddrDuplicateRowList();
         if (dupList.length > 0 || addrDupList.length > 0) {
             hasDuplicate = true;
         }
@@ -1523,8 +1433,8 @@ function saveModbusProtocolAddrMappingConfigData(configInfo, saveType) {
             mini.hideMessageBox(loading);
             if (response.success) {
                 // 清空临时数据（原逻辑调用了 clearContainer，这里保留空实现）
-                if (protocolItemsConfigHandsontableHelper && typeof protocolItemsConfigHandsontableHelper.clearContainer === 'function') {
-                    protocolItemsConfigHandsontableHelper.clearContainer();
+                if (protocolItemsConfigJspreadsheetHelper && typeof protocolItemsConfigJspreadsheetHelper.clearContainer === 'function') {
+                    protocolItemsConfigJspreadsheetHelper.clearContainer();
                 }
 
                 if (configInfo.delidslist && configInfo.delidslist.length > 0) {

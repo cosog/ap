@@ -6,7 +6,6 @@ Ext.define("AP.view.dataMaintaining.CalculateMaintainingInfoPanel", {
     initComponent: function () {
         var me = this;
         var SRPCalculateMaintainingInfoView = Ext.create('AP.view.dataMaintaining.SRPCalculateMaintainingInfoView');
-        var PCPCalculateMaintainingInfoView = Ext.create('AP.view.dataMaintaining.PCPCalculateMaintainingInfoView');
         var AcquisitionDataMaintainingInfoView = Ext.create('AP.view.dataMaintaining.AcquisitionDataMaintainingInfoView');
         
         var wellListStore = new Ext.data.JsonStore({
@@ -68,11 +67,11 @@ Ext.define("AP.view.dataMaintaining.CalculateMaintainingInfoPanel", {
                     		wellListComb.getStore().loadPage(1);
                         },
                         select: function (combo, record, index) {
-                			var gridPanel = Ext.getCmp("AcquisitionDataMaintainingDeviceListGridPanel_Id");
+                			var gridPanel = Ext.getCmp("DataMaintainingDeviceListGridPanel_Id");
             				if (isNotVal(gridPanel)) {
             					gridPanel.getStore().load();
             				}else{
-            					Ext.create('AP.store.dataMaintaining.AcquisitionDataMaintainingWellListStore');
+            					Ext.create('AP.store.dataMaintaining.DataMaintainingDevcieListStore');
             				}
                         }
                     }
@@ -125,13 +124,6 @@ Ext.define("AP.view.dataMaintaining.CalculateMaintainingInfoPanel", {
         			layout: "fit",
 //        			hidden: !moduleContentConfig.dataMaintaining.FESDiagramResultData,
         			border: false
-        		},{
-        			title: loginUserLanguageResource.PCPCalculate,
-        			id:'PCPCalculateMaintainingInfoPanel_Id',
-        			items: [PCPCalculateMaintainingInfoView],
-        			layout: "fit",
-//        			hidden: !moduleContentConfig.dataMaintaining.RPMResultData,
-        			border: false
         		}],
         		listeners: {
         			beforetabchange ( tabPanel, newCard, oldCard, eOpts ) {
@@ -148,8 +140,6 @@ Ext.define("AP.view.dataMaintaining.CalculateMaintainingInfoPanel", {
         					refreshAcquisitionDataMaintainingData();
         				}else if(newCard.id=="SRPCalculateMaintainingInfoPanel_Id"){
         					refreshSRPCalculateMaintainingData();
-        				}else if(newCard.id=="PCPCalculateMaintainingInfoPanel_Id"){
-        					refreshPCPCalculateMaintainingData();
         				}
         			}
         		}

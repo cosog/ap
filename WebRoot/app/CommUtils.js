@@ -5891,3 +5891,88 @@ function applyJspFrozenRows(instance, divid, topCount, bottomCount) {
         st.textContent = css;
     }
 }
+
+// ==================== Jspreadsheet CE v5：冻结左侧多列（CSS sticky）=====================
+// 库内置 freezeColumns 的滚动重算 te() 把冻结列 left 硬编码成"滚动量 - 51（行号列宽）"，
+// 且只在横向滚动 > 50px 时才生效。因此隐藏行号（hideIndex）时该偏移是错的、未滚动时不冻结，
+// 不能用于"不显示行号 + 冻结多列"的场景。
+// 这里沿用库表头 sticky 的做法（position:sticky 作用在 td 上），对前 count 列按实测/配置列宽
+// 累加 left 逐列固定，行号列可按 options.showIndex 决定是否一起冻结。
+// 参数：
+//   instance       jspreadsheet 实例（worksheet，需已渲染）
+//   divid          表格容器 div 的 id
+//   count          冻结的数据列数（从 x=0 起，hidden 列不计入宽度）
+//   options        可选：
+//     showIndex       是否保留行号列并冻结（默认 true；hideIndex() 后传 false，left 从 0 起）
+//     headerBg        冻结列表头背景色（默认 #fff）
+//     bodyBg          冻结列数据背景色（默认 #fff）
+//     styleIdPrefix   style 节点 id 前缀（默认 jspFrozenMultiCss）
+// 失效安全：入参缺失或 count<=0 时移除本容器旧规则并返回，不抛错。
+function applyJspFrozenColumnsMulti(instance, divid, count, options) {
+    if (!instance || !instance.table || !divid) {
+        return;
+    }
+    var n = parseInt(count, 10);
+    var opts = options || {};
+    var prefix = opts.styleIdPrefix || 'jspFrozenMultiCss';
+    var styleId = prefix + '_' + divid;
+    var st = document.getElementById(styleId);
+    if (isNaN(n) || n <= 0) {
+        if (st && st.parentNode) st.parentNode.removeChild(st);
+        return;
+    }
+    if (!st) {
+        st = document.createElement('style');
+        st.id = styleId;
+        st.type = 'text/css';
+        (document.head || document.getElementsByTagName('head')[0]).appendChild(st);
+    }
+    var scope = '#' + divid;
+    var headerBg = opts.headerBg || '#fff';
+    var bodyBg = opts.bodyBg || '#fff';
+    // 可选：按列覆盖数据区冻结列背景色，签名 bodyBgOf(x) → 颜色字符串；返回 null/undefined 用默认 bodyBg。
+    // 用途：checkbox 首列在可编辑权限下需无灰底（白底），其余保持灰底。
+    var bodyBgOf = typeof opts.bodyBgOf === 'function' ? opts.bodyBgOf : null;
+    var rules = [];
+    var left = 0;
+    // 行号列（表头 jss_selectall / jss_row + 数据行 jss_row）：需要时才冻结
+    if (opts.showIndex !== false) {
+        var rowHeadW = 50;
+        try {
+            var rh = instance.table.querySelector('td.jss_row');
+            if (rh && rh.offsetWidth) rowHeadW = rh.offsetWidth;
+        } catch (e) {
+        }
+        rules.push(scope + ' .jss_worksheet thead td.jss_selectall,' + scope + ' .jss_worksheet thead td.jss_row{' +
+            'position:sticky!important;left:0!important;z-index:5!important;background-color:' + headerBg + '!important;}');
+        rules.push(scope + ' .jss_worksheet tbody td.jss_row{' +
+            'position:sticky!important;left:0!important;z-index:3!important;background-color:' + bodyBg + '!important;}');
+        left = rowHeadW;
+    }
+    var cols = instance.options.columns || [];
+    for (var x = 0; x < n && x < cols.length; x++) {
+        if (cols[x] && cols[x].type === 'hidden') continue;
+        var w = 100;
+        if (cols[x] && cols[x].width != null) {
+            w = parseInt(cols[x].width, 10) || 100;
+        }
+        rules.push(scope + ' .jss_worksheet thead td[data-x="' + x + '"]{' +
+            'position:sticky!important;left:' + left + 'px!important;z-index:5!important;' +
+            'background-color:' + headerBg + '!important;}');
+        var colBg = bodyBg;
+        if (bodyBgOf) {
+            var override = bodyBgOf(x);
+            if (override != null) colBg = override;
+        }
+        rules.push(scope + ' .jss_worksheet tbody td[data-x="' + x + '"]{' +
+            'position:sticky!important;left:' + left + 'px!important;z-index:3!important;' +
+            'background-color:' + colBg + '!important;box-shadow:1px 0 2px rgba(0,0,0,.1)!important;}');
+        left += w;
+    }
+    var css = rules.join('\n');
+    if (st.styleSheet) {
+        st.styleSheet.cssText = css;
+    } else {
+        st.textContent = css;
+    }
+}

@@ -515,7 +515,7 @@ var DatabaseColumnMappingJspreadsheetHelper = {
 	                    allowInsertColumn: false,
 	                    allowDeleteRow: isEdit, 
 	                    allowDeleteColumn: false,
-	                    columnSort: true, 
+	                    columnSorting: true, 
 	                    columnResize: true, 
 	                    rowResize: true
 	                }]
@@ -664,7 +664,7 @@ var DatabaseColumnMappingJspreadsheetHelper = {
 	                        var rdata = Ext.JSON.decode(response.responseText);
 	                        if (rdata.success) {
 	                            Ext.MessageBox.alert(loginUserLanguageResource.tip, loginUserLanguageResource.savedSuccessfully);
-	                            CreateDatabaseColumnMappingTable(classes, protocolType, protocolCode);
+	                            CreateDatabaseColumnMappingTable(classes, protocolType, protocolCode, selectedProtocol.data.text);
 	                            
 	                            var gridPanel = Ext.getCmp("DatabaseColumnMappingTableRunStatusItemsGridPanel_Id");
 	                            if (isNotVal(gridPanel)) {

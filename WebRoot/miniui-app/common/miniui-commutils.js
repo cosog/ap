@@ -1,9 +1,4 @@
 // ================================================================
-// miniui-commutils.js - MiniUI 适配版 CommUtils
-// 从原 CommUtils.js 完整迁移，适配所有 ExtJS 依赖
-// ================================================================
-
-// ================================================================
 // 1. 全局变量
 // ================================================================
 var sfycjhh = true;
@@ -5053,4 +5048,236 @@ function clearContainers(ids) {
         var el = document.getElementById(ids[i]);
         if (el) el.innerHTML = '';
     }
+}
+
+
+// ================================================================
+// Jspreadsheet 列宽自适应铺满（全局公用函数，所有 MiniUI / ExtJS 模块通用）
+// 依赖：jspreadsheet CE v5（安装后容器 DOM 为 .jss_spreadsheet > .jtabs-content > .jss_container > .jss_content > .jss_worksheet）
+// 特点：
+//   1. 以最外层容器宽度为基准（不能量 .jss_content，它随表格列宽收缩会自锁旧宽度）；
+//   2. 动态扣除 .jtabs-content / 选中工作表容器 / .jss_content 的左右 padding 与表格左右 1px 边框；
+//   3. hidden 列不占宽、fixed 列固定宽度并从可用宽度中扣除，其余可见列按基准宽度等比缩放；
+//   4. 默认允许等比缩小、容器太窄时列宽保底 minWidth，超出宽度由容器横向滚动条承接；
+//      传 noShrink:true 时只放不缩：可用宽度小于列基准总宽则保持基准列宽、由横向滚动条承接
+//      （对齐 Handsontable stretchH:'all' / ExtJS 协议项表行为，适合列多的表）；
+//   5. 自动绑定 ResizeObserver(容器) + window resize，窗口缩放/分栏拖动/标签显隐都会重算；
+//      只关心容器宽度变化，避免纵横滚动条互相触发抖动；基准宽度只记一次，不累积误差；
+//   6. destroy/重建时调用 jspUnbindResize(helper) 释放监听。
+// 用法：
+//   jspFitColumns(helper, opts)                  // helper 需有 divid、sheet 属性
+//   jspFitColumns(helper, instance, opts)        // 显式传 jspreadsheet 实例
+//   jspFitColumns('elementId', opts)
+//   jspUnbindResize(helper) / jspUnbindResize('elementId') / jspUnbindResize(element)
+// opts:
+//   fixed     { 列索引: true } 固定宽度列（不参与缩放，宽度从可用宽度中扣除）
+//   minWidth  非固定可见列的最小宽度（默认 40；noShrink:true 时不生效）
+//   noShrink  true 时只拉伸不压缩（默认 false）；容器不足保持基准列宽 + 横向滚动条
+//   padding   额外预留像素（默认 0；DOM padding/边框已实测扣除）
+//   debounce  防抖毫秒（默认 30）
+// ================================================================
+function jspFitResolveState(target) {
+    if (!target) return null;
+    if (typeof target === 'string') {
+        var el = document.getElementById(target);
+        if (!el) return null;
+        target = el;
+    }
+    if (!target.__jspFitState) target.__jspFitState = {};
+    var state = target.__jspFitState;
+    if (target.nodeType === 1) {
+        state.element = target;
+    } else {
+        state.helper = target;
+    }
+    return state;
+}
+
+function jspFitGetContainer(state) {
+    if (state.helper && state.helper.divid) {
+        var el = document.getElementById(state.helper.divid);
+        if (el) return el;
+    }
+    if (state.element && (state.element.isConnected !== false)) return state.element;
+    if (state.container && (state.container.isConnected !== false)) return state.container;
+    return null;
+}
+
+function jspFitGetInstance(state) {
+    if (state.instance && state.instance.options) return state.instance;
+    if (state.helper && state.helper.sheet) return state.helper.sheet;
+    return null;
+}
+
+function jspFitDetach(state) {
+    if (state.timer) { clearTimeout(state.timer); state.timer = null; }
+    if (state.observer) {
+        try { state.observer.disconnect(); } catch (e) {}
+        state.observer = null;
+    }
+    if (state.windowHandler) {
+        window.removeEventListener('resize', state.windowHandler);
+        state.windowHandler = null;
+    }
+    state.bound = false;
+    state.boundContainer = null;
+}
+
+function jspFitBind(state, container) {
+    if (state.bound && state.boundContainer === container) return;
+    jspFitDetach(state);
+    state.bound = true;
+    state.boundContainer = container;
+    state.container = container;
+    // window resize 保底（iframe 窗口缩放/最大化）
+    state.windowHandler = function() { jspFitSchedule(state); };
+    window.addEventListener('resize', state.windowHandler);
+    // 容器自身尺寸变化（分栏拖动、面板收缩、标签显示/隐藏）
+    if (typeof ResizeObserver !== 'undefined') {
+        state.lastWidth = container.clientWidth;
+        state.observer = new ResizeObserver(function() {
+            var w = container.clientWidth;
+            if (w === state.lastWidth) return;
+            state.lastWidth = w;
+            jspFitSchedule(state);
+        });
+        state.observer.observe(container);
+    }
+}
+
+function jspFitSchedule(state) {
+    if (state.timer) clearTimeout(state.timer);
+    var delay = state.opts && typeof state.opts.debounce === 'number' ? state.opts.debounce : 30;
+    state.timer = setTimeout(function() {
+        state.timer = null;
+        jspFitApply(state);
+    }, delay);
+}
+
+function jspFitApply(state) {
+    var container = jspFitGetContainer(state);
+    var instance = jspFitGetInstance(state);
+    if (!container || !instance || !instance.options) return;
+    var containerWidth = container.clientWidth;
+    if (containerWidth <= 0) return; // 标签页/窗口隐藏时宽度为 0，可见后 ResizeObserver 会再触发
+
+    var opts = state.opts || {};
+    var columns = instance.options.columns || [];
+    var fixed = opts.fixed || {};
+    var minWidth = (typeof opts.minWidth === 'number' && opts.minWidth > 0) ? opts.minWidth : 40;
+    var extraPadding = typeof opts.padding === 'number' ? opts.padding : 0;
+
+    // 基准宽度只记录一次（按原始列宽），避免反复缩放累积误差
+    if (!state.base || state.base.length !== columns.length) {
+        state.base = [];
+        var defW = parseInt(instance.options.defaultColWidth, 10) || 100;
+        for (var b = 0; b < columns.length; b++) {
+            var bw = parseInt(columns[b] && columns[b].width, 10);
+            state.base[b] = bw > 0 ? bw : defW;
+        }
+    }
+
+    // 行号列宽（hideIndex 后不占宽，读库生成的首个 col，默认 50）
+    var tableEl = container.querySelector('.jss_worksheet');
+    var rowHeaderW = 0;
+    if (!(tableEl && tableEl.classList && tableEl.classList.contains('jss_hidden_index'))) {
+        rowHeaderW = 50;
+        var firstCol = tableEl ? tableEl.querySelector('colgroup col') : null;
+        if (firstCol) {
+            var fw = parseInt(firstCol.getAttribute('width'), 10);
+            if (fw > 0) rowHeaderW = fw;
+        }
+    }
+
+    // 可用宽度必须从最外层容器量；.jss_content 是 inline-block，随表格列宽收缩，
+    // 拿它做基准会把宽度自锁在旧值（拖动窗口也不变）。
+    var usable = containerWidth;
+    var tabContent = container.querySelector('.jtabs-content');
+    if (tabContent) {
+        var ts = window.getComputedStyle(tabContent);
+        usable = tabContent.clientWidth - (parseFloat(ts.paddingLeft) || 0) - (parseFloat(ts.paddingRight) || 0);
+    }
+    var selectedEl = container.querySelector('.jtabs-content > .jtabs-selected')
+        || container.querySelector('.jss_container');
+    if (selectedEl) {
+        var ss = window.getComputedStyle(selectedEl);
+        usable -= (parseFloat(ss.paddingLeft) || 0) + (parseFloat(ss.paddingRight) || 0);
+    }
+    var contentEl = selectedEl ? selectedEl.querySelector('.jss_content') : container.querySelector('.jss_content');
+    if (contentEl && contentEl !== selectedEl) {
+        var cs = window.getComputedStyle(contentEl);
+        usable -= (parseFloat(cs.paddingLeft) || 0) + (parseFloat(cs.paddingRight) || 0);
+    }
+    usable -= 2; // .jss_worksheet 左右 1px 边框
+    usable -= extraPadding;
+    var tableWidth = Math.floor(usable);
+    if (tableWidth <= 0) return;
+
+    // 分配列：hidden 列不占宽；fixed 列不缩放但占用宽度需先扣除；其余可见列按比例分配
+    var reserved = rowHeaderW, totalBase = 0, scaleCols = [];
+    for (var c = 0; c < columns.length; c++) {
+        var col = columns[c] || {};
+        if (col.type === 'hidden') continue;
+        if (fixed[c]) {
+            reserved += (state.base[c] || 100);
+            continue;
+        }
+        scaleCols.push(c);
+        totalBase += (state.base[c] || 100);
+    }
+    if (!scaleCols.length || totalBase <= 0) return;
+    var available = tableWidth - reserved;
+
+    // noShrink：只放不缩。可用宽度小于列基准总宽时保持基准列宽，
+    // 多出的部分由容器横向滚动条承接（列多时不会被压成窄列），
+    // 容器再变宽时仍按基准宽度等比放大铺满。
+    if (opts.noShrink && available < totalBase) {
+        var baseWidths = [];
+        for (var n = 0; n < scaleCols.length; n++) {
+            baseWidths.push(state.base[scaleCols[n]] || 100);
+        }
+        try { instance.setWidth(scaleCols, baseWidths); } catch (e) {}
+        return;
+    }
+    if (available <= 0) return;
+
+    // 太窄时保底 minWidth，超出部分由容器横向滚动条承接
+    var minTotal = minWidth * scaleCols.length;
+    var ratio = (available < minTotal) ? (minTotal / totalBase) : (available / totalBase);
+    var widths = [], sum = 0;
+    for (var k = 0; k < scaleCols.length; k++) {
+        var wk = Math.max(minWidth, Math.floor((state.base[scaleCols[k]] || 100) * ratio));
+        widths.push(wk);
+        sum += wk;
+    }
+    // 正常铺满时把取整余数补给最后一个比例列，避免右侧几像素留白/横向滚动
+    if (sum < available) widths[widths.length - 1] += (available - sum);
+    try { instance.setWidth(scaleCols, widths); } catch (e) {}
+}
+
+function jspFitColumns(target, instance, opts) {
+    // 兼容 jspFitColumns(helper, opts) 两参写法
+    if (instance && !instance.options && typeof instance === 'object' && typeof instance.setWidth !== 'function') {
+        opts = instance;
+        instance = null;
+    }
+    var state = jspFitResolveState(target);
+    if (!state) return;
+    state.instance = instance || (state.helper && state.helper.sheet) || null;
+    state.opts = opts || state.opts || {};
+    var container = jspFitGetContainer(state);
+    if (!container) return;
+    jspFitBind(state, container);
+    jspFitSchedule(state);
+}
+
+function jspUnbindResize(target) {
+    if (!target) return;
+    if (typeof target === 'string') target = document.getElementById(target);
+    if (!target) return;
+    var state = target.__jspFitState;
+    if (!state) return;
+    jspFitDetach(state);
+    state.base = null;
+    state.instance = null;
 }

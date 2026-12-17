@@ -23,6 +23,12 @@ if(otherStaticResourceTimestamp == null) otherStaticResourceTimestamp = "";
     <script src="js/modules/alarmInstanceConfig.js?timestamp=<%=otherStaticResourceTimestamp%>"></script>
     <script src="js/modules/reportInstanceConfig.js?timestamp=<%=otherStaticResourceTimestamp%>"></script>
     <style>
+        /* 表格容器：表格自然撑开，由本容器提供滚动条（对齐 ExtJS 容器级滚动） */
+        .driver-jsp-content {
+            width: 100%; height: 100%;
+            overflow: auto;
+            box-sizing: border-box;
+        }
         html,
         body {
             margin: 0;
@@ -369,7 +375,7 @@ if(otherStaticResourceTimestamp == null) otherStaticResourceTimestamp = "";
                                                 <div id="protocolSubTabs" class="mini-tabs" style="width:100%;height:100%;" activeIndex="1" onactivechanged="onProtocolSubTabChanged">
                                                     <div title="Properties" name="props" style="height:100%;">
                                                         <div style="width:100%;height:100%;overflow:hidden;padding:4px;">
-                                                            <div id="ModbusProtocolAddrMappingPropertiesTableInfoDiv_id" style="width:100%;height:100%;"></div>
+                                                            <div id="ModbusProtocolAddrMappingPropertiesTableInfoDiv_id" class="driver-jsp-content" style="width:100%;height:100%;"></div>
                                                         </div>
                                                     </div>
                                                     <div title="Config" name="config" style="height:100%;">
@@ -377,7 +383,7 @@ if(otherStaticResourceTimestamp == null) otherStaticResourceTimestamp = "";
                                                             <div size="80%" showCollapseButton="false">
                                                                 <div style="padding:4px;height:100%;background:#fafafa;">
                                                                     <div id="protocolItemsConfigContainer" style="width:100%;height:100%;">
-                                                                        <div id="ModbusProtocolAddrMappingItemsConfigTableInfoDiv_id" style="width:100%;height:100%;"></div>
+                                                                        <div id="ModbusProtocolAddrMappingItemsConfigTableInfoDiv_id" class="driver-jsp-content" style="width:100%;height:100%;"></div>
                                                                     </div>
                                                                 </div>
                                                             </div>
@@ -386,14 +392,14 @@ if(otherStaticResourceTimestamp == null) otherStaticResourceTimestamp = "";
                                                                     <div size="50%" showCollapseButton="false">
                                                                         <div style="padding:4px;height:100%;background:#fff;">
                                                                             <div id="protocolMeaningContainer" style="width:100%;height:100%;">
-                                                                                <div id="ModbusProtocolAddrMappingItemsMeaningTableInfoDiv_id" style="width:100%;height:100%;"></div>
+                                                                                <div id="ModbusProtocolAddrMappingItemsMeaningTableInfoDiv_id" class="driver-jsp-content" style="width:100%;height:100%;"></div>
                                                                             </div>
                                                                         </div>
                                                                     </div>
                                                                     <div size="50%" showCollapseButton="true" collapseDirection="bottom" minSize="80" visible="false">
                                                                         <div style="padding:4px;height:100%;background:#fff;">
                                                                             <div id="protocolBitStatusContainer" style="width:100%;height:100%;">
-                                                                                <div id="ProtocolSwitchingValueBitStatusTableInfoDiv_id" style="width:100%;height:100%;"></div>
+                                                                                <div id="ProtocolSwitchingValueBitStatusTableInfoDiv_id" class="driver-jsp-content" style="width:100%;height:100%;"></div>
                                                                             </div>
                                                                         </div>
                                                                     </div>
@@ -405,7 +411,7 @@ if(otherStaticResourceTimestamp == null) otherStaticResourceTimestamp = "";
                                                         <div id="extendedSubTabs" class="mini-tabs" style="width:100%;height:100%;" activeIndex="0" onactivechanged="onExtendedSubTabChanged">
                                                             <div title="Numeric Calculation" name="numeric" style="height:100%;">
                                                                 <div id="extNumericContainer" style="width:100%;height:100%;">
-                                                                    <div id="ProtocolExtendedFieldTableInfoDiv_id" style="width:100%;height:100%;"></div>
+                                                                    <div id="ProtocolExtendedFieldTableInfoDiv_id" class="driver-jsp-content" style="width:100%;height:100%;"></div>
                                                                 </div>
                                                             </div>
                                                             <div title="High/Low Byte" name="highlow" style="height:100%;">
@@ -413,7 +419,7 @@ if(otherStaticResourceTimestamp == null) otherStaticResourceTimestamp = "";
                                                                     <div size="80%" showCollapseButton="false">
                                                                         <div style="padding:4px;height:100%;background:#fafafa;">
                                                                             <div id="extHighLowContainer" style="width:100%;height:100%;">
-                                                                                <div id="ProtocolExtendedFieldHighLowByteTableInfoDiv_id" style="width:100%;height:100%;"></div>
+                                                                                <div id="ProtocolExtendedFieldHighLowByteTableInfoDiv_id" class="driver-jsp-content" style="width:100%;height:100%;"></div>
                                                                             </div>
                                                                         </div>
                                                                     </div>
@@ -422,14 +428,14 @@ if(otherStaticResourceTimestamp == null) otherStaticResourceTimestamp = "";
                                                                             <div size="50%" showCollapseButton="false">
                                                                                 <div style="padding:4px;height:100%;background:#fff;">
                                                                                     <div id="extHighLowMeaningContainer" style="width:100%;height:100%;">
-                                                                                        <div id="ProtocolExtendedFieldConfigHighLowByteItemsMeaningTableInfoDiv_id" style="width:100%;height:100%;"></div>
+                                                                                        <div id="ProtocolExtendedFieldConfigHighLowByteItemsMeaningTableInfoDiv_id" class="driver-jsp-content" style="width:100%;height:100%;"></div>
                                                                                     </div>
                                                                                 </div>
                                                                             </div>
                                                                             <div size="50%" showCollapseButton="true" collapseDirection="bottom" minSize="80" visible="false">
                                                                                 <div style="padding:4px;height:100%;background:#fff;">
                                                                                     <div id="extHighLowBitStatusContainer" style="width:100%;height:100%;">
-                                                                                        <div id="ProtocolExtendedFieldSwitchingValueBitStatusConfigTableInfoDiv_id" style="width:100%;height:100%;"></div>
+                                                                                        <div id="ProtocolExtendedFieldSwitchingValueBitStatusConfigTableInfoDiv_id" class="driver-jsp-content" style="width:100%;height:100%;"></div>
                                                                                     </div>
                                                                                 </div>
                                                                             </div>

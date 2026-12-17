@@ -11226,11 +11226,11 @@ public class AcquisitionUnitManagerService<T> extends BaseService<T> {
 		String reportItemSql="select t.id,t.itemid,t.itemname,t.itemcode,t.showlevel,"
 				+ "t.sumsign,t.averagesign,"
 				+ "t.reportcurveconf,"
-				+ "decode(t.curvestattype,1,'"+languageResourceMap.get("curveStatType_sum")+"',2,'"+languageResourceMap.get("curveStatType_avg")+"',3,'"+languageResourceMap.get("curveStatType_max")+"',4,'"+languageResourceMap.get("curveStatType_min")+"','') as curvestattype,"
+				+ "t.curvestattype,"
 				+ "t.datatype,"
-				+ "decode(t.reporttype,0,'"+languageResourceMap.get("deviceDailyReport")+"',1,'"+languageResourceMap.get("areaDailyReport")+"',2,'"+languageResourceMap.get("deviceHourlyReport")+"','') as reporttype,"
+				+ "t.reporttype,"
 				+ "t.prec,"
-				+ "decode(t.totalType,1,'"+languageResourceMap.get("maxValue")+"',2,'"+languageResourceMap.get("minValue")+"',3,'"+languageResourceMap.get("avgValue")+"',4,'"+languageResourceMap.get("newestValue")+"',5,'"+languageResourceMap.get("oldestValue")+"',6,'"+languageResourceMap.get("dailyTotalValue")+"','') as totalType,"
+				+ "t.totalType,"
 				+ "t.datasource,"
 				+ "t.sort,t.matrix,"
 				+ "t.unitid "
@@ -12469,7 +12469,7 @@ public class AcquisitionUnitManagerService<T> extends BaseService<T> {
 				+ " and t.language in ("+StringUtils.join(user.getLanguageList(), ",")+")";
 		List<?> protoolQueryList = this.findCallSql(protocolSql);
 		for(int i=0;i<protoolQueryList.size();i++){
-			Object[] obj=(Object[]) protoolQueryList.get(0);
+			Object[] obj=(Object[]) protoolQueryList.get(i);
 			protoolList.add(obj[0]+"");
 			protoolTypeList.add(obj[1]+"");
 		}
@@ -13462,13 +13462,13 @@ public class AcquisitionUnitManagerService<T> extends BaseService<T> {
 					reportUnitItem.setSumSign((exportReportUnitData.getItemList().get(i).getSumSign()!=null && StringManagerUtils.isNumber(exportReportUnitData.getItemList().get(i).getSumSign()) )?StringManagerUtils.stringToInteger(exportReportUnitData.getItemList().get(i).getSumSign()):null);
 					reportUnitItem.setAverageSign( (exportReportUnitData.getItemList().get(i).getAverageSign()!=null && StringManagerUtils.isNumber(exportReportUnitData.getItemList().get(i).getAverageSign()) )?StringManagerUtils.stringToInteger(exportReportUnitData.getItemList().get(i).getAverageSign()):null);
 					
-					reportUnitItem.setReportCurveConf(gson.toJson(exportReportUnitData.getItemList().get(i).getReportCurveConf()));
+					reportUnitItem.setReportCurveConf(exportReportUnitData.getItemList().get(i).getReportCurveConf()!=null&&exportReportUnitData.getItemList().get(i).getReportCurveConf().getSort()>0?gson.toJson(exportReportUnitData.getItemList().get(i).getReportCurveConf()):"");
 					
 					reportUnitItem.setCurveStatType( (exportReportUnitData.getItemList().get(i).getCurveStatType()!=null && StringManagerUtils.isNumber(exportReportUnitData.getItemList().get(i).getCurveStatType()) )?StringManagerUtils.stringToInteger(exportReportUnitData.getItemList().get(i).getCurveStatType()):null);
 					
 					reportUnitItem.setDataType( (exportReportUnitData.getItemList().get(i).getDataType()!=null && StringManagerUtils.isNumber(exportReportUnitData.getItemList().get(i).getDataType()) )?StringManagerUtils.stringToInteger(exportReportUnitData.getItemList().get(i).getDataType()):null);
 					
-					reportUnitItem.setDataSource(StringManagerUtils.stringToInteger(MemoryDataManagerTask.getCodeValue("DATASOURCE",exportReportUnitData.getItemList().get(i).getDataSource()+"", user.getLanguageName())));
+					reportUnitItem.setDataSource(StringManagerUtils.stringToInteger(exportReportUnitData.getItemList().get(i).getDataSource()));
 					reportUnitItem.setMatrix(exportReportUnitData.getItemList().get(i).getMatrix()!=null?exportReportUnitData.getItemList().get(i).getMatrix():"");
 					this.grantReportItemsPermission(reportUnitItem);
 				} catch (Exception e) {

@@ -1,4 +1,4 @@
-var srpFESDiagramCalculateMaintainingHandsontableHelper=null;
+var srpFESDiagramCalculateMaintainingJspreadsheetHelper=null;
 Ext.define("AP.view.dataMaintaining.SRPCalculateMaintainingInfoView", {
     extend: 'Ext.panel.Panel',
     alias: 'widget.SRPCalculateMaintainingInfoView',
@@ -516,7 +516,7 @@ Ext.define("AP.view.dataMaintaining.SRPCalculateMaintainingInfoView", {
                          pressed: false,
                          iconCls: 'edit',
                          handler: function (v, o) {
-                         	srpFESDiagramCalculateMaintainingHandsontableHelper.saveData();
+                         	srpFESDiagramCalculateMaintainingJspreadsheetHelper.saveData();
                          }
                      },"-",{
                          xtype: 'button',
@@ -604,7 +604,7 @@ Ext.define("AP.view.dataMaintaining.SRPCalculateMaintainingInfoView", {
                  	            			if (rdata.success) {
                  	                        	Ext.MessageBox.alert(loginUserLanguageResource.tip,loginUserLanguageResource.calculateMaintainingEditSuccessInfo);
                  	                            //保存以后重置全局容器
-                 	                            srpFESDiagramCalculateMaintainingHandsontableHelper.clearContainer();
+                 	                            srpFESDiagramCalculateMaintainingJspreadsheetHelper.clearContainer();
                  	                            Ext.getCmp("SRPFESDiagramCalculateMaintainingBbar").getStore().loadPage(1);
                  	                        } else {
                  	                        	Ext.MessageBox.alert(loginUserLanguageResource.tip,loginUserLanguageResource.operationFailed);
@@ -613,7 +613,7 @@ Ext.define("AP.view.dataMaintaining.SRPCalculateMaintainingInfoView", {
                  	            		},
                  	            		failure:function(){
                  	            			Ext.MessageBox.alert(loginUserLanguageResource.tip,loginUserLanguageResource.requestFailed);
-                 	                        srpFESDiagramCalculateMaintainingHandsontableHelper.clearContainer();
+                 	                        srpFESDiagramCalculateMaintainingJspreadsheetHelper.clearContainer();
                  	            		},
                  	            		params: {
                  	            			orgId: orgId,
@@ -637,29 +637,17 @@ Ext.define("AP.view.dataMaintaining.SRPCalculateMaintainingInfoView", {
                          iconCls: 'export',
                          id:'SRPCalculateMaintainingExportDataBtn',
                          handler: function (v, o) {
-                        	 var checkedStatus=srpFESDiagramCalculateMaintainingHandsontableHelper.hot.getDataAtProp('checked');
-                        	 var checkedList=[];
-                        	 if(checkedStatus.length>0){
-                        		 for(var i=0;i<checkedStatus.length;i++){
-                        			 if(checkedStatus[i]){
-                        				 checkedList.push(i);
-                        			 }
-                        		 }
-                        	 }
-                        	 
+                        	 var helper = srpFESDiagramCalculateMaintainingJspreadsheetHelper;
+                        	 var checkedList = helper ? helper.getCheckedRows() : [];
                          	if(checkedList.length>0){
-//                         		var row=srpFESDiagramCalculateMaintainingHandsontableHelper.hot.getSelected()[0][0];
                          		for(var i=0;i<checkedList.length;i++){
                          			var row=checkedList[i];
-                             		
-                             		var recordId=srpFESDiagramCalculateMaintainingHandsontableHelper.hot.getDataAtRowProp(row,'recordId');
-                             		var deviceName=srpFESDiagramCalculateMaintainingHandsontableHelper.hot.getDataAtRowProp(row,'deviceName');
-                             		var acqTime=srpFESDiagramCalculateMaintainingHandsontableHelper.hot.getDataAtRowProp(row,'acqTime');
+                             		var recordId=helper.getCellValueByDataIndex(row,'recordId');
+                             		var deviceName=helper.getCellValueByDataIndex(row,'deviceName');
+                             		var acqTime=helper.getCellValueByDataIndex(row,'acqTime');
                              		
                              		var calculateType=1;//1-抽油机井诊断计产 2-螺杆泵井诊断计产 3-抽油机井汇总计算  4-螺杆泵井汇总计算 5-电参反演地面功图计算
                              		var url=context + '/calculateManagerController/exportCalculateRequestData?recordId='+recordId+'&deviceName='+URLencode(URLencode(deviceName))+'&acqTime='+acqTime+'&calculateType='+calculateType;
-//                                 	document.location.href = url;
-                                 	
                                  	downloadFile(url);
                          		}
                          	}else{
@@ -675,7 +663,8 @@ Ext.define("AP.view.dataMaintaining.SRPCalculateMaintainingInfoView", {
                          iconCls: 'delete',
                          id:'SRPCalculateMaintainingDeleteDataBtn',
                          handler: function (v, o) {
-                        	    var checkedStatus = srpFESDiagramCalculateMaintainingHandsontableHelper.hot.getDataAtProp('checked');
+                        	    var helper = srpFESDiagramCalculateMaintainingJspreadsheetHelper;
+                        	    var checkedRows = helper ? helper.getCheckedRows() : [];
                         	    var deleteRecordList = [];
                         	    var deleteRecordAcqTimeList = [];
                         	    var deleteRecordFESDiagramAcqtimeList = [];
@@ -686,16 +675,15 @@ Ext.define("AP.view.dataMaintaining.SRPCalculateMaintainingInfoView", {
                         	        deviceId = Ext.getCmp("DataMaintainingDeviceListGridPanel_Id").getSelectionModel().getSelection()[0].data.id;
                         	        deviceName = Ext.getCmp("DataMaintainingDeviceListGridPanel_Id").getSelectionModel().getSelection()[0].data.deviceName;
                         	    }
-                        	    if (checkedStatus.length > 0) {
-                        	        for (var i = 0; i < checkedStatus.length; i++) {
-                        	            if (checkedStatus[i]) {
-                        	                var recordId = srpFESDiagramCalculateMaintainingHandsontableHelper.hot.getDataAtRowProp(i, 'recordId');
-                        	                var acqTime = srpFESDiagramCalculateMaintainingHandsontableHelper.hot.getDataAtRowProp(i, 'acqTime');
-                        	                var FESDiagramAcqtime = srpFESDiagramCalculateMaintainingHandsontableHelper.hot.getDataAtRowProp(i, 'FESDiagramAcqtime');
-                        	                deleteRecordList.push(recordId);
-                        	                deleteRecordAcqTimeList.push(acqTime);
-                        	                deleteRecordFESDiagramAcqtimeList.push(FESDiagramAcqtime);
-                        	            }
+                        	    if (checkedRows.length > 0) {
+                        	        for (var i = 0; i < checkedRows.length; i++) {
+                        	            var row = checkedRows[i];
+                                	    var recordId = helper.getCellValueByDataIndex(row, 'recordId');
+                                	    var acqTime = helper.getCellValueByDataIndex(row, 'acqTime');
+                                	    var FESDiagramAcqtime = helper.getCellValueByDataIndex(row, 'FESDiagramAcqtime');
+                        	            deleteRecordList.push(recordId);
+                        	            deleteRecordAcqTimeList.push(acqTime);
+                        	            deleteRecordFESDiagramAcqtimeList.push(FESDiagramAcqtime);
                         	        }
                         	    }
                         	    if (deleteRecordList.length > 0) {
@@ -770,6 +758,8 @@ Ext.define("AP.view.dataMaintaining.SRPCalculateMaintainingInfoView", {
         		items: [{
         			title: loginUserLanguageResource.singleRecord,
     				layout: "fit",
+    				autoScroll: true,
+    				scrollable: true,
     				id:'SRPCalculateMaintainingPanel',
     				iconCls: 'check3',
     				border: false,
@@ -779,14 +769,8 @@ Ext.define("AP.view.dataMaintaining.SRPCalculateMaintainingInfoView", {
                         disabled:loginUserCalculateMaintainingModuleRight.editFlag!=1,
                         pressed: false,
                         handler: function (v, o) {
-                        	var rowCount = srpFESDiagramCalculateMaintainingHandsontableHelper.hot.countRows();
-                        	var updateData=[];
-                        	var selected=true;
-                            for(var i=0;i<rowCount;i++){
-                            	var data=[i,'checked',selected];
-                            	updateData.push(data);
-                            }
-                            srpFESDiagramCalculateMaintainingHandsontableHelper.hot.setDataAtRowProp(updateData);
+                        	var helper = srpFESDiagramCalculateMaintainingJspreadsheetHelper;
+                        	if(helper){ helper.setAllChecked(true); }
                         }
                     },{
                         xtype: 'button',
@@ -794,37 +778,17 @@ Ext.define("AP.view.dataMaintaining.SRPCalculateMaintainingInfoView", {
                         disabled:loginUserCalculateMaintainingModuleRight.editFlag!=1,
                         pressed: false,
                         handler: function (v, o) {
-                        	var rowCount = srpFESDiagramCalculateMaintainingHandsontableHelper.hot.countRows();
-                        	var updateData=[];
-                        	var selected=false;
-                            for(var i=0;i<rowCount;i++){
-                            	var data=[i,'checked',selected];
-                            	updateData.push(data);
-                            }
-                            srpFESDiagramCalculateMaintainingHandsontableHelper.hot.setDataAtRowProp(updateData);
+                        	var helper = srpFESDiagramCalculateMaintainingJspreadsheetHelper;
+                        	if(helper){ helper.setAllChecked(false); }
                         }
                     }],
     				bbar: bbar,
     				html:'<div class=SRPCalculateMaintainingContainer" style="width:100%;height:100%;"><div class="con" id="SRPCalculateMaintainingDiv_id"></div></div>',
     				listeners: {
                         resize: function (thisPanel, width, height, oldWidth, oldHeight, eOpts) {
-                        	if(srpFESDiagramCalculateMaintainingHandsontableHelper!=null 
-                        			&& srpFESDiagramCalculateMaintainingHandsontableHelper.hot!=undefined
-                        			&& typeof srpFESDiagramCalculateMaintainingHandsontableHelper.hot.updateSettings === 'function'){
-//                        		srpFESDiagramCalculateMaintainingHandsontableHelper.hot.refreshDimensions();
-                        		var newWidth=width;
-                        		var newHeight=height;
-                        		var newHeight=height-22-1;//减去tbar
-                        		var newHeight=newHeight-28-1;//减去bbar
-                        		var header=thisPanel.getHeader();
-                        		var thisPanelBbar=thisPanel.bbar; 	
-                        		if(header){
-                        			newHeight=newHeight-header.lastBox.height-2;
-                        		}
-                        		srpFESDiagramCalculateMaintainingHandsontableHelper.hot.updateSettings({
-                        			width:newWidth,
-                        			height:newHeight
-                        		});
+                        	if(srpFESDiagramCalculateMaintainingJspreadsheetHelper!=null
+                        			&& srpFESDiagramCalculateMaintainingJspreadsheetHelper.sheet!=null){
+                        		srpFESDiagramCalculateMaintainingJspreadsheetHelper.fitColumns(width);
                         	}
                         }
                     }
@@ -892,499 +856,669 @@ Ext.define("AP.view.dataMaintaining.SRPCalculateMaintainingInfoView", {
 });
 
 function CreateAndLoadSRPCalculateMaintainingTable(isNew,result,divid){
-	if(isNew&&srpFESDiagramCalculateMaintainingHandsontableHelper!=null){
-        srpFESDiagramCalculateMaintainingHandsontableHelper.clearContainer();
-        srpFESDiagramCalculateMaintainingHandsontableHelper.hot.destroy();
-        srpFESDiagramCalculateMaintainingHandsontableHelper=null;
-	}
-	
+	// isNew 保留以兼容既有调用签名；是否复用工作表依据"列结构签名"判断，避免翻页 destroy 造成闪烁
 	var applicationScenarios=result.applicationScenarios;
-	
-	if(srpFESDiagramCalculateMaintainingHandsontableHelper==null){
-		srpFESDiagramCalculateMaintainingHandsontableHelper = SRPFESDiagramCalculateMaintainingHandsontableHelper.createNew(divid);
-		var colHeaders=[];
-        var columns=[];
-        var singleColumn={
-        	      data: 'checked',
-        	      type: 'checkbox', // 基础复选框列类型
-        	      className: 'htCenter'
-        	    };
-        
-        columns.push(singleColumn);
-        colHeaders.push('');
-        for(var i=0;i<result.columns.length;i++){
-        	var colHeader=result.columns[i].header;
-            var dataIndex=result.columns[i].dataIndex;
-            
-            if(applicationScenarios==0){
-            	if(dataIndex.toUpperCase() === "crudeOilDensity".toUpperCase() 
-            			|| dataIndex.toUpperCase() === "saturationPressure".toUpperCase() 
-            			|| dataIndex.toUpperCase() === "waterCut".toUpperCase() 
-            			|| dataIndex.toUpperCase() === "weightWaterCut".toUpperCase() 
-            			|| dataIndex.toUpperCase() === "productionGasOilRatio".toUpperCase() ){
-            		continue;
-            	}else if(dataIndex.toUpperCase() === "reservoirDepth".toUpperCase() || dataIndex.toUpperCase() === "reservoirTemperature".toUpperCase()){
-            		colHeader=colHeader.replace(loginUserLanguageResource.reservoirDepth,loginUserLanguageResource.coalSeamDepth);
-            		colHeader=colHeader.replace(loginUserLanguageResource.reservoirTemperature,loginUserLanguageResource.coalSeamTemperature);
-            	}else if(dataIndex.toUpperCase() === "TubingPressure".toUpperCase()){
-            		colHeader=colHeader.replace(loginUserLanguageResource.tubingPressure,loginUserLanguageResource.tubingPressure_cbm);
-            	}
-            }
-            
-            singleColumn={};
-            singleColumn.data=dataIndex;
-        	if(dataIndex.toUpperCase()=="id".toUpperCase()){
-        		
-        	}else if(dataIndex.toUpperCase()==="deviceName".toUpperCase()||dataIndex.toUpperCase()==="acqTime".toUpperCase()||dataIndex.toUpperCase()==="resultName".toUpperCase()){
-    			
-    		}else if(dataIndex==="anchoringStateName"){
-        		singleColumn.type='dropdown';
-        		singleColumn.strict=true;
-        		singleColumn.allowInvalid=false;
-        		singleColumn.source=['锚定', '未锚定'];
-        	}else if(dataIndex.toUpperCase()==="barrelTypeName".toUpperCase()){
-        		singleColumn.type='dropdown';
-        		singleColumn.strict=true;
-        		singleColumn.allowInvalid=false;
-        		singleColumn.source=[loginUserLanguageResource.barrelType_H, loginUserLanguageResource.barrelType_L];
-        	}else if(dataIndex.toUpperCase()==="pumpTypeName".toUpperCase()){
-        		singleColumn.type='dropdown';
-        		singleColumn.strict=true;
-        		singleColumn.allowInvalid=false;
-        		singleColumn.source=['杆式泵', '管式泵'];
-        	}else if(dataIndex.toUpperCase()==="pumpGrade".toUpperCase()){
-        		singleColumn.type='dropdown';
-        		singleColumn.strict=true;
-        		singleColumn.allowInvalid=false;
-        		singleColumn.source=['1', '2','3', '4','5'];
-        	}else if (dataIndex.toUpperCase() === "manualInterventionResult".toUpperCase()) {
-        		singleColumn.type='dropdown';
-        		singleColumn.strict=true;
-        		singleColumn.allowInvalid=false;
-        		singleColumn.source=[];
-        		
-                for (var j = 0; j < result.resultNameList.length; j++) {
-                    singleColumn.source.push(result.resultNameList[j]);
-                }
-            }else if(dataIndex.toUpperCase()==="rodGrade1".toUpperCase() || dataIndex.toUpperCase()==="rodGrade2".toUpperCase() || dataIndex.toUpperCase()==="rodGrade3".toUpperCase() || dataIndex.toUpperCase()==="rodGrade4".toUpperCase()){
-        		singleColumn.type='dropdown';
-        		singleColumn.strict=true;
-        		singleColumn.allowInvalid=false;
-        		singleColumn.source=['','A','B','C','D','K','KD','HL','HY'];
-        		singleColumn.validator=function(val, callback){return handsontableDataCheck_RodGrade(val, callback,this.row, this.col,srpFESDiagramCalculateMaintainingHandsontableHelper);};
-        	}else if(dataIndex.toUpperCase()==="rodTypeName1".toUpperCase() || dataIndex.toUpperCase()==="rodTypeName2".toUpperCase() || dataIndex.toUpperCase()==="rodTypeName3".toUpperCase() || dataIndex.toUpperCase()==="rodTypeName4".toUpperCase()){
-        		singleColumn.type='dropdown';
-        		singleColumn.strict=true;
-        		singleColumn.allowInvalid=false;
-        		singleColumn.source=['',loginUserLanguageResource.rodStringTypeValue1,loginUserLanguageResource.rodStringTypeValue2,loginUserLanguageResource.rodStringTypeValue3];
-        		singleColumn.validator=function(val, callback){return handsontableDataCheck_RodType(val, callback,this.row, this.col,srpFESDiagramCalculateMaintainingHandsontableHelper);};
-        	}else{
-    			singleColumn.type='text';
-        		singleColumn.allowInvalid=true;
-        		singleColumn.validator=function(val, callback){return handsontableDataCheck_Num_Nullable(val, callback,this.row, this.col,srpFESDiagramCalculateMaintainingHandsontableHelper);};
-    		}
-        	colHeaders.push(colHeader);
-        	columns.push(singleColumn);
-        }
-        colHeaders.push('recordId');
-        singleColumn={data: 'recordId'};
-        columns.push(singleColumn);
-        
-    	srpFESDiagramCalculateMaintainingHandsontableHelper.colHeaders=colHeaders;
-    	srpFESDiagramCalculateMaintainingHandsontableHelper.columns=columns;
-    	
-    	if(result.totalRoot.length==0){
-    		srpFESDiagramCalculateMaintainingHandsontableHelper.hiddenRows=[0];
-        	srpFESDiagramCalculateMaintainingHandsontableHelper.createTable([{}]);
-        }else{
-        	srpFESDiagramCalculateMaintainingHandsontableHelper.hiddenRows=[];
-        	srpFESDiagramCalculateMaintainingHandsontableHelper.createTable(result.totalRoot);
-        }
+
+	// 先构造本次列结构（checkbox + 数据列 + 隐藏 recordId 列）
+	var colHeaders=[' '];
+	var columns=[{data:'checked',type:'checkbox'}];
+	for(var i=0;i<result.columns.length;i++){
+		var colHeader=String(result.columns[i].header);
+		var dataIndex=result.columns[i].dataIndex;
+
+		if(applicationScenarios==0){
+			if(dataIndex.toUpperCase() === "crudeOilDensity".toUpperCase()
+					|| dataIndex.toUpperCase() === "saturationPressure".toUpperCase()
+					|| dataIndex.toUpperCase() === "waterCut".toUpperCase()
+					|| dataIndex.toUpperCase() === "weightWaterCut".toUpperCase()
+					|| dataIndex.toUpperCase() === "productionGasOilRatio".toUpperCase() ){
+				continue;
+			}else if(dataIndex.toUpperCase() === "reservoirDepth".toUpperCase() || dataIndex.toUpperCase() === "reservoirTemperature".toUpperCase()){
+				colHeader=colHeader.replace(loginUserLanguageResource.reservoirDepth,loginUserLanguageResource.coalSeamDepth);
+				colHeader=colHeader.replace(loginUserLanguageResource.reservoirTemperature,loginUserLanguageResource.coalSeamTemperature);
+			}else if(dataIndex.toUpperCase() === "TubingPressure".toUpperCase()){
+				colHeader=colHeader.replace(loginUserLanguageResource.tubingPressure,loginUserLanguageResource.tubingPressure_cbm);
+			}
+		}
+
+		colHeaders.push(colHeader);
+		columns.push({data:dataIndex});
+	}
+	colHeaders.push('recordId');
+	columns.push({data:'recordId',type:'hidden'});
+
+	var resultNames = result.resultNameList||[];
+	// 列头、列 dataIndex/type、下拉结果集任一变化都必须重建，否则 setData 会数据错位/下拉项过期
+	var signature = JSON.stringify({
+		h: colHeaders,
+		c: columns.map(function(c){ return [c.data, c.type||'text']; }),
+		r: resultNames
+	});
+
+	var helper = srpFESDiagramCalculateMaintainingJspreadsheetHelper;
+
+	// 复用工作表：列结构一致时仅清空编辑缓存并刷新数据，避免翻页重建闪烁
+	if(helper!=null && helper.sheet && helper._columnSignature===signature){
+		helper.clearContainer();
+		helper.destroyTips();
+		helper.resultNameList=resultNames;
+		helper.hiddenRows = (result.totalRoot.length==0) ? [0] : [];
+		helper.loadData((result.totalRoot.length==0) ? [{}] : result.totalRoot);
+		return;
+	}
+
+	// 列结构不一致或首次创建：销毁旧表后重建
+	if(helper!=null){
+		helper.clearContainer();
+		helper.destroy();
+		srpFESDiagramCalculateMaintainingJspreadsheetHelper=null;
+	}
+
+	srpFESDiagramCalculateMaintainingJspreadsheetHelper = SRPFESDiagramCalculateMaintainingJspreadsheetHelper.createNew(divid);
+	helper = srpFESDiagramCalculateMaintainingJspreadsheetHelper;
+	helper.colHeaders=colHeaders;
+	helper.columns=columns;
+	helper._columnSignature=signature;
+	helper.resultNameList=resultNames;
+	if(result.totalRoot.length==0){
+		helper.hiddenRows=[0];
+		helper.createTable([{}]);
 	}else{
-		if(result.totalRoot.length==0){
-			srpFESDiagramCalculateMaintainingHandsontableHelper.hiddenRows=[0];
-			srpFESDiagramCalculateMaintainingHandsontableHelper.hot.loadData([{}]);
-    	}else{
-    		srpFESDiagramCalculateMaintainingHandsontableHelper.hiddenRows=[];
-    		srpFESDiagramCalculateMaintainingHandsontableHelper.hot.loadData(result.totalRoot);
-    	}
+		helper.hiddenRows=[];
+		helper.createTable(result.totalRoot);
 	}
 };
+// 抽油机功图计算表 Jspreadsheet 工厂
+function buildSRPCalcJspHelper(helper, eventNamespace) {
+    helper.sheet = null;
+    helper._resizeTimer = null;
+    helper._tips = [];
+    helper.rows = [];
+    helper.fields = [];
+    helper.dataIndexMap = {};
+    // 下拉空选项统一用 \u00A0（不间断空格）占位：直接用 '' 会被 CE v5 的 jSuites 渲染成字面 "&nbsp;" 文本
+    helper.EMPTY_OPTION = '\u00A0';
+    helper.hiddenRows = helper.hiddenRows || [];
+    helper.resultNameList = helper.resultNameList || [];
+    helper.validresult = true;
+    helper._loading = false;
+    helper._cascading = false;
+    helper.AllData = {};
+    helper.updatelist = [];
+    helper.delidslist = [];
+    helper.insertlist = [];
+    try {
+        helper.editFlag = parseInt(Ext.getCmp("CalculateMaintainingModuleEditFlag").getValue(), 10) === 1;
+    } catch (e) {
+        helper.editFlag = false;
+    }
 
+    helper.rebuildFieldMap = function () {
+        helper.fields = [];
+        helper.dataIndexMap = {};
+        for (var i = 0; i < helper.columns.length; i++) {
+            var f = helper.columns[i].data;
+            helper.fields.push(f);
+            helper.dataIndexMap[f] = i;
+        }
+    };
 
-var SRPFESDiagramCalculateMaintainingHandsontableHelper = {
-	    createNew: function (divid) {
-	        var srpFESDiagramCalculateMaintainingHandsontableHelper = {};
-	        srpFESDiagramCalculateMaintainingHandsontableHelper.hot = null;
-	        srpFESDiagramCalculateMaintainingHandsontableHelper.divid = divid;
-	        srpFESDiagramCalculateMaintainingHandsontableHelper.validresult=true;//数据校验
-	        srpFESDiagramCalculateMaintainingHandsontableHelper.colHeaders=[];
-	        srpFESDiagramCalculateMaintainingHandsontableHelper.columns=[];
-	        srpFESDiagramCalculateMaintainingHandsontableHelper.hiddenRows = [];
-	        
-	        srpFESDiagramCalculateMaintainingHandsontableHelper.AllData={};
-	        srpFESDiagramCalculateMaintainingHandsontableHelper.updatelist=[];
-	        srpFESDiagramCalculateMaintainingHandsontableHelper.delidslist=[];
-	        srpFESDiagramCalculateMaintainingHandsontableHelper.insertlist=[];
-	        
-	        srpFESDiagramCalculateMaintainingHandsontableHelper.addCellStyle = function (instance, td, row, col, prop, value, cellProperties) {
-	        	if(cellProperties.type=='checkbox'){
-	        		Handsontable.renderers.CheckboxRenderer.apply(this, arguments);
-	        	}else if(cellProperties.type=='dropdown'){
-	        		Handsontable.renderers.DropdownRenderer.apply(this, arguments);
-	        	}else{
-	        		Handsontable.renderers.TextRenderer.apply(this, arguments);
-	        	}
-	        	
-	            if (prop.toUpperCase()=='id'.toUpperCase()
-            			||prop.toUpperCase()=='deviceName'.toUpperCase()
-            			||prop.toUpperCase()=='acqTime'.toUpperCase()
-            			||prop.toUpperCase()=='FESDiagramAcqtime'.toUpperCase()
-            			||prop.toUpperCase()=='resultStatus'.toUpperCase()
-            			||prop.toUpperCase()=='resultName'.toUpperCase()
-            			||prop.toUpperCase()=='liquidWeightProduction'.toUpperCase()
-            			||prop.toUpperCase()=='oilWeightProduction'.toUpperCase()
-            			||prop.toUpperCase()=='waterWeightProduction'.toUpperCase()
-            			||prop.toUpperCase()=='liquidVolumetricProduction'.toUpperCase()
-            			||prop.toUpperCase()=='oilVolumetricProduction'.toUpperCase()
-            			||prop.toUpperCase()=='waterVolumetricProduction'.toUpperCase()
-            	){
-	            	td.style.backgroundColor = 'rgb(245, 245, 245)';
-	            }
-            	
-            	if(cellProperties.type!='checkbox'){
-            		td.style.whiteSpace='nowrap'; //文本不换行
-                	td.style.overflow='hidden';//超出部分隐藏
-                	td.style.textOverflow='ellipsis';//使用省略号表示溢出的文本
-	        	}
-	        }
-	        
-	        srpFESDiagramCalculateMaintainingHandsontableHelper.addReadOnlyCellStyle = function (instance, td, row, col, prop, value, cellProperties) {
-	        	if(cellProperties.type=='checkbox'){
-	        		Handsontable.renderers.CheckboxRenderer.apply(this, arguments);
-	        	}else if(cellProperties.type=='dropdown'){
-	        		Handsontable.renderers.DropdownRenderer.apply(this, arguments);
-	        	}else{
-	        		Handsontable.renderers.TextRenderer.apply(this, arguments);
-	        	}
-	        	
-	        	td.style.backgroundColor = 'rgb(245, 245, 245)';
-            	
-            	if(cellProperties.type!='checkbox'){
-            		td.style.whiteSpace='nowrap'; //文本不换行
-                	td.style.overflow='hidden';//超出部分隐藏
-                	td.style.textOverflow='ellipsis';//使用省略号表示溢出的文本
-	        	}
-	        }
-	        
-	        srpFESDiagramCalculateMaintainingHandsontableHelper.createTable = function (data) {
-	        	$('#'+srpFESDiagramCalculateMaintainingHandsontableHelper.divid).empty();
-	        	var hotElement = document.querySelector('#'+srpFESDiagramCalculateMaintainingHandsontableHelper.divid);
-	        	srpFESDiagramCalculateMaintainingHandsontableHelper.hot = new Handsontable(hotElement, {
-	        		licenseKey: '96860-f3be6-b4941-2bd32-fd62b',
-	        		theme: 'ht-theme-classic',
-	        		data: data,
-	        		fixedColumnsLeft:4, //固定左侧多少列不能水平滚动
-	                hiddenColumns: {
-	                    columns: [srpFESDiagramCalculateMaintainingHandsontableHelper.columns.length-1],
-	                    indicators: false,
-	                    copyPasteEnabled: false
-	                },
-	                hiddenRows: {
-	                    rows: srpFESDiagramCalculateMaintainingHandsontableHelper.hiddenRows,
-	                    indicators: false,
-	                    copyPasteEnabled: false
-	                },
-	                columns:srpFESDiagramCalculateMaintainingHandsontableHelper.columns,
-	                stretchH: 'all',//延伸列的宽度, last:延伸最后一列,all:延伸所有列,none默认不延伸
-	                autoWrapRow: true,
-	                rowHeaders: false,//显示行头
-	                colHeaders:srpFESDiagramCalculateMaintainingHandsontableHelper.colHeaders,//显示列头
-	                columnSorting: false,//允许排序
-	                sortIndicator: true,
-	                manualColumnResize:true,//当值为true时，允许拖动，当为false时禁止拖动
-	                manualRowResize:true,//当值为true时，允许拖动，当为false时禁止拖动
-	                filters: true,
-	                renderAllRows: true,
-	                search: true,
-	                outsideClickDeselects: false, // 点击到表格以外，表格就失去focus
-	                contextMenu: {
-	                    items: {
-	                        "copy": {
-	                            name: loginUserLanguageResource.contextMenu_copy
-	                        },
-	                        "cut": {
-	                            name: loginUserLanguageResource.contextMenu_cut
-	                        }
-	                    }
-	                }, 
-	                cells: function (row, col, prop) {
-	                	var cellProperties = {};
-	                    var visualRowIndex = this.instance.toVisualRow(row);
-	                    var visualColIndex = this.instance.toVisualColumn(col);
-	                    
-	                    var CalculateMaintainingModuleEditFlag=parseInt(Ext.getCmp("CalculateMaintainingModuleEditFlag").getValue());
-	                    if(CalculateMaintainingModuleEditFlag==1){
-	                    	if (prop.toUpperCase()=='id'.toUpperCase()
-	                    			||prop.toUpperCase()=='deviceName'.toUpperCase()
-	                    			||prop.toUpperCase()=='acqTime'.toUpperCase()
-	                    			||prop.toUpperCase()=='FESDiagramAcqtime'.toUpperCase()
-	                    			||prop.toUpperCase()=='resultStatus'.toUpperCase()
-	                    			||prop.toUpperCase()=='resultName'.toUpperCase()
-	                    			||prop.toUpperCase()=='liquidWeightProduction'.toUpperCase()
-	                    			||prop.toUpperCase()=='oilWeightProduction'.toUpperCase()
-	                    			||prop.toUpperCase()=='waterWeightProduction'.toUpperCase()
-	                    			||prop.toUpperCase()=='liquidVolumetricProduction'.toUpperCase()
-	                    			||prop.toUpperCase()=='oilVolumetricProduction'.toUpperCase()
-	                    			||prop.toUpperCase()=='waterVolumetricProduction'.toUpperCase()
-	                    	) {
-								cellProperties.editor = false;
-			                }else if(prop.toUpperCase()=='pumpGrade'.toUpperCase()
-			                		&& srpFESDiagramCalculateMaintainingHandsontableHelper.hot!=undefined 
-			                		&& srpFESDiagramCalculateMaintainingHandsontableHelper.hot.getDataAtCell!=undefined){
-			                	var columns=srpFESDiagramCalculateMaintainingHandsontableHelper.columns;
-			                	var barrelTypeColIndex=-1;
-			                	for(var i=0;i<columns.length;i++){
-		                        	if(columns[i].data.toUpperCase() === "barrelTypeName".toUpperCase()){
-		                        		barrelTypeColIndex=i;
-		                        		break;
-		                        	}
-		                        }
-			                	if(barrelTypeColIndex>0){
-		                        	var barrelType=srpFESDiagramCalculateMaintainingHandsontableHelper.hot.getDataAtCell(row,barrelTypeColIndex);
-		                        	if(barrelType==loginUserLanguageResource.barrelType_H){
-		                        		this.source = ['1','2','3','4','5'];
-		                        	}else if(barrelType==loginUserLanguageResource.barrelType_L){
-		                        		this.source = ['1','2','3'];
-		                        	}else if(barrelType==''){
-		                        		this.source = ['1','2','3','4','5'];
-		                        	}
-		                        }
-			                }
-	                    	cellProperties.renderer = srpFESDiagramCalculateMaintainingHandsontableHelper.addCellStyle;
-	                    }else{
-	                    	cellProperties.editor = false;
-	                    	cellProperties.renderer=srpFESDiagramCalculateMaintainingHandsontableHelper.addReadOnlyCellStyle;
-	                    }
-	                    
-	                    return cellProperties;
-	                },
-	                afterDestroy: function() {
-	                },
-	                beforeRemoveRow: function (index, amount) {
-	                    var ids = [];
-	                    //封装id成array传入后台
-	                    if (amount != 0) {
-	                        for (var i = index; i < amount + index; i++) {
-	                            var recordId=srpFESDiagramCalculateMaintainingHandsontableHelper.hot.getDataAtRowProp(i,'recordId');
-	                            ids.push(rowdata[recordId]);
-	                        }
-	                        srpFESDiagramCalculateMaintainingHandsontableHelper.delExpressCount(ids);
-	                        srpFESDiagramCalculateMaintainingHandsontableHelper.screening();
-	                    }
-	                },
-	                afterChange: function (changes, source) {
-	                    if (changes != null) {
-	                    	for(var i=0;i<changes.length;i++){
-	                    		var params = [];
-	                    		var index = changes[i][0]; //行号码
-		                        var rowdata = srpFESDiagramCalculateMaintainingHandsontableHelper.hot.getDataAtRow(index);
-		                        var recordId=srpFESDiagramCalculateMaintainingHandsontableHelper.hot.getDataAtRowProp(index,'recordId');
-		                        params.push(recordId);
-		                        params.push(changes[i][1]);
-		                        params.push(changes[i][2]);
-		                        params.push(changes[i][3]);
+    helper.normalize = function (value) {
+        if (value === null || value === undefined) return '';
+        var s = String(value);
+        return s === helper.EMPTY_OPTION ? '' : s;
+    };
 
-		                        //仅当单元格发生改变的时候,id!=null,说明是更新
-		                        if (params[2] != params[3] && params[0] != null && params[0] >0) {
-		                        	var data="{";
-		                        	for(var j=0;j<srpFESDiagramCalculateMaintainingHandsontableHelper.columns.length;j++){
-		                        		data+=srpFESDiagramCalculateMaintainingHandsontableHelper.columns[j].data+":'"+rowdata[j]+"'";
-		                        		if(j<srpFESDiagramCalculateMaintainingHandsontableHelper.columns.length-1){
-		                        			data+=","
-		                        		}
-		                        	}
-		                        	data+="}"
-		                            srpFESDiagramCalculateMaintainingHandsontableHelper.updateExpressCount(Ext.JSON.decode(data));
-		                        }
-	                    	}
-	                        
-	                    }
-	                },
-	                afterOnCellMouseOver: function(event, coords, TD){
-	                	if(coords.col>=0 && coords.row>=0 && srpFESDiagramCalculateMaintainingHandsontableHelper!=null&&srpFESDiagramCalculateMaintainingHandsontableHelper.hot!=''&&srpFESDiagramCalculateMaintainingHandsontableHelper.hot!=undefined && srpFESDiagramCalculateMaintainingHandsontableHelper.hot.getDataAtCell!=undefined){
-	                		var rawValue=srpFESDiagramCalculateMaintainingHandsontableHelper.hot.getDataAtCell(coords.row,coords.col);
-	                		if(isNotVal(rawValue)){
-                				var showValue=rawValue;
-            					var rowChar=90;
-            					var maxWidth=rowChar*10;
-            					if(rawValue.length>rowChar){
-            						showValue='';
-            						let arr = [];
-            						let index = 0;
-            						while(index<rawValue.length){
-            							arr.push(rawValue.slice(index,index +=rowChar));
-            						}
-            						for(var i=0;i<arr.length;i++){
-            							showValue+=arr[i];
-            							if(i<arr.length-1){
-            								showValue+='<br>';
-            							}
-            						}
-            					}
-                				if(!isNotVal(TD.tip)){
-                					var height=28;
-                					TD.tip = Ext.create('Ext.tip.ToolTip', {
-		                			    target: event.target,
-		                			    maxWidth:maxWidth,
-		                			    html: showValue,
-		                			    listeners: {
-		                			    	hide: function (thisTip, eOpts) {
-		                                	},
-		                                	close: function (thisTip, eOpts) {
-		                                	}
-		                                }
-		                			});
-                				}else{
-                					TD.tip.setHtml(showValue);
-                				}
-                			}
-	                	}
-	                }
-	        	});
-	        }
-	      //插入的数据的获取
-	        srpFESDiagramCalculateMaintainingHandsontableHelper.insertExpressCount=function() {
-	            var idsdata = srpFESDiagramCalculateMaintainingHandsontableHelper.hot.getDataAtCol(0); //所有的id
-	            for (var i = 0; i < idsdata.length; i++) {
-	                //id=null时,是插入数据,此时的i正好是行号
-	                if (idsdata[i] == null||idsdata[i]<0) {
-	                    //获得id=null时的所有数据封装进data
-	                    var rowdata = srpFESDiagramCalculateMaintainingHandsontableHelper.hot.getDataAtRow(i);
-	                    //var collength = hot.countCols();
-	                    if (rowdata != null) {
-	                    	var data="{";
-                        	for(var j=0;j<srpFESDiagramCalculateMaintainingHandsontableHelper.columns.length;j++){
-                        		data+=srpFESDiagramCalculateMaintainingHandsontableHelper.columns[j].data+":'"+rowdata[j]+"'";
-                        		if(j<srpFESDiagramCalculateMaintainingHandsontableHelper.columns.length-1){
-                        			data+=","
-                        		}
-                        	}
-                        	data+="}"
-	                        srpFESDiagramCalculateMaintainingHandsontableHelper.insertlist.push(Ext.JSON.decode(data));
-	                    }
-	                }
-	            }
-	            if (srpFESDiagramCalculateMaintainingHandsontableHelper.insertlist.length != 0) {
-	            	srpFESDiagramCalculateMaintainingHandsontableHelper.AllData.insertlist = srpFESDiagramCalculateMaintainingHandsontableHelper.insertlist;
-	            }
-	        }
-	        //保存数据
-	        srpFESDiagramCalculateMaintainingHandsontableHelper.saveData = function () {
-        		//插入的数据的获取
-	        	srpFESDiagramCalculateMaintainingHandsontableHelper.insertExpressCount();
-	            if (JSON.stringify(srpFESDiagramCalculateMaintainingHandsontableHelper.AllData) != "{}" && srpFESDiagramCalculateMaintainingHandsontableHelper.validresult) {
-	            	var bbarId="SRPFESDiagramCalculateMaintainingBbar";
-	            	var deviceType=0;
-	            	var calculateType=1;//1-抽油机诊断计产 2-螺杆泵诊断计产 3-抽油机汇总计算  4-螺杆泵汇总计算 5-电参反演地面功图计算
-	            	
-	            	var applicationScenarios=0;
-	            	var selectRow= Ext.getCmp("DataMaintainingDeviceListSelectRow_Id").getValue();
-	            	if(Ext.getCmp("DataMaintainingDeviceListGridPanel_Id")!=undefined && Ext.getCmp("DataMaintainingDeviceListGridPanel_Id").getSelectionModel().getSelection().length>0){
-	            		applicationScenarios=Ext.getCmp("DataMaintainingDeviceListGridPanel_Id").getSelectionModel().getSelection()[0].data.applicationScenarios;
-	            	}
-	            	
-	            	Ext.Ajax.request({
-	            		method:'POST',
-	            		url:context + '/calculateManagerController/saveRecalculateData',
-	            		success:function(response) {
-	            			var rdata=Ext.JSON.decode(response.responseText);
-	            			if (rdata.success) {
-	                        	var successInfo=loginUserLanguageResource.calculateMaintainingEditSuccessInfo;
-	                            //保存以后重置全局容器
-	                            srpFESDiagramCalculateMaintainingHandsontableHelper.clearContainer();
-	                            Ext.MessageBox.alert(loginUserLanguageResource.tip,successInfo);
-	                            Ext.getCmp("SRPFESDiagramCalculateMaintainingBbar").getStore().loadPage(1);
-	                        } else {
-	                        	Ext.MessageBox.alert(loginUserLanguageResource.tip,"<font color=red>"+loginUserLanguageResource.saveFailed+"</font>");
-	                        }
-	            		},
-	            		failure:function(){
-	            			Ext.MessageBox.alert(loginUserLanguageResource.tip,loginUserLanguageResource.requestFailed);
-	                        srpFESDiagramCalculateMaintainingHandsontableHelper.clearContainer();
-	            		},
-	            		params: {
-	                    	data: JSON.stringify(srpFESDiagramCalculateMaintainingHandsontableHelper.AllData),
-	                    	deviceType: deviceType,
-	                    	applicationScenarios: applicationScenarios,
-	                    	calculateType: calculateType
-	                    }
-	            	}); 
-	            } else {
-	                if (!srpFESDiagramCalculateMaintainingHandsontableHelper.validresult) {
-	                	Ext.MessageBox.alert(loginUserLanguageResource.tip,loginUserLanguageResource.invalidDataType);
-	                } else {
-	                	Ext.MessageBox.alert(loginUserLanguageResource.tip,loginUserLanguageResource.noDataChange);
-	                }
-	            }
-	        }
-	        
-	        
-	      //删除的优先级最高
-	        srpFESDiagramCalculateMaintainingHandsontableHelper.delExpressCount=function(ids) {
-	            //传入的ids.length不可能为0
-	            $.each(ids, function (index, id) {
-	                if (id != null) {
-	                	srpFESDiagramCalculateMaintainingHandsontableHelper.delidslist.push(id);
-	                }
-	            });
-	            srpFESDiagramCalculateMaintainingHandsontableHelper.AllData.delidslist = srpFESDiagramCalculateMaintainingHandsontableHelper.delidslist;
-	        }
+    helper.rowsCount = function () {
+        return helper.sheet ? helper.sheet.options.data.length : 0;
+    };
 
-	        //updatelist数据更新
-	        srpFESDiagramCalculateMaintainingHandsontableHelper.screening=function() {
-	            if (srpFESDiagramCalculateMaintainingHandsontableHelper.updatelist.length != 0 && srpFESDiagramCalculateMaintainingHandsontableHelper.delidslist.lentgh != 0) {
-	                for (var i = 0; i < srpFESDiagramCalculateMaintainingHandsontableHelper.delidslist.length; i++) {
-	                    for (var j = 0; j < srpFESDiagramCalculateMaintainingHandsontableHelper.updatelist.length; j++) {
-	                        if (srpFESDiagramCalculateMaintainingHandsontableHelper.updatelist[j].id == srpFESDiagramCalculateMaintainingHandsontableHelper.delidslist[i]) {
-	                            //更新updatelist
-	                        	srpFESDiagramCalculateMaintainingHandsontableHelper.updatelist.splice(j, 1);
-	                        }
-	                    }
-	                }
-	                //把updatelist封装进AllData
-	                srpFESDiagramCalculateMaintainingHandsontableHelper.AllData.updatelist = srpFESDiagramCalculateMaintainingHandsontableHelper.updatelist;
-	            }
-	        }
-	        
-	      //更新数据
-	        srpFESDiagramCalculateMaintainingHandsontableHelper.updateExpressCount=function(data) {
-	            if (JSON.stringify(data) != "{}") {
-	                var flag = true;
-	                //判断记录是否存在,更新数据     
-	                $.each(srpFESDiagramCalculateMaintainingHandsontableHelper.updatelist, function (index, node) {
-	                    if (node.id == data.id) {
-	                        //此记录已经有了
-	                        flag = false;
-	                        //用新得到的记录替换原来的,不用新增
-	                        srpFESDiagramCalculateMaintainingHandsontableHelper.updatelist[index] = data;
-	                    }
-	                });
-	                flag && srpFESDiagramCalculateMaintainingHandsontableHelper.updatelist.push(data);
-	                //封装
-	                srpFESDiagramCalculateMaintainingHandsontableHelper.AllData.updatelist = srpFESDiagramCalculateMaintainingHandsontableHelper.updatelist;
-	            }
-	        }
-	        
-	        srpFESDiagramCalculateMaintainingHandsontableHelper.clearContainer = function () {
-	        	srpFESDiagramCalculateMaintainingHandsontableHelper.AllData = {};
-	        	srpFESDiagramCalculateMaintainingHandsontableHelper.updatelist = [];
-	        	srpFESDiagramCalculateMaintainingHandsontableHelper.delidslist = [];
-	        	srpFESDiagramCalculateMaintainingHandsontableHelper.insertlist = [];
-	        }
-	        
-	        return srpFESDiagramCalculateMaintainingHandsontableHelper;
-	    }
+    // 数据契约：原表是按 dataIndex 键控的对象数组，jspreadsheet 用二维数组，按 columns 顺序展开
+    helper.toRows = function (data) {
+        var rows = [];
+        for (var r = 0; r < data.length; r++) {
+            var obj = data[r] || {};
+            var row = [];
+            for (var c = 0; c < helper.columns.length; c++) {
+                var field = helper.columns[c].data;
+                var v = obj[field];
+                if (field === 'checked') {
+                    row.push(v === true || v === 'true' || v === 1 || v === '1');
+                } else if (v === undefined || v === null || v === '') {
+                    // 下拉列空值用 \u00A0 占位，避免显示成字面 "&nbsp;" 且保证下拉能正确显示空白项
+                    row.push(helper.isDropdownField(field) ? helper.EMPTY_OPTION : '');
+                } else {
+                    row.push(v);
+                }
+            }
+            rows.push(row);
+        }
+        return rows;
+    };
+
+    // 各下拉列 source（按 dataIndex）
+    helper.dropdownSource = function (dataIndex) {
+        var key = String(dataIndex).toUpperCase();
+        if (key === 'ANCHORINGSTATENAME') return ['锚定', '未锚定'];
+        if (key === 'BARRELTYPENAME') return [loginUserLanguageResource.barrelType_H, loginUserLanguageResource.barrelType_L];
+        if (key === 'PUMPTYPENAME') return ['杆式泵', '管式泵'];
+        if (key === 'PUMPGRADE') return ['1', '2', '3', '4', '5'];
+        if (key === 'MANUALINTERVENTIONRESULT') {
+            var src = [];
+            for (var i = 0; i < helper.resultNameList.length; i++) {
+                var item = helper.resultNameList[i];
+                if (item === '' || item === '&nbsp;' || item === null || item === undefined) {
+                    item = helper.EMPTY_OPTION;
+                }
+                src.push(item);
+            }
+            if (!src.length) src.push(helper.EMPTY_OPTION);
+            return src;
+        }
+        if (key === 'RODGRADE1' || key === 'RODGRADE2' || key === 'RODGRADE3' || key === 'RODGRADE4') {
+            return [helper.EMPTY_OPTION, 'A', 'B', 'C', 'D', 'K', 'KD', 'HL', 'HY'];
+        }
+        if (key === 'RODTYPENAME1' || key === 'RODTYPENAME2' || key === 'RODTYPENAME3' || key === 'RODTYPENAME4') {
+            return [helper.EMPTY_OPTION, loginUserLanguageResource.rodStringTypeValue1, loginUserLanguageResource.rodStringTypeValue2, loginUserLanguageResource.rodStringTypeValue3];
+        }
+        return null;
+    };
+
+    // 校验字段识别（复用 CommUtils 校验函数）
+    helper.isRodGradeField = function (key) {
+        key = String(key).toUpperCase();
+        return key === 'RODGRADE1' || key === 'RODGRADE2' || key === 'RODGRADE3' || key === 'RODGRADE4';
+    };
+    helper.isRodTypeField = function (key) {
+        key = String(key).toUpperCase();
+        return key === 'RODTYPENAME1' || key === 'RODTYPENAME2' || key === 'RODTYPENAME3' || key === 'RODTYPENAME4';
+    };
+    helper.legacyCheck = function (fn, value, row, col) {
+        var ok = true;
+        var fake = {
+            getCellAt: function (r, c) {
+                return helper.sheet ? helper.sheet.getCell(parseInt(c, 10), parseInt(r, 10)) : null;
+            },
+            columns: helper.columns
+        };
+        fn(value, function (result) { ok = result; }, row, col, fake);
+        return ok;
+    };
+    helper.isValidField = function (dataIndex, value, row, col) {
+        var v = helper.normalize(value);
+        if (helper.isRodGradeField(dataIndex)) return helper.legacyCheck(handsontableDataCheck_RodGrade, v, row, col);
+        if (helper.isRodTypeField(dataIndex)) return helper.legacyCheck(handsontableDataCheck_RodType, v, row, col);
+        return helper.legacyCheck(handsontableDataCheck_Num_Nullable, v, row, col);
+    };
+
+    // 纯值校验（不依赖 DOM）：供 renderCell 标橙使用，复现原表 allowInvalid 行为
+    helper.pureValidValue = function (dataIndex, value) {
+        var v = helper.normalize(value);
+        if (helper.isRodGradeField(dataIndex)) {
+            return v === '' || ['A', 'B', 'C', 'K', 'D', 'KD', 'HL', 'HY'].indexOf(v.toUpperCase()) >= 0;
+        }
+        if (helper.isRodTypeField(dataIndex)) {
+            return v === '' || ['钢杆', '玻璃钢杆', '空心抽油杆'].indexOf(v) >= 0;
+        }
+        return v === '' || !isNaN(v);
+    };
+
+    // 只读字段（renderer 灰底、不可编辑）
+    helper.isReadOnlyField = function (dataIndex) {
+        var k = String(dataIndex).toUpperCase();
+        return k === 'ID' || k === 'DEVICENAME' || k === 'ACQTIME' || k === 'FESDIAGRAMACQTIME'
+            || k === 'RESULTSTATUS' || k === 'RESULTNAME'
+            || k === 'LIQUIDWEIGHTPRODUCTION' || k === 'OILWEIGHTPRODUCTION' || k === 'WATERWEIGHTPRODUCTION'
+            || k === 'LIQUIDVOLUMETRICPRODUCTION' || k === 'OILVOLUMETRICPRODUCTION' || k === 'WATERVOLUMETRICPRODUCTION';
+    };
+
+    // 是否下拉列（cellProperties 里通过 source 判定）
+    helper.isDropdownField = function (dataIndex) {
+        return helper.dropdownSource(dataIndex) !== null;
+    };
+
+    helper.buildColumns = function () {
+        var cols = [];
+        for (var i = 0; i < helper.columns.length; i++) {
+            var src = helper.columns[i];
+            var isCheck = (i === 0);
+            var isHidden = (src.type === 'hidden');
+            var dataIndex = src.data;
+            var type = isHidden ? 'hidden' : (isCheck ? 'checkbox' : 'text');
+            var header = (helper.colHeaders && helper.colHeaders[i]) || '';
+            // 序号列（dataIndex:'id'）固定 50，不参与 fitColumns 按比例拉伸；用 dataIndex 判断不依赖表头文本
+            var isSeq = (String(dataIndex).toUpperCase() === 'ID');
+            var w = isCheck ? 50 : (isHidden ? 50 : (isSeq ? 50 : 130));
+            var cfg = {
+                type: type,
+                title: header,
+                name: 'c' + i,
+                width: w,
+                _baseWidth: w,
+                // checkbox 列固定 50 且不参与 fitColumns 拉伸（列少不足以铺满时也不拓宽）
+                _fixedWidth: isCheck || isSeq,
+                align: 'center',
+                readOnly: isHidden || (!isCheck && !helper.editFlag) || (!isCheck && helper.isReadOnlyField(dataIndex)),
+                render: function (td, value, x, y) {
+                    helper.renderCell(td, value, x, y);
+                }
+            };
+            // 下拉列：source + filter（CE v5 源码中 filter 函数返回数组即为展开项）
+            if (!isCheck && !isHidden && helper.isDropdownField(dataIndex)) {
+                cfg.type = 'dropdown';
+                cfg.source = helper.dropdownSource(dataIndex);
+                cfg.autocomplete = false;
+                if (String(dataIndex).toUpperCase() === 'PUMPGRADE') {
+                    // 泵级别级联：展开项按同行"泵筒类型"变化。
+                    // CE v5 源码 _openEditor 中：filter 为函数时调用 filter(element, cell, x, y, source) 决定下拉项。
+                    cfg.filter = function (element, cell, x, y, source) {
+                        var barrelType = '';
+                        try {
+                            var bx = helper.dataIndexMap['barrelTypeName'];
+                            if (bx != null && helper.sheet) barrelType = helper.normalize(helper.sheet.getValueFromCoords(bx, parseInt(y, 10)));
+                        } catch (e) {}
+                        if (barrelType === loginUserLanguageResource.barrelType_L) return ['1', '2', '3'];
+                        return ['1', '2', '3', '4', '5'];
+                    };
+                }
+            }
+            cols.push(cfg);
+        }
+        return cols;
+    };
+
+    helper.renderCell = function (td, value, x, y) {
+        if (!td) return;
+        var dataIndex = helper.fields[x];
+        var isCheck = (x === 0);
+        td.style.whiteSpace = 'nowrap';
+        td.style.overflow = 'hidden';
+        td.style.textOverflow = 'ellipsis';
+        td.style.color = '#000000';
+        td.style.textAlign = 'center';
+        var ro = (!isCheck && !helper.editFlag) || (!isCheck && helper.isReadOnlyField(dataIndex));
+        if (ro) {
+            td.style.backgroundColor = 'rgb(245, 245, 245)';
+        } else if (!isCheck && !helper.isDropdownField(dataIndex) && !helper.pureValidValue(dataIndex, value)) {
+            // 非法值橙底（原表 allowInvalid 行为：保留非法值并标色，不拦截写入）
+            td.style.backgroundColor = '#f09614';
+        }
+    };
+
+    // 冻结前 4 列（行号隐藏）：applyJspFrozenColumnsMulti 按列宽累加 left 逐列 sticky
+    helper.applyFrozenColumns = function () {
+        if (!helper.sheet || !helper.sheet.table) return;
+        applyJspFrozenColumnsMulti(helper.sheet, helper.divid, Math.min(4, helper.columns.length), {
+            showIndex: false,
+            headerBg: '#f3f3f3',
+            bodyBg: 'rgb(245,245,245)',
+            bodyBgOf: function (x) {
+                if (x === 0 && helper.editFlag) return '#ffffff';
+                return null;
+            },
+            styleIdPrefix: 'jspSRPCalcFrozenCss'
+        });
+    };
+
+    // 列头居中 + 只读字体强制黑（覆盖库 .jss_worksheet tbody td.readonly 灰字）
+    helper.applyCellStyles = function () {
+        if (!helper.sheet || !helper.sheet.table) return;
+        var scope = '#' + helper.divid;
+        var styleId = 'jspSRPCalcCellCss_' + helper.divid;
+        var st = document.getElementById(styleId);
+        if (!st) {
+            st = document.createElement('style');
+            st.id = styleId;
+            st.type = 'text/css';
+            (document.head || document.getElementsByTagName('head')[0]).appendChild(st);
+        }
+        var css = scope + ' .jss_worksheet thead td{text-align:center!important;}' +
+            '\n' + scope + ' .jss_worksheet > tbody > tr > td.readonly{color:#000000!important;}';
+        if (st.styleSheet) st.styleSheet.cssText = css;
+        else st.textContent = css;
+    };
+
+    helper.destroyTips = function () {
+        for (var i = 0; i < helper._tips.length; i++) {
+            try {
+                if (helper._tips[i] && !helper._tips[i].isDestroyed) helper._tips[i].destroy();
+            } catch (e) {}
+        }
+        helper._tips = [];
+    };
+
+    helper.applyLayout = function (element) {
+        if (!helper.sheet) return;
+        try { helper.sheet.hideIndex(); } catch (e) {}
+        helper.applyCellStyles();
+        if (helper.hiddenRows && helper.hiddenRows.length) {
+            try { helper.sheet.hideRow(helper.hiddenRows); } catch (e) {}
+        }
+        helper.applyFrozenColumns();
+    };
+
+    // Tooltip：长文本悬浮提示（原 afterOnCellMouseOver）
+    helper.bindEvents = function (element) {
+        $(element).off('.' + eventNamespace);
+        $(element).on('mouseover.' + eventNamespace, 'td[data-y]', function (e) {
+            var x = parseInt($(this).attr('data-x'), 10);
+            var y = parseInt($(this).attr('data-y'), 10);
+            if (isNaN(x) || isNaN(y) || x === 0 || !helper.sheet) return;
+            var raw = helper.sheet.getValueFromCoords(x, y);
+            if (raw === null || raw === undefined || raw === '' || raw === helper.EMPTY_OPTION) return;
+            var showValue = String(raw);
+            var rowChar = 90;
+            if (showValue.length > rowChar) {
+                var arr = [], idx = 0;
+                while (idx < showValue.length) {
+                    arr.push(showValue.slice(idx, idx += rowChar));
+                }
+                showValue = arr.join('<br>');
+            }
+            var td = this;
+            if (!td.tip) {
+                td.tip = Ext.create('Ext.tip.ToolTip', {
+                    target: e.target,
+                    maxWidth: rowChar * 10,
+                    html: showValue
+                });
+                helper._tips.push(td.tip);
+            } else {
+                td.tip.setHtml(showValue);
+            }
+        });
+    };
+
+    helper.fitColumns = function (containerWidth) {
+        if (!helper.sheet) return;
+        if (!containerWidth) {
+            var container = document.getElementById(helper.divid);
+            if (container) containerWidth = container.clientWidth;
+        }
+        if (!containerWidth || containerWidth <= 0) return;
+        if (helper._resizeTimer) clearTimeout(helper._resizeTimer);
+        helper._resizeTimer = setTimeout(function () {
+            if (!helper.sheet) return;
+            var cols = helper.sheet.options.columns || [];
+            var visible = [], totalBase = 0;
+            for (var i = 0; i < cols.length; i++) {
+                if (cols[i].type === 'hidden') continue;
+                if (cols[i]._fixedWidth) continue;
+                var baseW = parseInt(cols[i]._baseWidth, 10) || parseInt(cols[i].width, 10) || 100;
+                visible.push({ index: i, baseWidth: baseW });
+                totalBase += baseW;
+            }
+            if (!visible.length || totalBase <= 0) return;
+            var avail = containerWidth - 5;
+            if (avail <= totalBase) return;
+            var widths = [], total = 0;
+            for (var j = 0; j < visible.length; j++) {
+                var w = Math.floor(visible[j].baseWidth * avail / totalBase);
+                if (w < 20) w = 20;
+                widths.push(w);
+                total += w;
+            }
+            if (total < avail) widths[widths.length - 1] += (avail - total);
+            for (var k = 0; k < visible.length; k++) {
+                try { helper.sheet.setWidth(visible[k].index, widths[k]); } catch (e) {}
+            }
+            helper.applyFrozenColumns();
+        }, 40);
+    };
+
+    helper.createTable = function (data) {
+        $('#' + helper.divid).empty();
+        var element = document.getElementById(helper.divid);
+        if (!element) return;
+        helper.destroyTips();
+        helper.rebuildFieldMap();
+        helper.rows = helper.toRows(data || []);
+        var cols = helper.buildColumns();
+        var worksheets = jspreadsheet(element, {
+            tableOverflow: true,
+            tableHeight: '100%',
+            tableWidth: '100%',
+            contextMenu: function () { return false; },
+            onload: function () {
+                if (!helper.sheet && worksheets && worksheets[0]) helper.sheet = worksheets[0];
+                helper.applyLayout(element);
+                helper.bindEvents(element);
+                helper.fitColumns(element.clientWidth);
+            },
+            onbeforechange: function (instance, cell, x, y, value) {
+                if (helper._loading) return value;
+                x = parseInt(x, 10); y = parseInt(y, 10);
+                var dataIndex = helper.fields[x];
+                var oldValue = instance.getValueFromCoords(x, y);
+                // 只读字段不可编辑（原表 editor:false）；非法值保留并标橙，不拦截写入（原表 allowInvalid）
+                if (!helper.editFlag || helper.isReadOnlyField(dataIndex)) return oldValue;
+                return value;
+            },
+            onchange: function (instance, cell, x, y, value, oldValue) {
+                if (helper._loading || helper._cascading) return;
+                if (value === oldValue) return;
+                x = parseInt(x, 10); y = parseInt(y, 10);
+                var dataIndex = helper.fields[x];
+                if (dataIndex === 'checked') return;
+                // 记录更新（仅已有记录：recordId > 0）
+                var recordId = helper.getCellValueByDataIndex(y, 'recordId');
+                if (recordId !== '' && recordId !== null && parseInt(recordId, 10) > 0) {
+                    helper.updateExpressCount(helper.getRowObject(y));
+                }
+            },
+            worksheets: [{
+                data: helper.rows,
+                columns: cols,
+                minDimensions: [cols.length, Math.max(helper.rows.length, 1)],
+                defaultRowHeight: 23,
+                allowInsertRow: false,
+                allowManualInsertRow: false,
+                allowInsertColumn: false,
+                allowDeleteRow: false,
+                allowDeleteColumn: false,
+                columnSorting: false,
+                columnResize: true,
+                rowResize: true,
+                columnDrag: false,
+                rowDrag: false
+            }]
+        });
+        helper.sheet = worksheets[0];
+    };
+
+    helper.loadData = function (data) {
+        helper.rebuildFieldMap();
+        helper.rows = helper.toRows(data || []);
+        if (!helper.sheet) {
+            helper.createTable(data);
+            return;
+        }
+        helper._loading = true;
+        try {
+            helper.sheet.setData(helper.rows);
+        } finally {
+            helper._loading = false;
+        }
+        helper.applyLayout(document.getElementById(helper.divid));
+        helper.fitColumns();
+    };
+
+    // 全选 / 全不选
+    helper.setAllChecked = function (value) {
+        if (!helper.sheet) return;
+        for (var y = 0; y < helper.rowsCount(); y++) {
+            try { helper.sheet.setValueFromCoords(0, y, value, true); } catch (e) {}
+        }
+    };
+
+    helper.getCheckedRows = function () {
+        var res = [];
+        if (!helper.sheet) return res;
+        for (var y = 0; y < helper.rowsCount(); y++) {
+            var v = helper.sheet.getValueFromCoords(0, y);
+            if (v === true || v === 1 || v === 'true' || v === '1') res.push(y);
+        }
+        return res;
+    };
+
+    helper.getCellValueByDataIndex = function (y, dataIndex) {
+        var x = helper.dataIndexMap[dataIndex];
+        if (x == null || !helper.sheet) return '';
+        var v = helper.sheet.getValueFromCoords(x, y);
+        return v == null ? '' : v;
+    };
+
+    // 行对象（按 dataIndex 键控），用于构造保存契约
+    helper.getRowObject = function (y) {
+        var obj = {};
+        for (var i = 0; i < helper.fields.length; i++) {
+            var v = helper.sheet.getValueFromCoords(i, y);
+            v = helper.normalize(v); // \u00A0 占位转回真正空串，避免存盘写入 &nbsp;
+            obj[helper.fields[i]] = (v === null || v === undefined) ? '' : v;
+        }
+        return obj;
+    };
+
+    helper.clearContainer = function () {
+        helper.AllData = {};
+        helper.updatelist = [];
+        helper.delidslist = [];
+        helper.insertlist = [];
+        helper.validresult = true;
+    };
+
+    // 更新数据（按 id 去重）
+    helper.updateExpressCount = function (data) {
+        if (!data || JSON.stringify(data) === '{}') return;
+        var flag = true;
+        $.each(helper.updatelist, function (index, node) {
+            if (node.id == data.id) {
+                flag = false;
+                helper.updatelist[index] = data;
+            }
+        });
+        flag && helper.updatelist.push(data);
+        helper.AllData.updatelist = helper.updatelist;
+    };
+
+    // 删除优先级最高：从 updatelist 剔除被删 id
+    helper.delExpressCount = function (ids) {
+        $.each(ids, function (index, id) {
+            if (id != null) helper.delidslist.push(id);
+        });
+        helper.AllData.delidslist = helper.delidslist;
+    };
+
+    helper.screening = function () {
+        if (helper.updatelist.length != 0 && helper.delidslist.length != 0) {
+            for (var i = 0; i < helper.delidslist.length; i++) {
+                for (var j = 0; j < helper.updatelist.length; j++) {
+                    if (helper.updatelist[j].id == helper.delidslist[i]) {
+                        helper.updatelist.splice(j, 1);
+                    }
+                }
+            }
+            helper.AllData.updatelist = helper.updatelist;
+        }
+    };
+
+    // 插入数据：id 为空/<=0 的行视为插入
+    helper.insertExpressCount = function () {
+        var idIndex = helper.dataIndexMap['id'];
+        if (idIndex == null) return;
+        for (var y = 0; y < helper.rowsCount(); y++) {
+            if (helper.hiddenRows.indexOf(y) >= 0) continue; // 跳过空数据占位隐藏行
+            var idVal = helper.sheet.getValueFromCoords(idIndex, y);
+            if (idVal == null || idVal === '' || parseInt(idVal, 10) <= 0) {
+                var rowdata = helper.getRowObject(y);
+                // 跳过完全空行（无字段值），避免空数据占位行被当作插入
+                var hasValue = false;
+                for (var k in rowdata) {
+                    if (k === 'checked') continue;
+                    if (rowdata[k] !== '' && rowdata[k] != null) { hasValue = true; break; }
+                }
+                if (hasValue) helper.insertlist.push(rowdata);
+            }
+        }
+        if (helper.insertlist.length != 0) {
+            helper.AllData.insertlist = helper.insertlist;
+        }
+    };
+
+    // 保存（修改历史数据计算）
+    helper.saveData = function () {
+        helper.insertExpressCount();
+        if (JSON.stringify(helper.AllData) != "{}" && helper.validresult) {
+            var deviceType = 0;
+            var calculateType = 1;//1-抽油机诊断计产 2-螺杆泵诊断计产 3-抽油机汇总计算  4-螺杆泵汇总计算 5-电参反演地面功图计算
+            var applicationScenarios = 0;
+            var selectRow = Ext.getCmp("DataMaintainingDeviceListSelectRow_Id").getValue();
+            if (Ext.getCmp("DataMaintainingDeviceListGridPanel_Id") != undefined && Ext.getCmp("DataMaintainingDeviceListGridPanel_Id").getSelectionModel().getSelection().length > 0) {
+                applicationScenarios = Ext.getCmp("DataMaintainingDeviceListGridPanel_Id").getSelectionModel().getSelection()[0].data.applicationScenarios;
+            }
+
+            Ext.Ajax.request({
+                method: 'POST',
+                url: context + '/calculateManagerController/saveRecalculateData',
+                success: function (response) {
+                    var rdata = Ext.JSON.decode(response.responseText);
+                    if (rdata.success) {
+                        var successInfo = loginUserLanguageResource.calculateMaintainingEditSuccessInfo;
+                        srpFESDiagramCalculateMaintainingJspreadsheetHelper.clearContainer();
+                        Ext.MessageBox.alert(loginUserLanguageResource.tip, successInfo);
+                        Ext.getCmp("SRPFESDiagramCalculateMaintainingBbar").getStore().loadPage(1);
+                    } else {
+                        Ext.MessageBox.alert(loginUserLanguageResource.tip, "<font color=red>" + loginUserLanguageResource.saveFailed + "</font>");
+                    }
+                },
+                failure: function () {
+                    Ext.MessageBox.alert(loginUserLanguageResource.tip, loginUserLanguageResource.requestFailed);
+                    srpFESDiagramCalculateMaintainingJspreadsheetHelper.clearContainer();
+                },
+                params: {
+                    data: JSON.stringify(helper.AllData),
+                    deviceType: deviceType,
+                    applicationScenarios: applicationScenarios,
+                    calculateType: calculateType
+                }
+            });
+        } else {
+            if (!helper.validresult) {
+                Ext.MessageBox.alert(loginUserLanguageResource.tip, loginUserLanguageResource.invalidDataType);
+            } else {
+                Ext.MessageBox.alert(loginUserLanguageResource.tip, loginUserLanguageResource.noDataChange);
+            }
+        }
+    };
+
+    helper.destroy = function () {
+        if (helper._resizeTimer) clearTimeout(helper._resizeTimer);
+        helper._resizeTimer = null;
+        helper.destroyTips();
+        var element = document.getElementById(helper.divid);
+        if (element) $(element).off('.' + eventNamespace);
+        if (helper.sheet) {
+            try { jspreadsheet.destroy(helper.sheet); } catch (e) {}
+            helper.sheet = null;
+        }
+        try {
+            var st = document.getElementById('jspSRPCalcFrozenCss_' + helper.divid);
+            if (st && st.parentNode) st.parentNode.removeChild(st);
+        } catch (e2) {}
+        try {
+            var cs = document.getElementById('jspSRPCalcCellCss_' + helper.divid);
+            if (cs && cs.parentNode) cs.parentNode.removeChild(cs);
+        } catch (e3) {}
+    };
+
+    return helper;
+}
+
+var SRPFESDiagramCalculateMaintainingJspreadsheetHelper = {
+    createNew: function (divid) {
+        var helper = { divid: divid, columns: [], colHeaders: [], hiddenRows: [] };
+        return buildSRPCalcJspHelper(helper, 'jspSRPCalcTip');
+    }
 };
 
 function ReTotalFESDiagramData(){

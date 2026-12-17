@@ -85,26 +85,6 @@ Ext.define('AP.store.dataMaintaining.DataMaintainingDevcieListStore', {
                     			if(PCPCalculateMaintainingInfoPanel!=undefined){
                     				tabPanel.remove(PCPCalculateMaintainingInfoPanel);
                     			}
-                    		}else if(calculateType==2){
-                    			if(activeId=='SRPCalculateMaintainingInfoPanel_Id'){
-                    				tabPanel.setActiveTab('AcquisitionDataMaintainingInfoPanel_Id');
-                    				tabChange=true;
-                    			}
-                    			if(PCPCalculateMaintainingInfoPanel==undefined){
-                    				var PCPCalculateMaintainingInfoView = Ext.create('AP.view.dataMaintaining.PCPCalculateMaintainingInfoView');
-                    				tabPanel.insert(2,{
-                            			title: loginUserLanguageResource.PCPCalculate,
-                            			id:'PCPCalculateMaintainingInfoPanel_Id',
-                            			items: [PCPCalculateMaintainingInfoView],
-                            			layout: "fit",
-//                            			hidden: !moduleContentConfig.dataMaintaining.RPMResultData,
-                            			border: false
-                            		});
-                    			}
-                    			
-                    			if(SRPCalculateMaintainingInfoPanel!=undefined){
-                    				tabPanel.remove(SRPCalculateMaintainingInfoPanel);
-                    			}
                     		}else{
                     			if(activeId!='AcquisitionDataMaintainingInfoPanel_Id'){
                     				tabPanel.setActiveTab('AcquisitionDataMaintainingInfoPanel_Id');

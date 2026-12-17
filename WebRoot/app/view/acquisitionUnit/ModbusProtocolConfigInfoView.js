@@ -1172,7 +1172,7 @@ var ProtocolItemsConfigJspreadsheetHelper = {
 	                    allowInsertColumn: editFlag === 1,
 	                    allowDeleteRow: editFlag === 1,
 	                    allowDeleteColumn: editFlag === 1,
-	                    columnSort: true,
+	                    columnSorting: true,
 	                    columnResize: true,
 	                    rowResize: true,
 	                    cells: function (cell, col, row, prop) {
@@ -1301,7 +1301,7 @@ var ProtocolPropertiesJspreadsheetHelper = {
 	                    allowInsertColumn: false,
 	                    allowDeleteRow: false,
 	                    allowDeleteColumn: false,
-	                    columnSort: false,
+	                    columnSorting: false,
 	                    columnResize: true,
 	                    rowResize: true,
 	                    contextMenu: false,
@@ -1471,7 +1471,7 @@ var ProtocolItemsMeaningConfigJspreadsheetHelper = {
 	                    allowInsertColumn: false,
 	                    allowDeleteRow:    isEdit,
 	                    allowDeleteColumn: false,
-	                    columnSort: false,
+	                    columnSorting: false,
 	                    columnResize: true,
 	                    rowResize: true,
 	                    contextMenu: false,
@@ -1604,7 +1604,7 @@ var ProtocolSwitchingValueBitStatusConfigJspreadsheetHelper = {
 	                    allowInsertColumn: false,
 	                    allowDeleteRow:    false,
 	                    allowDeleteColumn: false,
-	                    columnSort: false,
+	                    columnSorting: false,
 	                    columnResize: true,
 	                    rowResize: true,
 	                    contextMenu: false,
@@ -2521,7 +2521,7 @@ var ProtocolExtendedFieldConfigJspreadsheetHelper = {
 	                    defaultRowHeight: 23,
 	                    allowInsertRow: isEdit, allowInsertColumn: false,
 	                    allowDeleteRow: isEdit, allowDeleteColumn: false,
-	                    columnSort: false, columnResize: true, rowResize: true, contextMenu: false,
+	                    columnSorting: false, columnResize: true, rowResize: true, contextMenu: false,
 	                    cells: function (cell, col, row, prop) {
 	                        if (!isEdit) return { readOnly: true };
 	                        return {};
@@ -2733,7 +2733,7 @@ var ProtocolExtendedFieldHighLowByteConfigJspreadsheetHelper = {
 	                    defaultRowHeight: 23,
 	                    allowInsertRow: isEdit, allowInsertColumn: false,
 	                    allowDeleteRow: isEdit, allowDeleteColumn: false,
-	                    columnSort: false, columnResize: true, rowResize: true, contextMenu: false,
+	                    columnSorting: false, columnResize: true, rowResize: true, contextMenu: false,
 	                    cells: function (cell, col, row, prop) {
 	                        if (!isEdit) return { readOnly: true };
 	                        return {};
@@ -2840,7 +2840,7 @@ var ProtocolExtendedFieldMeaningConfigJspreadsheetHelper = {
 	                    allowInsertColumn: false,
 	                    allowDeleteRow: isEdit,
 	                    allowDeleteColumn: false,
-	                    columnSort: false,
+	                    columnSorting: false,
 	                    columnResize: true,
 	                    rowResize: true,
 	                    contextMenu: false,
@@ -2934,7 +2934,7 @@ var ProtocolExtendedFieldSwitchingValueBitStatusConfigJspreadsheetHelper = {
 	                    allowInsertColumn: false,
 	                    allowDeleteRow: false,
 	                    allowDeleteColumn: false,
-	                    columnSort: false,
+	                    columnSorting: false,
 	                    columnResize: true,
 	                    rowResize: true,
 	                    contextMenu: false,

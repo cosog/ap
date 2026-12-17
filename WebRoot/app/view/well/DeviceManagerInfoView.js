@@ -156,13 +156,11 @@ Ext.define("AP.view.well.DeviceManagerInfoView", {
             			
             		},
         			beforeclose: function ( panel, eOpts) {
-        				if(isNew&&deviceInfoJspreadsheetHelper!=null){
-        					if (deviceInfoJspreadsheetHelper.sheet != undefined) {
-        						deviceInfoJspreadsheetHelper.destroy();
-        					}
+        				if(deviceInfoJspreadsheetHelper!=null){
+        					deviceInfoJspreadsheetHelper.destroy();
         					deviceInfoJspreadsheetHelper = null;
         				}
-        				if(window.productionJspreadsheetHelper!=null){
+        				if(productionJspreadsheetHelper!=null){
         					productionJspreadsheetHelper.destroy();
         					productionJspreadsheetHelper=null;
         				}

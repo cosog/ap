@@ -11,8 +11,7 @@ var _omModuleRight = {
 var isInitializing = true;
 var _selectedDeviceTypeId = 0;
 var _selectedDeviceTabInstanceId = 0;
-//全局 handsontable helper
-var lowerComputerProgramUpgradeHandsontableHelper = null;
+var lowerComputerProgramUpgradeJspreadsheetHelper = null;
 var operationMaintenanceMonitorCurveChart = null;
 
 var _DM_DEVICE_COMBO_PAGE_SIZE =
@@ -3371,204 +3370,94 @@ function initOperationMaintenanceMonitorCurveChartFn(series, tickInterval, divId
 //================================================================
 //加载设备列表
 //================================================================
+//================================================================
+//下位机程序升级（Jspreadsheet CE v5）
+//================================================================
+
+//================================================================
+//加载设备列表（复用工作表：列结构签名一致且 DOM 有效时 setData 刷新）
+//================================================================
 function loadLowerComputerProgramUpgradeDeviceList() {
-    // 1. 销毁旧的
-    if (lowerComputerProgramUpgradeHandsontableHelper != null) {
-        if (lowerComputerProgramUpgradeHandsontableHelper.hot != undefined) {
-            lowerComputerProgramUpgradeHandsontableHelper.hot.destroy();
-        }
-        lowerComputerProgramUpgradeHandsontableHelper = null;
-    }
-
-    // 2. 取参数
+    // 1. 取参数
     var leftOrgId = window.parent && window.parent.mini ? window.parent.mini.get('leftOrg_Id') : null;
-    var orgId = leftOrgId ? leftOrgId.getValue() : '';
-
+    var orgId = leftOrgId ? (leftOrgId.getValue() || '') : '';
     var deviceName = '';
     var comb = mini.get('lowerComputerProgramUpgradeDeviceListComb_Id');
     if (comb) deviceName = comb.getValue() || '';
 
-    // 3. 遮罩
+    // 2. 遮罩
     var panelId = 'omLowerComputerPanel';
-    mini.mask({
-        el: panelId,
-        cls: 'mini-mask-loading',
-        html: _loginUserLanguageResource.loadingData
-    });
+    mini.mask({ el: panelId, cls: 'mini-mask-loading', html: _loginUserLanguageResource.loadingData });
 
-    // 4. 请求
+    // 3. 请求
     $.ajax({
         url: context + '/operationMaintenanceController/loadLowerComputerProgramUpgradeDeviceList',
         type: 'POST',
-        data: {
-            orgId: orgId,
-            deviceName: deviceName
-        },
+        data: { orgId: orgId, deviceName: deviceName },
         dataType: 'json',
         success: function (result) {
             mini.unmask(panelId);
-
             var list = (result && result.totalRoot) ? result.totalRoot : [];
 
-            if (lowerComputerProgramUpgradeHandsontableHelper == null ||
-                lowerComputerProgramUpgradeHandsontableHelper.hot == undefined) {
+            // 构造本次列结构（多级表头 + 列定义），CE v5 nestedHeaders 用 {title,colspan} 对象
+            var colHeaders = [
+                [{title:'',colspan:1},{title:'',colspan:1},{title:'',colspan:1},{title:'',colspan:1},{title:'',colspan:1},
+                 {title:_loginUserLanguageResource.boxProgram,colspan:5},{title:_loginUserLanguageResource.acProgram,colspan:5},
+                 {title:'',colspan:1},{title:'',colspan:1}],
+                [' ',_loginUserLanguageResource.idx,_loginUserLanguageResource.deviceName,
+                 _loginUserLanguageResource.uplink,_loginUserLanguageResource.RPCStatus,
+                 _loginUserLanguageResource.boxProgramVersion,_loginUserLanguageResource.updateStatus,
+                 _loginUserLanguageResource.updateTime,_loginUserLanguageResource.downlinkStatus,
+                 _loginUserLanguageResource.downlink,
+                 _loginUserLanguageResource.boxProgramVersion,_loginUserLanguageResource.updateStatus,
+                 _loginUserLanguageResource.updateTime,_loginUserLanguageResource.downlinkStatus,
+                 _loginUserLanguageResource.downlink,
+                 'lowerComputerDeviceId','deviceId']
+            ];
+            var columns = [{data:'checked',type:'checkbox'},
+                {data:'id'},{data:'deviceName'},{data:'uplink'},{data:'RPCStatus'},
+                {data:'boxVersion'},{data:'boxUpdateStatus'},{data:'boxUpdateTime'},{data:'boxDownlinkStatus'},{data:'uplink'},
+                {data:'acVersion'},{data:'acUpdateStatus'},{data:'acUpdateTime'},{data:'acDownlinkStatus'},{data:'uplink'},
+                {data:'lowerComputerDeviceId'},{data:'deviceId'}
+            ];
+            var signature = JSON.stringify({h:colHeaders, c:columns});
 
-                // 首次创建
-                lowerComputerProgramUpgradeHandsontableHelper =
-                    LowerComputerProgramUpgradeHandsontableHelper.createNew(
-                        'OperationMaintenanceLowerComputerProgramUpgradeDiv_Id');
+            if (lowerComputerProgramUpgradeJspreadsheetHelper == null) {
+                lowerComputerProgramUpgradeJspreadsheetHelper =
+                    LowerComputerProgramUpgradeJspreadsheetHelper.createNew('OperationMaintenanceLowerComputerProgramUpgradeDiv_Id');
+            }
+            var helper = lowerComputerProgramUpgradeJspreadsheetHelper;
+            helper.colHeaders = colHeaders;
+            helper.columns = columns;
 
-                // 表头（两行，分组显示）
-                var colHeaders = [
-                 ['', '', '', '', '',
-                        {
-                            label: _loginUserLanguageResource.boxProgram,
-                            colspan: 5
-                        },
-                        {
-                            label: _loginUserLanguageResource.acProgram,
-                            colspan: 5
-                        },
-                  '', ''],
-                 ['',
-                  _loginUserLanguageResource.idx,
-                  _loginUserLanguageResource.deviceName,
-                  _loginUserLanguageResource.uplink,
-                  _loginUserLanguageResource.RPCStatus,
-                  _loginUserLanguageResource.boxProgramVersion,
-                  _loginUserLanguageResource.updateStatus,
-                  _loginUserLanguageResource.updateTime,
-                  _loginUserLanguageResource.downlinkStatus,
-                  _loginUserLanguageResource.downlink,
-                  _loginUserLanguageResource.boxProgramVersion,
-                  _loginUserLanguageResource.updateStatus,
-                  _loginUserLanguageResource.updateTime,
-                  _loginUserLanguageResource.downlinkStatus,
-                  _loginUserLanguageResource.downlink,
-                  'lowerComputerDeviceId',
-                  'deviceId']
-             ];
+            // 模块关闭后 Div 被销毁，全局 helper 仍持有脱离 DOM 的旧 sheet；重开时必须强制重建
+            var _dom = document.getElementById(helper.divid);
+            if (helper.sheet && (!_dom || !helper.sheet.table || !_dom.contains(helper.sheet.table))) {
+                helper.sheet = null;
+            }
+            var needRebuild = (helper._columnSignature !== signature) || (helper.sheet == null);
 
-                // 列定义
-                var columns = [
-                    {
-                        data: 'checked',
-                        type: 'checkbox'
-                    },
-                    {
-                        data: 'id'
-                    },
-                    {
-                        data: 'deviceName'
-                    },
-                    {
-                        data: 'uplink',
-                        renderer: createLowerComputerProgramUpgradeButtonRenderer(
-                            _loginUserLanguageResource.statusDetection,
-                            function (instance, td, row, col, prop, value, cellProperties) {
-                                lowerComputerProgramVersionDataUplink(row, '');
-                            },
-                            '#409eff',
-                            0
-                        ),
-                        readOnly: true
-                 },
-                    {
-                        data: 'RPCStatus'
-                    },
-                    {
-                        data: 'boxVersion'
-                    },
-                    {
-                        data: 'boxUpdateStatus'
-                    },
-                    {
-                        data: 'boxUpdateTime'
-                    },
-                    {
-                        data: 'boxDownlinkStatus'
-                    },
-                    {
-                        data: 'uplink',
-                        renderer: createLowerComputerProgramUpgradeButtonRenderer(
-                            _loginUserLanguageResource.programDownlink,
-                            function (instance, td, row, col, prop, value, cellProperties) {
-                                lowerComputerProgramUpgrade(row, 'box')
-                                    .then(function (result) {
-                                        console.log('升级完成，结果：', result);
-                                    })
-                                    .catch(function (error) {
-                                        console.error('升级失败：', error);
-                                    });
-                            },
-                            '#67c23a',
-                            1
-                        ),
-                        readOnly: true
-                 },
-                    {
-                        data: 'acVersion'
-                    },
-                    {
-                        data: 'acUpdateStatus'
-                    },
-                    {
-                        data: 'acUpdateTime'
-                    },
-                    {
-                        data: 'acDownlinkStatus'
-                    },
-                    {
-                        data: 'uplink',
-                        renderer: createLowerComputerProgramUpgradeButtonRenderer(
-                            _loginUserLanguageResource.programDownlink,
-                            function (instance, td, row, col, prop, value, cellProperties) {
-                                lowerComputerProgramUpgrade(row, 'ac')
-                                    .then(function (result) {
-                                        console.log('升级完成，结果：', result);
-                                    })
-                                    .catch(function (error) {
-                                        console.error('升级失败：', error);
-                                    });
-                            },
-                            '#e6a23c',
-                            2
-                        ),
-                        readOnly: true
-                 },
-                    {
-                        data: 'lowerComputerDeviceId'
-                    },
-                    {
-                        data: 'deviceId'
-                    }
-             ];
-
-                lowerComputerProgramUpgradeHandsontableHelper.colHeaders = colHeaders;
-                lowerComputerProgramUpgradeHandsontableHelper.columns = columns;
-
-                if (list.length == 0) {
-                    lowerComputerProgramUpgradeHandsontableHelper.hiddenRows = [0];
-                    lowerComputerProgramUpgradeHandsontableHelper.createTable([{}]);
-                } else {
-                    lowerComputerProgramUpgradeHandsontableHelper.hiddenRows = [];
-                    lowerComputerProgramUpgradeHandsontableHelper.createTable(list);
-                }
+            helper.hiddenRows = list.length == 0 ? [0] : [];
+            if (needRebuild) {
+                helper.createTable(list.length == 0 ? [{}] : list);
+                helper._columnSignature = signature;
             } else {
-                // 复用已有 hot
-                lowerComputerProgramUpgradeHandsontableHelper.hot.deselectCell();
-                if (list.length == 0) {
-                    lowerComputerProgramUpgradeHandsontableHelper.hiddenRows = [0];
-                    lowerComputerProgramUpgradeHandsontableHelper.createTable([{}]);
-                } else {
-                    lowerComputerProgramUpgradeHandsontableHelper.hiddenRows = [];
-                    lowerComputerProgramUpgradeHandsontableHelper.createTable(list);
-                }
+                helper.loadData(list.length == 0 ? [{}] : list);
             }
 
-            // 选中第一行
+            // 选中匹配设备（沿用原 selectedDeviceId_global 联动）
             if (list.length > 0) {
-                lowerComputerProgramUpgradeHandsontableHelper.hot.selectCell(0, 'deviceName');
+                var selectRow = 0;
+                var globalCtrl = mini.get('selectedDeviceId_global');
+                var selectedDeviceId = globalCtrl ? parseInt(globalCtrl.getValue()) : NaN;
+                for (var i = 0; i < list.length; i++) {
+                    if (list[i].deviceId == selectedDeviceId) { selectRow = i; break; }
+                }
+                try {
+                    helper.sheet.updateSelectionFromCoords(helper.COL.deviceName, selectRow, helper.COL.deviceName, selectRow);
+                } catch (e) {}
+                var recordDeviceId = helper.getCellValueByDataIndex(selectRow, 'deviceId');
+                if (comb && comb.getValue() != '' && globalCtrl) globalCtrl.setValue(recordDeviceId);
             }
         },
         error: function () {
@@ -3588,118 +3477,63 @@ function onOmLowerComputerRefresh() {
 }
 
 //================================================================
-//全选
+//全选 / 取消全选
 //================================================================
 function onOmLowerComputerSelectAll() {
     lowerComputerProgramUpgradeSelectAll(true);
 }
-
-//================================================================
-//取消全选
-//================================================================
 function onOmLowerComputerDeselectAll() {
     lowerComputerProgramUpgradeSelectAll(false);
 }
-
-//================================================================
-//全选/取消全选的底层实现
-//================================================================
 function lowerComputerProgramUpgradeSelectAll(selected) {
-    var helper = lowerComputerProgramUpgradeHandsontableHelper;
-    if (helper == undefined || helper.hot == undefined) return;
-
-    var rowCount = helper.hot.countRows();
-    var updateData = [];
-    for (var i = 0; i < rowCount; i++) {
-        updateData.push([i, 'checked', selected]);
-    }
-    helper.hot.setDataAtRowProp(updateData);
+    var helper = lowerComputerProgramUpgradeJspreadsheetHelper;
+    if (!helper || helper.sheet == null) return;
+    helper.setAllChecked(selected);
 }
 
 //================================================================
-//批量盒体程序升级
+//批量盒体 / 交流程序升级
 //================================================================
 function onOmBoxUpgrade() {
     if (_omModuleRight.editFlag != 1) return;
-
-    var helper = lowerComputerProgramUpgradeHandsontableHelper;
-    if (helper == null || helper.hot == undefined) return;
-
-    // 收集勾选行
-    var selectList = [];
+    var helper = lowerComputerProgramUpgradeJspreadsheetHelper;
+    if (!helper || helper.sheet == null) return;
+    var selectList = helper.getCheckedRows();
+    if (selectList.length == 0) { mini.alert(_loginUserLanguageResource.checkOne, _loginUserLanguageResource.tip); return; }
     var selectDeviceNameList = [];
-    var checkedArr = helper.hot.getDataAtProp('checked');
-    for (var i = 0; i < checkedArr.length; i++) {
-        if (checkedArr[i]) {
-            selectList.push(i);
-            selectDeviceNameList.push(helper.hot.getDataAtRowProp(i, 'deviceName'));
-        }
+    for (var i = 0; i < selectList.length; i++) {
+        selectDeviceNameList.push(helper.getCellValueByDataIndex(selectList[i], 'deviceName'));
     }
-
-    if (selectList.length == 0) {
-        mini.alert(_loginUserLanguageResource.checkOne, _loginUserLanguageResource.tip);
-        return;
-    }
-
-    // 确认框
-    var programType = _loginUserLanguageResource.boxProgram;
-    var deviceName = selectDeviceNameList.join(',');
-    var confirmInfo = programType + '</br>' +
-        _loginUserLanguageResource.deviceName + ':<font color="red">' + deviceName + '</font></br>' +
-        _loginUserLanguageResource.confirmDownlink;
-
+    var confirmInfo = _loginUserLanguageResource.boxProgram + '</br>'
+        + _loginUserLanguageResource.deviceName + ':<font color="red">' + selectDeviceNameList.join(',') + '</font></br>'
+        + _loginUserLanguageResource.confirmDownlink;
     mini.confirm(confirmInfo, _loginUserLanguageResource.tip, function (action) {
         if (action !== 'ok') return;
-
-        // 全部设等待状态
         for (var j = 0; j < selectList.length; j++) {
-            helper.hot.setDataAtRowProp(selectList[j], 'boxDownlinkStatus',
-                _loginUserLanguageResource.waitingForDownlink);
+            helper.setCellValueByDataIndex(selectList[j], 'boxDownlinkStatus', _loginUserLanguageResource.waitingForDownlink);
         }
-
-        // 顺序批量升级
         lowerComputerProgramBatchUpgrade(selectList, 'box');
     });
 }
 
-//================================================================
-//批量交流程序升级
-//================================================================
 function onOmAcUpgrade() {
     if (_omModuleRight.editFlag != 1) return;
-
-    var helper = lowerComputerProgramUpgradeHandsontableHelper;
-    if (helper == null || helper.hot == undefined) return;
-
-    var selectList = [];
+    var helper = lowerComputerProgramUpgradeJspreadsheetHelper;
+    if (!helper || helper.sheet == null) return;
+    var selectList = helper.getCheckedRows();
+    if (selectList.length == 0) { mini.alert(_loginUserLanguageResource.checkOne, _loginUserLanguageResource.tip); return; }
     var selectDeviceNameList = [];
-    var checkedArr = helper.hot.getDataAtProp('checked');
-    for (var i = 0; i < checkedArr.length; i++) {
-        if (checkedArr[i]) {
-            selectList.push(i);
-            selectDeviceNameList.push(helper.hot.getDataAtRowProp(i, 'deviceName'));
-        }
+    for (var i = 0; i < selectList.length; i++) {
+        selectDeviceNameList.push(helper.getCellValueByDataIndex(selectList[i], 'deviceName'));
     }
-
-    if (selectList.length == 0) {
-        mini.alert(_loginUserLanguageResource.checkOne, _loginUserLanguageResource.tip);
-        return;
-    }
-
-    var programType = _loginUserLanguageResource.acProgram;
-    var deviceName = selectDeviceNameList.join(',');
-    var confirmInfo = programType + '</br>' +
-        _loginUserLanguageResource.deviceName + ':<font color="red">' + deviceName + '</font></br>' +
-        _loginUserLanguageResource.confirmDownlink;
-
+    var confirmInfo = _loginUserLanguageResource.acProgram + '</br>'
+        + _loginUserLanguageResource.deviceName + ':<font color="red">' + selectDeviceNameList.join(',') + '</font></br>'
+        + _loginUserLanguageResource.confirmDownlink;
     mini.confirm(confirmInfo, _loginUserLanguageResource.tip, function (action) {
         if (action !== 'ok') return;
-
         for (var j = 0; j < selectList.length; j++) {
-            helper.hot.setDataAtRowProp(selectList[j], 'acDownlinkStatus',
-                _loginUserLanguageResource.waitingForDownlink);
+            helper.setCellValueByDataIndex(selectList[j], 'acDownlinkStatus', _loginUserLanguageResource.waitingForDownlink);
         }
-
         lowerComputerProgramBatchUpgrade(selectList, 'ac');
     });
 }
@@ -3709,28 +3543,21 @@ function onOmAcUpgrade() {
 //================================================================
 function onOmLowerComputerUplink() {
     if (_omModuleRight.editFlag != 1) return;
-
-    var helper = lowerComputerProgramUpgradeHandsontableHelper;
-    if (helper == null || helper.hot == undefined) return;
-
+    var helper = lowerComputerProgramUpgradeJspreadsheetHelper;
+    if (!helper || helper.sheet == null) return;
+    var checkedRows = helper.getCheckedRows();
     var deviceIdList = [];
-    var checkedArr = helper.hot.getDataAtProp('checked');
-    for (var i = 0; i < checkedArr.length; i++) {
-        if (checkedArr[i]) {
-            deviceIdList.push(helper.hot.getDataAtRowProp(i, 'deviceId'));
-        }
+    for (var i = 0; i < checkedRows.length; i++) {
+        deviceIdList.push(helper.getCellValueByDataIndex(checkedRows[i], 'deviceId'));
     }
-
     lowerComputerProgramVersionDataBatchUplink(deviceIdList, '');
 }
 
 //================================================================
-//批量下行（顺序执行）
-//原逻辑：用 Promise 链，一个 resolve 后才执行下一个
+//批量下行（Promise 串行，顺序与会话中断行为保持现状）
 //================================================================
 function lowerComputerProgramBatchUpgrade(selectList, name) {
     var i = 0;
-
     function next() {
         if (i >= selectList.length) {
             console.log('所有升级任务执行完毕');
@@ -3745,7 +3572,7 @@ function lowerComputerProgramBatchUpgrade(selectList, name) {
             .catch(function (error) {
                 console.error('第 ' + (i + 1) + ' 次升级失败：', error);
                 i++;
-                next(); // 继续下一次
+                next(); // 维持现状：会话过期等失败仍继续下一个
             });
     }
     next();
@@ -3756,73 +3583,45 @@ function lowerComputerProgramBatchUpgrade(selectList, name) {
 //================================================================
 function lowerComputerProgramUpgrade(row, name) {
     return new Promise(function (resolve, reject) {
-        var helper = lowerComputerProgramUpgradeHandsontableHelper;
+        var helper = lowerComputerProgramUpgradeJspreadsheetHelper;
         var panelId = 'omLowerComputerPanel';
-
-        mini.mask({
-            el: panelId,
-            cls: 'mini-mask-loading',
-            html: _loginUserLanguageResource.downlinking + '...'
-        });
-
-        var deviceId = helper.hot.getDataAtRowProp(row, 'deviceId');
-        var plugin = helper.hot.getPlugin('hiddenColumns');
-
+        mini.mask({ el: panelId, cls: 'mini-mask-loading', html: _loginUserLanguageResource.downlinking + '...' });
+        var deviceId = helper.getCellValueByDataIndex(row, 'deviceId');
         if (name == 'box') {
-            helper.hot.setDataAtRowProp(row, 'boxDownlinkStatus',
-                _loginUserLanguageResource.downlinking + '...');
-            plugin.showColumns([8]);
+            helper.setCellValueByDataIndex(row, 'boxDownlinkStatus', _loginUserLanguageResource.downlinking + '...');
+            helper.showDownlinkColumns('box');
         } else if (name == 'ac') {
-            helper.hot.setDataAtRowProp(row, 'acDownlinkStatus',
-                _loginUserLanguageResource.downlinking + '...');
-            plugin.showColumns([13]);
+            helper.setCellValueByDataIndex(row, 'acDownlinkStatus', _loginUserLanguageResource.downlinking + '...');
+            helper.showDownlinkColumns('ac');
         }
-        helper.hot.render();
-
+        helper.render();
         $.ajax({
             url: context + '/wellInformationManagerController/lowerComputerProgramUpgrade',
             type: 'POST',
-            timeout: 10 * 60 * 1000, // 10 分钟超时
-            data: {
-                deviceId: deviceId,
-                name: name
-            },
+            timeout: 10 * 60 * 1000,
+            data: { deviceId: deviceId, name: name },
             dataType: 'json',
             success: function (result) {
                 mini.unmask(panelId);
-
                 if (result.flag == false) {
-                    // 会话过期
-                    if (name == 'box') {
-                        helper.hot.setDataAtRowProp(row, 'boxDownlinkStatus',
-                            _loginUserLanguageResource.sessionExpired);
-                    } else if (name == 'ac') {
-                        helper.hot.setDataAtRowProp(row, 'acDownlinkStatus',
-                            _loginUserLanguageResource.sessionExpired);
-                    }
-                    helper.hot.render();
-                    reject(new Error(_loginUserLanguageResource.sessionExpired));
+                    if (name == 'box') helper.setCellValueByDataIndex(row, 'boxDownlinkStatus', _loginUserLanguageResource.sessionExpired);
+                    else if (name == 'ac') helper.setCellValueByDataIndex(row, 'acDownlinkStatus', _loginUserLanguageResource.sessionExpired);
+                    reject(new Error(_loginUserLanguageResource.sessionExpired)); // 维持现状：进入 catch 后批处理继续
                     return;
                 } else if (result.flag == true && result.error == false) {
-                    // 升级成功（无 error）
-                    if (name == 'box') {
-                        helper.hot.setDataAtRowProp(row, 'boxDownlinkStatus', result.msg);
-                    } else if (name == 'ac') {
-                        helper.hot.setDataAtRowProp(row, 'acDownlinkStatus', result.msg);
-                    }
-                    helper.hot.render();
+                    if (name == 'box') helper.setCellValueByDataIndex(row, 'boxDownlinkStatus', result.msg);
+                    else if (name == 'ac') helper.setCellValueByDataIndex(row, 'acDownlinkStatus', result.msg);
+                    helper.render();
                 } else if (result.flag == true && result.error == true) {
-                    // 升级失败（带错误信息 + 更新时间）
                     if (name == 'box') {
-                        helper.hot.setDataAtRowProp(row, 'boxDownlinkStatus', result.msg);
-                        helper.hot.setDataAtRowProp(row, 'boxUpdateStatus', result.msg);
-                        helper.hot.setDataAtRowProp(row, 'boxUpdateTime', result.updateTime);
+                        helper.setCellValueByDataIndex(row, 'boxDownlinkStatus', result.msg);
+                        helper.setCellValueByDataIndex(row, 'boxUpdateStatus', result.msg);
+                        helper.setCellValueByDataIndex(row, 'boxUpdateTime', result.updateTime);
                     } else if (name == 'ac') {
-                        helper.hot.setDataAtRowProp(row, 'acDownlinkStatus', result.msg);
-                        helper.hot.setDataAtRowProp(row, 'acUpdateStatus', result.msg);
-                        helper.hot.setDataAtRowProp(row, 'acUpdateTime', result.updateTime);
+                        helper.setCellValueByDataIndex(row, 'acDownlinkStatus', result.msg);
+                        helper.setCellValueByDataIndex(row, 'acUpdateStatus', result.msg);
+                        helper.setCellValueByDataIndex(row, 'acUpdateTime', result.updateTime);
                     }
-                    helper.hot.render();
                 }
                 resolve(result);
             },
@@ -3837,70 +3636,46 @@ function lowerComputerProgramUpgrade(row, name) {
 }
 
 //================================================================
-//单行状态检测（上行）
-//name: '' → 检测 box + ac
-//      'box' → 只检测 box
-//      'ac'  → 只检测 ac
+//单行状态检测（上行） name: '' → box+ac, 'box' → box, 'ac' → ac
 //================================================================
 function lowerComputerProgramVersionDataUplink(row, name) {
-    var helper = lowerComputerProgramUpgradeHandsontableHelper;
-    var deviceId = helper.hot.getDataAtRowProp(row, 'deviceId');
+    var helper = lowerComputerProgramUpgradeJspreadsheetHelper;
+    var deviceId = helper.getCellValueByDataIndex(row, 'deviceId');
     var panelId = 'omLowerComputerPanel';
-
-    mini.mask({
-        el: panelId,
-        cls: 'mini-mask-loading',
-        html: _loginUserLanguageResource.commandSending + '...'
-    });
-
+    mini.mask({ el: panelId, cls: 'mini-mask-loading', html: _loginUserLanguageResource.commandSending + '...' });
     $.ajax({
         url: context + '/wellInformationManagerController/lowerComputerProgramVersionDataUplink',
         type: 'POST',
-        data: {
-            deviceId: deviceId,
-            name: name
-        },
+        data: { deviceId: deviceId, name: name },
         dataType: 'json',
         success: function (result) {
             mini.unmask(panelId);
-
             if (result.flag == false) {
-                mini.alert(_loginUserLanguageResource.sessionExpired, _loginUserLanguageResource.tip,
-                    function () {
-                        window.location.href = context + '/login';
-                    });
+                mini.alert(_loginUserLanguageResource.sessionExpired, _loginUserLanguageResource.tip, function () {
+                    window.location.href = context + '/login';
+                });
             } else if (result.flag == true && result.error == false) {
-                helper.hot.setDataAtRowProp(row, 'lowerComputerDeviceId', result.msg);
-                var plugin = helper.hot.getPlugin('hiddenColumns');
-                if (name == 'box') {
-                    helper.hot.setDataAtRowProp(row, 'boxVersion', result.msg);
-                    plugin.showColumns([5]);
-                } else if (name == 'ac') {
-                    helper.hot.setDataAtRowProp(row, 'acVersion', result.msg);
-                    plugin.showColumns([10]);
-                } else if (name == '') {
-                    helper.hot.setDataAtRowProp(row, 'boxVersion', result.msg);
-                    helper.hot.setDataAtRowProp(row, 'acVersion', result.msg);
-                    plugin.showColumns([5, 10]);
+                helper.setCellValueByDataIndex(row, 'lowerComputerDeviceId', result.msg);
+                if (name == 'box') { helper.setCellValueByDataIndex(row, 'boxVersion', result.msg); helper.showVersionColumns('box'); }
+                else if (name == 'ac') { helper.setCellValueByDataIndex(row, 'acVersion', result.msg); helper.showVersionColumns('ac'); }
+                else if (name == '') {
+                    helper.setCellValueByDataIndex(row, 'boxVersion', result.msg);
+                    helper.setCellValueByDataIndex(row, 'acVersion', result.msg);
+                    helper.showVersionColumns('');
                 }
-                helper.hot.setDataAtRowProp(row, 'RPCStatus', _loginUserLanguageResource.unknown);
-                helper.hot.render();
+                helper.setCellValueByDataIndex(row, 'RPCStatus', _loginUserLanguageResource.unknown);
+                helper.render();
             } else if (result.flag == true && result.error == true) {
-                helper.hot.setDataAtRowProp(row, 'lowerComputerDeviceId', result.lowerComputerDeviceId);
-                var plugin2 = helper.hot.getPlugin('hiddenColumns');
-                if (name == 'box') {
-                    helper.hot.setDataAtRowProp(row, 'boxVersion', result.boxVersion);
-                    plugin2.showColumns([5]);
-                } else if (name == 'ac') {
-                    helper.hot.setDataAtRowProp(row, 'acVersion', result.acVersion);
-                    plugin2.showColumns([10]);
-                } else if (name == '') {
-                    helper.hot.setDataAtRowProp(row, 'boxVersion', result.boxVersion);
-                    helper.hot.setDataAtRowProp(row, 'acVersion', result.acVersion);
-                    plugin2.showColumns([5, 10]);
+                helper.setCellValueByDataIndex(row, 'lowerComputerDeviceId', result.lowerComputerDeviceId);
+                if (name == 'box') { helper.setCellValueByDataIndex(row, 'boxVersion', result.boxVersion); helper.showVersionColumns('box'); }
+                else if (name == 'ac') { helper.setCellValueByDataIndex(row, 'acVersion', result.acVersion); helper.showVersionColumns('ac'); }
+                else if (name == '') {
+                    helper.setCellValueByDataIndex(row, 'boxVersion', result.boxVersion);
+                    helper.setCellValueByDataIndex(row, 'acVersion', result.acVersion);
+                    helper.showVersionColumns('');
                 }
-                helper.hot.setDataAtRowProp(row, 'RPCStatus', result.RPCStatus);
-                helper.hot.render();
+                helper.setCellValueByDataIndex(row, 'RPCStatus', result.RPCStatus);
+                helper.render();
             }
         },
         error: function () {
@@ -3912,79 +3687,48 @@ function lowerComputerProgramVersionDataUplink(row, name) {
 }
 
 //================================================================
-//批量状态检测（上行，一次请求所有 deviceIds）
-//后台返回 uplinkData 数组，前端遍历更新对应行
+//批量状态检测（上行，一次请求所有 deviceIds），按 uplinkData 匹配更新
 //================================================================
 function lowerComputerProgramVersionDataBatchUplink(deviceIdList, name) {
     if (!deviceIdList || deviceIdList.length == 0) {
         mini.alert(_loginUserLanguageResource.checkOne, _loginUserLanguageResource.tip);
         return;
     }
-
-    var helper = lowerComputerProgramUpgradeHandsontableHelper;
+    var helper = lowerComputerProgramUpgradeJspreadsheetHelper;
     var panelId = 'omLowerComputerPanel';
-
-    mini.mask({
-        el: panelId,
-        cls: 'mini-mask-loading',
-        html: _loginUserLanguageResource.commandSending + '...'
-    });
-
+    mini.mask({ el: panelId, cls: 'mini-mask-loading', html: _loginUserLanguageResource.commandSending + '...' });
     $.ajax({
         url: context + '/wellInformationManagerController/lowerComputerProgramVersionDataBatchUplink',
         type: 'POST',
-        data: {
-            deviceIds: deviceIdList.join(','),
-            name: name
-        },
+        data: { deviceIds: deviceIdList.join(','), name: name },
         dataType: 'json',
         success: function (result) {
             mini.unmask(panelId);
-
             if (result.flag == false) {
-                mini.alert(_loginUserLanguageResource.sessionExpired, _loginUserLanguageResource.tip,
-                    function () {
-                        window.location.href = context + '/login';
-                    });
+                mini.alert(_loginUserLanguageResource.sessionExpired, _loginUserLanguageResource.tip, function () {
+                    window.location.href = context + '/login';
+                });
             } else if (result.flag == true && result.error == false) {
                 mini.alert(result.msg, _loginUserLanguageResource.tip);
             } else if (result.flag == true && result.error == true) {
-                // 遍历表格所有行，用 uplinkData 匹配更新
-                var deviceIdArr = helper.hot.getDataAtProp('deviceId');
-                for (var i = 0; i < deviceIdArr.length; i++) {
+                for (var i = 0; i < helper.rowsCount(); i++) {
+                    var deviceId = helper.getCellValueByDataIndex(i, 'deviceId');
                     for (var j = 0; j < result.uplinkData.length; j++) {
-                        if (result.uplinkData[j].deviceId == deviceIdArr[i]) {
-                            helper.hot.setDataAtRowProp(i, 'lowerComputerDeviceId',
-                                result.uplinkData[j].lowerComputerDeviceId);
-                            helper.hot.setDataAtRowProp(i, 'RPCStatus',
-                                result.uplinkData[j].RPCStatus);
-                            if (name == 'box') {
-                                helper.hot.setDataAtRowProp(i, 'boxVersion',
-                                    result.uplinkData[j].boxVersion);
-                            } else if (name == 'ac') {
-                                helper.hot.setDataAtRowProp(i, 'acVersion',
-                                    result.uplinkData[j].acVersion);
-                            } else if (name == '') {
-                                helper.hot.setDataAtRowProp(i, 'boxVersion',
-                                    result.uplinkData[j].boxVersion);
-                                helper.hot.setDataAtRowProp(i, 'acVersion',
-                                    result.uplinkData[j].acVersion);
+                        if (result.uplinkData[j].deviceId == deviceId) {
+                            helper.setCellValueByDataIndex(i, 'lowerComputerDeviceId', result.uplinkData[j].lowerComputerDeviceId);
+                            helper.setCellValueByDataIndex(i, 'RPCStatus', result.uplinkData[j].RPCStatus);
+                            if (name == 'box') helper.setCellValueByDataIndex(i, 'boxVersion', result.uplinkData[j].boxVersion);
+                            else if (name == 'ac') helper.setCellValueByDataIndex(i, 'acVersion', result.uplinkData[j].acVersion);
+                            else if (name == '') {
+                                helper.setCellValueByDataIndex(i, 'boxVersion', result.uplinkData[j].boxVersion);
+                                helper.setCellValueByDataIndex(i, 'acVersion', result.uplinkData[j].acVersion);
                             }
                             break;
                         }
                     }
                 }
-
-                // 显示隐藏的版本列
-                var plugin = helper.hot.getPlugin('hiddenColumns');
-                if (name == 'box') {
-                    plugin.showColumns([5]);
-                } else if (name == 'ac') {
-                    plugin.showColumns([10]);
-                } else if (name == '') {
-                    plugin.showColumns([5, 10]);
-                }
-                helper.hot.render();
+                helper.showVersionColumns(name);
+                helper.render();
             }
         },
         error: function () {
@@ -3996,211 +3740,498 @@ function lowerComputerProgramVersionDataBatchUplink(deviceIdList, name) {
 }
 
 //================================================================
-//通用按钮渲染器工厂（对照原 createLowerComputerProgramUpgradeButtonRenderer）
-//type: 0=状态检测(不弹确认框) 1=盒体下装(弹确认框) 2=交流下装(弹确认框)
+//Jspreadsheet CE v5 封装
 //================================================================
-function createLowerComputerProgramUpgradeButtonRenderer(buttonText, clickHandler, bgColor, type, hoverColor) {
-    if (!hoverColor) {
-        hoverColor = bgColor === '#409eff' ? '#66b1ff' :
-            bgColor === '#67c23a' ? '#85ce61' :
-            bgColor === '#e6a23c' ? '#ebb563' : '#909399';
-    }
-    return function (instance, td, row, col, prop, value, cellProperties) {
-        td.innerHTML = '';
-        var container = document.createElement('div');
-        container.style.display = 'flex';
-        container.style.justifyContent = 'center';
-        container.style.gap = '8px';
-
-        var btn = document.createElement('button');
-        btn.textContent = buttonText;
-        btn.style.padding = '2px 14px';
-        btn.style.fontSize = '12px';
-        btn.style.fontWeight = '500';
-        btn.style.border = 'none';
-        btn.style.borderRadius = '20px';
-        btn.style.cursor = 'pointer';
-        btn.style.backgroundColor = bgColor;
-        btn.style.color = 'white';
-        btn.style.transition = 'all 0.2s';
-        btn.style.boxShadow = '0 1px 2px rgba(0,0,0,0.1)';
-
-        btn.addEventListener('mouseenter', function () {
-            btn.style.backgroundColor = hoverColor;
-            btn.style.transform = 'translateY(-1px)';
-        });
-        btn.addEventListener('mouseleave', function () {
-            btn.style.backgroundColor = bgColor;
-            btn.style.transform = 'translateY(0)';
-        });
-
-        btn.onclick = function (e) {
-            if (type == 1 || type == 2) {
-                // 弹确认框
-                var deviceName = instance.getDataAtRowProp(row, 'deviceName');
-                var programType = '';
-                if (type == 1) {
-                    programType = _loginUserLanguageResource.boxProgram;
-                } else if (type == 2) {
-                    programType = _loginUserLanguageResource.acProgram;
-                }
-
-                var confirmInfo = programType + '</br>' +
-                    _loginUserLanguageResource.deviceName + ':<font color="red">' + deviceName + '</font></br>' +
-                    _loginUserLanguageResource.confirmDownlink;
-
-                mini.confirm(confirmInfo, _loginUserLanguageResource.tip, function (action) {
-                    if (action === 'ok') {
-                        e.stopPropagation();
-                        clickHandler(instance, td, row, col, prop, value, cellProperties);
-                    }
-                });
-            } else {
-                e.stopPropagation();
-                clickHandler(instance, td, row, col, prop, value, cellProperties);
-            }
-        };
-
-        container.appendChild(btn);
-        td.appendChild(container);
-        return td;
-    };
-}
-
-//================================================================
-//Handsontable 封装（对照原 LowerComputerProgramUpgradeHandsontableHelper）
-//================================================================
-var LowerComputerProgramUpgradeHandsontableHelper = {
+var LowerComputerProgramUpgradeJspreadsheetHelper = {
     createNew: function (divid) {
         var helper = {};
-        helper.hot = null;
+        helper.sheet = null;
         helper.divid = divid;
         helper.colHeaders = [];
         helper.columns = [];
+        helper.rows = [];
+        helper.fields = [];
+        helper.dataIndexMap = {};
+        helper._columnSignature = '';
+        helper._resizeTimer = null;
 
-        // 下装状态单元格样式
-        helper.addDownlinkStatusCellStyle = function (instance, td, row, col, prop, value, cellProperties) {
-            Handsontable.renderers.TextRenderer.apply(this, arguments);
-            if (value == _loginUserLanguageResource.downlinking + '...') {
-                td.style.backgroundColor = '#13f500';
-            } else if (value == _loginUserLanguageResource.waitingForDownlink) {
-                td.style.backgroundColor = '#f09614';
+        // 初始隐藏列（boxVersion/boxDownlinkStatus/acVersion/acDownlinkStatus/lowerComputerDeviceId/deviceId）
+        helper.HIDDEN_COLS = [5, 8, 10, 13, 15, 16];
+        helper.COL = {
+            checked: 0, id: 1, deviceName: 2,
+            btnStatus: 3, RPCStatus: 4,
+            boxVersion: 5, boxUpdateStatus: 6, boxUpdateTime: 7, boxDownlinkStatus: 8, btnBoxDown: 9,
+            acVersion: 10, acUpdateStatus: 11, acUpdateTime: 12, acDownlinkStatus: 13, btnAcDown: 14,
+            lowerComputerDeviceId: 15, deviceId: 16
+        };
+
+        helper.normalize = function (v) {
+            if (v === null || v === undefined) return '';
+            return v;
+        };
+
+        // 二维数组 <-> 对象数组
+        helper.toRows = function (data) {
+            var rows = [];
+            for (var i = 0; i < data.length; i++) {
+                var src = data[i] || {};
+                var row = [];
+                for (var j = 0; j < helper.fields.length; j++) {
+                    var f = helper.fields[j];
+                    var v = src[f];
+                    if (f === 'checked') row.push(v === true || v === 'true' || v === 1 || v === '1');
+                    else row.push(v === undefined || v === null ? '' : v);
+                }
+                rows.push(row);
             }
+            return rows;
+        };
+
+        helper.rowsCount = function () {
+            if (!helper.sheet) return 0;
+            return helper.sheet.getData().length;
+        };
+
+        helper.getCellValueByDataIndex = function (row, dataIndex) {
+            var x = helper.dataIndexMap[dataIndex];
+            if (x === undefined || !helper.sheet) return '';
+            return helper.normalize(helper.sheet.getValueFromCoords(x, parseInt(row, 10)));
+        };
+
+        helper.setCellValueByDataIndex = function (row, dataIndex, value) {
+            var x = helper.dataIndexMap[dataIndex];
+            if (x === undefined || !helper.sheet) return;
+            helper.sheet.setValueFromCoords(x, parseInt(row, 10), value, true);
+        };
+
+        // 动态显示列：CE v5 隐藏列用 type:'hidden' + hideColumn，显示时同时改 type 为 text
+        helper.showColumn = function (x) {
+            if (!helper.sheet) return;
+            try {
+                helper.sheet.showColumn(x);
+                var col = helper.sheet.options.columns[x];
+                if (col) col.type = 'text';
+                helper.refreshNestedHeaders();
+                helper.fitColumns();
+            } catch (e) {}
+        };
+        helper.hideColumn = function (x) {
+            if (!helper.sheet) return;
+            try {
+                helper.sheet.hideColumn(x);
+                var col = helper.sheet.options.columns[x];
+                if (col) col.type = 'hidden';
+                helper.refreshNestedHeaders();
+                helper.fitColumns();
+            } catch (e) {}
+        };
+        helper.showVersionColumns = function (name) {
+            if (name == 'box') helper.showColumn(helper.COL.boxVersion);
+            else if (name == 'ac') helper.showColumn(helper.COL.acVersion);
+            else if (name == '') { helper.showColumn(helper.COL.boxVersion); helper.showColumn(helper.COL.acVersion); }
+        };
+        helper.showDownlinkColumns = function (name) {
+            if (name == 'box') helper.showColumn(helper.COL.boxDownlinkStatus);
+            else if (name == 'ac') helper.showColumn(helper.COL.acDownlinkStatus);
+        };
+
+        helper.render = function () {
+            if (!helper.sheet) return;
+            try { helper.sheet.setData(helper.sheet.getData()); } catch (e) {}
+        };
+
+        // 按钮渲染（Jspreadsheet columns[x].render(td, value, x, y, instance, config)）
+        helper.createButtonRenderer = function (buttonText, clickHandler, bgColor, type, hoverColor) {
+            if (!hoverColor) {
+                hoverColor = bgColor === '#409eff' ? '#66b1ff' :
+                             bgColor === '#67c23a' ? '#85ce61' :
+                             bgColor === '#e6a23c' ? '#ebb563' : '#909399';
+            }
+            return function (td, value, x, y, instance, config) {
+                td.innerHTML = '';
+                var container = document.createElement('div');
+                container.style.display = 'flex';
+                container.style.justifyContent = 'center';
+                container.style.gap = '8px';
+
+                var btn = document.createElement('button');
+                btn.type = 'button';
+                btn.textContent = buttonText;
+                btn.style.padding = '2px 14px';
+                btn.style.fontSize = '12px';
+                btn.style.fontWeight = '500';
+                btn.style.border = 'none';
+                btn.style.borderRadius = '20px';
+                btn.style.cursor = 'pointer';
+                btn.style.backgroundColor = bgColor;
+                btn.style.color = 'white';
+                btn.style.transition = 'all 0.2s';
+                btn.style.boxShadow = '0 1px 2px rgba(0,0,0,0.1)';
+
+                btn.addEventListener('mouseenter', function () {
+                    btn.style.backgroundColor = hoverColor;
+                    btn.style.transform = 'translateY(-1px)';
+                });
+                btn.addEventListener('mouseleave', function () {
+                    btn.style.backgroundColor = bgColor;
+                    btn.style.transform = 'translateY(0)';
+                });
+
+                btn.onclick = function (e) {
+                    e.stopPropagation();
+                    if (type == 1 || type == 2) {
+                        var deviceName = helper.getCellValueByDataIndex(y, 'deviceName');
+                        var programType = type == 1 ? _loginUserLanguageResource.boxProgram : _loginUserLanguageResource.acProgram;
+                        var confirmInfo = programType + '</br>'
+                            + _loginUserLanguageResource.deviceName + ':<font color="red">' + deviceName + '</font></br>'
+                            + _loginUserLanguageResource.confirmDownlink;
+                        mini.confirm(confirmInfo, _loginUserLanguageResource.tip, function (action) {
+                            if (action === 'ok') clickHandler(y);
+                        });
+                    } else {
+                        clickHandler(y);
+                    }
+                };
+                container.appendChild(btn);
+                td.appendChild(container);
+            };
+        };
+
+        // 下行状态列颜色：下行中绿、待下行橙，其它白底黑字居中
+        helper.renderDownlinkStatus = function (td, value, x, y) {
+            var v = helper.normalize(value);
+            if (v == _loginUserLanguageResource.downlinking + '...') td.style.backgroundColor = '#13f500';
+            else if (v == _loginUserLanguageResource.waitingForDownlink) td.style.backgroundColor = '#f09614';
+            else td.style.backgroundColor = '#ffffff';
+            td.style.color = '#000000';
+            td.style.textAlign = 'center';
             td.style.whiteSpace = 'nowrap';
             td.style.overflow = 'hidden';
             td.style.textOverflow = 'ellipsis';
         };
 
-        // 上行状态单元格样式
-        helper.addUplinkStatusCellStyle = function (instance, td, row, col, prop, value, cellProperties) {
-            Handsontable.renderers.TextRenderer.apply(this, arguments);
-            if (helper.hot != undefined && helper.hot != '') {
-                var itemValue = helper.hot.getDataAtRowProp(row, 'itemValue');
-                if (value) {
-                    if (value === _loginUserLanguageResource.uplinkFailed) {
-                        td.style.backgroundColor = 'rgb(245, 245, 245)';
-                    } else if (value === _loginUserLanguageResource.noUplink) {
-                        td.style.backgroundColor = 'rgb(245, 245, 245)';
-                    } else {
-                        if (isNumber(itemValue) && isNumber(value)) {
-                            if (parseFloat(itemValue) == parseFloat(value)) {
-                                td.style.backgroundColor = 'rgb(245, 245, 245)';
-                            } else {
-                                td.style.backgroundColor = '#f09614';
-                            }
-                        } else {
-                            if (itemValue == value) {
-                                td.style.backgroundColor = 'rgb(245, 245, 245)';
-                            } else {
-                                td.style.backgroundColor = '#f09614';
-                            }
-                        }
+        // 普通只读单元格：白底黑字不换行省略（不要灰底）
+        helper.renderReadonly = function (td, value, x, y) {
+            td.style.backgroundColor = '#ffffff';
+            td.style.color = '#000000';
+            td.style.textAlign = 'center';
+            td.style.whiteSpace = 'nowrap';
+            td.style.overflow = 'hidden';
+            td.style.textOverflow = 'ellipsis';
+        };
+
+        // 依据 colHeaders 生成列配置；按钮列独立 name，不参与数据读写
+        helper.buildColumns = function () {
+            var cols = [];
+            var headers = (helper.colHeaders && helper.colHeaders.length > 1) ? helper.colHeaders[1] : [];
+            var editFlag = _omModuleRight.editFlag;
+            helper.fields = [];
+            helper.dataIndexMap = {};
+            for (var i = 0; i < helper.columns.length; i++) {
+                var src = helper.columns[i] || {};
+                var dataIndex = src.data;
+                var title = headers[i] !== undefined ? headers[i] : (src.title || '');
+                var isCheck = (i === helper.COL.checked);
+                var isHidden = helper.HIDDEN_COLS.indexOf(i) >= 0;
+                var isBtn = (i === helper.COL.btnStatus || i === helper.COL.btnBoxDown || i === helper.COL.btnAcDown);
+
+                var cfg = {
+                    type: isCheck ? 'checkbox' : 'text',
+                    title: title,
+                    name: 'c' + i,
+                    width: isCheck ? 50 : (isBtn ? 100 : (i === helper.COL.id ? 50 : 100)),
+                    align: 'center',
+                    readOnly: !(isCheck && editFlag == 1),
+                    render: helper.renderReadonly
+                };
+                if (isHidden) cfg.type = 'hidden';
+                if (isCheck || i === helper.COL.id) cfg._fixedWidth = true;
+
+                if (isBtn) {
+                    var btnRenderer = null;
+                    if (i === helper.COL.btnStatus) {
+                        btnRenderer = helper.createButtonRenderer(_loginUserLanguageResource.statusDetection,
+                            function (row) { lowerComputerProgramVersionDataUplink(row, ''); }, '#409eff', 0);
+                    } else if (i === helper.COL.btnBoxDown) {
+                        btnRenderer = helper.createButtonRenderer(_loginUserLanguageResource.programDownlink,
+                            function (row) {
+                                lowerComputerProgramUpgrade(row, 'box').then(function (result) {
+                                    console.log('升级完成，结果：', result);
+                                }).catch(function (error) { console.error('升级失败：', error); });
+                            }, '#67c23a', 1);
+                    } else if (i === helper.COL.btnAcDown) {
+                        btnRenderer = helper.createButtonRenderer(_loginUserLanguageResource.programDownlink,
+                            function (row) {
+                                lowerComputerProgramUpgrade(row, 'ac').then(function (result) {
+                                    console.log('升级完成，结果：', result);
+                                }).catch(function (error) { console.error('升级失败：', error); });
+                            }, '#e6a23c', 2);
                     }
+                    cfg.render = btnRenderer;
+                    helper.fields.push('__btn_' + i + '__');
                 } else {
-                    td.innerHTML = '';
-                    td.style.backgroundColor = 'rgb(245, 245, 245)';
+                    helper.fields.push(dataIndex);
+                    helper.dataIndexMap[dataIndex] = i;
+                    if (i === helper.COL.boxDownlinkStatus || i === helper.COL.acDownlinkStatus) {
+                        cfg.render = helper.renderDownlinkStatus;
+                    }
                 }
-            } else {
-                td.style.backgroundColor = 'rgb(245, 245, 245)';
+                cols.push(cfg);
             }
-            td.style.whiteSpace = 'nowrap';
-            td.style.overflow = 'hidden';
-            td.style.textOverflow = 'ellipsis';
+            return cols;
         };
 
-        // 创建表格
-        helper.createTable = function (data) {
-            $('#' + helper.divid).empty();
-            var hotElement = document.querySelector('#' + helper.divid);
-
-            helper.hot = new Handsontable(hotElement, {
-                licenseKey: '96860-f3be6-b4941-2bd32-fd62b',
-                theme: 'ht-theme-classic',
-                data: data,
-                hiddenColumns: {
-                    columns: [5, 8, 10, 13, 15, 16],
-                    indicators: false,
-                    copyPasteEnabled: false
-                },
-                hiddenRows: {
-                    rows: [],
-                    indicators: false,
-                    copyPasteEnabled: false
-                },
-                colWidths: [30, 30, 100, 100, 100, 100, 100, 100, 100, 100, 100, 100, 100, 100, 100, 100, 100],
-                columns: helper.columns,
-                stretchH: 'all',
-                autoWrapRow: true,
-                rowHeaders: false,
-                nestedHeaders: helper.colHeaders,
-                columnHeaderHeight: 28,
-                columnSorting: true,
-                sortIndicator: true,
-                manualColumnResize: true,
-                manualRowResize: true,
-                filters: true,
-                renderAllRows: true,
-                search: true,
-                outsideClickDeselects: false,
-                contextMenu: {
-                    items: {
-                        'copy': {
-                            name: _loginUserLanguageResource.contextMenu_copy
-                        },
-                        'cut': {
-                            name: _loginUserLanguageResource.contextMenu_cut
-                        }
-                    }
-                },
-                cells: function (row, col, prop) {
-                    var cellProperties = {};
-                    if (_omModuleRight.editFlag == 1) {
-                        if (prop != 'checked') {
-                            cellProperties.editor = false;
-                        }
-                    } else {
-                        cellProperties.editor = false;
-                    }
-                    if (prop == 'boxDownlinkStatus' || prop == 'acDownlinkStatus') {
-                        cellProperties.renderer = helper.addDownlinkStatusCellStyle;
-                    }
-                    return cellProperties;
-                },
-                afterSelectionEnd: function (row, column, row2, column2, preventScrolling, selectionLayerLevel) {
-                    if (row < 0 && row2 < 0) return;
-                    if (row < 0) row = 0;
-                    if (row2 < 0) row2 = 0;
-                    var startRow = row > row2 ? row2 : row;
-                    var recordDeviceId = helper.hot.getDataAtRowProp(startRow, 'deviceId');
-                    var globalCtrl = mini.get('selectedDeviceId_global');
-                    if (globalCtrl) globalCtrl.setValue(recordDeviceId);
+        // 把 Handsontable 的「源列 colspan」折算成 CE v5 的「可见列 colspan」
+        helper.buildNestedGroups = function (isVisible) {
+            var h = helper.colHeaders || [];
+            var raw = h[0] || [];
+            var groups = [];
+            var cursor = 0;
+            for (var i = 0; i < raw.length; i++) {
+                var item = raw[i];
+                var isObj = item && typeof item === 'object';
+                var title = isObj ? (item.title || item.label || '') : (typeof item === 'string' ? item : '');
+                var span = isObj ? (item.colspan || 1) : 1;
+                var dataCols = [];
+                var visible = 0;
+                for (var k = 0; k < span; k++) {
+                    var idx = cursor + k;
+                    dataCols.push(idx);
+                    if (isVisible(idx)) visible++;
                 }
+                cursor += span;
+                if (visible > 0) groups.push({ title: title, colspan: visible, dataColumn: dataCols.join(',') });
+            }
+            return groups;
+        };
+
+        helper.buildNestedHeaders = function () {
+            var hidden = helper.HIDDEN_COLS || [];
+            var groups = helper.buildNestedGroups(function (x) { return hidden.indexOf(x) < 0; });
+            var row0 = [];
+            for (var i = 0; i < groups.length; i++) {
+                row0.push({ title: groups[i].title, colspan: groups[i].colspan });
+            }
+            return [row0];
+        };
+
+        // CE v5 的 showColumn/hideColumn 只切 display，不重算 nested header 的 td，须重建
+        helper.refreshNestedHeaders = function () {
+            if (!helper.sheet || !helper.sheet.table) return;
+            var tr = helper.sheet.table.querySelector('tr.jss_nested');
+            if (!tr) return;
+            var cols = helper.sheet.options.columns || [];
+            var groups = helper.buildNestedGroups(function (x) {
+                var cfg = cols[x];
+                if (!cfg || cfg.type === 'hidden') return false;
+                var th = helper.sheet.headers[x];
+                if (th && th.style.display === 'none') return false;
+                return true;
+            });
+            var oldTds = [];
+            for (var i = 0; i < tr.children.length; i++) {
+                var child = tr.children[i];
+                if (!child.classList || !child.classList.contains('jss_selectall')) oldTds.push(child);
+            }
+            for (var j = 0; j < oldTds.length; j++) tr.removeChild(oldTds[j]);
+            for (var m = 0; m < groups.length; m++) {
+                var td = document.createElement('td');
+                td.setAttribute('data-column', groups[m].dataColumn);
+                td.setAttribute('colspan', groups[m].colspan);
+                td.setAttribute('align', 'center');
+                td.textContent = groups[m].title;
+                tr.appendChild(td);
+            }
+        };
+
+        // 按比例铺满：checkbox 与序号列固定宽度，隐藏列排除，支持缩小避免横向滚动条
+        helper.fitColumns = function (containerWidth) {
+            if (!helper.sheet) return;
+            if (!containerWidth) {
+                var container = document.getElementById(helper.divid);
+                if (container && container.parentNode) containerWidth = container.parentNode.clientWidth;
+                else if (container) containerWidth = container.clientWidth;
+            }
+            if (!containerWidth) return;
+            if (helper._resizeTimer) clearTimeout(helper._resizeTimer);
+            helper._resizeTimer = setTimeout(function () {
+                if (!helper.sheet) return;
+                var cols = helper.sheet.options.columns || [];
+                var idxs = [], base = [], total = 0;
+                for (var i = 0; i < cols.length; i++) {
+                    if (cols[i]._fixedWidth) continue;
+                    if (cols[i].type === 'hidden') continue;
+                    if (helper.sheet.headers[i] && helper.sheet.headers[i].style.display === 'none') continue;
+                    if (!helper._baseWidths || helper._baseWidths[i] === undefined) {
+                        var w = helper.sheet.getWidth(i);
+                        helper._baseWidths = helper._baseWidths || [];
+                        helper._baseWidths[i] = w || 100;
+                    }
+                    idxs.push(i);
+                    base.push(helper._baseWidths[i]);
+                    total += helper._baseWidths[i];
+                }
+                if (!idxs.length) return;
+                var fixedTotal = 0;
+                for (var k = 0; k < cols.length; k++) {
+                    if (cols[k]._fixedWidth) fixedTotal += (helper.sheet.getWidth(k) || 50);
+                }
+                var available = containerWidth - 6 - fixedTotal;
+                if (available > 0) {
+                    var ratio = available / total;
+                    var widths = base.map(function (w) { return Math.max(30, Math.floor(w * ratio)); });
+                    helper.sheet.setWidth(idxs, widths);
+                }
+            }, 30);
+        };
+
+        // MiniUI 无 Ext.tip.ToolTip，用原生 title 提示超长文本
+        helper.bindTooltip = function () {
+            var element = document.getElementById(helper.divid);
+            if (!element) return;
+            $(element).off('mouseover.jspLoadTooltip').on('mouseover.jspLoadTooltip', 'td[data-x]', function () {
+                if (!helper.sheet) return;
+                var x = parseInt($(this).attr('data-x'), 10);
+                var y = parseInt($(this).attr('data-y'), 10);
+                if (isNaN(x) || isNaN(y)) return;
+                var row = helper.sheet.getData()[y];
+                if (!row) return;
+                var rawValue = row[x];
+                if (rawValue === null || rawValue === undefined || String(rawValue).length <= 90) return;
+                this.title = String(rawValue);
             });
         };
+
+        helper.getCheckedRows = function () {
+            var rows = [];
+            if (!helper.sheet) return rows;
+            var data = helper.sheet.getData();
+            var x = helper.dataIndexMap['checked'];
+            if (x === undefined) return rows;
+            for (var y = 0; y < data.length; y++) {
+                if (data[y][x] === true) rows.push(y);
+            }
+            return rows;
+        };
+
+        helper.setAllChecked = function (selected) {
+            if (!helper.sheet) return;
+            var x = helper.dataIndexMap['checked'];
+            if (x === undefined) return;
+            var data = helper.sheet.getData();
+            for (var y = 0; y < data.length; y++) {
+                helper.sheet.setValueFromCoords(x, y, selected, true);
+            }
+        };
+
+        helper.applyLayout = function () {
+            if (!helper.sheet) return;
+            try { helper.sheet.hideIndex(); } catch (e) {}
+            for (var i = 0; i < helper.HIDDEN_COLS.length; i++) helper.hideColumn(helper.HIDDEN_COLS[i]);
+            if (helper.hiddenRows && helper.hiddenRows.length) {
+                for (var r = 0; r < helper.hiddenRows.length; r++) {
+                    try { helper.sheet.hideRow(helper.hiddenRows[r]); } catch (e) {}
+                }
+            }
+        };
+
+        helper.createTable = function (data) {
+            var element = document.getElementById(helper.divid);
+            if (!element) return;
+            $(element).empty();
+            helper.sheet = null;
+            helper._baseWidths = null;
+            helper.rows = data || [];
+
+            var columnsCfg = helper.buildColumns();
+            var sheetData = helper.toRows(data);
+
+            var worksheets = jspreadsheet(element, {
+                tableOverflow: true,
+                tableWidth: '100%',
+                columnHeaderHeight: [28, 28],
+                contextMenu: function (worksheet, x, y, e, items, section) {
+                    if (section !== 'cell') return items;
+                    var keep = [];
+                    for (var i = 0; i < items.length; i++) {
+                        var t = String(items[i].title || '').toLowerCase();
+                        var sc = String(items[i].shortcut || '').toLowerCase();
+                        if (t.indexOf('copy') >= 0 || sc.indexOf('ctrl+c') >= 0 || sc.indexOf('cmd+c') >= 0
+                            || t.indexOf('cut') >= 0 || sc.indexOf('ctrl+x') >= 0 || sc.indexOf('cmd+x') >= 0) {
+                            if (t.indexOf('copy') >= 0 || sc.indexOf('ctrl+c') >= 0 || sc.indexOf('cmd+c') >= 0)
+                                items[i].title = _loginUserLanguageResource.contextMenu_copy || items[i].title;
+                            else
+                                items[i].title = _loginUserLanguageResource.contextMenu_cut || items[i].title;
+                            keep.push(items[i]);
+                        }
+                    }
+                    return keep;
+                },
+                onselection: function (instance, x1, y1, x2, y2, origin) {
+                    if (y1 < 0 && y2 < 0) return;
+                    var startRow = Math.min(y1 < 0 ? 0 : y1, y2 < 0 ? 0 : y2);
+                    var recordDeviceId = helper.getCellValueByDataIndex(startRow, 'deviceId');
+                    var globalCtrl = mini.get('selectedDeviceId_global');
+                    if (globalCtrl) globalCtrl.setValue(recordDeviceId);
+                },
+                onload: function (instance) {
+                    if (instance && !helper.sheet) helper.sheet = instance;
+                    helper.applyLayout();
+                    helper.bindTooltip();
+                    helper.fitColumns();
+                },
+                worksheets: [{
+                    data: sheetData,
+                    columns: columnsCfg,
+                    nestedHeaders: helper.buildNestedHeaders(),
+                    minDimensions: [columnsCfg.length, Math.max(sheetData.length, 1)],
+                    columnSorting: true,
+                    columnResize: true,
+                    rowResize: false,
+                    allowInsertRow: false,
+                    allowInsertColumn: false,
+                    allowDeleteRow: false,
+                    allowDeleteColumn: false
+                }]
+            });
+
+            helper.sheet = worksheets[0];
+            helper.sheet.updateSelectionFromCoords(helper.COL.deviceName, 0, helper.COL.deviceName, 0);
+        };
+
+        // 复用工作表：列结构签名一致时用 setData 刷数据，避免翻页/刷新 destroy 重建闪烁
+        helper.loadData = function (data) {
+            var element = document.getElementById(helper.divid);
+            if (!helper.sheet || !element || !helper.sheet.table || !element.contains(helper.sheet.table)) {
+                helper.sheet = null;
+                helper.createTable(data);
+                return;
+            }
+            helper.rows = data || [];
+            helper.hiddenRows = helper.hiddenRows || [];
+            helper.sheet.setData(helper.toRows(data));
+            helper.applyLayout();
+            helper.bindTooltip();
+            helper.fitColumns();
+            helper.sheet.updateSelectionFromCoords(helper.COL.deviceName, 0, helper.COL.deviceName, 0);
+        };
+
+        helper.destroy = function () {
+            if (helper._resizeTimer) { clearTimeout(helper._resizeTimer); helper._resizeTimer = null; }
+            var element = document.getElementById(helper.divid);
+            if (element) $(element).off('.jspLoadTooltip');
+            if (helper.sheet) {
+                try { jspreadsheet.destroy(helper.sheet); } catch (e) {}
+                helper.sheet = null;
+            }
+            helper.rows = [];
+        };
+
+        helper.clearContainer = function () { helper.rows = []; };
+
         return helper;
     }
 };
-
 
 function onDmDeviceComboBeforeLoad(e) {
     var params = e.params || {};

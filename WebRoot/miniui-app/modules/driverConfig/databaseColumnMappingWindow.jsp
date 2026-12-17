@@ -52,9 +52,11 @@ String context = path;
             align-items: center;
         }
 
-        .handsontable-container {
+        .jspreadsheet-container {
             width: 100%;
             height: 100%;
+            overflow: auto;
+            box-sizing: border-box;
         }
 
         /* 运行状态布局：由 splitter 直接控制，无需额外样式 */
@@ -148,8 +150,8 @@ String context = path;
                                     <span id="calcInfoLabel" style="color:#2d6a9f;font-size:13px;"></span>
                                     <button id="calcSaveBtn" class="mini-button"  plain="true" iconCls="save" onclick="onCalcSave()">保存</button>
                                 </div>
-                                <div class="tab-body" style="weight:100%;height:100%;">
-                                    <div id="calcHandsontableContainer" class="handsontable-container" style="weight:100%;height:100%;"></div>
+                                <div class="tab-body" style="width:100%;height:100%;">
+                                    <div id="calcJspreadsheetContainer" class="jspreadsheet-container" style="width:100%;height:100%;"></div>
                                 </div>
                             </div>
                         </div>
@@ -165,7 +167,7 @@ String context = path;
         var deviceTypeIds = '';
         var editFlag = false;
 
-        var calcHandsontableHelper = null;
+        var calcJspreadsheetHelper = null;
 
         // ================================================================
         // 1. 国际化
@@ -789,7 +791,7 @@ String context = path;
             var classes = node.classes;
             var protocolName = node.text;
 
-            var container = document.getElementById('calcHandsontableContainer');
+            var container = document.getElementById('calcJspreadsheetContainer');
             if (!container) return;
 
             var loading = mini.loading(_loginUserLanguageResource.loadingData, _loginUserLanguageResource.tip);
@@ -812,19 +814,19 @@ String context = path;
                     var calColumnList = result.calColumnNameList || [];
 
                     // 销毁已有实例
-                    if (calcHandsontableHelper && calcHandsontableHelper.hot) {
-                        calcHandsontableHelper.hot.destroy();
-                        calcHandsontableHelper = null;
+                    if (calcJspreadsheetHelper && calcJspreadsheetHelper.sheet) {
+                        calcJspreadsheetHelper.destroy();
+                        calcJspreadsheetHelper = null;
                     }
 
                     // 创建新实例（使用 createNew）
-                    calcHandsontableHelper = CalcHandsontableHelper.createNew(
-                        'calcHandsontableContainer',
+                    calcJspreadsheetHelper = CalcJspreadsheetHelper.createNew(
+                        'calcJspreadsheetContainer',
                         data,
                         calColumnList,
                         protocolCode
                     );
-                    calcHandsontableHelper.createTable(data);
+                    calcJspreadsheetHelper.createTable(data);
                 },
                 error: function() {
                     mini.hideMessageBox(loading);
@@ -833,15 +835,22 @@ String context = path;
             });
         }
 
-        var CalcHandsontableHelper = {
+        // ================================================================
+        // 计算字段映射 Helper（Jspreadsheet CE v5 迁移版）
+        // 变量/函数结构沿用原 CalcHandsontableHelper，仅 handsontable 字样改为 jspreadsheet；
+        // 实例字段 hot -> sheet，数据收集按 sheet.getData() 行数组实现（对齐 ExtJS 已迁移版）。
+        // ================================================================
+        var CalcJspreadsheetHelper = {
             createNew: function(divid, data, calColumnList, protocolCode) {
                 var helper = {};
-                helper.hot = null;
+                helper.sheet = null;
                 helper.divid = divid;
                 helper.protocolCode = protocolCode;
                 helper.validresult = true;
-                helper.colHeaders = [];
-                helper.columns = [];
+                helper._resizeTimer = null;
+                helper.originalData = [];
+                helper.calColumnDropdown = calColumnList || [];
+
                 helper.AllData = {
                     updatelist: [],
                     delidslist: [],
@@ -850,236 +859,221 @@ String context = path;
                 helper.updatelist = [];
                 helper.delidslist = [];
                 helper.insertlist = [];
-                helper.calColumnDropdown = calColumnList || [];
 
-                // 列定义（与原 ExtJS 完全一致）
-                helper.columnsDef = [{
-                        data: 'id'
-                    },
-                    {
-                        data: 'itemName'
-                    },
-                    {
-                        data: 'itemColumn'
-                    },
-                    {
-                        data: 'calColumnName'
-                    },
-                    {
-                        data: 'calculateEnable',
-                        type: 'checkbox'
-                    }
-                ];
-
-                // 列头（国际化）
-                helper.colHeaders = [
-                    _loginUserLanguageResource.idx,
-                    _loginUserLanguageResource.protocolFieldName,
-                    _loginUserLanguageResource.dataColumn,
-                    _loginUserLanguageResource.calculatedFieldName,
-                    _loginUserLanguageResource.enable
-                ];
-
-                // 只读列样式
-                helper.addCellStyle = function(instance, td, row, col, prop, value, cellProperties) {
-                    Handsontable.renderers.TextRenderer.apply(this, arguments);
-                    td.style.backgroundColor = 'rgb(245, 245, 245)';
-                    td.style.whiteSpace = 'nowrap';
-                    td.style.overflow = 'hidden';
-                    td.style.textOverflow = 'ellipsis';
-                };
-
-                // 普通单元格样式
-                helper.addNormalStyle = function(instance, td, row, col, prop, value, cellProperties) {
-                    Handsontable.renderers.TextRenderer.apply(this, arguments);
-                    td.style.whiteSpace = 'nowrap';
-                    td.style.overflow = 'hidden';
-                    td.style.textOverflow = 'ellipsis';
-                };
-
-                // 创建表格
-                helper.createTable = function(data) {
-                    var container = document.getElementById(helper.divid);
-                    if (!container) return;
-
-                    // 清空容器
-                    container.innerHTML = '';
-
-                    // 如果数据为空，填充 30 行空对象（与原 ExtJS 一致）
-                    if (!data || data.length === 0) {
-                        data = [];
-                        for (var i = 0; i < 30; i++) {
-                            data.push({});
-                        }
-                    }
-
-                    var hotElement = document.querySelector('#' + helper.divid);
-                    helper.hot = new Handsontable(hotElement, {
-                        licenseKey: '96860-f3be6-b4941-2bd32-fd62b',
-                        theme: 'ht-theme-classic',
-                        data: data,
-                        hiddenColumns: {
-                            columns: [0, 2], // 隐藏 id 和 itemColumn
-                            indicators: false,
-                            copyPasteEnabled: false
-                        },
-                        colWidths: [50, 200, 150, 200, 80],
-                        columns: helper.columnsDef,
-                        stretchH: 'all',
-                        rowHeaders: true,
-                        colHeaders: helper.colHeaders,
-                        columnSorting: true,
-                        sortIndicator: true,
-                        manualColumnResize: true,
-                        manualRowResize: true,
-                        filters: true,
-                        renderAllRows: true,
-                        search: true,
-                        allowInsertRow: false,
-                        contextMenu: {
-                            items: {
-                                "copy": {
-                                    name: _loginUserLanguageResource.contextMenu_copy
-                                },
-                                "cut": {
-                                    name: _loginUserLanguageResource.contextMenu_cut
-                                }
-                            }
-                        },
-                        cells: function(row, col, prop) {
-                            var cellProperties = {};
-                            var visualColIndex = this.instance.toVisualColumn(col);
-                            if (visualColIndex <= 2) {
-                                // 前3列只读（id, itemName, itemColumn）
-                                cellProperties.editor = false;
-                                cellProperties.renderer = helper.addCellStyle;
-                            } else if (visualColIndex === 3) {
-                                // 计算字段名：下拉选择
-                                this.type = 'dropdown';
-                                this.source = helper.calColumnDropdown;
-                                this.strict = true;
-                                this.allowInvalid = false;
-                                if (!editFlag) cellProperties.editor = false;
-                            }
-                            return cellProperties;
-                        },
-                        afterChange: function(changes, source) {
-                            if (!changes) return;
-                            for (var i = 0; i < changes.length; i++) {
-                                var row = changes[i][0];
-                                var prop = changes[i][1];
-                                var oldVal = changes[i][2];
-                                var newVal = changes[i][3];
-                                if (oldVal === newVal) continue;
-                                var rowData = helper.hot.getDataAtRow(row);
-                                var id = rowData[0];
-                                // 仅当 id 存在且有效时收集更新
-                                if (id && id > 0) {
-                                    var found = false;
-                                    // 在 updatelist 中查找并更新
-                                    for (var j = 0; j < helper.updatelist.length; j++) {
-                                        if (helper.updatelist[j].id === id) {
-                                            var record = {};
-                                            for (var k = 0; k < helper.columnsDef.length; k++) {
-                                                var field = helper.columnsDef[k].data;
-                                                record[field] = rowData[k];
-                                            }
-                                            helper.updatelist[j] = record;
-                                            found = true;
-                                            break;
-                                        }
-                                    }
-                                    if (!found) {
-                                        var record = {};
-                                        for (var k = 0; k < helper.columnsDef.length; k++) {
-                                            var field = helper.columnsDef[k].data;
-                                            record[field] = rowData[k];
-                                        }
-                                        helper.updatelist.push(record);
-                                    }
-                                    helper.AllData.updatelist = helper.updatelist;
-                                }
-                            }
-                        },
-                        beforeRemoveRow: function(index, amount) {
-                            var ids = [];
-                            for (var i = index; i < index + amount; i++) {
-                                var rowData = helper.hot.getDataAtRow(i);
-                                if (rowData && rowData[0] && rowData[0] > 0) {
-                                    ids.push(rowData[0]);
-                                }
-                            }
-                            if (ids.length > 0) {
-                                helper.delidslist = helper.delidslist.concat(ids);
-                                helper.AllData.delidslist = helper.delidslist;
-                            }
-                        },
-                        afterOnCellMouseOver: function(event, coords, TD) {
-
-                        }
+                // 深拷贝原始数据，用于保存时 diff（对齐 ExtJS 已迁移版）
+                helper.copyOriginal = function(data) {
+                    helper.originalData = JSON.parse(JSON.stringify(data || []));
+                    helper.originalData.forEach(function(row) {
+                        row.id = parseInt(row.id) || 0;
                     });
                 };
 
-                // 插入数据的获取（与原 ExtJS 一致）
-                helper.insertExpressCount = function() {
-                    var idsdata = helper.hot.getDataAtCol(0);
-                    for (var i = 0; i < idsdata.length; i++) {
-                        if (idsdata[i] == null || idsdata[i] < 0) {
-                            var rowdata = helper.hot.getDataAtRow(i);
-                            if (rowdata != null) {
-                                var data = {};
-                                for (var j = 0; j < helper.columnsDef.length; j++) {
-                                    var field = helper.columnsDef[j].data;
-                                    data[field] = rowdata[j];
-                                }
-                                helper.insertlist.push(data);
-                            }
-                        }
-                    }
-                    if (helper.insertlist.length != 0) {
-                        helper.AllData.insertlist = helper.insertlist;
-                    }
+                // 下拉源：使用 \u00A0 作为空白项，保证正常行高
+                helper.buildDropdownSource = function() {
+                    var source = ['\u00A0'];
+                    (helper.calColumnDropdown || []).forEach(function(item) {
+                        if (item === null || item === undefined) return;
+                        var str = String(item).replace(/&nbsp;/ig, '').trim();
+                        if (str !== '' && source.indexOf(str) === -1) source.push(str);
+                    });
+                    return source;
                 };
 
-                // 保存数据
-                helper.saveData = function() {
-                    helper.insertExpressCount();
+                // 数据映射：空 calColumnName 转 \u00A0 以正确选中第一项
+                helper.toRows = function(data) {
+                    var rows = (data || []).map(function(row) {
+                        var calCol = row.calColumnName;
+                        if (calCol === null || calCol === undefined || calCol === '') calCol = '\u00A0';
+                        return [
+                            row.id || '',
+                            row.itemName || '',
+                            row.itemColumn || '',
+                            calCol,
+                            row.calculateEnable ? 1 : 0
+                        ];
+                    });
+                    if (rows.length === 0) {
+                        for (var i = 0; i < 30; i++) rows.push(['', '', '', '\u00A0', 0]);
+                    }
+                    return rows;
+                };
 
-                    if (helper.AllData.updatelist.length==0 && helper.AllData.insertlist.length==0 && helper.AllData.delidslist.length==0) {
+                helper.applyReadOnlyStyles = function() {
+                    setTimeout(function() {
+                        if (!helper.sheet) return;
+                        var d = helper.sheet.getData();
+                        for (var r = 0; r < d.length; r++) {
+                            for (var c = 0; c < 5; c++) {
+                                var el = helper.sheet.getCell(c, r);
+                                if (!el) continue;
+                                el.style.setProperty('color', '#000000', 'important');
+                                var isReadOnly = (c === 1 || !editFlag);
+                                if (isReadOnly) {
+                                    el.style.setProperty('background-color', 'rgb(245, 245, 245)', 'important');
+                                } else {
+                                    el.style.backgroundColor = '';
+                                }
+                            }
+                        }
+                    }, 50);
+                };
+
+                // ============ 自适应列宽：使用全局 jspFitColumns / jspUnbindResize ============
+                // checkbox 列(x=4)固定宽，其余可见列（x=1 文本 250、x=3 下拉 300）按基准宽度等比缩放，
+                // 最小宽度 120；宽度实测、隐藏列/固定列扣除、容器 ResizeObserver + window resize 监听
+                // 均由全局函数统一处理（miniui-commutils.js）。
+                helper.resizeColumnsToFit = function(instance) {
+                    jspFitColumns(helper, instance || helper.sheet, { fixed: { 4: true }, minWidth: 120 });
+                };
+
+                helper.createTable = function(data) {
+                    helper.copyOriginal(data);
+                    var sheetData = helper.toRows(data);
+                    var dropdownSource = helper.buildDropdownSource();
+                    var isEdit = !!editFlag;
+
+                    $('#' + helper.divid).empty();
+                    var element = document.getElementById(helper.divid);
+                    if (!element) return;
+
+                    var columns = [
+                        { type: 'hidden', title: _loginUserLanguageResource.idx, readOnly: true },
+                        { type: 'text', title: _loginUserLanguageResource.protocolFieldName, width: 250, readOnly: true },
+                        { type: 'hidden', title: _loginUserLanguageResource.dataColumn, readOnly: true },
+                        { type: 'dropdown', title: _loginUserLanguageResource.calculatedFieldName, width: 300, source: dropdownSource, readOnly: !isEdit },
+                        { type: 'checkbox', title: _loginUserLanguageResource.enable, width: 80, readOnly: !isEdit }
+                    ];
+
+                    var worksheets = jspreadsheet(element, {
+                        tableOverflow: true,
+                        tableWidth: '100%',
+                        contextMenu: false,
+                        oneditionstart: function(worksheet, cell, x, y) {
+                            x = parseInt(x);
+                            if (x === 1) return false;
+                            if (!isEdit) return false;
+                        },
+                        // 选中空白项后转回真正的空字符串
+                        onchange: function(instance, cell, x, y, value, oldValue) {
+                            x = parseInt(x);
+                            if (x === 3 && value === '\u00A0') {
+                                instance.setValueFromCoords(3, y, '', true);
+                            }
+                        },
+                        onload: function() {
+                            helper.sheet = worksheets[0];
+                            helper.applyReadOnlyStyles();
+                            helper.resizeColumnsToFit(helper.sheet);
+                        },
+                        worksheets: [{
+                            data: sheetData,
+                            columns: columns,
+                            defaultRowHeight: 23,
+                            allowInsertRow: false,
+                            allowInsertColumn: false,
+                            allowDeleteRow: false,
+                            allowDeleteColumn: false,
+                            columnSorting: true,
+                            columnResize: true,
+                            rowResize: true
+                        }]
+                    });
+
+                    helper.sheet = worksheets[0];
+                    helper.applyReadOnlyStyles();
+                    helper.resizeColumnsToFit(helper.sheet);
+                };
+
+                // 收集插入/更新/删除（保存时按当前 sheet 数据与原始数据做全量 diff，对齐 ExtJS 已迁移版）
+                helper.collectChanges = function() {
+                    var currentData = helper.sheet ? helper.sheet.getData() : [];
+                    var updatelist = [];
+                    var insertlist = [];
+                    var delidslist = [];
+                    var currentIds = {};
+
+                    for (var i = 0; i < currentData.length; i++) {
+                        var row = currentData[i];
+                        var id = row[0];
+                        var itemName = row[1];
+                        if ((id === '' || id === null || id === undefined) && (!itemName || itemName === '')) continue;
+
+                        var finalCalCol = row[3];
+                        if (finalCalCol === '\u00A0' || finalCalCol === ' ') finalCalCol = '';
+
+                        var dataObj = {
+                            id: id || '',
+                            itemName: itemName || '',
+                            itemColumn: row[2] || '',
+                            calColumnName: finalCalCol || '',
+                            calculateEnable: row[4] == 1 || row[4] === true
+                        };
+
+                        if (id && parseInt(id) > 0) {
+                            currentIds[id] = true;
+                            var originalRow = null;
+                            for (var j = 0; j < helper.originalData.length; j++) {
+                                if (helper.originalData[j].id == id) {
+                                    originalRow = helper.originalData[j];
+                                    break;
+                                }
+                            }
+                            if (originalRow) {
+                                var isChanged = (originalRow.itemName !== dataObj.itemName) ||
+                                    (originalRow.itemColumn !== dataObj.itemColumn) ||
+                                    (originalRow.calColumnName !== dataObj.calColumnName) ||
+                                    (!!originalRow.calculateEnable !== !!dataObj.calculateEnable);
+                                if (isChanged) updatelist.push(dataObj);
+                            }
+                        } else {
+                            insertlist.push(dataObj);
+                        }
+                    }
+
+                    for (var j = 0; j < helper.originalData.length; j++) {
+                        var orig = helper.originalData[j];
+                        if (orig.id && parseInt(orig.id) > 0 && !currentIds[orig.id]) {
+                            delidslist.push(orig.id);
+                        }
+                    }
+
+                    if (updatelist.length > 0) helper.AllData.updatelist = updatelist;
+                    else helper.AllData.updatelist = [];
+                    if (insertlist.length > 0) helper.AllData.insertlist = insertlist;
+                    else helper.AllData.insertlist = [];
+                    if (delidslist.length > 0) helper.AllData.delidslist = delidslist;
+                    else helper.AllData.delidslist = [];
+                };
+
+                helper.insertExpressCount = function() {
+                    helper.collectChanges();
+                };
+
+                helper.saveData = function() {
+                    helper.collectChanges();
+
+                    if (helper.AllData.updatelist.length === 0 && helper.AllData.insertlist.length === 0 && helper.AllData.delidslist.length === 0) {
                         mini.alert(_loginUserLanguageResource.noDataChange);
                         return;
                     }
 
-                    // 3. 如果不合法，提示错误并返回
                     if (!helper.validresult) {
                         mini.alert(_loginUserLanguageResource.invalidDataType);
                         return;
                     }
 
-                    // 4. 获取当前选中的协议节点（从左侧树获取）
                     var protocolTree = mini.get('protocolTree');
-                    if (!protocolTree) {
-                        return;
-                    }
+                    if (!protocolTree) return;
                     var selectedNode = protocolTree.getSelectedNode();
-                    if (!selectedNode) {
-                        return;
-                    }
-                    var classes = selectedNode.classes;
+                    if (!selectedNode) return;
                     var protocolType = selectedNode.deviceType;
-                    var protocolCode = "";
-                    if (classes == 1) {
-                        protocolCode = selectedNode.code;
-                    }
 
-                    // 5. 构造请求参数
                     var requestData = {
                         data: JSON.stringify(helper.AllData),
                         protocolType: protocolType,
                         protocolCode: helper.protocolCode
                     };
 
-                    // 6. 显示遮罩并提交
                     var loading = mini.loading(_loginUserLanguageResource.updateWait, _loginUserLanguageResource.tip);
                     $.ajax({
                         type: 'POST',
@@ -1101,14 +1095,11 @@ String context = path;
                         error: function() {
                             mini.hideMessageBox(loading);
                             mini.alert(_loginUserLanguageResource.requestFailed);
-                            // 清空临时数据
                             helper.clearContainer();
                         }
                     });
                 };
 
-
-                // 清空容器
                 helper.clearContainer = function() {
                     helper.AllData = {
                         updatelist: [],
@@ -1120,19 +1111,15 @@ String context = path;
                     helper.insertlist = [];
                 };
 
-                // 删除收集
                 helper.delExpressCount = function(ids) {
                     for (var i = 0; i < ids.length; i++) {
-                        if (ids[i] != null) {
-                            helper.delidslist.push(ids[i]);
-                        }
+                        if (ids[i] != null) helper.delidslist.push(ids[i]);
                     }
                     helper.AllData.delidslist = helper.delidslist;
                 };
 
-                // 筛选（删除后清除更新列表中的对应项）
                 helper.screening = function() {
-                    if (helper.updatelist.length != 0 && helper.delidslist.length != 0) {
+                    if (helper.updatelist.length !== 0 && helper.delidslist.length !== 0) {
                         for (var i = 0; i < helper.delidslist.length; i++) {
                             for (var j = 0; j < helper.updatelist.length; j++) {
                                 if (helper.updatelist[j].id == helper.delidslist[i]) {
@@ -1144,9 +1131,8 @@ String context = path;
                     }
                 };
 
-                // 更新收集
                 helper.updateExpressCount = function(data) {
-                    if (JSON.stringify(data) != "{}") {
+                    if (JSON.stringify(data) !== '{}') {
                         var flag = true;
                         for (var i = 0; i < helper.updatelist.length; i++) {
                             if (helper.updatelist[i].id == data.id) {
@@ -1160,13 +1146,21 @@ String context = path;
                     }
                 };
 
+                helper.destroy = function() {
+                    jspUnbindResize(helper);
+                    if (helper.sheet) {
+                        jspreadsheet.destroy(helper.sheet);
+                        helper.sheet = null;
+                    }
+                };
+
                 return helper;
             }
         };
 
         function onCalcSave() {
-            if (calcHandsontableHelper) {
-                calcHandsontableHelper.saveData();
+            if (calcJspreadsheetHelper) {
+                calcJspreadsheetHelper.saveData();
             }
         }
 

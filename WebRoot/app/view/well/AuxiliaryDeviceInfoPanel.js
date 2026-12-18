@@ -1084,7 +1084,7 @@ var AuxiliaryDeviceInfoJspreadsheetHelper = {
         };
         helper.isValidField = function (field, value, row, col) {
             if (field === 'sort') {
-                return helper.legacyCheck(handsontableDataCheck_Num_Nullable, value, row, col);
+                return helper.legacyCheck(jspreadsheetDataCheck_Num_Nullable, value, row, col);
             }
             return true;
         };
@@ -2120,7 +2120,7 @@ var PumpingUnitPRTFJspreadsheetHelper = {
             return ok;
         };
         helper.isValidField = function (field, value, row, col) {
-            return helper.legacyCheck(handsontableDataCheck_Num_Nullable, value, row, col);
+            return helper.legacyCheck(jspreadsheetDataCheck_Num_Nullable, value, row, col);
         };
 
         helper.applyStyles = function () {

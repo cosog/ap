@@ -521,6 +521,205 @@ function handsontableDataCheck_IdAndIpPort(val, callback, row, col, handsontable
 }
 
 // ================================================================
+// Jspreadsheet 数据校验函数（全局公用，独立实现，不依赖旧 Handsontable 校验函数）
+// 用法：jspreadsheetDataCheck_Xxx(val, callback, row, col, jspreadsheetHelper)
+//   jspreadsheetHelper 需有 sheet（Jspreadsheet 实例），兼容带 getCellAt(row,col) 的适配对象
+// ================================================================
+function jspreadsheetDataCheck_GetCell(jspreadsheetHelper, row, col) {
+    if (!jspreadsheetHelper) return null;
+    var r = parseInt(row, 10);
+    var c = parseInt(col, 10);
+    if (isNaN(r)) r = row;
+    if (isNaN(c)) c = col;
+    if (jspreadsheetHelper.sheet && typeof jspreadsheetHelper.sheet.getCell === 'function') {
+        try { return jspreadsheetHelper.sheet.getCell(c, r); } catch (e) { return null; }
+    }
+    if (typeof jspreadsheetHelper.getCellAt === 'function') {
+        try { return jspreadsheetHelper.getCellAt(r, c); } catch (e) { return null; }
+    }
+    return null;
+}
+
+function jspreadsheetDataCheck_MarkInvalid(jspreadsheetHelper, row, col, color) {
+    var cell = jspreadsheetDataCheck_GetCell(jspreadsheetHelper, row, col);
+    if (cell && cell.style) cell.style.background = color || "#f09614";
+}
+
+function jspreadsheetDataCheck_GetValue(jspreadsheetHelper, row, col) {
+    if (!jspreadsheetHelper) return '';
+    var r = parseInt(row, 10);
+    var c = parseInt(col, 10);
+    if (isNaN(r)) r = row;
+    if (isNaN(c)) c = col;
+    var sheet = jspreadsheetHelper.sheet;
+    if (sheet && typeof sheet.getValueFromCoords === 'function') {
+        try { return sheet.getValueFromCoords(c, r); } catch (e) {}
+    }
+    if (typeof jspreadsheetHelper.getValueAtCell === 'function') {
+        try { return jspreadsheetHelper.getValueAtCell(r, c); } catch (e) {}
+    }
+    var cell = jspreadsheetDataCheck_GetCell(jspreadsheetHelper, r, c);
+    if (!cell) return '';
+    return cell.textContent !== undefined ? cell.textContent : (cell.innerHTML || '');
+}
+
+function jspreadsheetDataCheck_ColumnKey(jspreadsheetHelper, colIndex) {
+    var columns = (jspreadsheetHelper && (jspreadsheetHelper.columns || jspreadsheetHelper.columnsConfig)) || [];
+    var col = columns[colIndex] || {};
+    if (col.data !== undefined && col.data !== null) return String(col.data);
+    if (col.field !== undefined && col.field !== null) return String(col.field);
+    if (col.key !== undefined && col.key !== null) return String(col.key);
+    if (col.name !== undefined && col.name !== null) return String(col.name);
+    if (jspreadsheetHelper && jspreadsheetHelper.colMeta && jspreadsheetHelper.colMeta[colIndex]) {
+        var meta = jspreadsheetHelper.colMeta[colIndex];
+        if (meta.key !== undefined && meta.key !== null) return String(meta.key);
+        if (meta.field !== undefined && meta.field !== null) return String(meta.field);
+    }
+    if (col.title !== undefined && col.title !== null) return String(col.title);
+    return '';
+}
+
+function jspreadsheetDataCheck_Org(val, callback, row, col, jspreadsheetHelper) {
+    var leftOrgNameCmp = (window.parent && window.parent.mini) ? window.parent.mini.get('leftOrg_Name') : null;
+    var leftOrg_Name = leftOrgNameCmp ? leftOrgNameCmp.getValue() : '';
+    leftOrg_Name = (leftOrg_Name === null || leftOrg_Name === undefined) ? '' : String(leftOrg_Name);
+    var orgArr = leftOrg_Name.split(',');
+    var orgCount = isExist(orgArr, val) ? 1 : 0;
+    if (orgCount !== 1) {
+        jspreadsheetDataCheck_MarkInvalid(jspreadsheetHelper, row, col, "#f09614");
+        return callback(false);
+    }
+    return callback(true);
+}
+
+function jspreadsheetDataCheck_Num(val, callback, row, col, jspreadsheetHelper) {
+    if (isNotVal(val) && !isNaN(val)) {
+        return callback(true);
+    }
+    jspreadsheetDataCheck_MarkInvalid(jspreadsheetHelper, row, col, "#f09614");
+    return callback(false);
+}
+
+function jspreadsheetDataCheck_Num_Nullable(val, callback, row, col, jspreadsheetHelper) {
+    if (val === '' || val === null || !isNaN(val)) {
+        return callback(true);
+    }
+    jspreadsheetDataCheck_MarkInvalid(jspreadsheetHelper, row, col, "#f09614");
+    return callback(false);
+}
+
+function jspreadsheetDataCheck_NotNull(val, callback, row, col, jspreadsheetHelper) {
+    if (isNotVal(val)) {
+        return callback(true);
+    }
+    jspreadsheetDataCheck_MarkInvalid(jspreadsheetHelper, row, col, "#f09614");
+    return callback(false);
+}
+
+function jspreadsheetDataCheck_PumpGrade(val, callback, row, col, jspreadsheetHelper) {
+    var num = Number(val);
+    if (num >= 1 && num <= 5) {
+        return callback(true);
+    }
+    jspreadsheetDataCheck_MarkInvalid(jspreadsheetHelper, row, col, "#f09614");
+    return callback(false);
+}
+
+function jspreadsheetDataCheck_RodType(val, callback, row, col, jspreadsheetHelper) {
+    var upper = (val === null || val === undefined) ? '' : String(val).toUpperCase();
+    if (upper === '' || upper === '钢杆' || upper === '玻璃钢杆' || upper === '空心抽油杆') {
+        return callback(true);
+    }
+    jspreadsheetDataCheck_MarkInvalid(jspreadsheetHelper, row, col, "#f09614");
+    return callback(false);
+}
+
+function jspreadsheetDataCheck_RodGrade(val, callback, row, col, jspreadsheetHelper) {
+    var upper = (val === null || val === undefined) ? '' : String(val).toUpperCase();
+    var valid = ['', 'A', 'B', 'C', 'D', 'K', 'KD', 'HL', 'HY'];
+    if (valid.indexOf(upper) !== -1) {
+        return callback(true);
+    }
+    jspreadsheetDataCheck_MarkInvalid(jspreadsheetHelper, row, col, "#f09614");
+    return callback(false);
+}
+
+function jspreadsheetDataCheck_IpPort_Nullable(val, callback, row, col, jspreadsheetHelper) {
+    if (val === '' || val === null) {
+        return callback(true);
+    }
+    var ipPattern = /^(\d|[1-9]\d|1\d{2}|2[0-4]\d|25[0-5])\.(\d|[1-9]\d|1\d{2}|2[0-4]\d|25[0-5])\.(\d|[1-9]\d|1\d{2}|2[0-4]\d|25[0-5])\.(\d|[1-9]\d|1\d{2}|2[0-4]\d|25[0-5])\:([0-9]|[1-9]\d{1,3}|[1-5]\d{4}|6[0-4]\d{4}|65[0-4]\d{2}|655[0-2]\d|6553[0-5])$/;
+    var ipv6Pattern = /^\s*((([0-9A-Fa-f]{1,4}:){7}([0-9A-Fa-f]{1,4}|:))|(([0-9A-Fa-f]{1,4}:){6}(:[0-9A-Fa-f]{1,4}|((25[0-5]|2[0-4]\d|1\d\d|[1-9]?\d)(\.(25[0-5]|2[0-4]\d|1\d\d|[1-9]?\d)){3})|:))|(([0-9A-Fa-f]{1,4}:){5}(((:[0-9A-Fa-f]{1,4}){1,2})|:((25[0-5]|2[0-4]\d|1\d\d|[1-9]?\d)(\.(25[0-5]|2[0-4]\d|1\d\d|[1-9]?\d)){3})|:))|(([0-9A-Fa-f]{1,4}:){4}(((:[0-9A-Fa-f]{1,4}){1,3})|((:[0-9A-Fa-f]{1,4})?:((25[0-5]|2[0-4]\d|1\d\d|[1-9]?\d)(\.(25[0-5]|2[0-4]\d|1\d\d|[1-9]?\d)){3}))|:))|(([0-9A-Fa-f]{1,4}:){3}(((:[0-9A-Fa-f]{1,4}){1,4})|((:[0-9A-Fa-f]{1,4}){0,2}:((25[0-5]|2[0-4]\d|1\d\d|[1-9]?\d)(\.(25[0-5]|2[0-4]\d|1\d\d|[1-9]?\d)){3}))|:))|(([0-9A-Fa-f]{1,4}:){2}(((:[0-9A-Fa-f]{1,4}){1,5})|((:[0-9A-Fa-f]{1,4}){0,3}:((25[0-5]|2[0-4]\d|1\d\d|[1-9]?\d)(\.(25[0-5]|2[0-4]\d|1\d\d|[1-9]?\d)){3}))|:))|(([0-9A-Fa-f]{1,4}:){1}(((:[0-9A-Fa-f]{1,4}){1,6})|((:[0-9A-Fa-f]{1,4}){0,4}:((25[0-5]|2[0-4]\d|1\d\d|[1-9]?\d)(\.(25[0-5]|2[0-4]\d|1\d\d|[1-9]?\d)){3}))|:))|(:(((:[0-9A-Fa-f]{1,4}){1,7})|((:[0-9A-Fa-f]{1,4}){0,5}:((25[0-5]|2[0-4]\d|1\d\d|[1-9]?\d)(\.(25[0-5]|2[0-4]\d|1\d\d|[1-9]?\d)){3}))|:)))(%.+)?\s*\:([0-9]|[1-9]\d{1,3}|[1-5]\d{4}|6[0-4]\d{4}|65[0-4]\d{2}|655[0-2]\d|6553[0-5])$/;
+    if (ipPattern.test(val) || ipv6Pattern.test(val)) {
+        return callback(true);
+    }
+    jspreadsheetDataCheck_MarkInvalid(jspreadsheetHelper, row, col, "#f09614");
+    return callback(false);
+}
+
+function jspreadsheetDataCheck_HexStr_Nullable(val, callback, row, col, jspreadsheetHelper) {
+    if (val === '' || val === null) {
+        return callback(true);
+    }
+    var pattern = /^(0x|0X)?[a-fA-F0-9]+$/;
+    if (pattern.test(val)) {
+        return callback(true);
+    }
+    jspreadsheetDataCheck_MarkInvalid(jspreadsheetHelper, row, col, "#f09614");
+    return callback(false);
+}
+
+function jspreadsheetDataCheck_Cancel(val, callback, row, col, jspreadsheetHelper) {
+    return callback(true);
+}
+
+function jspreadsheetDataCheck_IdAndIpPort(val, callback, row, col, jspreadsheetHelper) {
+    if (val === '' || val === null) {
+        return callback(true);
+    }
+    var columns = (jspreadsheetHelper && (jspreadsheetHelper.columns || jspreadsheetHelper.columnsConfig)) || [];
+    var tcpTypeColIndex = -1;
+    for (var i = 0; i < columns.length; i++) {
+        var colKey = jspreadsheetDataCheck_ColumnKey(jspreadsheetHelper, i);
+        if (colKey && colKey.toUpperCase() === "TCPTYPE") {
+            tcpTypeColIndex = i;
+            break;
+        }
+    }
+    if (tcpTypeColIndex < 0) {
+        return callback(true);
+    }
+    var tcpType = jspreadsheetDataCheck_GetValue(jspreadsheetHelper, row, tcpTypeColIndex);
+    if (tcpType === '' || tcpType === null || tcpType === undefined) {
+        return callback(true);
+    }
+    tcpType = String(tcpType);
+    var prop = jspreadsheetDataCheck_ColumnKey(jspreadsheetHelper, parseInt(col, 10));
+    if (prop.toUpperCase() === "SIGNINID") {
+        if (tcpType.toUpperCase() === "TCP CLIENT" || tcpType.toUpperCase() === "TCPCLIENT") {
+            return callback(true);
+        }
+        jspreadsheetDataCheck_MarkInvalid(jspreadsheetHelper, row, col, "#f5f5f5");
+        return callback(false);
+    } else if (prop.toUpperCase() === "IPPORT") {
+        if (tcpType.toUpperCase() === "TCP SERVER" || tcpType.toUpperCase() === "TCPSERVER") {
+            var ipPortPattern = /^(\d|[1-9]\d|1\d{2}|2[0-4]\d|25[0-5])\.(\d|[1-9]\d|1\d{2}|2[0-4]\d|25[0-5])\.(\d|[1-9]\d|1\d{2}|2[0-4]\d|25[0-5])\.(\d|[1-9]\d|1\d{2}|2[0-4]\d|25[0-5])\:([0-9]|[1-9]\d{1,3}|[1-5]\d{4}|6[0-4]\d{4}|65[0-4]\d{2}|655[0-2]\d|6553[0-5])$/;
+            var ipv6PortPattern = /^\s*((([0-9A-Fa-f]{1,4}:){7}([0-9A-Fa-f]{1,4}|:))|(([0-9A-Fa-f]{1,4}:){6}(:[0-9A-Fa-f]{1,4}|((25[0-5]|2[0-4]\d|1\d\d|[1-9]?\d)(\.(25[0-5]|2[0-4]\d|1\d\d|[1-9]?\d)){3})|:))|(([0-9A-Fa-f]{1,4}:){5}(((:[0-9A-Fa-f]{1,4}){1,2})|:((25[0-5]|2[0-4]\d|1\d\d|[1-9]?\d)(\.(25[0-5]|2[0-4]\d|1\d\d|[1-9]?\d)){3})|:))|(([0-9A-Fa-f]{1,4}:){4}(((:[0-9A-Fa-f]{1,4}){1,3})|((:[0-9A-Fa-f]{1,4})?:((25[0-5]|2[0-4]\d|1\d\d|[1-9]?\d)(\.(25[0-5]|2[0-4]\d|1\d\d|[1-9]?\d)){3}))|:))|(([0-9A-Fa-f]{1,4}:){3}(((:[0-9A-Fa-f]{1,4}){1,4})|((:[0-9A-Fa-f]{1,4}){0,2}:((25[0-5]|2[0-4]\d|1\d\d|[1-9]?\d)(\.(25[0-5]|2[0-4]\d|1\d\d|[1-9]?\d)){3}))|:))|(([0-9A-Fa-f]{1,4}:){2}(((:[0-9A-Fa-f]{1,4}){1,5})|((:[0-9A-Fa-f]{1,4}){0,3}:((25[0-5]|2[0-4]\d|1\d\d|[1-9]?\d)(\.(25[0-5]|2[0-4]\d|1\d\d|[1-9]?\d)){3}))|:))|(([0-9A-Fa-f]{1,4}:){1}(((:[0-9A-Fa-f]{1,4}){1,6})|((:[0-9A-Fa-f]{1,4}){0,4}:((25[0-5]|2[0-4]\d|1\d\d|[1-9]?\d)(\.(25[0-5]|2[0-4]\d|1\d\d|[1-9]?\d)){3}))|:))|(:(((:[0-9A-Fa-f]{1,4}){1,7})|((:[0-9A-Fa-f]{1,4}){0,5}:((25[0-5]|2[0-4]\d|1\d\d|[1-9]?\d)(\.(25[0-5]|2[0-4]\d|1\d\d|[1-9]?\d)){3}))|:)))(%.+)?\s*\:([0-9]|[1-9]\d{1,3}|[1-5]\d{4}|6[0-4]\d{4}|65[0-4]\d{2}|655[0-2]\d|6553[0-5])$/;
+            if (ipPortPattern.test(val) || ipv6PortPattern.test(val)) {
+                return callback(true);
+            }
+            jspreadsheetDataCheck_MarkInvalid(jspreadsheetHelper, row, col, "#f09614");
+            return callback(false);
+        }
+        jspreadsheetDataCheck_MarkInvalid(jspreadsheetHelper, row, col, "#f5f5f5");
+        return callback(false);
+    } else if (prop.toUpperCase() === "TCPTYPE") {
+        return callback(true);
+    }
+    return callback(true);
+}
+
+// ================================================================
 // 7. 浏览器/URL 工具
 // ================================================================
 function getBaseUrl() {
@@ -5039,6 +5238,21 @@ function safeDestroyHotHelpers(names) {
 }
 
 /**
+ * 安全销毁一组 Jspreadsheet helper（按全局变量名，调用 destroy 后置为 null）
+ * @param {string[]} names
+ */
+function safeDestroyJspreadsheetHelpers(names) {
+    if (!names) return;
+    for (var i = 0; i < names.length; i++) {
+        var h = window[names[i]];
+        if (h && typeof h.destroy === 'function') {
+            try { h.destroy(); } catch (e) { /* ignore */ }
+        }
+        window[names[i]] = null;
+    }
+}
+
+/**
  * 批量清空 DOM 容器（只清 innerHTML，不销毁控件）
  * @param {string[]} ids
  */
@@ -5280,4 +5494,222 @@ function jspUnbindResize(target) {
     jspFitDetach(state);
     state.base = null;
     state.instance = null;
+}
+
+// ================================================================
+// Jspreadsheet 联动防打断 + 剪贴板固定本表（全局公用函数，所有 MiniUI 模块通用）
+// 来源：原 driverConfig/js/common/handsontableHelpers.js 顶部实现，抽到全局避免各模块重复内嵌。
+// 特点：
+//   1. onselection 在 mousedown 阶段同步重建联动表会抢走 jspreadsheet.current，
+//      导致第一次复制/粘贴/多选失效。统一模式：mousedown 标记、onselection 只记 _pendingRow、
+//      文档级 mouseup 收口重建右表并归还焦点；复制文本从 selectedCell 直接拼 TSV，不依赖库 copy()。
+//   2. 全局监听只注册一次（flag 共享），keydown/mouseup 通过 window.__jspClipboardOwner /
+//      window.__jspPaneHelpers 动态取当前 helper，多张表共用互不干扰；禁止每表各注册一套。
+//   3. 元素级一次性监听（element.__jspClipboardKeys）必须读 element.__jspActiveState 动态状态，
+//      不能闭包捕获会被 destroy+重建的 helper/sheet。
+// 用法：
+//   jspAttachProtocolSheet(helper, element, sheet, reloadFn)
+//     helper   : 表格 helper（需有 divid 属性；会挂载 focusSheet/copyFromCell/pasteToCell/
+//                scheduleRightPane/flushRightPane 等方法）
+//     element  : 表格所在容器 DOM
+//     sheet    : 当前 jspreadsheet worksheet 实例
+//     reloadFn : 与右表联动时的重建函数 function(row)；无联动传 null
+//   建表完成并赋值 helper.sheet 后调用一次；helper 重建时对新 helper 再调用即可。
+// ================================================================
+function jspEnsureProtocolClipboardKeys() {
+    if (document.__jspProtocolClipboardKeys) return;
+    document.__jspProtocolClipboardKeys = true;
+    document.addEventListener('mousedown', function(ev) {
+        var o = window.__jspClipboardOwner;
+        if (!o || !o.element || o.element.contains(ev.target)) return;
+        var $t = (typeof $ === 'function') ? $(ev.target) : null;
+        if ($t && ($t.closest('.jss_spreadsheet').length > 0
+                || $t.closest('input,textarea,select,[contenteditable]').length > 0)) {
+            o.element = null;
+        }
+    }, true);
+    document.addEventListener('keydown', function(ev) {
+        var o = window.__jspClipboardOwner;
+        if (!o || !o.sheet || !o.helper || !o.element) return;
+        if (!document.body.contains(o.element)) return;
+        try { jspreadsheet.current = o.sheet; } catch (e) {}
+        if (o.sheet.edition && o.sheet.edition[0]) return;
+        if (!ev || (!ev.ctrlKey && !ev.metaKey) || ev.altKey || ev.shiftKey) return;
+        var key = String(ev.key || '').toLowerCase();
+        if (key !== 'c' && key !== 'v' && key !== 'x') return;
+        var target = o.sheet;
+        if (window.getSelection && String(window.getSelection())) return;
+        var sel = target.selectedCell;
+        if (!sel) return;
+        var col = parseInt(sel[0], 10), row = parseInt(sel[1], 10);
+        if (isNaN(col) || isNaN(row) || col < 0 || row < 0) return;
+        try { jspreadsheet.current = target; } catch (e) {}
+        if (key === 'x') return;
+        ev.preventDefault();
+        ev.stopPropagation();
+        if (key === 'c') { if (o.helper.copyFromCell) o.helper.copyFromCell(target, col, row); }
+        else { if (o.helper.pasteToCell) o.helper.pasteToCell(target, col, row); }
+    }, true);
+}
+
+function jspEnsureProtocolPaneFlush() {
+    if (document.__jspPaneFlush) return;
+    document.__jspPaneFlush = true;
+    document.addEventListener('mouseup', function() {
+        var list = window.__jspPaneHelpers || [];
+        for (var i = 0; i < list.length; i++) {
+            list[i]._mouseDown = false;
+            if (list[i].flushRightPane) list[i].flushRightPane();
+        }
+        var o = window.__jspClipboardOwner;
+        if (o && o.helper && o.helper.focusSheet) o.helper.focusSheet();
+    }, true);
+}
+
+// 给 helper 装载通用交互能力：剪贴板固定本表 + 联动延迟收口。
+// reloadFn(row) 为联动右表的重建函数（无联动则传 null）。
+function jspAttachProtocolSheet(helper, element, sheet, reloadFn) {
+    if (!helper || !element || !sheet) return;
+    helper._mouseDown = false;
+    helper._pendingRow = null;
+    helper._loadedRow = null;
+    helper._clipboardText = '';
+
+    helper.getSheetRoot = function() {
+        var el = document.getElementById(helper.divid);
+        var root = el ? el.querySelector('.jss_spreadsheet') : null;
+        if (root) return root;
+        var parent = helper.sheet && helper.sheet.parent;
+        return (parent && parent.nodeType === 1) ? parent : null;
+    };
+    helper.focusSheet = function() {
+        var root = helper.getSheetRoot();
+        if (!root) return;
+        try { jspreadsheet.current = helper.sheet; } catch (e) {}
+        try { root.focus({ preventScroll: true }); } catch (e) { try { root.focus(); } catch (e2) {} }
+    };
+    helper.ensureClipboardSelection = function(s, x, y) {
+        if (!s) return false;
+        var col = parseInt(x, 10), row = parseInt(y, 10);
+        if (isNaN(col) || isNaN(row) || col < 0 || row < 0) return false;
+        var sel = s.selectedCell;
+        if (!sel || col < parseInt(sel[0], 10) || col > parseInt(sel[2], 10)
+                || row < parseInt(sel[1], 10) || row > parseInt(sel[3], 10)) {
+            s.updateSelectionFromCoords(col, row, col, row);
+        }
+        try { jspreadsheet.current = s; } catch (e) {}
+        return true;
+    };
+    helper.getSelectionText = function(s) {
+        var sel = s.selectedCell;
+        if (!sel) return '';
+        var x1 = Math.min(parseInt(sel[0], 10), parseInt(sel[2], 10));
+        var x2 = Math.max(parseInt(sel[0], 10), parseInt(sel[2], 10));
+        var y1 = Math.min(parseInt(sel[1], 10), parseInt(sel[3], 10));
+        var y2 = Math.max(parseInt(sel[1], 10), parseInt(sel[3], 10));
+        var colsOpt = (s.options && s.options.columns) || [];
+        var lines = [];
+        for (var r = y1; r <= y2; r++) {
+            var cols = [];
+            for (var c = x1; c <= x2; c++) {
+                // CE v5 的 paste() 会跳过隐藏列（display:none 的列），
+                // 复制文本若带上隐藏列的值，粘贴时列数对不上会整体错位（协议项表实证）。
+                if (colsOpt[c] && colsOpt[c].type === 'hidden') continue;
+                var v = s.getValueFromCoords(c, r);
+                v = (v === null || v === undefined) ? '' : String(v);
+                if (/[\t\r\n"]/.test(v)) v = '"' + v.replace(/"/g, '""') + '"';
+                cols.push(v);
+            }
+            lines.push(cols.join('\t'));
+        }
+        return lines.join('\r\n');
+    };
+    helper.execCopy = function(text) {
+        var ta = document.createElement('textarea');
+        ta.value = text;
+        ta.setAttribute('readonly', 'readonly');
+        ta.style.position = 'fixed';
+        ta.style.left = '-9999px';
+        ta.style.top = '0';
+        document.body.appendChild(ta);
+        try { ta.select(); document.execCommand('copy'); } catch (e) {}
+        document.body.removeChild(ta);
+    };
+    helper.copyFromCell = function(s, x, y) {
+        if (!helper.ensureClipboardSelection(s, x, y)) return;
+        try {
+            var text = helper.getSelectionText(s);
+            helper._clipboardText = text;
+            if (navigator.clipboard && navigator.clipboard.writeText) {
+                navigator.clipboard.writeText(text).then(function() {}, function() { helper.execCopy(text); });
+            } else { helper.execCopy(text); }
+        } catch (e) {}
+    };
+    helper.pasteToCell = function(s, x, y) {
+        if (!helper.ensureClipboardSelection(s, x, y)) return;
+        var col = parseInt(x, 10), row = parseInt(y, 10);
+        // 粘贴起点若落在隐藏列（如整行选中时 selectedCell[0] 为隐藏列 0），
+        // 直接 paste 会把首值写进隐藏列导致错位，跳至下一可见列再粘贴。
+        var colsOpt = (s.options && s.options.columns) || [];
+        while (colsOpt[col] && colsOpt[col].type === 'hidden') col++;
+        var apply = function(text) {
+            if (!text) text = helper._clipboardText;
+            if (text) s.paste(col, row, text);
+        };
+        if (navigator.clipboard && navigator.clipboard.readText) {
+            navigator.clipboard.readText().then(apply, function() { apply(helper._clipboardText); });
+        } else if (window.clipboardData && window.clipboardData.getData) {
+            apply(window.clipboardData.getData('text') || helper._clipboardText);
+        } else { apply(helper._clipboardText); }
+    };
+
+    // 联动延迟：onselection 只记行，mouseup 收口时再重建右表
+    helper.scheduleRightPane = function(row) {
+        helper._pendingRow = row;
+        if (helper._mouseDown) return;
+        helper.flushRightPane();
+    };
+    helper.flushRightPane = function() {
+        var row = helper._pendingRow;
+        if (row === null || row === undefined) return;
+        helper._pendingRow = null;
+        if (String(helper._loadedRow) === String(row)) return;
+        helper._loadedRow = row;
+        if (typeof reloadFn === 'function') reloadFn(row);
+    };
+
+    var registry = window.__jspPaneHelpers;
+    if (!registry) registry = window.__jspPaneHelpers = [];
+    // 移除同容器旧的 helper：helper 被 destroy+createNew 重建后，旧对象不能再留在收口注册表里
+    for (var ri = registry.length - 1; ri >= 0; ri--) {
+        if (registry[ri] !== helper && registry[ri].divid === helper.divid) registry.splice(ri, 1);
+    }
+    if (registry.indexOf(helper) === -1) registry.push(helper);
+    jspEnsureProtocolPaneFlush();
+
+    var owner = window.__jspClipboardOwner;
+    if (!owner) owner = window.__jspClipboardOwner = { element: null, sheet: null, helper: null };
+    var state = element.__jspActiveState || (element.__jspActiveState = {});
+    state.helper = helper;
+    state.sheet = sheet;
+    state.markActive = function() { owner.element = element; owner.sheet = state.helper.sheet || state.sheet; owner.helper = state.helper; };
+    if (!element.__jspClipboardKeys) {
+        element.__jspClipboardKeys = true;
+        // 监听只绑一次，必须动态读 element.__jspActiveState：
+        // 会重建的表（如高低字节表）每次重新加载都会 destroy + createNew 新的 helper/sheet，
+        // 若监听闭包捕获首任 helper/sheet，重建后点击仍指向已销毁的旧对象，复制/粘贴就会失效。
+        // 通用规则：凡 element.<flag> 一次性绑定、目标对象会重建的场景，都必须从元素状态动态取当前对象。
+        element.addEventListener('mousedown', function() {
+            var st = element.__jspActiveState;
+            if (!st || !st.helper || !st.helper.sheet) return;
+            st.helper._mouseDown = true;
+            st.markActive();
+        }, true);
+        element.addEventListener('focusin', function() {
+            var st = element.__jspActiveState;
+            if (st && st.helper && st.helper.sheet) st.markActive();
+        }, true);
+    }
+    state.markActive();
+    jspEnsureProtocolClipboardKeys();
 }

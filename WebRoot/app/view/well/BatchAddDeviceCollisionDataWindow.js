@@ -463,9 +463,9 @@ var BatchAddCollisionTableJspreadsheetHelper = {
             var meta = helper.colMeta[helper.fieldToIndex[String(key).toLowerCase()]];
             var kind = meta ? meta.validator : null;
             if (!kind) return true;
-            if (kind === 'org') return helper.legacyCheck(handsontableDataCheck_Org, value, row, col);
-            if (kind === 'num') return helper.legacyCheck(handsontableDataCheck_Num_Nullable, value, row, col);
-            if (kind === 'ip') return helper.legacyCheck(handsontableDataCheck_IpPort_Nullable, value, row, col);
+            if (kind === 'org') return helper.legacyCheck(jspreadsheetDataCheck_Org, value, row, col);
+            if (kind === 'num') return helper.legacyCheck(jspreadsheetDataCheck_Num_Nullable, value, row, col);
+            if (kind === 'ip') return helper.legacyCheck(jspreadsheetDataCheck_IpPort_Nullable, value, row, col);
             return true;
         };
 

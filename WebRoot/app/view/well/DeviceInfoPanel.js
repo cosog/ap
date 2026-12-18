@@ -1477,11 +1477,11 @@ var DeviceInfoJspreadsheetHelper = {
         };
         helper.isValidField = function (field, value, row, col) {
             var v = helper.normalize(value);
-            if (field === 'orgName') return helper.legacyCheck(handsontableDataCheck_Org, v, row, col);
+            if (field === 'orgName') return helper.legacyCheck(jspreadsheetDataCheck_Org, v, row, col);
             if (field === 'sortNum' || field === 'slave' || field === 'peakDelay') {
-                return helper.legacyCheck(handsontableDataCheck_Num_Nullable, v, row, col);
+                return helper.legacyCheck(jspreadsheetDataCheck_Num_Nullable, v, row, col);
             }
-            if (field === 'ipPort') return helper.legacyCheck(handsontableDataCheck_IpPort_Nullable, v, row, col);
+            if (field === 'ipPort') return helper.legacyCheck(jspreadsheetDataCheck_IpPort_Nullable, v, row, col);
             return true;
         };
 

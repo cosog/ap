@@ -1,17 +1,3 @@
-var jspreadsheetDataCheck_Num = (typeof handsontableDataCheck_Num === 'function') ? handsontableDataCheck_Num : function() { return true; };
-var jspreadsheetDataCheck_Num_Nullable = (typeof handsontableDataCheck_Num_Nullable === 'function') ? handsontableDataCheck_Num_Nullable : function() { return true; };
-var jspreadsheetDataCheck_NotNull = (typeof handsontableDataCheck_NotNull === 'function') ? handsontableDataCheck_NotNull : function() { return true; };
-// 安全销毁一组 Jspreadsheet helper
-function safeDestroyJspreadsheetHelpers(names) {
-    if (!names) return;
-    for (var i = 0; i < names.length; i++) {
-        var h = window[names[i]];
-        if (h && typeof h.destroy === 'function') {
-            try { h.destroy(); } catch (e) { /* ignore */ }
-        }
-        window[names[i]] = null;
-    }
-}
 // 按属性名读取某一行的值（Jspreadsheet getData() 返回对象数组）
 function jspGetRowProp(helper, rowIndex, prop) {
     if (!helper || typeof helper.getData !== 'function') return '';
@@ -339,7 +325,7 @@ function CreateModbusProtocolAddrMappingItemsConfigInfoTable(protocolName, class
 
                 protocolItemsConfigJspreadsheetHelper.createTable(tableData);
             } else {
-                                protocolItemsConfigJspreadsheetHelper.setData(tableData);
+            	protocolItemsConfigJspreadsheetHelper.setData(tableData);
             }
 
             // 初始化数据映射（用于重复检查）

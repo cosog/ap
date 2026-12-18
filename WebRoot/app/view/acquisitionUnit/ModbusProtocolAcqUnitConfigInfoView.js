@@ -1,6 +1,3 @@
-//var protocolAcqUnitConfigItemsHandsontableHelper=null;
-//var protocolConfigAcqUnitPropertiesHandsontableHelper=null;
-
 var protocolAcqUnitConfigItemsJspreadsheetHelper = null;
 var protocolConfigAcqUnitPropertiesJspreadsheetHelper = null;
 
@@ -522,7 +519,6 @@ function saveAcquisitionUnitConfigData(acqUnitSaveData,protocol,deviceType){
 		},
 		failure:function(){
 			Ext.MessageBox.alert(loginUserLanguageResource.tip,loginUserLanguageResource.requestFailed);
-            acquisitionUnitConfigHandsontableHelper.clearContainer();
 		},
 		params: {
         	data: JSON.stringify(acqUnitSaveData),
@@ -570,16 +566,61 @@ var ProtocolConfigAcqUnitPropertiesJspreadsheetHelper = {
 	        helper.sheet = null;
 	        helper.classes = null;
 	        helper.type = null;
+	        helper._isEdit = false;
 	        helper._resizeTimer = null;
+
+	        helper.toRows = function (data) {
+	            return (data || []).map(function (row) {
+	                row = row || {};
+	                if (Array.isArray(row)) {
+	                    return [
+	                        row[0] != null ? row[0] : '',
+	                        row[1] != null ? row[1] : '',
+	                        row[2] != null ? row[2] : ''
+	                    ];
+	                }
+	                return [
+	                    row.id != null ? row.id : '',
+	                    row.title != null ? row.title : '',
+	                    row.value != null ? row.value : ''
+	                ];
+	            });
+	        };
 
 	        helper.resizeColumnsToFit = function (instance, containerWidth) {
 	            if (!instance || !containerWidth) return;
 	            if (helper._resizeTimer) clearTimeout(helper._resizeTimer);
 	            helper._resizeTimer = setTimeout(function () {
-	                // ✅ 修复：减去 20px 安全余量，防止 ExtJS 边框引发横向滚动条
-	                var valueColWidth = containerWidth - 200 - 5-50;
-	                if (valueColWidth > 100) {
-	                    instance.setWidth(2, valueColWidth);
+	                // 值列占满剩余宽度：行号列约 50 + 变量列 200 + 边框余量 5
+	                var valueColWidth = containerWidth - 50 - 200 - 5;
+	                if (valueColWidth < 100) valueColWidth = 100;
+	                instance.setWidth(2, valueColWidth);
+	            }, 50);
+	        };
+
+	        // 只读灰底/可编辑白底 + 强制纯黑字（覆盖库 readonly 灰字）；只读格与组类型下拉格阻断双击进入库编辑器
+	        helper.applyStyles = function () {
+	            setTimeout(function () {
+	                if (!helper.sheet) return;
+	                var d = helper.sheet.getData();
+	                var isEdit = helper._isEdit;
+	                for (var r = 0; r < d.length; r++) {
+	                    for (var c = 0; c < 3; c++) {
+	                        var td = helper.sheet.getCell(c, r);
+	                        if (!td) continue;
+	                        td.style.setProperty('color', '#000000', 'important');
+	                        td.style.textAlign = 'center';
+	                        var editable = isEdit && helper.classes !== 0 && helper.classes !== 1 && c === 2;
+	                        td.style.setProperty('background-color', editable ? '#ffffff' : 'rgb(245,245,245)', 'important');
+	                        if (!editable || (helper.classes === 3 && r === 1)) {
+	                            td.ondblclick = function (e) {
+	                                e = e || window.event;
+	                                e.stopPropagation();
+	                                e.preventDefault();
+	                                return false;
+	                            };
+	                        }
+	                    }
 	                }
 	            }, 50);
 	        };
@@ -591,27 +632,51 @@ var ProtocolConfigAcqUnitPropertiesJspreadsheetHelper = {
 
 	            var editFlag = parseInt(Ext.getCmp("ProtocolConfigModuleEditFlag").getValue());
 	            var isEdit = (editFlag === 1);
+	            helper._isEdit = isEdit;
+	            var R = loginUserLanguageResource;
 
 	            var worksheets = jspreadsheet(element, {
 	                tableOverflow: true,
-	                tableHeight: '100%',
 	                tableWidth: '100%',
+	                onload: function () {
+	                    helper.sheet = worksheets[0];
+	                    helper.applyStyles();
+	                    helper.resizeColumnsToFit(worksheets[0], element.clientWidth);
+	                },
+	                // CE v5 的 onbeforechange 返回值会被当作新值写回：非法时返回旧值还原，合法时不返回值
+	                onbeforechange: function (instance, cell, x, y, value) {
+	                    // CE v5 通过元素/复选框调用 setValue 时 x、y 为字符串，先归一为数字再做列/行判断
+	                    x = parseInt(x, 10); y = parseInt(y, 10);
+	                    var oldValue = instance.options.data[y] ? instance.options.data[y][x] : '';
+	                    if (oldValue === null || oldValue === undefined) oldValue = '';
+	                    if (!isEdit) return oldValue;
+	                    if (x !== 2) return oldValue;
+	                    if (helper.classes === 0 || helper.classes === 1) return oldValue;
+	                    if (helper.classes === 2) {
+	                        if (y === 0 && (value === undefined || value === null || value === '')) return oldValue;
+	                        if (y === 1 && !(value === '' || value === null || !isNaN(value))) return oldValue;
+	                    } else if (helper.classes === 3) {
+	                        if (y === 0 && (value === undefined || value === null || value === '')) return oldValue;
+	                        if (y === 1 && value !== R.acqGroup && value !== R.controlGroup) return oldValue;
+	                        if (helper.type == 0 && (y === 2 || y === 3)
+	                                && !(value === '' || value === null || !isNaN(value))) return oldValue;
+	                    }
+	                },
 	                worksheets: [{
-	                    data: data,
+	                    data: helper.toRows(data),
 	                    columns: [
-	                        { type: 'hidden', title: loginUserLanguageResource.idx, width: 50 },
-	                        { type: 'text', title: loginUserLanguageResource.variable, width: 200, readOnly: true ,align: 'center' },
-	                        { 
-	                            type: 'text', 
-	                            title: loginUserLanguageResource.value, 
-	                            width: 100, 
+	                        { type: 'hidden', title: R.idx, width: 50 },
+	                        { type: 'text', title: R.variable, width: 200, readOnly: true, align: 'center' },
+	                        {
+	                            type: 'text',
+	                            title: R.value,
+	                            width: 300,
 	                            align: 'center',
-	                            render: function(td, value, x, y, worksheet) {
+	                            render: function (td, value, x, y, worksheet) {
 	                                if (helper.classes === 3 && y === 1 && isEdit) {
-	                                    // ✅ 核心：直接渲染原生 select，实现“所见即所得”
+	                                    // 组类型行：原生 select 所见即所得（采集组/控制组）
 	                                    td.innerHTML = '';
-	                                    td.style.padding = '0'; // 去除 td 默认 padding，让 select 撑满单元格
-	                                    
+	                                    td.style.padding = '0';
 	                                    var select = document.createElement('select');
 	                                    select.style.width = '100%';
 	                                    select.style.height = '100%';
@@ -621,34 +686,29 @@ var ProtocolConfigAcqUnitPropertiesJspreadsheetHelper = {
 	                                    select.style.boxSizing = 'border-box';
 	                                    select.style.fontSize = '13px';
 	                                    select.style.textAlign = 'center';
-	                                    select.style.textAlignLast = 'center'; // 选中文本居中
+	                                    select.style.textAlignLast = 'center';
 	                                    select.style.cursor = 'pointer';
-	                                    
-	                                    var options = [loginUserLanguageResource.acqGroup, loginUserLanguageResource.controlGroup];
-	                                    options.forEach(function(opt) {
+
+	                                    var options = [R.acqGroup, R.controlGroup];
+	                                    for (var oi = 0; oi < options.length; oi++) {
 	                                        var option = document.createElement('option');
-	                                        option.value = opt;
-	                                        option.text = opt;
-	                                        if (opt === value) option.selected = true;
+	                                        option.value = options[oi];
+	                                        option.text = options[oi];
+	                                        if (options[oi] === value) option.selected = true;
 	                                        select.appendChild(option);
-	                                    });
-	                                    
-	                                    // 数据改变时同步到表格底层数据
-	                                    select.onchange = function() {
+	                                    }
+	                                    select.onchange = function () {
 	                                        worksheet.setValueFromCoords(x, y, this.value, true);
 	                                    };
-	                                    
-	                                    // 阻止点击事件冒泡，防止 jSpreadsheet 抢焦点或触发它自己的编辑
-	                                    select.onmousedown = function(e) {
+	                                    select.onmousedown = function (e) {
 	                                        e.stopPropagation();
 	                                    };
-	                                    select.onclick = function(e) {
+	                                    select.onclick = function (e) {
 	                                        e.stopPropagation();
 	                                    };
-	                                    
 	                                    td.appendChild(select);
 	                                } else {
-	                                    td.innerHTML = value;
+	                                    td.innerHTML = (value === null || value === undefined) ? '' : value;
 	                                }
 	                            }
 	                        }
@@ -656,55 +716,22 @@ var ProtocolConfigAcqUnitPropertiesJspreadsheetHelper = {
 	                    defaultRowHeight: 23,
 	                    allowInsertRow: false, allowInsertColumn: false,
 	                    allowDeleteRow: false, allowDeleteColumn: false,
-	                    columnSort: false, columnResize: true, rowResize: true, contextMenu: false,
-	                    oneditionstart: function (worksheet, cell, x, y) {
-	                        if (x === 1) {
-	                            return false;
-	                        }
-	                        // x=2 等其他列交给你原来 cells 逻辑自行处理
-	                        return true;
-	                    },
-	                    cells: function (cell, col, row, prop) {
-	                        if (!isEdit) return { readOnly: true };
-	                        if (helper.classes === 0 || helper.classes === 1) return { readOnly: true };
-	                        
-	                        if (col === 2) {
-	                            // ✅ 对组类型行设置只读，彻底杜绝双击变成输入框
-	                            if (helper.classes === 3 && row === 1) {
-	                                return { readOnly: true };
-	                            }
-	                            return { readOnly: false };
-	                        }
-	                        return { readOnly: true };
-	                    }
+	                    columnSorting: false, columnResize: true, rowResize: true, contextMenu: false
 	                }]
 	            });
 
 	            helper.sheet = worksheets[0];
-//	            if (helper.sheet && typeof helper.sheet.hideIndex === 'function') helper.sheet.hideIndex();
-
-	            // 灰色背景渲染
-	            setTimeout(function () {
-	                var d = helper.sheet.getData();
-	                for (var r = 0; r < d.length; r++) {
-	                    for (var c = 0; c < 3; c++) {
-	                        var el = helper.sheet.getCell(c, r);
-	                        if (!el) continue;
-	                        var isEditable = (c === 2 && isEdit && helper.classes !== 0 && helper.classes !== 1);
-	                        // 除了那个下拉框，其他不可编辑的全部置灰
-	                        if (!isEditable) {
-	                            el.style.backgroundColor = 'rgb(245, 245, 245)';
-	                        }
-	                    }
-	                }
-	            }, 50);
-
+	            helper.applyStyles();
 	            helper.resizeColumnsToFit(helper.sheet, element.clientWidth);
 	        };
 
 	        helper.setData = function (data) {
-	            if (helper.sheet) helper.sheet.setData(data);
-	            else helper.createTable(data);
+	            if (helper.sheet) {
+	                helper.sheet.setData(helper.toRows(data));
+	                helper.applyStyles();
+	            } else {
+	                helper.createTable(data);
+	            }
 	        };
 
 	        helper.destroy = function () {
@@ -715,52 +742,54 @@ var ProtocolConfigAcqUnitPropertiesJspreadsheetHelper = {
 	    }
 	};
 
-var ProtocolAcqUnitConfigItemsJspreadsheetHelper = {
+	var ProtocolAcqUnitConfigItemsJspreadsheetHelper = {
 	    createNew: function (divid) {
 	        var helper = {};
 	        helper.divid = divid;
 	        helper.sheet = null;
 	        helper.classes = null;
 	        helper.type = null;
+	        helper._isEdit = false;
 	        helper._resizeTimer = null;
 
-	        helper.buildColumns = function () {
+	        // 列定义与隐藏列（12 列，0/8 为 checkbox，9 为日累加列）
+	        helper.buildColumns = function (isEdit) {
+	            var R = loginUserLanguageResource;
+	            var canEdit = !!isEdit && helper.classes == 3;
 	            var cols = [
-	                { type: 'checkbox', title: ' ', width: 40 }, // 0
-	                { type: 'text', title: loginUserLanguageResource.idx, width: 50 }, // 1
-	                { type: 'text', title: loginUserLanguageResource.name, width: 200 }, // 2
-	                { type: 'text', title: loginUserLanguageResource.startAddress, width: 70 }, // 3
-	                { type: 'text', title: loginUserLanguageResource.RWType, width: 90 }, // 4
-	                { type: 'text', title: loginUserLanguageResource.unit, width: 90 }, // 5
-	                { type: 'text', title: loginUserLanguageResource.resolutionMode, width: 90 }, // 6
-	                { type: 'text', title: '', width: 90 }, // 7
-	                { type: 'checkbox', title: loginUserLanguageResource.dailyCalculate, width: 90 }, // 8
-	                { type: 'text', title: loginUserLanguageResource.dailyCalculateColumn, width: 90 }, // 9
-	                { type: 'text', title: '', width: 90 }, // 10
-	                { type: 'text', title: '', width: 90 }  // 11
+	                { type: 'checkbox', title: ' ', width: 40, readOnly: !canEdit }, // 0
+	                { type: 'text', title: R.idx, width: 50, readOnly: true }, // 1
+	                { type: 'text', title: R.name, width: 200, readOnly: true }, // 2
+	                { type: 'text', title: R.startAddress, width: 70, readOnly: true }, // 3
+	                { type: 'text', title: R.RWType, width: 90, readOnly: true }, // 4
+	                { type: 'text', title: R.unit, width: 90, readOnly: true }, // 5
+	                { type: 'text', title: R.resolutionMode, width: 90, readOnly: true }, // 6
+	                { type: 'text', title: '', width: 90, readOnly: true }, // 7
+	                { type: 'checkbox', title: R.dailyCalculate, width: 90, readOnly: !canEdit }, // 8
+	                { type: 'text', title: R.dailyCalculateColumn, width: 90, readOnly: !canEdit }, // 9
+	                { type: 'text', title: '', width: 90, readOnly: true }, // 10
+	                { type: 'text', title: '', width: 90, readOnly: true }  // 11
 	            ];
 
+	            var hideIndex = [];
 	            if (helper.classes == 3 && helper.type == 0) {
-	                var hideIndex = [3,4,5,6,7,10,11];
-	                hideIndex.forEach(i => cols[i].type = 'hidden');
+	                hideIndex = [3, 4, 5, 6, 7, 10, 11];
 	            } else if (helper.classes == 3 && helper.type == 1) {
-	                var hideIndex = [3,4,5,6,7,8,9,10,11];
-	                hideIndex.forEach(i => cols[i].type = 'hidden');
+	                hideIndex = [3, 4, 5, 6, 7, 8, 9, 10, 11];
 	            } else {
-	                var hideIndex = [0,3,4,5,6,7,8,9,10,11];
-	                hideIndex.forEach(i => cols[i].type = 'hidden');
+	                hideIndex = [0, 3, 4, 5, 6, 7, 8, 9, 10, 11];
 	                cols[2].width = 240;
 	            }
+	            for (var i = 0; i < hideIndex.length; i++) cols[hideIndex[i]].type = 'hidden';
 	            return cols;
 	        };
 
-	        // ✅ 新增：动态计算铺满逻辑
+	        // 动态计算铺满：0/1 列固定宽，其余可见列按基准宽度等比缩放
 	        helper.resizeColumnsToFit = function (instance, containerWidth) {
 	            if (!instance || !containerWidth) return;
 	            if (helper._resizeTimer) clearTimeout(helper._resizeTimer);
-	            
 	            helper._resizeTimer = setTimeout(function () {
-	                var cols = helper.buildColumns();
+	                var cols = helper.buildColumns(helper._isEdit);
 	                var fixedWidths = 0;
 	                var visibleCols = [];
 	                for (var i = 0; i < cols.length; i++) {
@@ -773,8 +802,7 @@ var ProtocolAcqUnitConfigItemsJspreadsheetHelper = {
 	                    }
 	                }
 
-	                // ✅ 修复：将安全余量从 5 改为 20，防止出现横向滚动条
-	                var availableWidth = containerWidth - fixedWidths - 5; 
+	                var availableWidth = containerWidth - fixedWidths - 5;
 	                if (availableWidth <= 0) return;
 
 	                if (helper.classes == 3 && helper.type == 1) {
@@ -783,21 +811,40 @@ var ProtocolAcqUnitConfigItemsJspreadsheetHelper = {
 	                } else if (helper.classes == 3 && helper.type == 0) {
 	                    // 采集组：剩余可见列按比例分配
 	                    var baseTotalWidth = 0;
-	                    for(var j=0; j<visibleCols.length; j++) {
+	                    for (var j = 0; j < visibleCols.length; j++) {
 	                        baseTotalWidth += cols[visibleCols[j]].width;
 	                    }
-	                    
 	                    if (baseTotalWidth > 0) {
-	                        for(var j=0; j<visibleCols.length; j++) {
-	                            var idx = visibleCols[j];
-	                         // 使用 floor 向下取整，避免累积误差撑破容器
-	                            var newW=Math.floor(cols[idx].width/baseTotalWidth*availableWidth);
+	                        for (var j2 = 0; j2 < visibleCols.length; j2++) {
+	                            var idx = visibleCols[j2];
+	                            var newW = Math.floor(cols[idx].width / baseTotalWidth * availableWidth);
 	                            instance.setWidth(idx, newW);
 	                        }
 	                    }
 	                } else {
 	                    // 采控单元：只有名称列可见
 	                    instance.setWidth(2, availableWidth);
+	                }
+	            }, 50);
+	        };
+
+	        // 仅编辑态且 classes==3 时 0/8/9 列白底可编辑，其余灰底只读；强制纯黑字覆盖库 readonly 灰字
+	        helper.applyStyles = function () {
+	            setTimeout(function () {
+	                if (!helper.sheet) return;
+	                var cols = helper.sheet.options.columns || [];
+	                var d = helper.sheet.getData();
+	                var isEdit = helper._isEdit && helper.classes == 3;
+	                for (var r = 0; r < d.length; r++) {
+	                    for (var c = 0; c < cols.length; c++) {
+	                        if (cols[c] && cols[c].type === 'hidden') continue;
+	                        var el = helper.sheet.getCell(c, r);
+	                        if (!el) continue;
+	                        el.style.setProperty('color', '#000000', 'important');
+	                        el.style.textAlign = 'center';
+	                        var editable = isEdit && (c === 0 || c === 8 || c === 9);
+	                        el.style.setProperty('background-color', editable ? '#ffffff' : 'rgb(245,245,245)', 'important');
+	                    }
 	                }
 	            }, 50);
 	        };
@@ -809,49 +856,49 @@ var ProtocolAcqUnitConfigItemsJspreadsheetHelper = {
 
 	            var editFlag = parseInt(Ext.getCmp("ProtocolConfigModuleEditFlag").getValue());
 	            var isEdit = (editFlag === 1);
+	            helper._isEdit = isEdit;
 
 	            var worksheets = jspreadsheet(element, {
-	                tableOverflow: true, tableHeight: '100%', tableWidth: '100%',
+	                tableOverflow: true,
+	                tableWidth: '100%',
+	                onload: function () {
+	                    helper.sheet = worksheets[0];
+	                    if (helper.sheet && typeof helper.sheet.hideIndex === 'function') helper.sheet.hideIndex();
+	                    helper.applyStyles();
+	                    helper.resizeColumnsToFit(worksheets[0], element.clientWidth);
+	                },
+	                // CE v5 的 onbeforechange 返回值会被当作新值写回：非法时返回旧值还原，合法时不返回值
+	                onbeforechange: function (instance, cell, x, y, value) {
+	                    // CE v5 通过元素/复选框调用 setValue 时 x、y 为字符串，先归一为数字再做列/行判断
+	                    x = parseInt(x, 10); y = parseInt(y, 10);
+	                    var oldValue = instance.options.data[y] ? instance.options.data[y][x] : '';
+	                    if (oldValue === null || oldValue === undefined) oldValue = '';
+	                    if (!isEdit || helper.classes != 3) return oldValue;
+	                    if (x !== 0 && x !== 8 && x !== 9) return oldValue;
+	                },
 	                worksheets: [{
 	                    data: data,
-	                    columns: helper.buildColumns(),
-//	                    minDimensions: [12, Math.max(data.length, 50)],
+	                    columns: helper.buildColumns(isEdit),
 	                    defaultRowHeight: 23,
 	                    allowInsertRow: false, allowInsertColumn: false,
 	                    allowDeleteRow: false, allowDeleteColumn: false,
-	                    columnSort: true, columnResize: true, rowResize: true, contextMenu: false,
-	                    cells: function (cell, col, row, prop) {
-	                        if (!isEdit || helper.classes != 3) return { readOnly: true };
-	                        if (col === 0 || col === 8) return {}; 
-	                        return { readOnly: true };
-	                    }
+	                    columnSorting: true, columnResize: true, rowResize: true, contextMenu: false
 	                }]
 	            });
 
 	            helper.sheet = worksheets[0];
 	            if (helper.sheet && typeof helper.sheet.hideIndex === 'function') helper.sheet.hideIndex();
-
-	            // 设置灰底
-	            setTimeout(function () {
-	                var d = helper.sheet.getData();
-	                for (var r = 0; r < d.length; r++) {
-	                    for (var c = 0; c < 12; c++) {
-	                        if (helper.sheet.options.columns[c].type === 'hidden') continue;
-	                        var el = helper.sheet.getCell(c, r);
-	                        if (el && (!isEdit || helper.classes != 3 || (c !== 0 && c !== 8 && c !== 9))) {
-	                            el.style.backgroundColor = 'rgb(245, 245, 245)';
-	                        }
-	                    }
-	                }
-	            }, 50);
-
-	            // ✅ 首次加载时自适应铺满
+	            helper.applyStyles();
 	            helper.resizeColumnsToFit(helper.sheet, element.clientWidth);
 	        };
 
 	        helper.setData = function (data) {
-	            if (helper.sheet) helper.sheet.setData(data);
-	            else helper.createTable(data);
+	            if (helper.sheet) {
+	                helper.sheet.setData(data);
+	                helper.applyStyles();
+	            } else {
+	                helper.createTable(data);
+	            }
 	        };
 
 	        helper.destroy = function () {

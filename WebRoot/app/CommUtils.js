@@ -2620,6 +2620,205 @@ function handsontableDataCheck_IdAndIpPort(val, callback,row,col,handsontableHel
 	}
 };
 
+// ================================================================
+// Jspreadsheet 数据校验函数（全局公用，独立实现，不依赖旧 Handsontable 校验函数）
+// 用法：jspreadsheetDataCheck_Xxx(val, callback, row, col, jspreadsheetHelper)
+//   jspreadsheetHelper 需有 sheet（Jspreadsheet 实例），兼容带 getCellAt(row,col) 的适配对象
+// ================================================================
+function jspreadsheetDataCheck_GetCell(jspreadsheetHelper, row, col) {
+    if (!jspreadsheetHelper) return null;
+    var r = parseInt(row, 10);
+    var c = parseInt(col, 10);
+    if (isNaN(r)) r = row;
+    if (isNaN(c)) c = col;
+    if (jspreadsheetHelper.sheet && typeof jspreadsheetHelper.sheet.getCell === 'function') {
+        try { return jspreadsheetHelper.sheet.getCell(c, r); } catch (e) { return null; }
+    }
+    if (typeof jspreadsheetHelper.getCellAt === 'function') {
+        try { return jspreadsheetHelper.getCellAt(r, c); } catch (e) { return null; }
+    }
+    return null;
+}
+
+function jspreadsheetDataCheck_MarkInvalid(jspreadsheetHelper, row, col, color) {
+    var cell = jspreadsheetDataCheck_GetCell(jspreadsheetHelper, row, col);
+    if (cell && cell.style) cell.style.background = color || "#f09614";
+}
+
+function jspreadsheetDataCheck_GetValue(jspreadsheetHelper, row, col) {
+    if (!jspreadsheetHelper) return '';
+    var r = parseInt(row, 10);
+    var c = parseInt(col, 10);
+    if (isNaN(r)) r = row;
+    if (isNaN(c)) c = col;
+    var sheet = jspreadsheetHelper.sheet;
+    if (sheet && typeof sheet.getValueFromCoords === 'function') {
+        try { return sheet.getValueFromCoords(c, r); } catch (e) {}
+    }
+    if (typeof jspreadsheetHelper.getValueAtCell === 'function') {
+        try { return jspreadsheetHelper.getValueAtCell(r, c); } catch (e) {}
+    }
+    var cell = jspreadsheetDataCheck_GetCell(jspreadsheetHelper, r, c);
+    if (!cell) return '';
+    return cell.textContent !== undefined ? cell.textContent : (cell.innerHTML || '');
+}
+
+function jspreadsheetDataCheck_ColumnKey(jspreadsheetHelper, colIndex) {
+    var columns = (jspreadsheetHelper && (jspreadsheetHelper.columns || jspreadsheetHelper.columnsConfig)) || [];
+    var col = columns[colIndex] || {};
+    if (col.data !== undefined && col.data !== null) return String(col.data);
+    if (col.field !== undefined && col.field !== null) return String(col.field);
+    if (col.key !== undefined && col.key !== null) return String(col.key);
+    if (col.name !== undefined && col.name !== null) return String(col.name);
+    if (jspreadsheetHelper && jspreadsheetHelper.colMeta && jspreadsheetHelper.colMeta[colIndex]) {
+        var meta = jspreadsheetHelper.colMeta[colIndex];
+        if (meta.key !== undefined && meta.key !== null) return String(meta.key);
+        if (meta.field !== undefined && meta.field !== null) return String(meta.field);
+    }
+    if (col.title !== undefined && col.title !== null) return String(col.title);
+    return '';
+}
+
+function jspreadsheetDataCheck_Org(val, callback, row, col, jspreadsheetHelper) {
+    var leftOrgCmp = Ext.getCmp("leftOrg_Name");
+    var leftOrg_Name = leftOrgCmp ? leftOrgCmp.getValue() : '';
+    leftOrg_Name = (leftOrg_Name === null || leftOrg_Name === undefined) ? '' : String(leftOrg_Name);
+    var orgArr = leftOrg_Name.split(',');
+    var orgCount = isExist(orgArr, val) ? 1 : 0;
+    if (orgCount !== 1) {
+        jspreadsheetDataCheck_MarkInvalid(jspreadsheetHelper, row, col, "#f09614");
+        return callback(false);
+    }
+    return callback(true);
+}
+
+function jspreadsheetDataCheck_Num(val, callback, row, col, jspreadsheetHelper) {
+    if (isNotVal(val) && !isNaN(val)) {
+        return callback(true);
+    }
+    jspreadsheetDataCheck_MarkInvalid(jspreadsheetHelper, row, col, "#f09614");
+    return callback(false);
+}
+
+function jspreadsheetDataCheck_Num_Nullable(val, callback, row, col, jspreadsheetHelper) {
+    if (val === '' || val === null || !isNaN(val)) {
+        return callback(true);
+    }
+    jspreadsheetDataCheck_MarkInvalid(jspreadsheetHelper, row, col, "#f09614");
+    return callback(false);
+}
+
+function jspreadsheetDataCheck_NotNull(val, callback, row, col, jspreadsheetHelper) {
+    if (isNotVal(val)) {
+        return callback(true);
+    }
+    jspreadsheetDataCheck_MarkInvalid(jspreadsheetHelper, row, col, "#f09614");
+    return callback(false);
+}
+
+function jspreadsheetDataCheck_PumpGrade(val, callback, row, col, jspreadsheetHelper) {
+    var num = Number(val);
+    if (num >= 1 && num <= 5) {
+        return callback(true);
+    }
+    jspreadsheetDataCheck_MarkInvalid(jspreadsheetHelper, row, col, "#f09614");
+    return callback(false);
+}
+
+function jspreadsheetDataCheck_RodType(val, callback, row, col, jspreadsheetHelper) {
+    var upper = (val === null || val === undefined) ? '' : String(val).toUpperCase();
+    if (upper === '' || upper === '钢杆' || upper === '玻璃钢杆' || upper === '空心抽油杆') {
+        return callback(true);
+    }
+    jspreadsheetDataCheck_MarkInvalid(jspreadsheetHelper, row, col, "#f09614");
+    return callback(false);
+}
+
+function jspreadsheetDataCheck_RodGrade(val, callback, row, col, jspreadsheetHelper) {
+    var upper = (val === null || val === undefined) ? '' : String(val).toUpperCase();
+    var valid = ['', 'A', 'B', 'C', 'D', 'K', 'KD', 'HL', 'HY'];
+    if (valid.indexOf(upper) !== -1) {
+        return callback(true);
+    }
+    jspreadsheetDataCheck_MarkInvalid(jspreadsheetHelper, row, col, "#f09614");
+    return callback(false);
+}
+
+function jspreadsheetDataCheck_IpPort_Nullable(val, callback, row, col, jspreadsheetHelper) {
+    if (val === '' || val === null) {
+        return callback(true);
+    }
+    var ipPortPattern=/^(\d|[1-9]\d|1\d{2}|2[0-4]\d|25[0-5])\.(\d|[1-9]\d|1\d{2}|2[0-4]\d|25[0-5])\.(\d|[1-9]\d|1\d{2}|2[0-4]\d|25[0-5])\.(\d|[1-9]\d|1\d{2}|2[0-4]\d|25[0-5])\:([0-9]|[1-9]\d{1,3}|[1-5]\d{4}|6[0-4]\d{4}|65[0-4]\d{2}|655[0-2]\d|6553[0-5])$/;
+    var ipv6PortPattern=/^\s*((([0-9A-Fa-f]{1,4}:){7}([0-9A-Fa-f]{1,4}|:))|(([0-9A-Fa-f]{1,4}:){6}(:[0-9A-Fa-f]{1,4}|((25[0-5]|2[0-4]\d|1\d\d|[1-9]?\d)(\.(25[0-5]|2[0-4]\d|1\d\d|[1-9]?\d)){3})|:))|(([0-9A-Fa-f]{1,4}:){5}(((:[0-9A-Fa-f]{1,4}){1,2})|:((25[0-5]|2[0-4]\d|1\d\d|[1-9]?\d)(\.(25[0-5]|2[0-4]\d|1\d\d|[1-9]?\d)){3})|:))|(([0-9A-Fa-f]{1,4}:){4}(((:[0-9A-Fa-f]{1,4}){1,3})|((:[0-9A-Fa-f]{1,4})?:((25[0-5]|2[0-4]\d|1\d\d|[1-9]?\d)(\.(25[0-5]|2[0-4]\d|1\d\d|[1-9]?\d)){3}))|:))|(([0-9A-Fa-f]{1,4}:){3}(((:[0-9A-Fa-f]{1,4}){1,4})|((:[0-9A-Fa-f]{1,4}){0,2}:((25[0-5]|2[0-4]\d|1\d\d|[1-9]?\d)(\.(25[0-5]|2[0-4]\d|1\d\d|[1-9]?\d)){3}))|:))|(([0-9A-Fa-f]{1,4}:){2}(((:[0-9A-Fa-f]{1,4}){1,5})|((:[0-9A-Fa-f]{1,4}){0,3}:((25[0-5]|2[0-4]\d|1\d\d|[1-9]?\d)(\.(25[0-5]|2[0-4]\d|1\d\d|[1-9]?\d)){3}))|:))|(([0-9A-Fa-f]{1,4}:){1}(((:[0-9A-Fa-f]{1,4}){1,6})|((:[0-9A-Fa-f]{1,4}){0,4}:((25[0-5]|2[0-4]\d|1\d\d|[1-9]?\d)(\.(25[0-5]|2[0-4]\d|1\d\d|[1-9]?\d)){3}))|:))|(:(((:[0-9A-Fa-f]{1,4}){1,7})|((:[0-9A-Fa-f]{1,4}){0,5}:((25[0-5]|2[0-4]\d|1\d\d|[1-9]?\d)(\.(25[0-5]|2[0-4]\d|1\d\d|[1-9]?\d)){3}))|:)))(%.+)?\s*\:([0-9]|[1-9]\d{1,3}|[1-5]\d{4}|6[0-4]\d{4}|65[0-4]\d{2}|655[0-2]\d|6553[0-5])$/;
+    if (ipPortPattern.test(val) || ipv6PortPattern.test(val)) {
+        return callback(true);
+    }
+    jspreadsheetDataCheck_MarkInvalid(jspreadsheetHelper, row, col, "#f09614");
+    return callback(false);
+}
+
+function jspreadsheetDataCheck_HexStr_Nullable(val, callback, row, col, jspreadsheetHelper) {
+    if (val === '' || val === null) {
+        return callback(true);
+    }
+    var pattern = /^(0x|0X)?[a-fA-F0-9]+$/;
+    if (pattern.test(val)) {
+        return callback(true);
+    }
+    jspreadsheetDataCheck_MarkInvalid(jspreadsheetHelper, row, col, "#f09614");
+    return callback(false);
+}
+
+function jspreadsheetDataCheck_Cancel(val, callback, row, col, jspreadsheetHelper) {
+    return callback(true);
+}
+
+function jspreadsheetDataCheck_IdAndIpPort(val, callback, row, col, jspreadsheetHelper) {
+    if (val === '' || val === null) {
+        return callback(true);
+    }
+    var columns = (jspreadsheetHelper && (jspreadsheetHelper.columns || jspreadsheetHelper.columnsConfig)) || [];
+    var tcpTypeColIndex = -1;
+    for (var i = 0; i < columns.length; i++) {
+        var colKey = jspreadsheetDataCheck_ColumnKey(jspreadsheetHelper, i);
+        if (colKey && colKey.toUpperCase() === "TCPTYPE") {
+            tcpTypeColIndex = i;
+            break;
+        }
+    }
+    if (tcpTypeColIndex < 0) {
+        return callback(true);
+    }
+    var tcpType = jspreadsheetDataCheck_GetValue(jspreadsheetHelper, row, tcpTypeColIndex);
+    if (tcpType === '' || tcpType === null || tcpType === undefined) {
+        return callback(true);
+    }
+    tcpType = String(tcpType);
+    var prop = jspreadsheetDataCheck_ColumnKey(jspreadsheetHelper, parseInt(col, 10));
+    if (prop.toUpperCase() === "SIGNINID") {
+        if (tcpType.toUpperCase() === "TCP CLIENT" || tcpType.toUpperCase() === "TCPCLIENT") {
+            return callback(true);
+        }
+        jspreadsheetDataCheck_MarkInvalid(jspreadsheetHelper, row, col, "#f5f5f5");
+        return callback(false);
+    } else if (prop.toUpperCase() === "IPPORT") {
+        if (tcpType.toUpperCase() === "TCP SERVER" || tcpType.toUpperCase() === "TCPSERVER") {
+            var ipPortPattern=/^(\d|[1-9]\d|1\d{2}|2[0-4]\d|25[0-5])\.(\d|[1-9]\d|1\d{2}|2[0-4]\d|25[0-5])\.(\d|[1-9]\d|1\d{2}|2[0-4]\d|25[0-5])\.(\d|[1-9]\d|1\d{2}|2[0-4]\d|25[0-5])\:([0-9]|[1-9]\d{1,3}|[1-5]\d{4}|6[0-4]\d{4}|65[0-4]\d{2}|655[0-2]\d|6553[0-5])$/;
+            var ipv6PortPattern=/^\s*((([0-9A-Fa-f]{1,4}:){7}([0-9A-Fa-f]{1,4}|:))|(([0-9A-Fa-f]{1,4}:){6}(:[0-9A-Fa-f]{1,4}|((25[0-5]|2[0-4]\d|1\d\d|[1-9]?\d)(\.(25[0-5]|2[0-4]\d|1\d\d|[1-9]?\d)){3})|:))|(([0-9A-Fa-f]{1,4}:){5}(((:[0-9A-Fa-f]{1,4}){1,2})|:((25[0-5]|2[0-4]\d|1\d\d|[1-9]?\d)(\.(25[0-5]|2[0-4]\d|1\d\d|[1-9]?\d)){3})|:))|(([0-9A-Fa-f]{1,4}:){4}(((:[0-9A-Fa-f]{1,4}){1,3})|((:[0-9A-Fa-f]{1,4})?:((25[0-5]|2[0-4]\d|1\d\d|[1-9]?\d)(\.(25[0-5]|2[0-4]\d|1\d\d|[1-9]?\d)){3}))|:))|(([0-9A-Fa-f]{1,4}:){3}(((:[0-9A-Fa-f]{1,4}){1,4})|((:[0-9A-Fa-f]{1,4}){0,2}:((25[0-5]|2[0-4]\d|1\d\d|[1-9]?\d)(\.(25[0-5]|2[0-4]\d|1\d\d|[1-9]?\d)){3}))|:))|(([0-9A-Fa-f]{1,4}:){2}(((:[0-9A-Fa-f]{1,4}){1,5})|((:[0-9A-Fa-f]{1,4}){0,3}:((25[0-5]|2[0-4]\d|1\d\d|[1-9]?\d)(\.(25[0-5]|2[0-4]\d|1\d\d|[1-9]?\d)){3}))|:))|(([0-9A-Fa-f]{1,4}:){1}(((:[0-9A-Fa-f]{1,4}){1,6})|((:[0-9A-Fa-f]{1,4}){0,4}:((25[0-5]|2[0-4]\d|1\d\d|[1-9]?\d)(\.(25[0-5]|2[0-4]\d|1\d\d|[1-9]?\d)){3}))|:))|(:(((:[0-9A-Fa-f]{1,4}){1,7})|((:[0-9A-Fa-f]{1,4}){0,5}:((25[0-5]|2[0-4]\d|1\d\d|[1-9]?\d)(\.(25[0-5]|2[0-4]\d|1\d\d|[1-9]?\d)){3}))|:)))(%.+)?\s*\:([0-9]|[1-9]\d{1,3}|[1-5]\d{4}|6[0-4]\d{4}|65[0-4]\d{2}|655[0-2]\d|6553[0-5])$/;
+            if (ipPortPattern.test(val) || ipv6PortPattern.test(val)) {
+                return callback(true);
+            }
+            jspreadsheetDataCheck_MarkInvalid(jspreadsheetHelper, row, col, "#f09614");
+            return callback(false);
+        }
+        jspreadsheetDataCheck_MarkInvalid(jspreadsheetHelper, row, col, "#f5f5f5");
+        return callback(false);
+    } else if (prop.toUpperCase() === "TCPTYPE") {
+        return callback(true);
+    }
+    return callback(true);
+}
+
 function getBaseUrl(){
 	var curWwwPath=window.document.location.href;
 	//获取主机地址之后的目录，如： uimcardprj/share/meun.jsp

@@ -273,7 +273,7 @@ var BatchAddAuxiliaryDeviceHandsontableHelper = {
         };
         helper.isValidField = function (field, value, row, col) {
             if (String(field).toLowerCase() === 'sort') {
-                return helper.legacyCheck(handsontableDataCheck_Num_Nullable, value, row, col);
+                return helper.legacyCheck(jspreadsheetDataCheck_Num_Nullable, value, row, col);
             }
             return true;
         };

@@ -496,6 +496,10 @@ function CreateUploadedProtocolContentInfoTable(protocolName, classes, code) {
             }
             var result = Ext.JSON.decode(response.responseText);
 
+            if (importProtocolContentJspreadsheetHelper != null) {
+                importProtocolContentJspreadsheetHelper.destroy();
+                importProtocolContentJspreadsheetHelper = null;
+            }
             importProtocolContentJspreadsheetHelper = ImportProtocolContentJspreadsheetHelper.createNew("importedProtocolItemInfoTableDiv_Id");
             importProtocolContentJspreadsheetHelper.setData(result.totalRoot);
         },
@@ -530,47 +534,41 @@ var ImportProtocolContentJspreadsheetHelper = {
 	            });
 	        };
 
-	        //自适应铺满：动态获取可见列 (纯数据判断，绝对不报错)
+	        //自适应铺满：以首次基准列宽为准，容器足够宽时等比放大铺满，容器不足时恢复基准列宽（出横向滚动条，不压窄列）
 	        helper.resizeColumnsToFit = function (instance, containerWidth) {
 	            if (!instance || !containerWidth) return;
 	            if (helper._resizeTimer) clearTimeout(helper._resizeTimer);
 	            helper._resizeTimer = setTimeout(function () {
-	                var currentWidths = instance.getWidth();
 	                var cols = instance.options.columns;
-	                
-	                var visibleCols = [];
-	                var totalVisibleWidth = 0;
-	                
-	                // 动态遍历列，判断哪些列是可见的
-	                for (var i = 0; i < cols.length; i++) {
-	                    // 1. 如果是明确配置为 type: 'hidden' 的列，跳过
-	                    if (cols[i].type === 'hidden') {
-	                        continue;
-	                    }
-	                    
-	                    // 2. 获取当前列宽
-	                    var w = currentWidths[i];
-	                    
-	                    // 3. 如果取不到宽，或者宽度被动态 hideColumn() 设为了 0，说明是隐藏列，跳过
-	                    if (typeof w === 'undefined' || w === null || w === 0) {
-	                        continue;
-	                    }
-	                    
-	                    // 加入可见列集合
-	                    visibleCols.push(i);
-	                    totalVisibleWidth += w;
+	                if (!helper._baseWidths || helper._baseWidths.length !== cols.length) {
+	                    helper._baseWidths = instance.getWidth().slice();
 	                }
+	                var baseWidths = helper._baseWidths;
+
+	                var visibleCols = [];
+	                var totalBaseWidth = 0;
+
+	                for (var i = 0; i < cols.length; i++) {
+	                    if (cols[i].type === 'hidden') continue;
+	                    var bw = baseWidths[i];
+	                    if (typeof bw === 'undefined' || bw === null || bw === 0) continue;
+	                    visibleCols.push(i);
+	                    totalBaseWidth += bw;
+	                }
+	                if (visibleCols.length === 0 || totalBaseWidth <= 0) return;
 
 	                // 扣除左侧系统行号宽度 + 滚动条及边框余量
 	                var availableWidth = containerWidth - 50 - 5;
-	                
-	                if (availableWidth > totalVisibleWidth && visibleCols.length > 0) {
-	                    var ratio = availableWidth / totalVisibleWidth;
+	                if (availableWidth > totalBaseWidth) {
+	                    var ratio = availableWidth / totalBaseWidth;
 	                    for (var j = 0; j < visibleCols.length; j++) {
 	                        var c = visibleCols[j];
-	                        var w = currentWidths[c];
 	                        // 向下取整，防止出现横向滚动条
-	                        instance.setWidth(c, Math.floor(w * ratio));
+	                        instance.setWidth(c, Math.floor(baseWidths[c] * ratio));
+	                    }
+	                } else {
+	                    for (var k = 0; k < visibleCols.length; k++) {
+	                        instance.setWidth(visibleCols[k], baseWidths[visibleCols[k]]);
 	                    }
 	                }
 	            }, 50);
@@ -603,6 +601,7 @@ var ImportProtocolContentJspreadsheetHelper = {
 	            $('#' + helper.divid).empty();
 	            var element = document.getElementById(helper.divid);
 	            if (!element) return;
+	            helper._baseWidths = null;
 	            var sheetData = helper.to2DArray(data);
 
 	            var worksheets = jspreadsheet(element, {
@@ -613,9 +612,11 @@ var ImportProtocolContentJspreadsheetHelper = {
 	                contextMenu: false,
 	                worksheets: [{
 	                    data: sheetData,
+	                    // 修复：CE v5 的 nestedHeaders 按可见列折算 colspan，hidden idx 列不占位，
+	                    // 首格应为 colspan:1（名称列），再 5 + 5 = 11 个可见列；原 colspan:2 会把表头整体右移一列
 	                    nestedHeaders: [
 	                        [
-	                            { title: '', colspan: 2 },
+	                            { title: '', colspan: 1 },
 	                            { title: loginUserLanguageResource.lowerComputer, colspan: 5 },
 	                            { title: loginUserLanguageResource.upperComputer, colspan: 5 }
 	                        ]
@@ -637,7 +638,7 @@ var ImportProtocolContentJspreadsheetHelper = {
 	                    ],
 	                    allowInsertRow: false, allowInsertColumn: false,
 	                    allowDeleteRow: false, allowDeleteColumn: false,
-	                    columnSort: false, columnResize: true, rowResize: true
+	                    columnSorting: true, columnResize: true, rowResize: true
 	                }]
 	            });
 
@@ -720,6 +721,10 @@ function CreateUploadedProtocolExtendedFieldInfoTable(protocolName, classes, cod
             }
             var result = Ext.JSON.decode(response.responseText);
 
+            if (importProtocolExtendedFieldJspreadsheetHelper != null) {
+                importProtocolExtendedFieldJspreadsheetHelper.destroy();
+                importProtocolExtendedFieldJspreadsheetHelper = null;
+            }
             importProtocolExtendedFieldJspreadsheetHelper = ImportProtocolExtendedFieldJspreadsheetHelper.createNew("importedProtocolExtendedFieldInfoTableDiv_Id");
             importProtocolExtendedFieldJspreadsheetHelper.operationList = result.operationList || [];
             importProtocolExtendedFieldJspreadsheetHelper.additionalConditionsList = result.additionalConditionsList || [];
@@ -758,6 +763,20 @@ var ImportProtocolExtendedFieldJspreadsheetHelper = {
 	            });
 	        };
 
+	        // 字段1/字段2 空值提示：灰字斜体占位，非空恢复黑字（修复原迁移版本 placeholderRenderer 未定义）
+	        helper.placeholderRenderer = function (td, value) {
+	            td.style.textAlign = 'center';
+	            if (value === '' || value === null || value === undefined) {
+	                td.style.color = 'gray';
+	                td.style.fontStyle = 'italic';
+	                td.innerHTML = (loginUserLanguageResource.doubleClickCellTip || 'Double click') + '...';
+	            } else {
+	                td.style.setProperty('color', '#000000', 'important');
+	                td.style.fontStyle = '';
+	                td.innerHTML = value;
+	            }
+	        };
+
 	        helper.resizeColumnsToFit = function (instance, containerWidth) {
 	            if (!instance || !containerWidth) return;
 	            if (helper._resizeTimer) clearTimeout(helper._resizeTimer);
@@ -786,7 +805,7 @@ var ImportProtocolExtendedFieldJspreadsheetHelper = {
 	                    columns: [
 	                        { type: 'hidden', title: loginUserLanguageResource.idx, width: 50 },
 	                        { type: 'text', title: loginUserLanguageResource.name, width: 200, readOnly: true },
-	                        { type: 'text', title: loginUserLanguageResource.dataColumn + '1', width: 200, readOnly: true },
+	                        { type: 'text', title: loginUserLanguageResource.dataColumn + '1', width: 200, readOnly: true, render: helper.placeholderRenderer },
 	                        { type: 'dropdown', title: loginUserLanguageResource.fourOperation, width: 80, readOnly: true, source: helper.operationList },
 	                        { type: 'text', title: loginUserLanguageResource.dataColumn + '2', width: 200, readOnly: true, render: helper.placeholderRenderer },
 	                        { type: 'text', title: loginUserLanguageResource.prec, width: 80, readOnly: true },
@@ -796,7 +815,7 @@ var ImportProtocolExtendedFieldJspreadsheetHelper = {
 	                    ],
 	                    allowInsertRow: false, allowInsertColumn: false,
 	                    allowDeleteRow: false, allowDeleteColumn: false,
-	                    columnSort: false, columnResize: true, rowResize: true,
+	                    columnSorting: true, columnResize: true, rowResize: true,
 	                    cells: function (cell, col, row, prop) {
 	                        return { readOnly: true }; // 全表只读
 	                    }
@@ -810,6 +829,8 @@ var ImportProtocolExtendedFieldJspreadsheetHelper = {
 	                var d = helper.sheet.getData();
 	                for (var r = 0; r < d.length; r++) {
 	                    for (var c = 1; c < 9; c++) { // 列0是hidden，从1开始
+	                        // c=2/c=4 为字段占位列，灰字提示由 placeholderRenderer 控制，不覆盖
+	                        if (c === 2 || c === 4) continue;
 	                        var el = helper.sheet.getCell(c, r);
 	                        if (el) {
 //	                            el.style.backgroundColor = 'rgb(245, 245, 245)';

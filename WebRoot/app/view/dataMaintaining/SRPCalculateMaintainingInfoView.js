@@ -1046,9 +1046,9 @@ function buildSRPCalcJspHelper(helper, eventNamespace) {
     };
     helper.isValidField = function (dataIndex, value, row, col) {
         var v = helper.normalize(value);
-        if (helper.isRodGradeField(dataIndex)) return helper.legacyCheck(handsontableDataCheck_RodGrade, v, row, col);
-        if (helper.isRodTypeField(dataIndex)) return helper.legacyCheck(handsontableDataCheck_RodType, v, row, col);
-        return helper.legacyCheck(handsontableDataCheck_Num_Nullable, v, row, col);
+        if (helper.isRodGradeField(dataIndex)) return helper.legacyCheck(jspreadsheetDataCheck_RodGrade, v, row, col);
+        if (helper.isRodTypeField(dataIndex)) return helper.legacyCheck(jspreadsheetDataCheck_RodType, v, row, col);
+        return helper.legacyCheck(jspreadsheetDataCheck_Num_Nullable, v, row, col);
     };
 
     // 纯值校验（不依赖 DOM）：供 renderCell 标橙使用，复现原表 allowInvalid 行为

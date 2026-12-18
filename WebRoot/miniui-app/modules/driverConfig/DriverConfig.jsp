@@ -559,14 +559,14 @@ if(otherStaticResourceTimestamp == null) otherStaticResourceTimestamp = "";
                                                                     <div style="padding:4px;height:100%;background:#fff;">
                                                                         <div id="displayUnitRightTabs" class="mini-tabs" style="width:100%;height:100%;" activeIndex="1" tabPosition="top" onactivechanged="onDisplayUnitDetailTabChanged">
                                                                             <div title="属性" name="props" style="height:100%;">
-                                                                                <div style="width:100%;height:100%;overflow:hidden;padding:4px;">
-                                                                                    <div id="displayUnitPropertiesContainer" style="width:100%;height:100%;"></div>
+                                                                                <div style="width:100%;height:100%;overflow:hidden;padding:4px;box-sizing:border-box;">
+                                                                                    <div id="displayUnitPropertiesContainer" class="driver-jsp-content" style="width:100%;height:100%;"></div>
                                                                                 </div>
                                                                             </div>
                                                                             <div title="配置" name="config" style="height:100%;">
                                                                                 <div class="mini-splitter" vertical="true" style="width:100%;height:100%;">
                                                                                     <div size="50%" showCollapseButton="false">
-                                                                                        <div style="padding:4px;height:100%;background:#fafafa;display:flex;flex-direction:column;">
+                                                                                        <div style="padding:4px;height:100%;background:#fafafa;display:flex;flex-direction:column;overflow:hidden;box-sizing:border-box;">
                                                                                             <div class="grid-title-bar" style="flex-shrink:0;">
                                                                                                 <span id="displayAcqItemsTitle"></span>
                                                                                             </div>
@@ -574,13 +574,13 @@ if(otherStaticResourceTimestamp == null) otherStaticResourceTimestamp = "";
                                                                                                 <button id="displayAcqSelectAllBtn" class="mini-button"  plain="true" onclick="displayAcqSelectAll()">全选</button>
                                                                                                 <button id="displayAcqDeselectAllBtn" class="mini-button"  plain="true" onclick="displayAcqDeselectAll()">取消全选</button>
                                                                                             </div>
-                                                                                            <div id="displayAcqItemsContainer" style="flex:1;padding:4px;">
-                                                                                                <div id="ModbusProtocolDisplayUnitAcqItemsConfigTableInfoDiv_id" style="width:100%;height:100%;"></div>
+                                                                                            <div id="displayAcqItemsContainer" style="flex:1;min-height:0;overflow:hidden;padding:4px;box-sizing:border-box;">
+                                                                                                <div id="ModbusProtocolDisplayUnitAcqItemsConfigTableInfoDiv_id" class="driver-jsp-content" style="width:100%;height:100%;"></div>
                                                                                             </div>
                                                                                         </div>
                                                                                     </div>
                                                                                     <div size="50%" showCollapseButton="true" collapseDirection="bottom">
-                                                                                        <div style="padding:4px;height:100%;background:#fafafa;display:flex;flex-direction:column;">
+                                                                                        <div style="padding:4px;height:100%;background:#fafafa;display:flex;flex-direction:column;overflow:hidden;box-sizing:border-box;">
                                                                                             <div class="grid-title-bar" style="flex-shrink:0;">
                                                                                                 <span id="displayCtrlItemsTitle"></span>
                                                                                             </div>
@@ -588,8 +588,8 @@ if(otherStaticResourceTimestamp == null) otherStaticResourceTimestamp = "";
                                                                                                 <button id="displayCtrlSelectAllBtn" class="mini-button"  plain="true" onclick="displayCtrlSelectAll()">全选</button>
                                                                                                 <button id="displayCtrlDeselectAllBtn" class="mini-button"  plain="true" onclick="displayCtrlDeselectAll()">取消全选</button>
                                                                                             </div>
-                                                                                            <div id="displayCtrlItemsContainer" style="flex:1;padding:4px;">
-                                                                                                <div id="ModbusProtocolDisplayUnitCtrlItemsConfigTableInfoDiv_id" style="width:100%;height:100%;"></div>
+                                                                                            <div id="displayCtrlItemsContainer" style="flex:1;min-height:0;overflow:hidden;padding:4px;box-sizing:border-box;">
+                                                                                                <div id="ModbusProtocolDisplayUnitCtrlItemsConfigTableInfoDiv_id" class="driver-jsp-content" style="width:100%;height:100%;"></div>
                                                                                             </div>
                                                                                         </div>
                                                                                     </div>

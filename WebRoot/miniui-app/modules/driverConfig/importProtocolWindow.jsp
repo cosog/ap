@@ -15,7 +15,7 @@ String context = path;
         .mini-toolbar { flex-shrink:0; padding:4px 8px; border-bottom:1px solid; display:flex; align-items:center; flex-wrap:wrap; gap:4px; }
         .tree-wrapper { width:100%; height:100%; }
         .mini-tree { width:100%; height:100%; }
-        .handsontable-container { width:100%; height:100%; }
+        .jspreadsheet-container { width:100%; height:100%; overflow:auto; box-sizing:border-box; }
         .right-tab-area { padding:4px; height:100%; background:#fff; }
         .tab-content-wrapper { height:100%; display:flex; flex-direction:column; }
         .tab-body { flex:1; overflow:hidden; padding:0; }
@@ -65,14 +65,14 @@ String context = path;
                     <div title="配置" name="config" style="height:100%;">
                         <div class="tab-content-wrapper">
                             <div class="tab-body" style="width:100%;height:100%;">
-                                <div id="configHandsontableContainer" class="handsontable-container" style="width:100%;height:100%;"></div>
+                                <div id="configJspreadsheetContainer" class="jspreadsheet-container" style="width:100%;height:100%;"></div>
                             </div>
                         </div>
                     </div>
                     <div title="扩展字段" name="extended" style="height:100%;">
                         <div class="tab-content-wrapper">
                             <div class="tab-body" style="width:100%;height:100%;">
-                                <div id="extendedHandsontableContainer" class="handsontable-container" style="width:100%;height:100%;"></div>
+                                <div id="extendedJspreadsheetContainer" class="jspreadsheet-container" style="width:100%;height:100%;"></div>
                             </div>
                         </div>
                     </div>
@@ -87,7 +87,7 @@ String context = path;
     var deviceTypeId = '';
     var deviceTypeName = '';
 
-    // Handsontable 实例
+    // Jspreadsheet 实例
     var importConfigHelper = null;
     var importExtendedHelper = null;
 
@@ -288,17 +288,16 @@ String context = path;
     }
 
     // ================================================================
-    // 6. 加载配置详情 (Handsontable)
+    // 6. 加载配置详情 (Jspreadsheet)
     // ================================================================
     function loadConfigDetail(node) {
         var protocolCode = node.code;
         var protocolName = node.text;
         var classes = node.classes;
 
-        var container = document.getElementById('configHandsontableContainer');
+        var container = document.getElementById('configJspreadsheetContainer');
         if (!container) return;
 
-        // 显示加载状态
         var loading = mini.loading(_loginUserLanguageResource.loadingData, _loginUserLanguageResource.tip);
         $.ajax({
             type: 'POST',
@@ -311,16 +310,12 @@ String context = path;
             dataType: 'json',
             success: function(result) {
                 mini.hideMessageBox(loading);
-                var data = result.totalRoot || [];
-                // 如果数据为空，填充30行空对象
-                if (data.length === 0) {
-                    for (var i = 0; i < 30; i++) data.push({});
-                }
                 if (importConfigHelper) {
-                    if (importConfigHelper.hot) importConfigHelper.hot.destroy();
+                    importConfigHelper.destroy();
                     importConfigHelper = null;
                 }
-                importConfigHelper = createConfigHandsontable(container, data);
+                importConfigHelper = createConfigJspreadsheet(container);
+                importConfigHelper.setData(result.totalRoot || []);
             },
             error: function() {
                 mini.hideMessageBox(loading);
@@ -329,82 +324,130 @@ String context = path;
         });
     }
 
-    // 创建配置Handsontable（只读）
-    function createConfigHandsontable(container, data) {
+    // 创建配置Jspreadsheet
+    function createConfigJspreadsheet(container) {
         var helper = {};
-        var colHeaders = [
-            ['', '', { label: _loginUserLanguageResource.lowerComputer, colspan: 5 }, { label: _loginUserLanguageResource.upperComputer, colspan: 5 }],
-            [
-                _loginUserLanguageResource.idx,
-                _loginUserLanguageResource.name,
-                _loginUserLanguageResource.startAddress,
-                _loginUserLanguageResource.storeDataType,
-                _loginUserLanguageResource.quantity,
-                _loginUserLanguageResource.RWType,
-                _loginUserLanguageResource.acqMode,
-                _loginUserLanguageResource.IFDataType,
-                _loginUserLanguageResource.prec,
-                _loginUserLanguageResource.ratio,
-                _loginUserLanguageResource.unit,
-                _loginUserLanguageResource.resolutionMode
-            ]
-        ];
+        helper.divid = 'configJspreadsheetContainer';
+        helper.sheet = null;
 
-        var columns = [
-            { data: 'id' },
-            { data: 'title' },
-            { data: 'addr', type: 'text' },
-            { data: 'storeDataType', type: 'dropdown', source: ['bit','byte','int16','uint16','float32','float64','bcd'] },
-            { data: 'quantity', type: 'text' },
-            { data: 'RWType', type: 'dropdown', source: [_loginUserLanguageResource.readOnly, _loginUserLanguageResource.writeOnly, _loginUserLanguageResource.readWrite] },
-            { data: 'acqMode', type: 'dropdown', source: [_loginUserLanguageResource.activeAcqModel, _loginUserLanguageResource.passiveAcqModel] },
-            { data: 'IFDataType', type: 'dropdown', source: ['bool','int','float32','float64','string'] },
-            { data: 'prec', type: 'text' },
-            { data: 'ratio', type: 'text' },
-            { data: 'unit' },
-            { data: 'resolutionMode', type: 'dropdown', source: [_loginUserLanguageResource.switchingValue, _loginUserLanguageResource.enumValue, _loginUserLanguageResource.numericValue] }
-        ];
+        // 12 列（首列 hidden 存 id）
+        helper.to2DArray = function(data) {
+            return (data || []).map(function(row) {
+                row = row || {};
+                return [
+                    row.id || '', row.title || '', row.addr || '', row.storeDataType || '',
+                    row.quantity || '', row.RWType || '', row.acqMode || '', row.IFDataType || '',
+                    row.prec || '', row.ratio || '', row.unit || '', row.resolutionMode || ''
+                ];
+            });
+        };
 
-        var hot = new Handsontable(container, {
-            licenseKey: '96860-f3be6-b4941-2bd32-fd62b',
-            theme: 'ht-theme-classic',
-            data: data,
-            //colWidths: [50, 130, 80, 90, 90, 80, 80, 90, 80, 80, 80, 80],
-            columns: columns,
-            stretchH: 'all',          // 列水平拉伸填满容器
-            width: '100%',            // 表格宽度填满容器
-            height: '100%',           // 高度填满容器
-            rowHeaders: false,
-            nestedHeaders: colHeaders,
-            nestedRows: true,
-            columnHeaderHeight: 28,
-            columnSorting: true,
-            sortIndicator: true,
-            manualColumnResize: true,
-            manualRowResize: true,
-            filters: true,
-            renderAllRows: true,
-            search: true,
-            outsideClickDeselects: false,
-            cells: function(row, col, prop) {
-                var cellProperties = {};
-                cellProperties.editor = false; // 只读
-                return cellProperties;
+        // 自适应铺满：11 个可见列基准总宽 960；容器不足保持基准列宽 + 横向滚动条，
+        // 容器足够宽时按基准宽度等比放大铺满
+        helper.resizeColumnsToFit = function(instance, containerWidth) {
+            jspFitColumns(helper, instance || helper.sheet, { noShrink: true, padding: 2 });
+        };
+
+        // 强制纯黑字体，覆盖只读灰
+        helper.applyReadOnlyStyles = function() {
+            setTimeout(function() {
+                if (!helper.sheet) return;
+                var d = helper.sheet.getData();
+                for (var r = 0; r < d.length; r++) {
+                    for (var c = 0; c < 12; c++) {
+                        var td = helper.sheet.getCell(c, r);
+                        if (!td) continue;
+                        td.style.setProperty('color', '#000000', 'important');
+                        // 深度遍历内部子节点，防止 div 覆盖
+                        var divs = td.getElementsByTagName('div');
+                        for (var i = 0; i < divs.length; i++) {
+                            divs[i].style.setProperty('color', '#000000', 'important');
+                        }
+                    }
+                }
+            }, 100);
+        };
+
+        helper.createTable = function(data) {
+            $('#' + helper.divid).empty();
+            var element = document.getElementById(helper.divid);
+            if (!element) return;
+            var sheetData = helper.to2DArray(data);
+            var R = _loginUserLanguageResource;
+
+            // nestedHeaders 的 colspan 按可见列折算（hidden idx 列不占位）：
+            // 名称列 1 + 下位机 5 + 上位机 5 = 11 个可见列
+            var worksheets = jspreadsheet(element, {
+                tableOverflow: true,
+                tableWidth: '100%',
+                columnHeaderHeight: [35, 30],
+                contextMenu: false,
+                onload: function() {
+                    var ws = worksheets && worksheets[0];
+                    if (!ws) return;
+                    helper.sheet = ws;
+                    helper.applyReadOnlyStyles();
+                    helper.resizeColumnsToFit(ws, element.clientWidth);
+                },
+                worksheets: [{
+                    data: sheetData,
+                    nestedHeaders: [[
+                        { title: '', colspan: 1 },
+                        { title: R.lowerComputer, colspan: 5 },
+                        { title: R.upperComputer, colspan: 5 }
+                    ]],
+                    columns: [
+                        { type: 'hidden', title: R.idx, width: 50, readOnly: true },
+                        { type: 'text', title: R.name, width: 130, readOnly: true },
+                        { type: 'text', title: R.startAddress, width: 80, readOnly: true },
+                        { type: 'text', title: R.storeDataType, width: 90, readOnly: true },
+                        { type: 'text', title: R.quantity, width: 90, readOnly: true },
+                        { type: 'text', title: R.RWType, width: 80, readOnly: true },
+                        { type: 'text', title: R.acqMode, width: 80, readOnly: true },
+                        { type: 'text', title: R.IFDataType, width: 90, readOnly: true },
+                        { type: 'text', title: R.prec, width: 80, readOnly: true },
+                        { type: 'text', title: R.ratio, width: 80, readOnly: true },
+                        { type: 'text', title: R.unit, width: 80, readOnly: true },
+                        { type: 'text', title: R.resolutionMode, width: 80, readOnly: true }
+                    ],
+                    allowInsertRow: false, allowInsertColumn: false,
+                    allowDeleteRow: false, allowDeleteColumn: false,
+                    columnSorting: true, columnResize: true, rowResize: true
+                }]
+            });
+            helper.sheet = worksheets[0];
+            helper.applyReadOnlyStyles();
+            helper.resizeColumnsToFit(helper.sheet, element.clientWidth);
+        };
+
+        helper.setData = function(data) {
+            if (helper.sheet) {
+                helper.sheet.setData(helper.to2DArray(data));
+                helper.applyReadOnlyStyles();
+            } else {
+                helper.createTable(data);
             }
-        });
-        helper.hot = hot;
+        };
+
+        helper.destroy = function() {
+            jspUnbindResize(helper);
+            if (helper.sheet) {
+                jspreadsheet.destroy(helper.sheet);
+                helper.sheet = null;
+            }
+        };
         return helper;
     }
 
     // ================================================================
-    // 7. 加载扩展字段详情 (Handsontable)
+    // 7. 加载扩展字段详情 (Jspreadsheet)
     // ================================================================
     function loadExtendedDetail(node) {
         var protocolCode = node.code;
         var protocolName = node.text;
         var classes = node.classes;
 
-        var container = document.getElementById('extendedHandsontableContainer');
+        var container = document.getElementById('extendedJspreadsheetContainer');
         if (!container) return;
 
         var loading = mini.loading(_loginUserLanguageResource.loadingData, _loginUserLanguageResource.tip);
@@ -419,15 +462,14 @@ String context = path;
             dataType: 'json',
             success: function(result) {
                 mini.hideMessageBox(loading);
-                var data = result.totalRoot || [];
-                if (data.length === 0) {
-                    for (var i = 0; i < 20; i++) data.push({});
-                }
                 if (importExtendedHelper) {
-                    if (importExtendedHelper.hot) importExtendedHelper.hot.destroy();
+                    importExtendedHelper.destroy();
                     importExtendedHelper = null;
                 }
-                importExtendedHelper = createExtendedHandsontable(container, data, result.operationList, result.additionalConditionsList);
+                importExtendedHelper = createExtendedJspreadsheet(container);
+                importExtendedHelper.operationList = result.operationList || [];
+                importExtendedHelper.additionalConditionsList = result.additionalConditionsList || [];
+                importExtendedHelper.setData(result.totalRoot || []);
             },
             error: function() {
                 mini.hideMessageBox(loading);
@@ -436,69 +478,124 @@ String context = path;
         });
     }
 
-    function createExtendedHandsontable(container, data, operationList, additionalConditionsList) {
+    // 创建扩展字段Jspreadsheet
+    function createExtendedJspreadsheet(container) {
         var helper = {};
-        var colHeaders = [
-            _loginUserLanguageResource.idx,
-            _loginUserLanguageResource.name,
-            (_loginUserLanguageResource.dataColumn) + '1',
-            _loginUserLanguageResource.fourOperation,
-            (_loginUserLanguageResource.dataColumn) + '2',
-            _loginUserLanguageResource.prec,
-            _loginUserLanguageResource.ratio,
-            _loginUserLanguageResource.unit,
-            _loginUserLanguageResource.additionalConditions
-        ];
+        helper.divid = 'extendedJspreadsheetContainer';
+        helper.sheet = null;
+        helper.operationList = [];
+        helper.additionalConditionsList = [];
 
-        var columns = [
-            { data: 'id' },
-            { data: 'title' },
-            { data: 'title1' },
-            { data: 'operation', type: 'dropdown', source: operationList || [] },
-            { data: 'title2' },
-            { data: 'prec', type: 'text' },
-            { data: 'ratio', type: 'text' },
-            { data: 'unit' },
-            { data: 'additionalConditions', type: 'dropdown', source: additionalConditionsList || [] }
-        ];
+        // 9 列（首列 hidden 存 id）
+        helper.to2DArray = function(data) {
+            return (data || []).map(function(row) {
+                row = row || {};
+                return [
+                    row.id || '', row.title || '', row.title1 || '', row.operation || '',
+                    row.title2 || '', row.prec || '', row.ratio || '', row.unit || '', row.additionalConditions || ''
+                ];
+            });
+        };
 
-        var hot = new Handsontable(container, {
-            licenseKey: '96860-f3be6-b4941-2bd32-fd62b',
-            theme: 'ht-theme-classic',
-            data: data,
-            colWidths: [50, 200, 200, 80, 200, 80, 80, 80, 150],
-            columns: columns,
-            stretchH: 'all',
-            rowHeaders: false,
-            colHeaders: colHeaders,
-            columnSorting: true,
-            sortIndicator: true,
-            manualColumnResize: true,
-            manualRowResize: true,
-            filters: true,
-            renderAllRows: true,
-            search: true,
-            cells: function(row, col, prop) {
-                var cellProperties = {};
-                cellProperties.editor = false; // 只读
-                // 占位符处理：如果值为空，显示提示文本
-                if (!this.instance.getDataAtCell(row, col) && (col === 2 || col === 4)) {
-                    cellProperties.renderer = function(instance, td, row, col, prop, value, cellProperties) {
-                        Handsontable.renderers.TextRenderer.apply(this, arguments);
-                        if (!value || value === '') {
-                            td.style.color = 'gray';
-                            td.style.fontStyle = 'italic';
-                            td.innerHTML = (_loginUserLanguageResource.doubleClickCellTip) + '...';
-                        }
-                    };
-                }
-                return cellProperties;
+        helper.resizeColumnsToFit = function(instance, containerWidth) {
+            jspFitColumns(helper, instance || helper.sheet, { minWidth: 80 });
+        };
+
+        // 字段1/字段2 空值提示：灰字斜体占位，非空恢复黑字
+        helper.renderPlaceholder = function(td, value) {
+            td.style.textAlign = 'center';
+            if (value === '' || value === null || value === undefined) {
+                td.style.color = 'gray';
+                td.style.fontStyle = 'italic';
+                td.innerHTML = (_loginUserLanguageResource.doubleClickCellTip || 'Double click') + '...';
+            } else {
+                td.style.setProperty('color', '#000000', 'important');
+                td.style.fontStyle = '';
+                td.innerHTML = value;
             }
-        });
-        helper.hot = hot;
+        };
+
+        // 强制纯黑字体（字段占位列 c=2/c=4 由 renderPlaceholder 控制，不覆盖）
+        helper.applyReadOnlyStyles = function() {
+            setTimeout(function() {
+                if (!helper.sheet) return;
+                var d = helper.sheet.getData();
+                for (var r = 0; r < d.length; r++) {
+                    for (var c = 1; c < 9; c++) {
+                        if (c === 2 || c === 4) continue;
+                        var td = helper.sheet.getCell(c, r);
+                        if (!td) continue;
+                        td.style.setProperty('color', '#000000', 'important');
+                        var divs = td.getElementsByTagName('div');
+                        for (var i = 0; i < divs.length; i++) {
+                            divs[i].style.setProperty('color', '#000000', 'important');
+                        }
+                    }
+                }
+            }, 50);
+        };
+
+        helper.createTable = function(data) {
+            $('#' + helper.divid).empty();
+            var element = document.getElementById(helper.divid);
+            if (!element) return;
+            var sheetData = helper.to2DArray(data);
+            var R = _loginUserLanguageResource;
+
+            var worksheets = jspreadsheet(element, {
+                tableOverflow: true,
+                tableWidth: '100%',
+                columnHeaderHeight: [30],
+                contextMenu: false,
+                onload: function() {
+                    var ws = worksheets && worksheets[0];
+                    if (!ws) return;
+                    helper.sheet = ws;
+                    helper.applyReadOnlyStyles();
+                    helper.resizeColumnsToFit(ws, element.clientWidth);
+                },
+                worksheets: [{
+                    data: sheetData,
+                    columns: [
+                        { type: 'hidden', title: R.idx, width: 50, readOnly: true },
+                        { type: 'text', title: R.name, width: 200, readOnly: true },
+                        { type: 'text', title: R.dataColumn + '1', width: 200, readOnly: true, render: helper.renderPlaceholder },
+                        { type: 'dropdown', title: R.fourOperation, width: 80, readOnly: true, source: helper.operationList },
+                        { type: 'text', title: R.dataColumn + '2', width: 200, readOnly: true, render: helper.renderPlaceholder },
+                        { type: 'text', title: R.prec, width: 80, readOnly: true },
+                        { type: 'text', title: R.ratio, width: 80, readOnly: true },
+                        { type: 'text', title: R.unit, width: 80, readOnly: true },
+                        { type: 'dropdown', title: R.additionalConditions, width: 150, readOnly: true, source: helper.additionalConditionsList }
+                    ],
+                    allowInsertRow: false, allowInsertColumn: false,
+                    allowDeleteRow: false, allowDeleteColumn: false,
+                    columnSorting: true, columnResize: true, rowResize: true
+                }]
+            });
+            helper.sheet = worksheets[0];
+            helper.applyReadOnlyStyles();
+            helper.resizeColumnsToFit(helper.sheet, element.clientWidth);
+        };
+
+        helper.setData = function(data) {
+            if (helper.sheet) {
+                helper.sheet.setData(helper.to2DArray(data));
+                helper.applyReadOnlyStyles();
+            } else {
+                helper.createTable(data);
+            }
+        };
+
+        helper.destroy = function() {
+            jspUnbindResize(helper);
+            if (helper.sheet) {
+                jspreadsheet.destroy(helper.sheet);
+                helper.sheet = null;
+            }
+        };
         return helper;
     }
-    
+
     function saveSingleProtocol(protocolName, deviceType, saveSign, msg) {
         protocolName = decodeURIComponent(protocolName);
         deviceType = decodeURIComponent(deviceType);

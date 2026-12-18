@@ -31,11 +31,12 @@ String context = path;
             padding: 4px;
             box-sizing: border-box;
         }
-        /* ★ 内层 div：让 Handsontable 基于它渲染 */
+        /* ★ 内层 div：让 Jspreadsheet 基于它渲染 */
         .hot-inner {
             width: 100%;
             height: 100%;
-            overflow: hidden;
+            overflow: auto;
+            box-sizing: border-box;
             position: relative;
         }
     </style>
@@ -79,18 +80,18 @@ String context = path;
             <div class="mini-splitter" vertical="true" style="width:100%;height:100%;">
                 <!-- 上半：采集项配置 -->
                 <div size="50%" showCollapseButton="false">
-                    <div style="padding:4px;height:100%;background:#fff;display:flex;flex-direction:column;overflow:hidden;">
+                    <div style="padding:4px;height:100%;background:#fff;display:flex;flex-direction:column;overflow:hidden;box-sizing:border-box;">
                         <div class="grid-title-bar" id="acqItemsTitle"></div>
                         <!-- ★ 外层 flex 容器 -->
                         <div class="hot-wrapper">
-                            <!-- ★ 内层 100%×100% div，Handsontable 在这里创建 -->
+                            <!-- ★ 内层 100%×100% div，Jspreadsheet 在这里创建 -->
                             <div id="importAcqItemsTableDiv_id" class="hot-inner"></div>
                         </div>
                     </div>
                 </div>
                 <!-- 下半：控制项配置 -->
                 <div size="50%" showCollapseButton="true" collapseDirection="bottom">
-                    <div style="padding:4px;height:100%;background:#fff;display:flex;flex-direction:column;overflow:hidden;">
+                    <div style="padding:4px;height:100%;background:#fff;display:flex;flex-direction:column;overflow:hidden;box-sizing:border-box;">
                         <div class="grid-title-bar" id="ctrlItemsTitle"></div>
                         <!-- ★ 外层 flex 容器 -->
                         <div class="hot-wrapper">
@@ -255,12 +256,12 @@ String context = path;
             if (node.children && node.children.length > 0) {
                 loadConfigDataByNode(tree, node.children[0]);
             } else {
-                clearHandsontable();
+                clearJspreadsheet();
             }
         } else if (node.classes === 1) {
             loadConfigDataByNode(tree, node);
         } else {
-            clearHandsontable();
+            clearJspreadsheet();
         }
     }
 
@@ -313,11 +314,11 @@ String context = path;
     // 加载采集项配置
     // ================================================================
     function loadAcqItemsConfig(protocolName, protocolDeviceType, acqUnit, unitName, calculateType) {
-        // ★ 用内层 div 作为 Handsontable 容器
+        // ★ 用内层 div 作为 Jspreadsheet 容器
         var container = document.getElementById('importAcqItemsTableDiv_id');
         if (!container) return;
-        if (importDisplayUnitAcqItemsHelper && importDisplayUnitAcqItemsHelper.hot) {
-            importDisplayUnitAcqItemsHelper.hot.destroy();
+        if (importDisplayUnitAcqItemsHelper) {
+            if (typeof importDisplayUnitAcqItemsHelper.destroy === 'function') importDisplayUnitAcqItemsHelper.destroy();
             importDisplayUnitAcqItemsHelper = null;
         }
         container.innerHTML = '';
@@ -348,7 +349,7 @@ String context = path;
                 if (data.length === 0) {
                     for (var i = 0; i < 30; i++) data.push({});
                 }
-                importDisplayUnitAcqItemsHelper = createDisplayUnitAcqItemsHandsontable(container, data);
+                importDisplayUnitAcqItemsHelper = createDisplayUnitAcqItemsJspreadsheet(container, data);
             },
             error: function() {
                 mini.unmask(document.body);
@@ -361,11 +362,11 @@ String context = path;
     // 加载控制项配置
     // ================================================================
     function loadCtrlItemsConfig(protocolName, protocolDeviceType, acqUnit, unitName, calculateType) {
-        // ★ 用内层 div 作为 Handsontable 容器
+        // ★ 用内层 div 作为 Jspreadsheet 容器
         var container = document.getElementById('importCtrlItemsTableDiv_id');
         if (!container) return;
-        if (importDisplayUnitCtrlItemsHelper && importDisplayUnitCtrlItemsHelper.hot) {
-            importDisplayUnitCtrlItemsHelper.hot.destroy();
+        if (importDisplayUnitCtrlItemsHelper) {
+            if (typeof importDisplayUnitCtrlItemsHelper.destroy === 'function') importDisplayUnitCtrlItemsHelper.destroy();
             importDisplayUnitCtrlItemsHelper = null;
         }
         container.innerHTML = '';
@@ -396,7 +397,7 @@ String context = path;
                 if (data.length === 0) {
                     for (var i = 0; i < 30; i++) data.push({});
                 }
-                importDisplayUnitCtrlItemsHelper = createDisplayUnitCtrlItemsHandsontable(container, data);
+                importDisplayUnitCtrlItemsHelper = createDisplayUnitCtrlItemsJspreadsheet(container, data);
             },
             error: function() {
                 mini.unmask(document.body);
@@ -406,222 +407,439 @@ String context = path;
     }
 
     // ================================================================
-    // 创建采集项配置的 Handsontable（只读）
+    // 采集项配置只读 Jspreadsheet Helper（15 列，对齐 ExtJS）
     // ================================================================
-    function createDisplayUnitAcqItemsHandsontable(container, data) {
-        var helper = {};
-        var colHeaders = [
-            ['','','','','','',
-             {label: _loginUserLanguageResource.realtimeMonitoring, colspan: 7},
-             {label: _loginUserLanguageResource.historyQuery, colspan: 7},
-             '','','','','','',''],
-            ['','','','','','',
-             {label: _loginUserLanguageResource.deviceOverview, colspan: 2},
-             {label: _loginUserLanguageResource.dynamicData, colspan: 4},
-             _loginUserLanguageResource.trendCurve,
-             {label: _loginUserLanguageResource.deviceOverview, colspan: 2},
-             {label: _loginUserLanguageResource.historyData, colspan: 4},
-             _loginUserLanguageResource.trendCurve,
-             '','','','','','',''],
-            ['', _loginUserLanguageResource.idx, _loginUserLanguageResource.name,
-             _loginUserLanguageResource.dataSource, _loginUserLanguageResource.unit,
-             _loginUserLanguageResource.showLevel,
-             _loginUserLanguageResource.deviceOverview, _loginUserLanguageResource.columnSort,
-             _loginUserLanguageResource.dynamicData, _loginUserLanguageResource.columnSort,
-             _loginUserLanguageResource.foregroundColor, _loginUserLanguageResource.backgroundColor,
-             _loginUserLanguageResource.curveConfig,
-             _loginUserLanguageResource.deviceOverview, _loginUserLanguageResource.columnSort,
-             _loginUserLanguageResource.historyData, _loginUserLanguageResource.columnSort,
-             _loginUserLanguageResource.foregroundColor, _loginUserLanguageResource.backgroundColor,
-             _loginUserLanguageResource.curveConfig,
-             _loginUserLanguageResource.showName,
-             '','','','','','','']
-        ];
+    var ImportDisplayUnitAcqItemsJspreadsheetHelper = {
+        createNew: function(divid) {
+            var helper = {};
+            helper.divid = divid;
+            helper.sheet = null;
+            helper.extraData = [];
+            helper._resizeTimer = null;
+            helper._styleTimer = null;
 
-        var columns = [
-            {data: 'checked', type: 'checkbox'},
-            {data: 'id'},
-            {data: 'title'},
-            {data: 'dataSource'},
-            {data: 'unit'},
-            {data: 'showLevel', type: 'text'},
-            {data: 'realtimeOverview', type: 'checkbox'},
-            {data: 'realtimeOverviewSort', type: 'text'},
-            {data: 'realtimeData', type: 'checkbox'},
-            {data: 'realtimeSort', type: 'text'},
-            {data: 'realtimeColor'},
-            {data: 'realtimeBgColor'},
-            {data: 'realtimeCurveConfShowValue'},
-            {data: 'historyOverview', type: 'checkbox'},
-            {data: 'historyOverviewSort', type: 'text'},
-            {data: 'historyData', type: 'checkbox'},
-            {data: 'historySort', type: 'text'},
-            {data: 'historyColor'},
-            {data: 'historyBgColor'},
-            {data: 'historyCurveConfShowValue'},
-            {data: 'switchingValueShowType'},
-            {data: 'realtimeCurveConf'},
-            {data: 'historyCurveConf'},
-            {data: 'resolutionMode'},
-            {data: 'addr'},
-            {data: 'bitIndex'},
-            {data: 'type'},
-            {data: 'code'}
-        ];
+            helper.COL = {
+                title: 0, dataSource: 1, unit: 2, showLevel: 3,
+                realtimeData: 4, realtimeSort: 5, realtimeColor: 6, realtimeBgColor: 7, realtimeCurveConfShowValue: 8,
+                historyData: 9, historySort: 10, historyColor: 11, historyBgColor: 12, historyCurveConfShowValue: 13,
+                switchingValueShowType: 14
+            };
 
-        var colWidths = [25, 50, 140, 80, 80, 80, 80, 80, 60, 80, 80, 80,
-            80, 80, 80, 100, 80, 80, 80, 100, 100, 100, 100, 100, 100, 100, 80, 80];
+            helper.val = function(v) {
+                return (v === null || v === undefined) ? '' : v;
+            };
+            helper.isTruthy = function(v) {
+                return v === true || v === 1 || v === '1' || v === 'true';
+            };
 
-        var hot = new Handsontable(container, {
-            licenseKey: '96860-f3be6-b4941-2bd32-fd62b',
-            theme: 'ht-theme-classic',
-            data: data,
-            hiddenColumns: {
-                columns: [0,6,7,13,14,21,22,23,24,25,26,27],
-                indicators: false,
-                copyPasteEnabled: false
-            },
-            colWidths: colWidths,
-            columns: columns,
-            stretchH: 'all',
-            width: '100%', 
-            height: '100%',
-            autoWrapRow: true,
-            rowHeaders: false,
-            nestedHeaders: colHeaders,
-            columnSorting: true,
-            sortIndicator: true,
-            manualColumnResize: true,
-            manualRowResize: true,
-            filters: true,
-            renderAllRows: true,
-            search: true,
-            cells: function(row, col, prop) {
-                var cellProperties = {};
-                var visualColIndex = this.instance.toVisualColumn(col);
-                cellProperties.editor = false;
-                var bg = 'rgb(245, 245, 245)';
-                if (visualColIndex === 12 || visualColIndex === 19) {
-                    cellProperties.renderer = function(instance, td, row, col, prop, value) {
-                        Handsontable.renderers.TextRenderer.apply(this, arguments);
-                        if (value != null && value !== '') {
-                            var arr = (value + '').split(';');
-                            if (arr.length === 3) td.style.backgroundColor = '#' + arr[2];
-                            else td.style.backgroundColor = bg;
-                        } else {
-                            td.style.backgroundColor = bg;
-                        }
-                        td.style.whiteSpace = 'nowrap';
-                        td.style.overflow = 'hidden';
-                        td.style.textOverflow = 'ellipsis';
+            helper.to2DArray = function(data) {
+                data = data || [];
+                helper.extraData = data.map(function(row) {
+                    row = row || {};
+                    return {
+                        checked: row.checked, id: row.id, realtimeOverview: row.realtimeOverview, realtimeOverviewSort: row.realtimeOverviewSort,
+                        historyOverview: row.historyOverview, historyOverviewSort: row.historyOverviewSort,
+                        realtimeCurveConf: row.realtimeCurveConf, historyCurveConf: row.historyCurveConf,
+                        resolutionMode: row.resolutionMode, addr: row.addr, highLowByte: row.highLowByte,
+                        bitIndex: row.bitIndex, type: row.type, code: row.code, title: row.title
                     };
-                } else if (visualColIndex === 10 || visualColIndex === 11 || visualColIndex === 17 || visualColIndex === 18) {
-                    cellProperties.renderer = function(instance, td, row, col, prop, value) {
-                        Handsontable.renderers.TextRenderer.apply(this, arguments);
-                        if (value != null && value !== '') td.style.backgroundColor = '#' + value;
-                        else td.style.backgroundColor = bg;
-                        td.style.whiteSpace = 'nowrap';
-                        td.style.overflow = 'hidden';
-                        td.style.textOverflow = 'ellipsis';
+                });
+                return data.map(function(row) {
+                    row = row || {};
+                    return [
+                        helper.val(row.title), helper.val(row.dataSource), helper.val(row.unit), helper.val(row.showLevel),
+                        row.realtimeData ? 1 : 0, helper.val(row.realtimeSort), helper.val(row.realtimeColor), helper.val(row.realtimeBgColor), helper.val(row.realtimeCurveConfShowValue),
+                        row.historyData ? 1 : 0, helper.val(row.historySort), helper.val(row.historyColor), helper.val(row.historyBgColor), helper.val(row.historyCurveConfShowValue),
+                        helper.val(row.switchingValueShowType)
+                    ];
+                });
+            };
+
+            helper.getData = function() {
+                if (!helper.sheet) return [];
+                var sheetData = helper.sheet.getData();
+                return sheetData.map(function(row, i) {
+                    var extra = helper.extraData[i] || {};
+                    return {
+                        title: row[0], dataSource: row[1], unit: row[2], showLevel: row[3],
+                        realtimeData: helper.isTruthy(row[4]), realtimeSort: row[5], realtimeColor: row[6], realtimeBgColor: row[7], realtimeCurveConfShowValue: row[8],
+                        historyData: helper.isTruthy(row[9]), historySort: row[10], historyColor: row[11], historyBgColor: row[12], historyCurveConfShowValue: row[13],
+                        switchingValueShowType: row[14],
+                        checked: extra.checked, id: extra.id, realtimeOverview: extra.realtimeOverview, realtimeOverviewSort: extra.realtimeOverviewSort,
+                        historyOverview: extra.historyOverview, historyOverviewSort: extra.historyOverviewSort,
+                        realtimeCurveConf: extra.realtimeCurveConf, historyCurveConf: extra.historyCurveConf,
+                        resolutionMode: extra.resolutionMode, addr: extra.addr, highLowByte: extra.highLowByte,
+                        bitIndex: extra.bitIndex, type: extra.type, code: extra.code
                     };
+                });
+            };
+
+            helper.getRowData = function(rowIndex) {
+                var d = helper.getData();
+                return d[rowIndex] || {};
+            };
+
+            helper.resizeColumnsToFit = function(instance, containerWidth) {
+                jspFitColumns(helper, instance || helper.sheet, {
+                    fixed: { 1: true, 2: true, 3: true, 4: true, 5: true, 6: true, 7: true, 8: true, 9: true, 10: true, 11: true, 12: true, 13: true, 14: true },
+                    minWidth: 200
+                });
+            };
+
+            helper.applyCellBackground = function(td) {
+                if (!td) return;
+                td.style.setProperty('background-color', 'rgb(245,245,245)', 'important');
+            };
+
+            helper.colorRenderer = function(td, value, x, y) {
+                var s = (value === null || value === undefined) ? '' : ('' + value);
+                if (s.length > 0) {
+                    td.style.setProperty('background-color', '#' + s, 'important');
                 } else {
-                    cellProperties.renderer = function(instance, td, row, col, prop, value, cellProperties) {
-                        if (cellProperties.type === 'checkbox') {
-                            Handsontable.renderers.CheckboxRenderer.apply(this, arguments);
-                            td.style.backgroundColor = bg;
-                        } else if (cellProperties.type === 'dropdown') {
-                            Handsontable.renderers.DropdownRenderer.apply(this, arguments);
-                            td.style.backgroundColor = bg;
-                        } else {
-                            Handsontable.renderers.TextRenderer.apply(this, arguments);
-                            td.style.backgroundColor = bg;
-                        }
-                        td.style.whiteSpace = 'nowrap';
-                        td.style.overflow = 'hidden';
-                        td.style.textOverflow = 'ellipsis';
-                    };
+                    helper.applyCellBackground(td);
                 }
-                return cellProperties;
-            }
-        });
-        helper.hot = hot;
-        return helper;
-    }
+            };
 
-    // ================================================================
-    // 创建控制项配置的 Handsontable（只读）
-    // ================================================================
-    function createDisplayUnitCtrlItemsHandsontable(container, data) {
-        var helper = {};
-        var colHeaders = [
-            _loginUserLanguageResource.idx,
-            _loginUserLanguageResource.name,
-            _loginUserLanguageResource.unit,
-            _loginUserLanguageResource.showLevel,
-            _loginUserLanguageResource.columnSort,
-            _loginUserLanguageResource.showName
-        ];
-        var columns = [
-            {data: 'id'},
-            {data: 'title'},
-            {data: 'unit'},
-            {data: 'showLevel'},
-            {data: 'realtimeSort'},
-            {data: 'switchingValueShowType'}
-        ];
+            helper.curveRenderer = function(td, value, x, y) {
+                var s = (value === null || value === undefined) ? '' : ('' + value);
+                var arr = s.split(';');
+                if (s !== '' && arr.length === 3) {
+                    td.style.setProperty('background-color', '#' + arr[2], 'important');
+                } else {
+                    helper.applyCellBackground(td);
+                }
+            };
 
-        var hot = new Handsontable(container, {
-            licenseKey: '96860-f3be6-b4941-2bd32-fd62b',
-            theme: 'ht-theme-classic',
-            data: data,
-            colWidths: [50, 140, 80, 60, 60, 60],
-            columns: columns,
-            hiddenColumns: {
-                columns: [5],
-                indicators: false,
-                copyPasteEnabled: false
-            },
-            stretchH: 'all',
-            width: '100%',
-            height: '100%',
-            autoWrapRow: true,
-            rowHeaders: false,
-            colHeaders: colHeaders,
-            columnSorting: true,
-            sortIndicator: true,
-            manualColumnResize: true,
-            manualRowResize: true,
-            filters: true,
-            renderAllRows: true,
-            search: true,
-            cells: function(row, col, prop) {
-                var cellProperties = {};
-                cellProperties.editor = false;
-                cellProperties.renderer = function(instance, td, row, col, prop, value, cellProperties) {
-                    if (cellProperties.type === 'checkbox') {
-                        Handsontable.renderers.CheckboxRenderer.apply(this, arguments);
-                    } else {
-                        Handsontable.renderers.TextRenderer.apply(this, arguments);
+            helper.applyStyles = function() {
+                if (helper._styleTimer) clearTimeout(helper._styleTimer);
+                helper._styleTimer = setTimeout(function() {
+                    helper._styleTimer = null;
+                    if (!helper.sheet) return;
+                    var rows = helper.sheet.getData();
+                    for (var r = 0; r < rows.length; r++) {
+                        var row = rows[r] || [];
+                        for (var c = 0; c < 15; c++) {
+                            var td = helper.sheet.getCell(c, r);
+                            if (!td) continue;
+                            td.style.setProperty('color', '#000000', 'important');
+                            td.style.textAlign = 'center';
+                            td.style.whiteSpace = 'nowrap';
+                            td.style.overflow = 'hidden';
+                            td.style.textOverflow = 'ellipsis';
+
+                            var isSpecial = (c === 6 || c === 7 || c === 11 || c === 12 || c === 8 || c === 13);
+                            var val = row[c];
+                            var hasSpecialBg = isSpecial && val !== null && val !== undefined && val !== '';
+                            if (!hasSpecialBg) {
+                                td.style.setProperty('background-color', 'rgb(245,245,245)', 'important');
+                            }
+                            var chk = td.querySelector ? td.querySelector('input[type=checkbox]') : null;
+                            if (chk) chk.disabled = true;
+                            if (td.classList) td.classList.add('readonly');
+                            td.ondblclick = function(e) {
+                                e = e || window.event;
+                                if (e.stopPropagation) e.stopPropagation(); else e.cancelBubble = true;
+                                if (e.preventDefault) e.preventDefault();
+                                return false;
+                            };
+                        }
                     }
-                    td.style.backgroundColor = 'rgb(245, 245, 245)';
-                    td.style.whiteSpace = 'nowrap';
-                    td.style.overflow = 'hidden';
-                    td.style.textOverflow = 'ellipsis';
-                };
-                return cellProperties;
-            }
-        });
-        helper.hot = hot;
+                }, 50);
+            };
+
+            helper.buildColumns = function() {
+                var R = _loginUserLanguageResource;
+                return [
+                    { type: 'text', title: R.name, width: 200, readOnly: true, align: 'center' },
+                    { type: 'text', title: R.dataSource, width: 80, readOnly: true, align: 'center' },
+                    { type: 'text', title: R.unit, width: 80, readOnly: true, align: 'center' },
+                    { type: 'text', title: R.showLevel, width: 80, readOnly: true, align: 'center' },
+                    { type: 'checkbox', title: R.dynamicData, width: 60, readOnly: true, align: 'center' },
+                    { type: 'text', title: R.columnSort, width: 80, readOnly: true, align: 'center' },
+                    { type: 'text', title: R.foregroundColor, width: 80, readOnly: true, align: 'center', render: helper.colorRenderer },
+                    { type: 'text', title: R.backgroundColor, width: 80, readOnly: true, align: 'center', render: helper.colorRenderer },
+                    { type: 'text', title: R.curveConfig, width: 180, readOnly: true, align: 'center', render: helper.curveRenderer },
+                    { type: 'checkbox', title: R.historyData, width: 100, readOnly: true, align: 'center' },
+                    { type: 'text', title: R.columnSort, width: 80, readOnly: true, align: 'center' },
+                    { type: 'text', title: R.foregroundColor, width: 80, readOnly: true, align: 'center', render: helper.colorRenderer },
+                    { type: 'text', title: R.backgroundColor, width: 80, readOnly: true, align: 'center', render: helper.colorRenderer },
+                    { type: 'text', title: R.curveConfig, width: 180, readOnly: true, align: 'center', render: helper.curveRenderer },
+                    { type: 'dropdown', title: R.showName, width: 100, readOnly: true, align: 'center', source: [R.meaning, R.dataColumn + '/' + R.meaning] }
+                ];
+            };
+
+            helper.createTable = function(data) {
+                $('#' + helper.divid).empty();
+                var element = document.getElementById(helper.divid);
+                if (!element) return;
+                var R = _loginUserLanguageResource;
+                var sheetData = helper.to2DArray(data);
+                var worksheets = jspreadsheet(element, {
+                    tableOverflow: true,
+                    tableWidth: '100%',
+                    contextMenu: false,
+                    onload: function() {
+                        helper.sheet = worksheets[0];
+                        if (helper.sheet && typeof helper.sheet.hideIndex === 'function') helper.sheet.hideIndex();
+                        helper.applyStyles();
+                        helper.resizeColumnsToFit(worksheets[0], element.clientWidth);
+                    },
+                    onbeforechange: function(instance, cell, x, y, value) {
+                        x = parseInt(x, 10); y = parseInt(y, 10);
+                        var oldValue = instance.options.data[y] ? instance.options.data[y][x] : '';
+                        return oldValue;
+                    },
+                    onsort: function(instance, column, order, rows) {
+                        if (!rows || !helper.extraData) return;
+                        var next = [];
+                        for (var i = 0; i < rows.length; i++) next.push(helper.extraData[rows[i]]);
+                        helper.extraData = next;
+                        helper.applyStyles();
+                    },
+                    worksheets: [{
+                        data: sheetData,
+                        nestedHeaders: [[
+                            { title: '', colspan: 4 },
+                            { title: R.realtimeMonitoring, colspan: 5 },
+                            { title: R.historyQuery, colspan: 5 },
+                            { title: '', colspan: 1 }
+                        ]],
+                        columns: helper.buildColumns(),
+                        defaultRowHeight: 23,
+                        allowInsertRow: false,
+                        allowInsertColumn: false,
+                        allowDeleteRow: false,
+                        allowDeleteColumn: false,
+                        columnSorting: true,
+                        columnResize: true,
+                        rowResize: true
+                    }]
+                });
+                helper.sheet = worksheets[0];
+                if (helper.sheet && typeof helper.sheet.hideIndex === 'function') helper.sheet.hideIndex();
+                jspAttachProtocolSheet(helper, element, worksheets[0], null);
+                helper.applyStyles();
+                helper.resizeColumnsToFit(helper.sheet, element.clientWidth);
+            };
+
+            helper.setData = function(data) {
+                if (helper.sheet) {
+                    helper.sheet.setData(helper.to2DArray(data));
+                    helper.applyStyles();
+                } else {
+                    helper.createTable(data);
+                }
+            };
+
+            helper.destroy = function() {
+                jspUnbindResize(helper);
+                if (helper._resizeTimer) clearTimeout(helper._resizeTimer);
+                if (helper._styleTimer) clearTimeout(helper._styleTimer);
+                if (helper.sheet) {
+                    jspreadsheet.destroy(helper.sheet);
+                    helper.sheet = null;
+                }
+            };
+
+            return helper;
+        }
+    };
+
+    // ================================================================
+    // 控制项配置只读 Jspreadsheet Helper（7 列，对齐 ExtJS）
+    // ================================================================
+    var ImportDisplayUnitCtrlItemsJspreadsheetHelper = {
+        createNew: function(divid) {
+            var helper = {};
+            helper.divid = divid;
+            helper.sheet = null;
+            helper.extraData = [];
+            helper._resizeTimer = null;
+            helper._styleTimer = null;
+
+            helper.COL = { checked: 0, id: 1, title: 2, unit: 3, showLevel: 4, realtimeSort: 5, switchingValueShowType: 6 };
+
+            helper.val = function(v) {
+                return (v === null || v === undefined) ? '' : v;
+            };
+            helper.isTruthy = function(v) {
+                return v === true || v === 1 || v === '1' || v === 'true';
+            };
+
+            helper.to2DArray = function(data) {
+                data = data || [];
+                helper.extraData = data.map(function(row) {
+                    row = row || {};
+                    return { resolutionMode: row.resolutionMode, addr: row.addr, highLowByte: row.highLowByte, bitIndex: row.bitIndex, title: row.title };
+                });
+                return data.map(function(row) {
+                    row = row || {};
+                    return [
+                        row.checked ? 1 : 0, helper.val(row.id), helper.val(row.title), helper.val(row.unit),
+                        helper.val(row.showLevel), helper.val(row.realtimeSort), helper.val(row.switchingValueShowType)
+                    ];
+                });
+            };
+
+            helper.getData = function() {
+                if (!helper.sheet) return [];
+                var sheetData = helper.sheet.getData();
+                return sheetData.map(function(row, i) {
+                    var extra = helper.extraData[i] || {};
+                    return {
+                        checked: helper.isTruthy(row[0]), id: row[1], title: row[2], unit: row[3],
+                        showLevel: row[4], realtimeSort: row[5], switchingValueShowType: row[6],
+                        resolutionMode: extra.resolutionMode, addr: extra.addr, highLowByte: extra.highLowByte,
+                        bitIndex: extra.bitIndex
+                    };
+                });
+            };
+
+            helper.getRowData = function(rowIndex) {
+                var d = helper.getData();
+                return d[rowIndex] || {};
+            };
+
+            helper.resizeColumnsToFit = function(instance, containerWidth) {
+                jspFitColumns(helper, instance || helper.sheet, {
+                    fixed: { 0: true, 1: true, 3: true, 4: true, 5: true, 6: true },
+                    minWidth: 140
+                });
+            };
+
+            helper.applyStyles = function() {
+                if (helper._styleTimer) clearTimeout(helper._styleTimer);
+                helper._styleTimer = setTimeout(function() {
+                    helper._styleTimer = null;
+                    if (!helper.sheet) return;
+                    var rows = helper.sheet.getData();
+                    for (var r = 0; r < rows.length; r++) {
+                        for (var c = 0; c < 7; c++) {
+                            var td = helper.sheet.getCell(c, r);
+                            if (!td) continue;
+                            td.style.setProperty('color', '#000000', 'important');
+                            td.style.textAlign = 'center';
+                            td.style.whiteSpace = 'nowrap';
+                            td.style.overflow = 'hidden';
+                            td.style.textOverflow = 'ellipsis';
+                            td.style.setProperty('background-color', 'rgb(245,245,245)', 'important');
+                            var chk = td.querySelector ? td.querySelector('input[type=checkbox]') : null;
+                            if (chk) chk.disabled = true;
+                            if (td.classList) td.classList.add('readonly');
+                            td.ondblclick = function(e) {
+                                e = e || window.event;
+                                if (e.stopPropagation) e.stopPropagation(); else e.cancelBubble = true;
+                                if (e.preventDefault) e.preventDefault();
+                                return false;
+                            };
+                        }
+                    }
+                }, 50);
+            };
+
+            helper.buildColumns = function() {
+                var R = _loginUserLanguageResource;
+                return [
+                    { type: 'checkbox', title: ' ', width: 40, readOnly: true, align: 'center' },
+                    { type: 'text', title: R.idx, width: 50, readOnly: true, align: 'center' },
+                    { type: 'text', title: R.name, width: 140, readOnly: true, align: 'center' },
+                    { type: 'text', title: R.unit, width: 80, readOnly: true, align: 'center' },
+                    { type: 'text', title: R.showLevel, width: 60, readOnly: true, align: 'center' },
+                    { type: 'text', title: R.columnSort, width: 60, readOnly: true, align: 'center' },
+                    { type: 'dropdown', title: R.showName, width: 120, readOnly: true, align: 'center', source: [R.meaning, R.dataColumn + '/' + R.meaning] }
+                ];
+            };
+
+            helper.createTable = function(data) {
+                $('#' + helper.divid).empty();
+                var element = document.getElementById(helper.divid);
+                if (!element) return;
+                var R = _loginUserLanguageResource;
+                var sheetData = helper.to2DArray(data);
+                var worksheets = jspreadsheet(element, {
+                    tableOverflow: true,
+                    tableWidth: '100%',
+                    contextMenu: false,
+                    onload: function() {
+                        helper.sheet = worksheets[0];
+                        if (helper.sheet && typeof helper.sheet.hideIndex === 'function') helper.sheet.hideIndex();
+                        helper.applyStyles();
+                        helper.resizeColumnsToFit(worksheets[0], element.clientWidth);
+                    },
+                    onbeforechange: function(instance, cell, x, y, value) {
+                        x = parseInt(x, 10); y = parseInt(y, 10);
+                        var oldValue = instance.options.data[y] ? instance.options.data[y][x] : '';
+                        return oldValue;
+                    },
+                    onsort: function(instance, column, order, rows) {
+                        if (!rows || !helper.extraData) return;
+                        var next = [];
+                        for (var i = 0; i < rows.length; i++) next.push(helper.extraData[rows[i]]);
+                        helper.extraData = next;
+                        helper.applyStyles();
+                    },
+                    worksheets: [{
+                        data: sheetData,
+                        columns: helper.buildColumns(),
+                        defaultRowHeight: 23,
+                        allowInsertRow: false,
+                        allowInsertColumn: false,
+                        allowDeleteRow: false,
+                        allowDeleteColumn: false,
+                        columnSorting: true,
+                        columnResize: true,
+                        rowResize: true
+                    }]
+                });
+                helper.sheet = worksheets[0];
+                if (helper.sheet && typeof helper.sheet.hideIndex === 'function') helper.sheet.hideIndex();
+                jspAttachProtocolSheet(helper, element, worksheets[0], null);
+                helper.applyStyles();
+                helper.resizeColumnsToFit(helper.sheet, element.clientWidth);
+            };
+
+            helper.setData = function(data) {
+                if (helper.sheet) {
+                    helper.sheet.setData(helper.to2DArray(data));
+                    helper.applyStyles();
+                } else {
+                    helper.createTable(data);
+                }
+            };
+
+            helper.destroy = function() {
+                jspUnbindResize(helper);
+                if (helper._resizeTimer) clearTimeout(helper._resizeTimer);
+                if (helper._styleTimer) clearTimeout(helper._styleTimer);
+                if (helper.sheet) {
+                    jspreadsheet.destroy(helper.sheet);
+                    helper.sheet = null;
+                }
+            };
+
+            return helper;
+        }
+    };
+
+    function createDisplayUnitAcqItemsJspreadsheet(container, data) {
+        var helper = ImportDisplayUnitAcqItemsJspreadsheetHelper.createNew(container.id);
+        helper.createTable(data);
         return helper;
     }
 
-    function clearHandsontable() {
-        if (importDisplayUnitAcqItemsHelper && importDisplayUnitAcqItemsHelper.hot) {
-            importDisplayUnitAcqItemsHelper.hot.destroy();
+    function createDisplayUnitCtrlItemsJspreadsheet(container, data) {
+        var helper = ImportDisplayUnitCtrlItemsJspreadsheetHelper.createNew(container.id);
+        helper.createTable(data);
+        return helper;
+    }
+
+    function clearJspreadsheet() {
+        if (importDisplayUnitAcqItemsHelper) {
+            if (typeof importDisplayUnitAcqItemsHelper.destroy === 'function') importDisplayUnitAcqItemsHelper.destroy();
             importDisplayUnitAcqItemsHelper = null;
         }
-        if (importDisplayUnitCtrlItemsHelper && importDisplayUnitCtrlItemsHelper.hot) {
-            importDisplayUnitCtrlItemsHelper.hot.destroy();
+        if (importDisplayUnitCtrlItemsHelper) {
+            if (typeof importDisplayUnitCtrlItemsHelper.destroy === 'function') importDisplayUnitCtrlItemsHelper.destroy();
             importDisplayUnitCtrlItemsHelper = null;
         }
         var acq = document.getElementById('importAcqItemsTableDiv_id');

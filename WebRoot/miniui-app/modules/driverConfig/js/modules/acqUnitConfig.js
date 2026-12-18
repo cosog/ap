@@ -1,6 +1,6 @@
 //采控单元
-var protocolAcqUnitConfigItemsHandsontableHelper = null;
-var protocolConfigAcqUnitPropertiesHandsontableHelper = null;
+var protocolAcqUnitConfigItemsJspreadsheetHelper = null;
+var protocolConfigAcqUnitPropertiesJspreadsheetHelper = null;
 
 var _currentAcqProtocolNode = null;
 var _currentAcqUnitNode=null;
@@ -13,10 +13,10 @@ var _newAcqUnitObjectName = null;
 var _newAcqUnitObjectClasses = null;
 
 function clearAcqUnitRightSide() {
-    // 销毁两个 Handsontable
-    safeDestroyHotHelpers([
-        'protocolConfigAcqUnitPropertiesHandsontableHelper',
-        'protocolAcqUnitConfigItemsHandsontableHelper'
+    // 销毁两个 Jspreadsheet
+    safeDestroyJspreadsheetHelpers([
+        'protocolConfigAcqUnitPropertiesJspreadsheetHelper',
+        'protocolAcqUnitConfigItemsJspreadsheetHelper'
     ]);
 
     // 清空容器
@@ -304,11 +304,9 @@ function loadAcqUnitProperties(node) {
 	    if (!container) return;
 
 	    // 销毁已有表格
-	    if (protocolConfigAcqUnitPropertiesHandsontableHelper) {
-	        if (protocolConfigAcqUnitPropertiesHandsontableHelper.hot) {
-	            protocolConfigAcqUnitPropertiesHandsontableHelper.hot.destroy();
-	        }
-	        protocolConfigAcqUnitPropertiesHandsontableHelper = null;
+	    if (protocolConfigAcqUnitPropertiesJspreadsheetHelper) {
+	        protocolConfigAcqUnitPropertiesJspreadsheetHelper.destroy();
+	        protocolConfigAcqUnitPropertiesJspreadsheetHelper = null;
 	    }
 
 	    // 构建表格数据（root）
@@ -334,16 +332,11 @@ function loadAcqUnitProperties(node) {
 	            root.push({ id: 3, title: _loginUserLanguageResource.remark, value: node.remark });
 	        }
 	    }
-	    // 创建 Handsontable Helper
-	    protocolConfigAcqUnitPropertiesHandsontableHelper = ProtocolConfigAcqUnitPropertiesHandsontableHelper.createNew('acqUnitPropertiesContainer');
-	    // 设置列头
-	    var colHeaders = [_loginUserLanguageResource.idx, _loginUserLanguageResource.variable, _loginUserLanguageResource.value];
-	    var columns = [{ data: 'id' }, { data: 'title' }, { data: 'value' }];
-	    protocolConfigAcqUnitPropertiesHandsontableHelper.colHeaders = colHeaders;
-	    protocolConfigAcqUnitPropertiesHandsontableHelper.columns = columns;
-	    protocolConfigAcqUnitPropertiesHandsontableHelper.classes = classes;
-	    protocolConfigAcqUnitPropertiesHandsontableHelper.type = node.type;
-	    protocolConfigAcqUnitPropertiesHandsontableHelper.createTable(root);
+	    // 创建 Jspreadsheet Helper（列定义/样式由 helper 内部统一维护，与 ExtJS 版对齐）
+	    protocolConfigAcqUnitPropertiesJspreadsheetHelper = ProtocolConfigAcqUnitPropertiesJspreadsheetHelper.createNew('acqUnitPropertiesContainer');
+	    protocolConfigAcqUnitPropertiesJspreadsheetHelper.classes = classes;
+	    protocolConfigAcqUnitPropertiesJspreadsheetHelper.type = node.type;
+	    protocolConfigAcqUnitPropertiesJspreadsheetHelper.createTable(root);
 	}
 
 //加载配置数据
@@ -351,11 +344,9 @@ function loadAcqUnitConfig(node) {
   var container = document.getElementById('acqUnitConfigContainer');
   if (!container) return;
 
-  if (protocolAcqUnitConfigItemsHandsontableHelper) {
-      if (protocolAcqUnitConfigItemsHandsontableHelper.hot) {
-          protocolAcqUnitConfigItemsHandsontableHelper.hot.destroy();
-      }
-      protocolAcqUnitConfigItemsHandsontableHelper = null;
+  if (protocolAcqUnitConfigItemsJspreadsheetHelper) {
+      protocolAcqUnitConfigItemsJspreadsheetHelper.destroy();
+      protocolAcqUnitConfigItemsJspreadsheetHelper = null;
   }
 
   var protocolCode = node.protocol || '';
@@ -386,45 +377,13 @@ function loadAcqUnitConfig(node) {
               mini.alert(result.message || _loginUserLanguageResource.requestFailed);
               return;
           }
+          // 与 ExtJS 版一致：不补空行，列定义/隐藏列/列宽由 helper 内部按 classes/type 生成
           var tableData = result.totalRoot || [];
-          if (tableData.length === 0) {
-              for (var i = 0; i < 30; i++) tableData.push({});
-          }
 
-          protocolAcqUnitConfigItemsHandsontableHelper = ProtocolAcqUnitConfigItemsHandsontableHelper.createNew('acqUnitConfigContainer');
-
-          var colHeaders = ['', _loginUserLanguageResource.idx, _loginUserLanguageResource.name, _loginUserLanguageResource.startAddress, _loginUserLanguageResource.RWType, _loginUserLanguageResource.unit, _loginUserLanguageResource.resolutionMode, '', _loginUserLanguageResource.dailyCalculate, _loginUserLanguageResource.dailyCalculateColumn];
-          var columns = [
-              { data: 'checked', type: 'checkbox' },
-              { data: 'id' },
-              { data: 'showTitle' },
-              { data: 'addr' },
-              { data: 'RWType' },
-              { data: 'unit' },
-              { data: 'resolutionMode' },
-              { data: 'bitIndex' },
-              { data: 'dailyTotalCalculate', type: 'checkbox' },
-              { data: 'dailyTotalCalculateName' },
-              { data: 'title' },
-              { data: 'highLowByte' }
-          ];
-
-          protocolAcqUnitConfigItemsHandsontableHelper.colHeaders = colHeaders;
-          protocolAcqUnitConfigItemsHandsontableHelper.columns = columns;
-
-          // 根据 classes 和 type 设置隐藏列和列宽
-          if (classes === 3 && type === 0) {
-              protocolAcqUnitConfigItemsHandsontableHelper.hiddenColumns = [3, 4, 5, 6, 7, 10, 11];
-              protocolAcqUnitConfigItemsHandsontableHelper.colWidths = [25, 25, 140, 60, 80, 80, 80, 80, 80, 80];
-          } else if (classes === 3 && type === 1) {
-              protocolAcqUnitConfigItemsHandsontableHelper.hiddenColumns = [3, 4, 5, 6, 7, 8, 9, 10, 11];
-              protocolAcqUnitConfigItemsHandsontableHelper.colWidths = [20, 20, 200, 60, 80, 80, 80, 80, 80, 80];
-          } else {
-              protocolAcqUnitConfigItemsHandsontableHelper.hiddenColumns = [0, 3, 4, 5, 6, 7, 8, 9, 10, 11];
-              protocolAcqUnitConfigItemsHandsontableHelper.colWidths = [20, 20, 240, 60, 80, 80, 80, 80, 80, 80];
-          }
-
-          protocolAcqUnitConfigItemsHandsontableHelper.createTable(tableData);
+          protocolAcqUnitConfigItemsJspreadsheetHelper = ProtocolAcqUnitConfigItemsJspreadsheetHelper.createNew('acqUnitConfigContainer');
+          protocolAcqUnitConfigItemsJspreadsheetHelper.classes = classes;
+          protocolAcqUnitConfigItemsJspreadsheetHelper.type = type;
+          protocolAcqUnitConfigItemsJspreadsheetHelper.createTable(tableData);
       },
       error: function () {
       	mini.unmask(divId);
@@ -434,24 +393,20 @@ function loadAcqUnitConfig(node) {
 }
 
 function acqUnitConfigSelectAll() {
-    if (protocolAcqUnitConfigItemsHandsontableHelper && protocolAcqUnitConfigItemsHandsontableHelper.hot) {
-        var rowCount = protocolAcqUnitConfigItemsHandsontableHelper.hot.countRows();
-        var updateData = [];
+    if (protocolAcqUnitConfigItemsJspreadsheetHelper && protocolAcqUnitConfigItemsJspreadsheetHelper.sheet) {
+        var rowCount = protocolAcqUnitConfigItemsJspreadsheetHelper.sheet.getData().length;
         for (var i = 0; i < rowCount; i++) {
-            updateData.push([i, 'checked', true]);
+            protocolAcqUnitConfigItemsJspreadsheetHelper.sheet.setValueFromCoords(0, i, 1, true);
         }
-        protocolAcqUnitConfigItemsHandsontableHelper.hot.setDataAtRowProp(updateData);
     }
 }
 
 function acqUnitConfigDeselectAll() {
-    if (protocolAcqUnitConfigItemsHandsontableHelper && protocolAcqUnitConfigItemsHandsontableHelper.hot) {
-        var rowCount = protocolAcqUnitConfigItemsHandsontableHelper.hot.countRows();
-        var updateData = [];
+    if (protocolAcqUnitConfigItemsJspreadsheetHelper && protocolAcqUnitConfigItemsJspreadsheetHelper.sheet) {
+        var rowCount = protocolAcqUnitConfigItemsJspreadsheetHelper.sheet.getData().length;
         for (var i = 0; i < rowCount; i++) {
-            updateData.push([i, 'checked', false]);
+            protocolAcqUnitConfigItemsJspreadsheetHelper.sheet.setValueFromCoords(0, i, 0, true);
         }
-        protocolAcqUnitConfigItemsHandsontableHelper.hot.setDataAtRowProp(updateData);
     }
 }
 
@@ -495,11 +450,11 @@ function SaveModbusProtocolAcqUnitConfigTreeData() {
 }
 
 function saveAcqUnitProperties(node) {
-    var helper = protocolConfigAcqUnitPropertiesHandsontableHelper;
-    if (!helper || !helper.hot) {
+    var helper = protocolConfigAcqUnitPropertiesJspreadsheetHelper;
+    if (!helper || !helper.sheet) {
         return;
     }
-    var data = helper.hot.getData();
+    var data = helper.sheet.getData();
     // data 是数组，每行三个元素 [id, title, value]
     var unitName = isNotVal(data[0][2])?data[0][2]:"";
     var sort = isNotVal(data[1][2])?data[1][2]:"";
@@ -528,11 +483,11 @@ function saveAcqUnitProperties(node) {
 }
 
 function saveAcqGroupProperties(node) {
-    var helper = protocolConfigAcqUnitPropertiesHandsontableHelper;
-    if (!helper || !helper.hot) {
+    var helper = protocolConfigAcqUnitPropertiesJspreadsheetHelper;
+    if (!helper || !helper.sheet) {
         return;
     }
-    var data = helper.hot.getData();
+    var data = helper.sheet.getData();
     var groupName = data[0] && data[0][2] || '';
     var typeName = data[1] && data[1][2] || '';
 
@@ -622,73 +577,99 @@ function grantAcquisitionItemsPermission(node) {
         return;
     }
 
-    var helper = protocolAcqUnitConfigItemsHandsontableHelper;
-    if (!helper || !helper.hot) {
+    var helper = protocolAcqUnitConfigItemsJspreadsheetHelper;
+    if (!helper || !helper.sheet) {
         return;
     }
 
-    var data = helper.hot.getData();
+    var data = helper.sheet.getData();
     var addjson = [];
     var matrixData = '';
-
-    for (var i = 0; i < data.length; i++) {
-        var row = data[i];
-        var checked = row[0] === true || row[0] === 'true';
-        var dailyTotalCalculate = row[8] === true || row[8] === 'true';
-        var dailyTotalCalculateName = row[9] || '';
-
-        if (checked || dailyTotalCalculate || dailyTotalCalculateName) {
-            var itemName = row[2] || '';
-            var itemAddr = row[3] || '';
-            var itemHighLowByte = row[11] || '';
-            var resolutionMode = row[6] || '';
-            var bitIndex = row[7] || '';
-
-            var itemEnable = checked ? 1 : 0;
-            var dailyTotalCalculateFlag = dailyTotalCalculate ? 1 : 0;
-            if (!dailyTotalCalculateName && dailyTotalCalculate) {
-                dailyTotalCalculateName = itemName + _loginUserLanguageResource.dailyTotalValue;
-            }
-
-            addjson.push(itemName);
-            matrixData += itemName + ':' + itemAddr + ':' + itemHighLowByte + ':' + resolutionMode + ':' + bitIndex + '::' + dailyTotalCalculateName + ':' + dailyTotalCalculateFlag + ':' + itemEnable + '|';
-        }
-    }
-
-    if (matrixData.length > 0) {
-        matrixData = matrixData.substring(0, matrixData.length - 1);
-    }
 
     var groupId = node.id;
     var groupCode = node.code;
     var protocol = node.protocol || '';
+    if (!isNotVal(groupCode)) {
+        return;
+    }
 
-    var mask = mini.mask({ el: document.body, html: _loginUserLanguageResource.updateWait });
-    $.ajax({
-        url: context + '/acquisitionUnitManagerController/grantAcquisitionItemsPermission',
-        type: 'POST',
-        data: {
-            params: addjson.join(','),
-            protocol: protocol,
-            groupId: groupId,
-            groupCode: groupCode,
-            matrixCodes: matrixData
-        },
-        dataType: 'json',
-        success: function(response) {
-            mini.unmask(document.body);
-            if (response.msg === true) {
-                mini.alert(_loginUserLanguageResource.savedSuccessfully );
-                refreshAcqUnitTree();
-            } else {
-                mini.alert('<font color="red">' + (_loginUserLanguageResource.saveFailed) + '</font>');
+    if (data.length > 0) {
+        for (var i = 0; i < data.length; i++) {
+            var row = data[i];
+            // 对齐 ExtJS AcquisitionUnitInfoControl.grantAcquisitionItemsPermission：
+            // 第10列 title 为采控项名（开关量时为含义名），第2列 showTitle 仅展示
+            var isChecked = (row[0] == 1);
+            var itemTitle = row[10];
+            var itemAddr = row[3];
+            var itemHighLowByte = row[11];
+            var resolutionMode = row[6];
+            var bitIndex = row[7];
+            var isDailyCalc = (row[8] == 1);
+            var dailyTotalCalculateNameVal = row[9];
+
+            // 判断条件：勾选了 或者 勾选了日累加 或者 填了日累加列名
+            if (isChecked || isDailyCalc || isNotVal(dailyTotalCalculateNameVal)) {
+                var itemEnable = isChecked ? 1 : 0;
+
+                var dailyTotalCalculate = 0;
+                var dailyTotalCalculateName = '';
+                if (isDailyCalc) {
+                    dailyTotalCalculate = 1;
+                    dailyTotalCalculateName = dailyTotalCalculateNameVal;
+                    if (!isNotVal(dailyTotalCalculateName)) {
+                        dailyTotalCalculateName = itemTitle + _loginUserLanguageResource.dailyTotalValue;
+                    }
+                }
+
+                addjson.push(itemTitle);
+                // 协议串 9 段：名称:地址:高低字节:分辨率:位序号:矩阵:日累加列名:日累加标志:启用标志
+                // 第6段矩阵值对齐 ExtJS/后端解析固定传 "0,0,0"（原 MiniUI 传空串导致后端 matrix 为空）
+                var matrix_value = '0,0,0';
+                matrixData += itemTitle + ':'
+                    + itemAddr + ':'
+                    + itemHighLowByte + ':'
+                    + resolutionMode + ':'
+                    + bitIndex + ':'
+                    + matrix_value + ':'
+                    + dailyTotalCalculateName + ':'
+                    + dailyTotalCalculate + ':'
+                    + itemEnable + '|';
             }
-        },
-        error: function() {
-            mini.unmask(document.body);
-            mini.alert(_loginUserLanguageResource.requestFailed);
         }
-    });
+
+        if (matrixData.length > 0) {
+            matrixData = matrixData.substring(0, matrixData.length - 1);
+        }
+
+        var mask = mini.mask({ el: document.body, html: _loginUserLanguageResource.updateWait });
+        $.ajax({
+            url: context + '/acquisitionUnitManagerController/grantAcquisitionItemsPermission',
+            type: 'POST',
+            data: {
+                params: addjson.join(','),
+                protocol: protocol,
+                groupId: groupId,
+                groupCode: groupCode,
+                matrixCodes: matrixData
+            },
+            dataType: 'json',
+            success: function(response) {
+                mini.unmask(document.body);
+                if (response.msg === true) {
+                    mini.alert(_loginUserLanguageResource.savedSuccessfully );
+                    refreshAcqUnitTree();
+                } else {
+                    mini.alert('<font color="red">' + (_loginUserLanguageResource.saveFailed) + '</font>');
+                }
+            },
+            error: function() {
+                mini.unmask(document.body);
+                mini.alert(_loginUserLanguageResource.requestFailed);
+            }
+        });
+    } else {
+        mini.alert(_loginUserLanguageResource.checkOne);
+    }
 }
 function refreshAcqUnitTree() {
     var tree = mini.get('acqUnitListTree');

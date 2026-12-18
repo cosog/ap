@@ -536,7 +536,6 @@ function saveDisplayUnitConfigData(displayUnitSaveData,protocol,deviceType){
 		},
 		failure:function(){
 			Ext.MessageBox.alert(loginUserLanguageResource.tip,loginUserLanguageResource.requestFailed);
-            displayUnitConfigHandsontableHelper.clearContainer();
 		},
 		params: {
         	data: JSON.stringify(displayUnitSaveData),
@@ -544,26 +543,6 @@ function saveDisplayUnitConfigData(displayUnitSaveData,protocol,deviceType){
         	deviceType:deviceType
         }
 	});
-}
-
-var grantDisplayItemsPermission = function () {
-	var DisplayUnitConfigTreeSelectRow= Ext.getCmp("ModbusProtocolDisplayUnitConfigSelectRow_Id").getValue();
-	if (protocolDisplayUnitAcqItemsConfigHandsontableHelper == null 
-			|| protocolDisplayUnitCtrlItemsConfigHandsontableHelper == null
-			|| DisplayUnitConfigTreeSelectRow=='') {
-        return false;
-    }
-	var addUrl = context + '/acquisitionUnitManagerController/grantItemsToDisplayUnitPermission'
-	var selectedItem=Ext.getCmp("ModbusProtocolDisplayUnitConfigTreeGridPanel_Id").getStore().getAt(DisplayUnitConfigTreeSelectRow);
-	var acqItemsData = protocolDisplayUnitAcqItemsConfigHandsontableHelper.hot.getData();
-	var ctrlItemsData = protocolDisplayUnitCtrlItemsConfigHandsontableHelper.hot.getData();
-	
-	var unitCode = selectedItem.data.code;
-    var unitId = selectedItem.data.id;
-    var protocol=selectedItem.data.protocol;
-    if (!isNotVal(unitCode)) {
-        return false
-    }
 }
 
 var grantDisplayAcqItemsPermission = function () {
@@ -813,537 +792,826 @@ var grantDisplayCtrlItemsPermission = function () {
 }
 
 //=====================================================================
-//1. 显示单元属性表
+//1. 显示单元属性表（Jspreadsheet CE v5）
 //=====================================================================
 var ProtocolDisplayUnitPropertiesJspreadsheetHelper = {
-	    createNew: function (divid) {
-	        var helper = {};
-	        helper.divid = divid;
-	        helper.sheet = null;
-	        helper.classes = null;
-	        helper.unitList = [];
-	        helper._resizeTimer = null;
+    createNew: function (divid) {
+        var helper = {};
+        helper.divid = divid;
+        helper.sheet = null;
+        helper.classes = null;
+        helper.unitList = [];
+        helper.unitIdNameList = [];
+        helper._resizeTimer = null;
+        helper._styleTimer = null;
 
-	        helper.resizeColumnsToFit = function (instance, containerWidth) {
-	            if (!instance || !containerWidth) return;
-	            if (helper._resizeTimer) clearTimeout(helper._resizeTimer);
-	            helper._resizeTimer = setTimeout(function () {
-	                // 因为第一列是隐藏的，所以减去第二列的 200 宽度和少量余量，剩余全给第三列
-	                var valueColWidth = containerWidth -50 - 200 - 5; 
-	                if (valueColWidth > 100) instance.setWidth(2, valueColWidth);
-	            }, 50);
-	        };
+        helper.toRows = function (data) {
+            return (data || []).map(function (row) {
+                row = row || {};
+                if (Array.isArray(row)) {
+                    return [
+                        row[0] !== null && row[0] !== undefined ? row[0] : '',
+                        row[1] !== null && row[1] !== undefined ? row[1] : '',
+                        row[2] !== null && row[2] !== undefined ? row[2] : ''
+                    ];
+                }
+                return [
+                    row.id !== null && row.id !== undefined ? row.id : '',
+                    row.title !== null && row.title !== undefined ? row.title : '',
+                    row.value !== null && row.value !== undefined ? row.value : ''
+                ];
+            });
+        };
 
-	        // 【新增】统一处理灰底黑字
-	        helper.applyReadOnlyStyles = function () {
-	            setTimeout(function () {
-	                if (!helper.sheet) return;
-	                var d = helper.sheet.getData();
-	                var isEdit = (parseInt(Ext.getCmp("ProtocolConfigModuleEditFlag").getValue()) === 1);
-	                for (var r = 0; r < d.length; r++) {
-	                    for (var c = 0; c < 3; c++) {
-	                        var el = helper.sheet.getCell(c, r);
-	                        if (!el) continue;
-	                        
-	                        var isEditable = (c === 2 && isEdit && helper.classes === 2 && r >= 0 && r <= 4);
-	                        
-	                        // 字体强制纯黑
-	                        el.style.color = '#000000'; 
+        helper.readEditFlag = function () {
+            try {
+                return parseInt(Ext.getCmp("ProtocolConfigModuleEditFlag").getValue(), 10) === 1;
+            } catch (e) {
+                return false;
+            }
+        };
 
-	                        if (!isEditable) {
-	                            el.style.backgroundColor = 'rgb(245, 245, 245)';
-	                        } else {
-	                            el.style.backgroundColor = ''; 
-	                        }
-	                    }
-	                }
-	            }, 50);
-	        };
+        helper.isEditMode = function () {
+            return helper.readEditFlag() && helper.classes == 2;
+        };
 
-	        helper.createTable = function (data) {
-	            $('#' + helper.divid).empty();
-	            var element = document.getElementById(helper.divid);
-	            var editFlag = parseInt(Ext.getCmp("ProtocolConfigModuleEditFlag").getValue());
-	            var isEdit = (editFlag === 1);
+        helper.isCellEditableText = function (x, y) {
+            return helper.isEditMode() && x === 2 && (y === 0 || y === 3 || y === 4);
+        };
 
-	            var worksheets = jspreadsheet(element, {
-	                tableOverflow: true, tableHeight: '100%', tableWidth: '100%',
-	                onload: function () {
-	                    helper.applyReadOnlyStyles();
-	                },
-	                worksheets: [{
-	                    rowHeaders: false,
-	                    data: data,
-	                    columns: [
-	                        { type: 'hidden', title: loginUserLanguageResource.idx, width: 1, readOnly: true, align: 'center' },
-	                        { type: 'text', title: loginUserLanguageResource.variable, width: 200, readOnly: true, align: 'center' },
-	                        { 
-	                            type: 'text', 
-	                            title: loginUserLanguageResource.value, 
-	                            width: 400, 
-	                            align: 'center',
-	                            render: function(td, value, x, y, worksheet) {
-	                                if (isEdit && helper.classes === 2 && x === 2) {
-	                                    var options = null;
-	                                    if (y === 1) options = helper.unitList;
-	                                    else if (y === 2) options = [loginUserLanguageResource.nothing, loginUserLanguageResource.SRPCalculate, loginUserLanguageResource.PCPCalculate];
-	                                    if (options) {
-	                                        td.innerHTML = '';
-	                                        td.style.padding = '0';
-	                                        var select = document.createElement('select');
-	                                        select.style.width = '100%'; select.style.height = '100%'; select.style.border = 'none'; select.style.outline = 'none'; select.style.backgroundColor = 'transparent'; select.style.boxSizing = 'border-box'; select.style.fontSize = '13px'; select.style.textAlign = 'center'; select.style.textAlignLast = 'center'; select.style.cursor = 'pointer'; select.style.color = '#000000';
-	                                        options.forEach(function(opt) {
-	                                            var option = document.createElement('option'); option.value = opt; option.text = opt;
-	                                            if (opt === value) option.selected = true;
-	                                            select.appendChild(option);
-	                                        });
-	                                        select.onchange = function() { worksheet.setValueFromCoords(x, y, this.value, true); };
-	                                        select.onmousedown = function(e) { e.stopPropagation(); };
-	                                        select.onclick = function(e) { e.stopPropagation(); };
-	                                        td.appendChild(select);
-	                                        return;
-	                                    }
-	                                }
-	                                td.innerHTML = value;
-	                            }
-	                        }
-	                    ],
-	                    allowInsertRow: false, allowInsertColumn: false, allowDeleteRow: false, allowDeleteColumn: false,
-	                    columnSort: false, columnResize: true, rowResize: true, contextMenu: false,
-	                    cells: function (cell, col, row, prop) {
-	                        if (!isEdit || helper.classes !== 2) return { readOnly: true };
-	                        if (col === 2) {
-	                            if (row === 1 || row === 2) return { readOnly: true }; // 下拉框只读拦截
-	                            if (row >= 0 && row <= 4) return { readOnly: false };
-	                        }
-	                        return { readOnly: true };
-	                    }
-	                }]
-	            });
-	            helper.sheet = worksheets[0];
+        helper.isCellSelect = function (x, y) {
+            return helper.isEditMode() && x === 2 && (y === 1 || y === 2);
+        };
 
-	            helper.applyReadOnlyStyles();
-	            helper.resizeColumnsToFit(helper.sheet, element.clientWidth);
-	        };
+        helper.resizeColumnsToFit = function (instance, containerWidth) {
+            if (!instance || !containerWidth) return;
+            if (helper._resizeTimer) clearTimeout(helper._resizeTimer);
+            helper._resizeTimer = setTimeout(function () {
+                // 第0列为隐藏列不占宽；第1列固定200，剩余宽度给第2列（最小100）
+                var valueColWidth = containerWidth - 200 - 5;
+                instance.setWidth(2, valueColWidth > 100 ? valueColWidth : 100);
+            }, 50);
+        };
 
-	        helper.setData = function (data) {
-	            if (helper.sheet) {
-	                helper.sheet.setData(data);
-	                helper.applyReadOnlyStyles(); // 增量更新后重新上色
-	            } else {
-	                helper.createTable(data);
-	            }
-	        };
+        helper.applyStyles = function () {
+            if (helper._styleTimer) clearTimeout(helper._styleTimer);
+            helper._styleTimer = setTimeout(function () {
+                helper._styleTimer = null;
+                if (!helper.sheet) return;
+                var rows = helper.sheet.getData();
+                for (var r = 0; r < rows.length; r++) {
+                    for (var c = 0; c < 3; c++) {
+                        var td = helper.sheet.getCell(c, r);
+                        if (!td) continue;
+                        td.style.setProperty('color', '#000000', 'important');
+                        td.style.textAlign = 'center';
+                        if (c !== 0) {
+                            td.style.whiteSpace = 'nowrap';
+                            td.style.overflow = 'hidden';
+                            td.style.textOverflow = 'ellipsis';
+                        }
+                        var editable = helper.isCellEditableText(c, r);
+                        var selectable = helper.isCellSelect(c, r);
+                        var bg = (editable || selectable) ? '#ffffff' : 'rgb(245,245,245)';
+                        td.style.setProperty('background-color', bg, 'important');
+                        if (editable) {
+                            if (td.classList) td.classList.remove('readonly');
+                            td.ondblclick = null;
+                        } else {
+                            if (td.classList) td.classList.add('readonly');
+                            td.ondblclick = function (e) {
+                                e = e || window.event;
+                                if (e.stopPropagation) e.stopPropagation(); else e.cancelBubble = true;
+                                if (e.preventDefault) e.preventDefault();
+                                return false;
+                            };
+                        }
+                    }
+                }
+            }, 50);
+        };
 
-	        // 【新增】销毁方法，供外部全量重建时调用
-	        helper.destroy = function () {
-	            if (helper._resizeTimer) clearTimeout(helper._resizeTimer);
-	            if (helper.sheet) { jspreadsheet.destroy(helper.sheet); helper.sheet = null; }
-	        };
+        helper.createTable = function (data) {
+            $('#' + helper.divid).empty();
+            var element = document.getElementById(helper.divid);
+            if (!element) return;
+            var R = loginUserLanguageResource;
 
-	        return helper;
-	    }
-	};
+            var worksheets = jspreadsheet(element, {
+                tableOverflow: true,
+                tableWidth: '100%',
+                contextMenu: false,
+                onload: function () {
+                    helper.sheet = worksheets[0];
+                    if (helper.sheet && typeof helper.sheet.hideIndex === 'function') helper.sheet.hideIndex();
+                    helper.applyStyles();
+                    helper.resizeColumnsToFit(worksheets[0], element.clientWidth);
+                },
+                // CE v5 的 onbeforechange 返回值会被当作新值写回：非法时返回旧值还原，合法时不返回值
+                onbeforechange: function (instance, cell, x, y, value) {
+                    x = parseInt(x, 10); y = parseInt(y, 10);
+                    var oldValue = instance.options.data[y] ? instance.options.data[y][x] : '';
+                    if (oldValue === null || oldValue === undefined) oldValue = '';
+                    if (!helper.isEditMode()) return oldValue;
+                    if (x !== 2 || y < 0 || y > 4) return oldValue;
+                    if (y === 0) {
+                        if (value === null || value === undefined || ('' + value).replace(/^\s+|\s+$/g, '') === '') return oldValue;
+                    } else if (y === 1) {
+                        if (value === null || value === undefined || ('' + value) === '') return oldValue;
+                        var list = helper.unitList || [];
+                        if (list.length > 0) {
+                            var matched = false;
+                            for (var i = 0; i < list.length; i++) {
+                                if (('' + list[i]) === ('' + value)) { matched = true; break; }
+                            }
+                            if (!matched) return oldValue;
+                        }
+                    } else if (y === 2) {
+                        var opts = [R.nothing, R.SRPCalculate, R.PCPCalculate];
+                        if (opts.indexOf('' + value) < 0) return oldValue;
+                    } else if (y === 3) {
+                        if (!(value === '' || value === null || value === undefined || !isNaN(value))) return oldValue;
+                    }
+                },
+                worksheets: [{
+                    data: helper.toRows(data),
+                    columns: [
+                        { type: 'hidden', title: R.idx, width: 1, readOnly: true, align: 'center' },
+                        { type: 'text', title: R.variable, width: 200, readOnly: true, align: 'center' },
+                        {
+                            type: 'text',
+                            title: R.value,
+                            width: 400,
+                            align: 'center',
+                            render: function (td, value, x, y, worksheet) {
+                                if (helper.isCellSelect(x, y)) {
+                                    var options = (y === 1) ? (helper.unitList || []) : [R.nothing, R.SRPCalculate, R.PCPCalculate];
+                                    options = (options || []).slice();
+                                    if (value !== null && value !== undefined && value !== '') {
+                                        var found = false;
+                                        for (var k = 0; k < options.length; k++) {
+                                            if (('' + options[k]) === ('' + value)) { found = true; break; }
+                                        }
+                                        if (!found) options.unshift(value);
+                                    }
+                                    td.innerHTML = '';
+                                    td.style.padding = '0';
+                                    td.style.textAlign = 'center';
+                                    var select = document.createElement('select');
+                                    select.style.width = '100%';
+                                    select.style.height = '100%';
+                                    select.style.border = 'none';
+                                    select.style.outline = 'none';
+                                    select.style.backgroundColor = 'transparent';
+                                    select.style.boxSizing = 'border-box';
+                                    select.style.fontSize = '13px';
+                                    select.style.textAlign = 'center';
+                                    select.style.textAlignLast = 'center';
+                                    select.style.cursor = 'pointer';
+                                    select.style.color = '#000000';
+                                    for (var oi = 0; oi < options.length; oi++) {
+                                        var option = document.createElement('option');
+                                        option.value = options[oi];
+                                        option.text = options[oi];
+                                        if (('' + options[oi]) === ('' + value)) option.selected = true;
+                                        select.appendChild(option);
+                                    }
+                                    select.onchange = function () {
+                                        worksheet.setValueFromCoords(x, y, this.value, true);
+                                    };
+                                    select.onmousedown = function (e) { e.stopPropagation(); };
+                                    select.onclick = function (e) { e.stopPropagation(); };
+                                    select.ondblclick = function (e) {
+                                        if (e.stopPropagation) e.stopPropagation(); else e.cancelBubble = true;
+                                        if (e.preventDefault) e.preventDefault();
+                                        return false;
+                                    };
+                                    td.appendChild(select);
+                                    return;
+                                }
+                                td.style.padding = '';
+                                td.textContent = (value === null || value === undefined) ? '' : value;
+                            }
+                        }
+                    ],
+                    defaultRowHeight: 23,
+                    allowInsertRow: false,
+                    allowInsertColumn: false,
+                    allowDeleteRow: false,
+                    allowDeleteColumn: false,
+                    columnSorting: false,
+                    columnResize: true,
+                    rowResize: true
+                }]
+            });
+
+            helper.sheet = worksheets[0];
+            if (helper.sheet && typeof helper.sheet.hideIndex === 'function') helper.sheet.hideIndex();
+            helper.applyStyles();
+            helper.resizeColumnsToFit(helper.sheet, element.clientWidth);
+        };
+
+        helper.setData = function (data) {
+            if (helper.sheet) {
+                helper.sheet.setData(helper.toRows(data));
+                helper.applyStyles();
+            } else {
+                helper.createTable(data);
+            }
+        };
+
+        helper.destroy = function () {
+            if (helper._resizeTimer) clearTimeout(helper._resizeTimer);
+            if (helper._styleTimer) clearTimeout(helper._styleTimer);
+            if (helper.sheet) {
+                jspreadsheet.destroy(helper.sheet);
+                helper.sheet = null;
+            }
+        };
+
+        return helper;
+    }
+};
 
 //=====================================================================
-//2. 显示单元 - 采集项配置表
+//2. 显示单元 - 采集项配置表（15 列，未展示字段存 extraData）
 //=====================================================================
 var ProtocolDisplayUnitAcqItemsConfigJspreadsheetHelper = {
-	    createNew: function (divid) {
-	        var helper = {};
-	        helper.divid = divid;
-	        helper.sheet = null;
-	        helper.classes = null;
-	        helper.extraData = [];
-	        helper._resizeTimer = null;
+    createNew: function (divid) {
+        var helper = {};
+        helper.divid = divid;
+        helper.sheet = null;
+        helper.classes = null;
+        helper.extraData = [];
+        helper._isEdit = false;
+        helper._resizeTimer = null;
+        helper._styleTimer = null;
 
-	        helper.COL = {
-	            showTitle: 0, dataSource: 1, unit: 2, showLevel: 3,
-	            realtimeData: 4, realtimeSort: 5, realtimeColor: 6, realtimeBgColor: 7, realtimeCurveConfShowValue: 8,
-	            historyData: 9, historySort: 10, historyColor: 11, historyBgColor: 12, historyCurveConfShowValue: 13,
-	            switchingValueShowType: 14
-	        };
+        helper.COL = {
+            showTitle: 0, dataSource: 1, unit: 2, showLevel: 3,
+            realtimeData: 4, realtimeSort: 5, realtimeColor: 6, realtimeBgColor: 7, realtimeCurveConfShowValue: 8,
+            historyData: 9, historySort: 10, historyColor: 11, historyBgColor: 12, historyCurveConfShowValue: 13,
+            switchingValueShowType: 14
+        };
 
-	        helper.to2DArray = function (data) {
-	            helper.extraData = data.map(function (row) {
-	                return {
-	                    checked: row.checked, id: row.id, realtimeOverview: row.realtimeOverview, realtimeOverviewSort: row.realtimeOverviewSort,
-	                    historyOverview: row.historyOverview, historyOverviewSort: row.historyOverviewSort,
-	                    realtimeCurveConf: row.realtimeCurveConf, historyCurveConf: row.historyCurveConf,
-	                    resolutionMode: row.resolutionMode, addr: row.addr, highLowByte: row.highLowByte,
-	                    bitIndex: row.bitIndex, type: row.type, code: row.code, title: row.title
-	                };
-	            });
-	            return data.map(function (row) {
-	                return [
-	                    row.showTitle || '', row.dataSource || '', row.unit || '', row.showLevel || '',
-	                    row.realtimeData ? 1 : 0, row.realtimeSort || '', row.realtimeColor || '', row.realtimeBgColor || '', row.realtimeCurveConfShowValue || '',
-	                    row.historyData ? 1 : 0, row.historySort || '', row.historyColor || '', row.historyBgColor || '', row.historyCurveConfShowValue || '',
-	                    row.switchingValueShowType || ''
-	                ];
-	            });
-	        };
+        helper.val = function (v) {
+            return (v === null || v === undefined) ? '' : v;
+        };
+        helper.isTruthy = function (v) {
+            return v === true || v === 1 || v === '1' || v === 'true';
+        };
+        helper.readEditFlag = function () {
+            try {
+                return parseInt(Ext.getCmp("ProtocolConfigModuleEditFlag").getValue(), 10) === 1;
+            } catch (e) {
+                return false;
+            }
+        };
+        helper.isEditMode = function () {
+            return helper.readEditFlag() && helper.classes == 2;
+        };
 
-	        helper.getData = function () {
-	            if (!helper.sheet) return [];
-	            var sheetData = helper.sheet.getData();
-	            return sheetData.map(function (row, i) {
-	                var extra = helper.extraData[i] || {};
-	                return {
-	                    showTitle: row[0], dataSource: row[1], unit: row[2], showLevel: row[3],
-	                    realtimeData: row[4] == 1, realtimeSort: row[5], realtimeColor: row[6], realtimeBgColor: row[7], realtimeCurveConfShowValue: row[8],
-	                    historyData: row[9] == 1, historySort: row[10], historyColor: row[11], historyBgColor: row[12], historyCurveConfShowValue: row[13],
-	                    switchingValueShowType: row[14],
-	                    checked: extra.checked, id: extra.id, realtimeOverview: extra.realtimeOverview, realtimeOverviewSort: extra.realtimeOverviewSort,
-	                    historyOverview: extra.historyOverview, historyOverviewSort: extra.historyOverviewSort,
-	                    realtimeCurveConf: extra.realtimeCurveConf, historyCurveConf: extra.historyCurveConf,
-	                    resolutionMode: extra.resolutionMode, addr: extra.addr, highLowByte: extra.highLowByte,
-	                    bitIndex: extra.bitIndex, type: extra.type, code: extra.code, title: extra.title
-	                };
-	            });
-	        };
+        helper.to2DArray = function (data) {
+            data = data || [];
+            helper.extraData = data.map(function (row) {
+                row = row || {};
+                return {
+                    checked: row.checked, id: row.id,
+                    realtimeOverview: row.realtimeOverview, realtimeOverviewSort: row.realtimeOverviewSort,
+                    historyOverview: row.historyOverview, historyOverviewSort: row.historyOverviewSort,
+                    realtimeCurveConf: row.realtimeCurveConf, historyCurveConf: row.historyCurveConf,
+                    resolutionMode: row.resolutionMode, addr: row.addr, highLowByte: row.highLowByte,
+                    bitIndex: row.bitIndex, type: row.type, code: row.code, title: row.title
+                };
+            });
+            return data.map(function (row) {
+                row = row || {};
+                return [
+                    helper.val(row.showTitle), helper.val(row.dataSource), helper.val(row.unit), helper.val(row.showLevel),
+                    row.realtimeData ? 1 : 0, helper.val(row.realtimeSort), helper.val(row.realtimeColor), helper.val(row.realtimeBgColor), helper.val(row.realtimeCurveConfShowValue),
+                    row.historyData ? 1 : 0, helper.val(row.historySort), helper.val(row.historyColor), helper.val(row.historyBgColor), helper.val(row.historyCurveConfShowValue),
+                    helper.val(row.switchingValueShowType)
+                ];
+            });
+        };
 
-	        helper.getRowData = function (rowIndex) {
-	            var d = helper.getData();
-	            return d[rowIndex] || {};
-	        };
+        helper.getData = function () {
+            if (!helper.sheet) return [];
+            var sheetData = helper.sheet.getData();
+            return sheetData.map(function (row, i) {
+                var extra = helper.extraData[i] || {};
+                return {
+                    showTitle: row[0], dataSource: row[1], unit: row[2], showLevel: row[3],
+                    realtimeData: helper.isTruthy(row[4]), realtimeSort: row[5], realtimeColor: row[6], realtimeBgColor: row[7], realtimeCurveConfShowValue: row[8],
+                    historyData: helper.isTruthy(row[9]), historySort: row[10], historyColor: row[11], historyBgColor: row[12], historyCurveConfShowValue: row[13],
+                    switchingValueShowType: row[14],
+                    checked: extra.checked, id: extra.id, realtimeOverview: extra.realtimeOverview, realtimeOverviewSort: extra.realtimeOverviewSort,
+                    historyOverview: extra.historyOverview, historyOverviewSort: extra.historyOverviewSort,
+                    realtimeCurveConf: extra.realtimeCurveConf, historyCurveConf: extra.historyCurveConf,
+                    resolutionMode: extra.resolutionMode, addr: extra.addr, highLowByte: extra.highLowByte,
+                    bitIndex: extra.bitIndex, type: extra.type, code: extra.code, title: extra.title
+                };
+            });
+        };
 
-	        helper.resizeColumnsToFit = function (instance, containerWidth) {
-	            if (!instance || !containerWidth) return;
-	            if (helper._resizeTimer) clearTimeout(helper._resizeTimer);
-	            helper._resizeTimer = setTimeout(function () {
-	                var fixedWidths = 80 + 80 + 80 + 60 + 80 + 80 + 80 + 180 + 100 + 80 + 80 + 80 + 180 + 100;
-	                var nameWidth = containerWidth - fixedWidths - 5;
-	                instance.setWidth(0, nameWidth > 200 ? nameWidth : 200);
-	            }, 50);
-	        };
+        helper.getRowData = function (rowIndex) {
+            var d = helper.getData();
+            return d[rowIndex] || {};
+        };
 
-	        // 【修复】保留原版有值显示颜色，无值不显示的渲染逻辑
-	        helper.colorRenderer = function (td, value, x, y, worksheet) {
-	            if (value && value.length > 0) {
-	                td.style.backgroundColor = '#' + value;
-	            } else {
-	                td.style.backgroundColor = '';
-	            }
-	        };
+        helper.resizeColumnsToFit = function (instance, containerWidth) {
+            if (!instance || !containerWidth) return;
+            if (helper._resizeTimer) clearTimeout(helper._resizeTimer);
+            helper._resizeTimer = setTimeout(function () {
+                var fixedWidths = 80 + 80 + 80 + 60 + 80 + 80 + 80 + 180 + 100 + 80 + 80 + 80 + 180 + 100;
+                var nameWidth = containerWidth - fixedWidths - 5;
+                instance.setWidth(0, nameWidth > 200 ? nameWidth : 200);
+            }, 50);
+        };
 
-	        // 【修复】曲线同理
-	        helper.curveRenderer = function (td, value, x, y, worksheet) {
-	            if (value && value.split(';').length == 4) {
-	                var arr = value.split(';');
-	                td.style.backgroundColor = '#' + arr[3];
-	            } else {
-	                td.style.backgroundColor = '';
-	            }
-	        };
+        helper.applyCellBackground = function (td, x, y, worksheet) {
+            if (!td) return;
+            var editable = false;
+            try {
+                var ws = worksheet || helper.sheet;
+                var data = (ws && typeof ws.getData === 'function') ? ws.getData() : [];
+                editable = helper.isCellEditable(x, y, data[y] || []);
+            } catch (e) {}
+            td.style.setProperty('background-color', editable ? '#ffffff' : 'rgb(245,245,245)', 'important');
+        };
 
-	        // 【修复】避免覆盖已经上了颜色的单元格
-	        helper.applyReadOnlyStyles = function () {
-	            setTimeout(function () {
-	                if (!helper.sheet) return;
-	                var d = helper.sheet.getData();
-	                var isEdit = (parseInt(Ext.getCmp("ProtocolConfigModuleEditFlag").getValue()) === 1);
-	                for (var r = 0; r < d.length; r++) {
-	                    for (var c = 0; c < 15; c++) {
-	                        var el = helper.sheet.getCell(c, r);
-	                        if (!el) continue;
-	                        
-	                        var isEditable = isEdit && helper.classes === 2;
-	                        if (c >= 0 && c <= 2) isEditable = false;
-	                        if (c === 14 && (helper.extraData[r] || {}).resolutionMode != loginUserLanguageResource.switchingValue) isEditable = false;
+        helper.colorRenderer = function (td, value, x, y, worksheet) {
+            var s = (value === null || value === undefined) ? '' : ('' + value);
+            if (s.length > 0) {
+                td.style.setProperty('background-color', '#' + s, 'important');
+            } else {
+                helper.applyCellBackground(td, x, y, worksheet);
+            }
+        };
 
-	                        el.style.color = '#000000'; 
+        helper.curveRenderer = function (td, value, x, y, worksheet) {
+            var s = (value === null || value === undefined) ? '' : ('' + value);
+            var arr = s.split(';');
+            if (s !== '' && arr.length === 4) {
+                td.style.setProperty('background-color', '#' + arr[3], 'important');
+            } else {
+                helper.applyCellBackground(td, x, y, worksheet);
+            }
+        };
 
-	                        // 针对特殊列的处理
-	                        if (c === 6 || c === 7 || c === 11 || c === 12 || c === 8 || c === 13) {
-	                            var val = d[r][c];
-	                            if (val != null && val !== '') {
-	                                continue; // 有值，保留颜色背景，不覆盖
-	                            }
-	                        }
+        helper.isCellEditable = function (x, y, row) {
+            if (!helper.isEditMode()) return false;
+            row = row || [];
+            var resolutionMode = (helper.extraData[y] || {}).resolutionMode;
+            if (x === 3 || x === 4 || x === 9) return true;
+            if (x === 5 || x === 6 || x === 7 || x === 8) return helper.isTruthy(row[4]);
+            if (x === 10 || x === 11 || x === 12 || x === 13) return helper.isTruthy(row[9]);
+            if (x === 14) return resolutionMode == loginUserLanguageResource.switchingValue;
+            return false;
+        };
 
-	                        if (!isEditable) {
-	                            el.style.backgroundColor = 'rgb(245, 245, 245)';
-	                        } else {
-	                            el.style.backgroundColor = ''; 
-	                        }
-	                    }
-	                }
-	            }, 50);
-	        };
+        helper.buildColumns = function () {
+            var R = loginUserLanguageResource;
+            var canEdit = helper.isEditMode();
+            var readOnly = !canEdit;
+            return [
+                { type: 'text', title: R.name, width: 200, readOnly: true, align: 'center' },
+                { type: 'text', title: R.dataSource, width: 80, readOnly: true, align: 'center' },
+                { type: 'text', title: R.unit, width: 80, readOnly: true, align: 'center' },
+                { type: 'text', title: R.showLevel, width: 80, readOnly: true, align: 'center' },
+                { type: 'checkbox', title: R.dynamicData, width: 60, readOnly: readOnly, align: 'center' },
+                { type: 'text', title: R.columnSort, width: 80, readOnly: readOnly, align: 'center' },
+                { type: 'text', title: R.foregroundColor, width: 80, readOnly: readOnly, align: 'center', render: helper.colorRenderer },
+                { type: 'text', title: R.backgroundColor, width: 80, readOnly: readOnly, align: 'center', render: helper.colorRenderer },
+                { type: 'text', title: R.curveConfig, width: 180, readOnly: readOnly, align: 'center', render: helper.curveRenderer },
+                { type: 'checkbox', title: R.historyData, width: 100, readOnly: readOnly, align: 'center' },
+                { type: 'text', title: R.columnSort, width: 80, readOnly: readOnly, align: 'center' },
+                { type: 'text', title: R.foregroundColor, width: 80, readOnly: readOnly, align: 'center', render: helper.colorRenderer },
+                { type: 'text', title: R.backgroundColor, width: 80, readOnly: readOnly, align: 'center', render: helper.colorRenderer },
+                { type: 'text', title: R.curveConfig, width: 180, readOnly: readOnly, align: 'center', render: helper.curveRenderer },
+                { type: 'dropdown', title: R.showName, width: 100, readOnly: readOnly, align: 'center', source: [R.meaning, R.dataColumn + '/' + R.meaning] }
+            ];
+        };
 
-	        helper.createTable = function (data) {
-	            $('#' + helper.divid).empty();
-	            var element = document.getElementById(helper.divid);
-	            var editFlag = parseInt(Ext.getCmp("ProtocolConfigModuleEditFlag").getValue());
-	            var isEdit = (editFlag === 1);
-	            var sheetData = helper.to2DArray(data);
+        helper.applyStyles = function () {
+            if (helper._styleTimer) clearTimeout(helper._styleTimer);
+            helper._styleTimer = setTimeout(function () {
+                helper._styleTimer = null;
+                if (!helper.sheet) return;
+                var rows = helper.sheet.getData();
+                for (var r = 0; r < rows.length; r++) {
+                    var row = rows[r] || [];
+                    for (var c = 0; c < 15; c++) {
+                        var td = helper.sheet.getCell(c, r);
+                        if (!td) continue;
+                        td.style.setProperty('color', '#000000', 'important');
+                        td.style.textAlign = 'center';
+                        td.style.whiteSpace = 'nowrap';
+                        td.style.overflow = 'hidden';
+                        td.style.textOverflow = 'ellipsis';
 
-	            var worksheets = jspreadsheet(element, {
-	                tableOverflow: true, tableHeight: '100%', tableWidth: '100%', columnHeaderHeight: [35, 30],
-	                contextMenu: false,
-	                oneditionstart: function (worksheet, cell, x, y) {
-	                    if (!isEdit || helper.classes !== 2) return false;
-	                    if (x >= 0 && x <= 2) return false; 
-	                    
-	                    var rowData = helper.getRowData(y);
-	                    
-	                    if (x === 8 || x === 13) { 
-	                        var isRealtime = (x === 8);
-	                        if (!(isRealtime ? rowData.realtimeData : rowData.historyData)) return false;
-	                        var CurveConfigWindow = Ext.create("AP.view.acquisitionUnit.CurveGroupAndPropertiesConfigWindow");
-	                        Ext.getCmp("curveConfigSelectedTableType_Id").setValue(0);
-	                        Ext.getCmp("curveConfigSelectedRow_Id").setValue(y);
-	                        Ext.getCmp("curveConfigSelectedCol_Id").setValue(x); 
-	                        var curveConfig = isRealtime ? rowData.realtimeCurveConf : rowData.historyCurveConf;
-	                        Ext.getCmp("curveConfigCurveType_Id").setValue(isRealtime ? 1 : 2);
-	                        if (isNotVal(curveConfig) && curveConfig.groupId != undefined && curveConfig.groupId != -1) {
-	                            Ext.getCmp("curveGroupComb_Id").setValue(curveConfig.groupId);
-	                            Ext.getCmp("curveGroupComb_Id").setRawValue(curveConfig.groupName);
-	                        }
-	                        CurveConfigWindow.show();
-	                        var value = 'ff0000';
-	                        if (isNotVal(curveConfig)) {
-	                            Ext.getCmp("curveConfigSort_Id").setValue(curveConfig.sort);
-	                            Ext.getCmp("curveConfigLineWidth_Id").setValue(curveConfig.lineWidth);
-	                            Ext.getCmp("curveConfigDashStyleComb_Id").setValue(curveConfig.dashStyle);
-	                            Ext.getCmp("curveConfigYAxisOppositeComb_Id").setValue(curveConfig.yAxisOpposite);
-	                            Ext.getCmp('curveConfigColor_id').setValue(curveConfig.color);
-	                            Ext.getCmp('curveConfigColor_id').inputEl.applyStyles({ background: '#' + curveConfig.color });
-	                        } else {
-	                            Ext.getCmp('curveConfigColor_id').setValue(value);
-	                            Ext.getCmp('curveConfigColor_id').inputEl.applyStyles({ background: '#' + value });
-	                        }
-	                        return false;
-	                    } 
-	                    else if (x === 6 || x === 7 || x === 11 || x === 12) { 
-	                        var isRealtimeCol = (x === 6 || x === 7);
-	                        if (!(isRealtimeCol ? rowData.realtimeData : rowData.historyData)) return false;
-	                        var CellColorSelectWindow = Ext.create("AP.view.acquisitionUnit.CellColorSelectWindow");
-	                        Ext.getCmp("cellColorSelectedTableType_Id").setValue(231);
-	                        Ext.getCmp("cellColorSelectedRow_Id").setValue(y);
-	                        Ext.getCmp("cellColorSelectedCol_Id").setValue(x); 
-	                        CellColorSelectWindow.show();
-	                        var val = worksheet.getData()[y][x];
-	                        if (val == null || val == '') val = 'ff0000';
-	                        Ext.getCmp('CellColorSelectWindowColor_id').setValue(val);
-	                        var BackgroundColor = Ext.getCmp('CellColorSelectWindowColor_id').color;
-	                        BackgroundColor.a = 1;
-	                        Ext.getCmp('CellColorSelectWindowColor_id').setColor(BackgroundColor);
-	                        return false;
-	                    } else if (x === 14) {
-	                        if (rowData.resolutionMode != loginUserLanguageResource.switchingValue) return false;
-	                    }
-	                },
-	                worksheets: [{
-	                    rowHeaders: false,
-	                    data: sheetData,
-	                    nestedHeaders: [
-	                        [
-	                            { title: '', colspan: 4 },
-	                            { title: loginUserLanguageResource.realtimeMonitoring, colspan: 5 },
-	                            { title: loginUserLanguageResource.historyQuery, colspan: 5 },
-	                            { title: '', colspan: 1 }
-	                        ]
-	                    ],
-	                    // 【核心修复】将前三列直接写死 readOnly
-	                    columns: [
-	                        { type: 'text', title: loginUserLanguageResource.name, width: 200, readOnly: true },
-	                        { type: 'text', title: loginUserLanguageResource.dataSource, width: 80, readOnly: true },
-	                        { type: 'text', title: loginUserLanguageResource.unit, width: 80, readOnly: true },
-	                        { type: 'text', title: loginUserLanguageResource.showLevel, width: 80 },
-	                        { type: 'checkbox', title: loginUserLanguageResource.dynamicData, width: 60 },
-	                        { type: 'text', title: loginUserLanguageResource.columnSort, width: 80 },
-	                        { type: 'text', title: loginUserLanguageResource.foregroundColor, width: 80, render: helper.colorRenderer },
-	                        { type: 'text', title: loginUserLanguageResource.backgroundColor, width: 80, render: helper.colorRenderer },
-	                        { type: 'text', title: loginUserLanguageResource.curveConfig, width: 180, render: helper.curveRenderer },
-	                        { type: 'checkbox', title: loginUserLanguageResource.historyData, width: 100 },
-	                        { type: 'text', title: loginUserLanguageResource.columnSort, width: 80 },
-	                        { type: 'text', title: loginUserLanguageResource.foregroundColor, width: 80, render: helper.colorRenderer },
-	                        { type: 'text', title: loginUserLanguageResource.backgroundColor, width: 80, render: helper.colorRenderer },
-	                        { type: 'text', title: loginUserLanguageResource.curveConfig, width: 180, render: helper.curveRenderer },
-	                        { type: 'dropdown', title: loginUserLanguageResource.showName, width: 100, source: [loginUserLanguageResource.meaning, loginUserLanguageResource.dataColumn + '/' + loginUserLanguageResource.meaning] }
-	                    ],
-	                    defaultRowHeight: 23,
-	                    allowInsertRow: false, allowInsertColumn: false, allowDeleteRow: false, allowDeleteColumn: false,
-	                    columnSort: true, columnResize: true, rowResize: true,
-	                    cells: function (cell, col, row, prop) {
-	                        if (!isEdit || helper.classes !== 2) return { readOnly: true };
-	                        if (col >= 0 && col <= 2) return { readOnly: true };
-	                        
-	                        if (col === 14) {
-	                            var extra = helper.extraData[row] || {};
-	                            if (extra.resolutionMode != loginUserLanguageResource.switchingValue) {
-	                                return { readOnly: true };
-	                            }
-	                        }
-	                        return {};
-	                    }
-	                }]
-	            });
-	            helper.sheet = worksheets[0];
+                        var editable = helper.isCellEditable(c, r, row);
+                        var isSpecial = (c === 6 || c === 7 || c === 11 || c === 12 || c === 8 || c === 13);
+                        var val = row[c];
+                        var hasSpecialBg = isSpecial && val !== null && val !== undefined && val !== '';
+                        if (!hasSpecialBg) {
+                            td.style.setProperty('background-color', editable ? '#ffffff' : 'rgb(245,245,245)', 'important');
+                        }
+                        var chk = td.querySelector ? td.querySelector('input[type=checkbox]') : null;
+                        if (chk) chk.disabled = !editable;
 
-	            helper.applyReadOnlyStyles();
-	            helper.resizeColumnsToFit(helper.sheet, element.clientWidth);
-	        };
+                        if (editable) {
+                            if (td.classList) td.classList.remove('readonly');
+                            td.ondblclick = null;
+                            if (isSpecial) {
+                                (function (col, rowIndex) {
+                                    td.ondblclick = function (e) {
+                                        e = e || window.event;
+                                        if (e.stopPropagation) e.stopPropagation(); else e.cancelBubble = true;
+                                        if (e.preventDefault) e.preventDefault();
+                                        var rowData = helper.getRowData(rowIndex);
+                                        if (col === 8 || col === 13) {
+                                            var isRealtime = (col === 8);
+                                            if (!(isRealtime ? rowData.realtimeData : rowData.historyData)) return false;
+                                            var CurveConfigWindow = Ext.create("AP.view.acquisitionUnit.CurveGroupAndPropertiesConfigWindow");
+                                            Ext.getCmp("curveConfigSelectedTableType_Id").setValue(0);
+                                            Ext.getCmp("curveConfigSelectedRow_Id").setValue(rowIndex);
+                                            Ext.getCmp("curveConfigSelectedCol_Id").setValue(col);
+                                            var curveConfig = isRealtime ? rowData.realtimeCurveConf : rowData.historyCurveConf;
+                                            Ext.getCmp("curveConfigCurveType_Id").setValue(isRealtime ? 1 : 2);
+                                            if (isNotVal(curveConfig) && curveConfig.groupId != undefined && curveConfig.groupId != -1) {
+                                                Ext.getCmp("curveGroupComb_Id").setValue(curveConfig.groupId);
+                                                Ext.getCmp("curveGroupComb_Id").setRawValue(curveConfig.groupName);
+                                            }
+                                            CurveConfigWindow.show();
+                                            var value = 'ff0000';
+                                            if (isNotVal(curveConfig)) {
+                                                Ext.getCmp("curveConfigSort_Id").setValue(curveConfig.sort);
+                                                Ext.getCmp("curveConfigLineWidth_Id").setValue(curveConfig.lineWidth);
+                                                Ext.getCmp("curveConfigDashStyleComb_Id").setValue(curveConfig.dashStyle);
+                                                Ext.getCmp("curveConfigYAxisOppositeComb_Id").setValue(curveConfig.yAxisOpposite);
+                                                Ext.getCmp('curveConfigColor_id').setValue(curveConfig.color);
+                                                Ext.getCmp('curveConfigColor_id').inputEl.applyStyles({ background: '#' + curveConfig.color });
+                                            } else {
+                                                Ext.getCmp('curveConfigColor_id').setValue(value);
+                                                Ext.getCmp('curveConfigColor_id').inputEl.applyStyles({ background: '#' + value });
+                                            }
+                                        } else {
+                                            var isRealtimeCol = (col === 6 || col === 7);
+                                            if (!(isRealtimeCol ? rowData.realtimeData : rowData.historyData)) return false;
+                                            var CellColorSelectWindow = Ext.create("AP.view.acquisitionUnit.CellColorSelectWindow");
+                                            Ext.getCmp("cellColorSelectedTableType_Id").setValue(231);
+                                            Ext.getCmp("cellColorSelectedRow_Id").setValue(rowIndex);
+                                            Ext.getCmp("cellColorSelectedCol_Id").setValue(col);
+                                            CellColorSelectWindow.show();
+                                            var data = helper.sheet ? helper.sheet.getData() : [];
+                                            var val = (data[rowIndex] || [])[col];
+                                            if (val == null || val == '') val = 'ff0000';
+                                            Ext.getCmp('CellColorSelectWindowColor_id').setValue(val);
+                                            var BackgroundColor = Ext.getCmp('CellColorSelectWindowColor_id').color;
+                                            BackgroundColor.a = 1;
+                                            Ext.getCmp('CellColorSelectWindowColor_id').setColor(BackgroundColor);
+                                        }
+                                        return false;
+                                    };
+                                })(c, r);
+                            }
+                        } else {
+                            if (td.classList) td.classList.add('readonly');
+                            td.ondblclick = function (e) {
+                                e = e || window.event;
+                                if (e.stopPropagation) e.stopPropagation(); else e.cancelBubble = true;
+                                if (e.preventDefault) e.preventDefault();
+                                return false;
+                            };
+                        }
+                    }
+                }
+            }, 50);
+        };
 
-	        helper.setData = function (data) {
-	            if (helper.sheet) {
-	                helper.sheet.setData(helper.to2DArray(data));
-	                helper.applyReadOnlyStyles(); 
-	            } else {
-	                helper.createTable(data);
-	            }
-	        };
+        helper.createTable = function (data) {
+            $('#' + helper.divid).empty();
+            var element = document.getElementById(helper.divid);
+            if (!element) return;
+            var R = loginUserLanguageResource;
+            helper._isEdit = helper.readEditFlag();
+            var sheetData = helper.to2DArray(data);
 
-	        helper.destroy = function () {
-	            if (helper._resizeTimer) clearTimeout(helper._resizeTimer);
-	            if (helper.sheet) { jspreadsheet.destroy(helper.sheet); helper.sheet = null; }
-	        };
-	        return helper;
-	    }
-	}; 
+            var worksheets = jspreadsheet(element, {
+                tableOverflow: true,
+                tableWidth: '100%',
+                contextMenu: false,
+                onload: function () {
+                    helper.sheet = worksheets[0];
+                    if (helper.sheet && typeof helper.sheet.hideIndex === 'function') helper.sheet.hideIndex();
+                    helper.applyStyles();
+                    helper.resizeColumnsToFit(worksheets[0], element.clientWidth);
+                },
+                // CE v5 的 onbeforechange 返回值会被当作新值写回：非法时返回旧值还原，合法时不返回值
+                onbeforechange: function (instance, cell, x, y, value) {
+                    x = parseInt(x, 10); y = parseInt(y, 10);
+                    var oldValue = instance.options.data[y] ? instance.options.data[y][x] : '';
+                    if (oldValue === null || oldValue === undefined) oldValue = '';
+                    if (!helper.isEditMode()) return oldValue;
+                    var row = instance.options.data[y] || [];
+                    if (x === 4 || x === 9) return;
+                    if (x === 3) return;
+                    if (x === 5 || x === 6 || x === 7 || x === 8) {
+                        if (!helper.isTruthy(row[4])) return oldValue;
+                        return;
+                    }
+                    if (x === 10 || x === 11 || x === 12 || x === 13) {
+                        if (!helper.isTruthy(row[9])) return oldValue;
+                        return;
+                    }
+                    if (x === 14) {
+                        var resolutionMode = (helper.extraData[y] || {}).resolutionMode;
+                        if (resolutionMode != R.switchingValue) return oldValue;
+                        var allowed = [R.meaning, R.dataColumn + '/' + R.meaning];
+                        if (allowed.indexOf('' + value) < 0) return oldValue;
+                        return;
+                    }
+                    return oldValue;
+                },
+                onchange: function (instance, cell, x, y, value, oldValue) {
+                    x = parseInt(x, 10);
+                    if (x === 4 || x === 9) helper.applyStyles();
+                },
+                onsort: function (instance, column, order, rows) {
+                    if (!rows || !helper.extraData) return;
+                    var next = [];
+                    for (var i = 0; i < rows.length; i++) next.push(helper.extraData[rows[i]]);
+                    helper.extraData = next;
+                    helper.applyStyles();
+                },
+                worksheets: [{
+                    data: sheetData,
+                    columns: helper.buildColumns(),
+                    nestedHeaders: [[
+                        { title: '', colspan: 4 },
+                        { title: R.realtimeMonitoring, colspan: 5 },
+                        { title: R.historyQuery, colspan: 5 },
+                        { title: '', colspan: 1 }
+                    ]],
+                    defaultRowHeight: 23,
+                    allowInsertRow: false,
+                    allowInsertColumn: false,
+                    allowDeleteRow: false,
+                    allowDeleteColumn: false,
+                    columnSorting: true,
+                    columnResize: true,
+                    rowResize: true
+                }]
+            });
+
+            helper.sheet = worksheets[0];
+            if (helper.sheet && typeof helper.sheet.hideIndex === 'function') helper.sheet.hideIndex();
+            helper.applyStyles();
+            helper.resizeColumnsToFit(helper.sheet, element.clientWidth);
+        };
+
+        helper.setData = function (data) {
+            if (helper.sheet) {
+                helper._isEdit = helper.readEditFlag();
+                helper.sheet.setData(helper.to2DArray(data));
+                helper.applyStyles();
+            } else {
+                helper.createTable(data);
+            }
+        };
+
+        helper.destroy = function () {
+            if (helper._resizeTimer) clearTimeout(helper._resizeTimer);
+            if (helper._styleTimer) clearTimeout(helper._styleTimer);
+            if (helper.sheet) {
+                jspreadsheet.destroy(helper.sheet);
+                helper.sheet = null;
+            }
+        };
+
+        return helper;
+    }
+};
 
 //=====================================================================
-//3. 显示单元 - 控制项配置表
+//3. 显示单元 - 控制项配置表（7 列，未展示字段存 extraData）
 //=====================================================================
 var ProtocolDisplayUnitCtrlItemsConfigJspreadsheetHelper = {
-	    createNew: function (divid) {
-	        var helper = {};
-	        helper.divid = divid;
-	        helper.sheet = null;
-	        helper.classes = null;
-	        helper.extraData = [];
-	        helper._resizeTimer = null;
+    createNew: function (divid) {
+        var helper = {};
+        helper.divid = divid;
+        helper.sheet = null;
+        helper.classes = null;
+        helper.extraData = [];
+        helper._isEdit = false;
+        helper._resizeTimer = null;
+        helper._styleTimer = null;
 
-	        helper.COL = { checked: 0, id: 1, showTitle: 2, unit: 3, showLevel: 4, realtimeSort: 5, switchingValueShowType: 6 };
+        helper.COL = { checked: 0, id: 1, showTitle: 2, unit: 3, showLevel: 4, realtimeSort: 5, switchingValueShowType: 6 };
 
-	        helper.to2DArray = function (data) {
-	            helper.extraData = data.map(function (row) {
-	                return { resolutionMode: row.resolutionMode, addr: row.addr, highLowByte: row.highLowByte, bitIndex: row.bitIndex, title: row.title };
-	            });
-	            return data.map(function (row) {
-	                return [
-	                    row.checked ? 1 : 0, row.id || '', row.showTitle || '', row.unit || '',
-	                    row.showLevel || '', row.realtimeSort || '', row.switchingValueShowType || ''
-	                ];
-	            });
-	        };
+        helper.val = function (v) {
+            return (v === null || v === undefined) ? '' : v;
+        };
+        helper.isTruthy = function (v) {
+            return v === true || v === 1 || v === '1' || v === 'true';
+        };
+        helper.readEditFlag = function () {
+            try {
+                return parseInt(Ext.getCmp("ProtocolConfigModuleEditFlag").getValue(), 10) === 1;
+            } catch (e) {
+                return false;
+            }
+        };
+        helper.isEditMode = function () {
+            return helper.readEditFlag() && helper.classes == 2;
+        };
 
-	        helper.getData = function () {
-	            if (!helper.sheet) return [];
-	            var sheetData = helper.sheet.getData();
-	            return sheetData.map(function (row, i) {
-	                var extra = helper.extraData[i] || {};
-	                return {
-	                    checked: row[0] == 1, id: row[1], showTitle: row[2], unit: row[3],
-	                    showLevel: row[4], realtimeSort: row[5], switchingValueShowType: row[6],
-	                    resolutionMode: extra.resolutionMode, addr: extra.addr, highLowByte: extra.highLowByte, bitIndex: extra.bitIndex, title: extra.title
-	                };
-	            });
-	        };
+        helper.to2DArray = function (data) {
+            data = data || [];
+            helper.extraData = data.map(function (row) {
+                row = row || {};
+                return { resolutionMode: row.resolutionMode, addr: row.addr, highLowByte: row.highLowByte, bitIndex: row.bitIndex, title: row.title };
+            });
+            return data.map(function (row) {
+                row = row || {};
+                return [
+                    row.checked ? 1 : 0, helper.val(row.id), helper.val(row.showTitle), helper.val(row.unit),
+                    helper.val(row.showLevel), helper.val(row.realtimeSort), helper.val(row.switchingValueShowType)
+                ];
+            });
+        };
 
-	        helper.resizeColumnsToFit = function (instance, containerWidth) {
-	            if (!instance || !containerWidth) return;
-	            if (helper._resizeTimer) clearTimeout(helper._resizeTimer);
-	            helper._resizeTimer = setTimeout(function () {
-	                var fixedWidths = 40 + 50 + 80 + 60 + 60 + 80;
-	                var nameWidth = containerWidth - fixedWidths - 5;
-	                instance.setWidth(2, nameWidth > 140 ? nameWidth : 140);
-	            }, 50);
-	        };
+        helper.getData = function () {
+            if (!helper.sheet) return [];
+            var sheetData = helper.sheet.getData();
+            return sheetData.map(function (row, i) {
+                var extra = helper.extraData[i] || {};
+                return {
+                    checked: helper.isTruthy(row[0]), id: row[1], showTitle: row[2], unit: row[3],
+                    showLevel: row[4], realtimeSort: row[5], switchingValueShowType: row[6],
+                    resolutionMode: extra.resolutionMode, addr: extra.addr, highLowByte: extra.highLowByte,
+                    bitIndex: extra.bitIndex, title: extra.title
+                };
+            });
+        };
 
-	        helper.applyReadOnlyStyles = function () {
-	            setTimeout(function () {
-	                if (!helper.sheet) return;
-	                var d = helper.sheet.getData();
-	                var isEdit = (parseInt(Ext.getCmp("ProtocolConfigModuleEditFlag").getValue()) === 1);
-	                for (var r = 0; r < d.length; r++) {
-	                    for (var c = 0; c < 7; c++) {
-	                        var el = helper.sheet.getCell(c, r);
-	                        if (!el) continue;
-	                        
-	                        var isEditable = isEdit && helper.classes === 2;
-	                        if (c >= 1 && c <= 3) isEditable = false;
-	                        if (c === 6 && (helper.extraData[r] || {}).resolutionMode != loginUserLanguageResource.switchingValue) isEditable = false;
+        helper.getRowData = function (rowIndex) {
+            var d = helper.getData();
+            return d[rowIndex] || {};
+        };
 
-	                        el.style.color = '#000000';
+        helper.resizeColumnsToFit = function (instance, containerWidth) {
+            if (!instance || !containerWidth) return;
+            if (helper._resizeTimer) clearTimeout(helper._resizeTimer);
+            helper._resizeTimer = setTimeout(function () {
+                var fixedWidths = 40 + 50 + 80 + 60 + 60 + 80;
+                var nameWidth = containerWidth - fixedWidths - 5;
+                instance.setWidth(2, nameWidth > 140 ? nameWidth : 140);
+            }, 50);
+        };
 
-	                        if (!isEditable) {
-	                            el.style.backgroundColor = 'rgb(245, 245, 245)';
-	                        } else {
-	                            el.style.backgroundColor = ''; 
-	                        }
-	                    }
-	                }
-	            }, 50);
-	        };
+        helper.isCellEditable = function (x, y) {
+            if (!helper.isEditMode()) return false;
+            if (x === 0 || x === 4 || x === 5) return true;
+            if (x === 6) {
+                var extra = helper.extraData[y] || {};
+                return extra.resolutionMode == loginUserLanguageResource.switchingValue;
+            }
+            return false;
+        };
 
-	        helper.createTable = function (data) {
-	            $('#' + helper.divid).empty();
-	            var element = document.getElementById(helper.divid);
-	            var editFlag = parseInt(Ext.getCmp("ProtocolConfigModuleEditFlag").getValue());
-	            var isEdit = (editFlag === 1);
-	            var sheetData = helper.to2DArray(data);
+        helper.buildColumns = function () {
+            var R = loginUserLanguageResource;
+            var canEdit = helper.isEditMode();
+            var readOnly = !canEdit;
+            return [
+                { type: 'checkbox', title: ' ', width: 40, readOnly: readOnly, align: 'center' },
+                { type: 'text', title: R.idx, width: 50, readOnly: true, align: 'center' },
+                { type: 'text', title: R.name, width: 140, readOnly: true, align: 'center' },
+                { type: 'text', title: R.unit, width: 80, readOnly: true, align: 'center' },
+                { type: 'text', title: R.showLevel, width: 60, readOnly: readOnly, align: 'center' },
+                { type: 'text', title: R.columnSort, width: 60, readOnly: readOnly, align: 'center' },
+                { type: 'dropdown', title: R.showName, width: 80, readOnly: readOnly, align: 'center', source: [R.meaning, R.dataColumn + '/' + R.meaning] }
+            ];
+        };
 
-	            var worksheets = jspreadsheet(element, {
-	                tableOverflow: true, tableHeight: '100%', tableWidth: '100%',
-	                contextMenu: false,
-	                oneditionstart: function (worksheet, cell, x, y) {
-	                    if (!isEdit || helper.classes !== 2) return false;
-	                    if (x >= 1 && x <= 3) return false; 
-	                    if (x === 6) {
-	                        var extra = helper.extraData[y] || {};
-	                        if (extra.resolutionMode != loginUserLanguageResource.switchingValue) return false;
-	                    }
-	                },
-	                worksheets: [{
-	                    rowHeaders: false,
-	                    data: sheetData,
-	                    columns: [
-	                        { type: 'checkbox', title: ' ', width: 40 },
-	                        // 【核心修复】前三列直接 readOnly
-	                        { type: 'text', title: loginUserLanguageResource.idx, width: 50, readOnly: true },
-	                        { type: 'text', title: loginUserLanguageResource.name, width: 140, readOnly: true },
-	                        { type: 'text', title: loginUserLanguageResource.unit, width: 80, readOnly: true },
-	                        { type: 'text', title: loginUserLanguageResource.showLevel, width: 60 },
-	                        { type: 'text', title: loginUserLanguageResource.columnSort, width: 60 },
-	                        { type: 'dropdown', title: loginUserLanguageResource.showName, width: 80, source: [loginUserLanguageResource.meaning, loginUserLanguageResource.dataColumn + '/' + loginUserLanguageResource.meaning] }
-	                    ],
-	                    defaultRowHeight: 23,
-	                    allowInsertRow: false, allowInsertColumn: false, allowDeleteRow: false, allowDeleteColumn: false,
-	                    columnSort: true, columnResize: true, rowResize: true,
-	                    cells: function (cell, col, row, prop) {
-	                        if (!isEdit || helper.classes !== 2) return { readOnly: true };
-	                        if (col >= 1 && col <= 3) return { readOnly: true };
-	                        
-	                        if (col === 6) {
-	                            var extra = helper.extraData[row] || {};
-	                            if (extra.resolutionMode != loginUserLanguageResource.switchingValue) return { readOnly: true };
-	                        }
-	                        return {};
-	                    }
-	                }]
-	            });
-	            helper.sheet = worksheets[0];
-	            if (helper.sheet && typeof helper.sheet.hideIndex === 'function') helper.sheet.hideIndex();
-	            helper.applyReadOnlyStyles();
-	            helper.resizeColumnsToFit(helper.sheet, element.clientWidth);
-	        };
+        helper.applyStyles = function () {
+            if (helper._styleTimer) clearTimeout(helper._styleTimer);
+            helper._styleTimer = setTimeout(function () {
+                helper._styleTimer = null;
+                if (!helper.sheet) return;
+                var rows = helper.sheet.getData();
+                for (var r = 0; r < rows.length; r++) {
+                    for (var c = 0; c < 7; c++) {
+                        var td = helper.sheet.getCell(c, r);
+                        if (!td) continue;
+                        td.style.setProperty('color', '#000000', 'important');
+                        td.style.textAlign = 'center';
+                        td.style.whiteSpace = 'nowrap';
+                        td.style.overflow = 'hidden';
+                        td.style.textOverflow = 'ellipsis';
+                        var editable = helper.isCellEditable(c, r);
+                        td.style.setProperty('background-color', editable ? '#ffffff' : 'rgb(245,245,245)', 'important');
+                        var chk = td.querySelector ? td.querySelector('input[type=checkbox]') : null;
+                        if (chk) chk.disabled = !editable;
+                        if (editable) {
+                            if (td.classList) td.classList.remove('readonly');
+                            td.ondblclick = null;
+                        } else {
+                            if (td.classList) td.classList.add('readonly');
+                            td.ondblclick = function (e) {
+                                e = e || window.event;
+                                if (e.stopPropagation) e.stopPropagation(); else e.cancelBubble = true;
+                                if (e.preventDefault) e.preventDefault();
+                                return false;
+                            };
+                        }
+                    }
+                }
+            }, 50);
+        };
 
-	        helper.setData = function (data) {
-	            if (helper.sheet) {
-	                helper.sheet.setData(helper.to2DArray(data));
-	                helper.applyReadOnlyStyles(); 
-	            } else {
-	                helper.createTable(data);
-	            }
-	        };
+        helper.createTable = function (data) {
+            $('#' + helper.divid).empty();
+            var element = document.getElementById(helper.divid);
+            if (!element) return;
+            var R = loginUserLanguageResource;
+            helper._isEdit = helper.readEditFlag();
+            var sheetData = helper.to2DArray(data);
 
-	        helper.destroy = function () {
-	            if (helper._resizeTimer) clearTimeout(helper._resizeTimer);
-	            if (helper.sheet) { jspreadsheet.destroy(helper.sheet); helper.sheet = null; }
-	        };
-	        return helper;
-	    }
-	};
+            var worksheets = jspreadsheet(element, {
+                tableOverflow: true,
+                tableWidth: '100%',
+                contextMenu: false,
+                onload: function () {
+                    helper.sheet = worksheets[0];
+                    if (helper.sheet && typeof helper.sheet.hideIndex === 'function') helper.sheet.hideIndex();
+                    helper.applyStyles();
+                    helper.resizeColumnsToFit(worksheets[0], element.clientWidth);
+                },
+                // CE v5 的 onbeforechange 返回值会被当作新值写回：非法时返回旧值还原，合法时不返回值
+                onbeforechange: function (instance, cell, x, y, value) {
+                    x = parseInt(x, 10); y = parseInt(y, 10);
+                    var oldValue = instance.options.data[y] ? instance.options.data[y][x] : '';
+                    if (oldValue === null || oldValue === undefined) oldValue = '';
+                    if (!helper.isEditMode()) return oldValue;
+                    if (x === 0 || x === 4 || x === 5) return;
+                    if (x === 6) {
+                        var extra = helper.extraData[y] || {};
+                        if (extra.resolutionMode != R.switchingValue) return oldValue;
+                        var allowed = [R.meaning, R.dataColumn + '/' + R.meaning];
+                        if (allowed.indexOf('' + value) < 0) return oldValue;
+                        return;
+                    }
+                    return oldValue;
+                },
+                onsort: function (instance, column, order, rows) {
+                    if (!rows || !helper.extraData) return;
+                    var next = [];
+                    for (var i = 0; i < rows.length; i++) next.push(helper.extraData[rows[i]]);
+                    helper.extraData = next;
+                    helper.applyStyles();
+                },
+                worksheets: [{
+                    data: sheetData,
+                    columns: helper.buildColumns(),
+                    defaultRowHeight: 23,
+                    allowInsertRow: false,
+                    allowInsertColumn: false,
+                    allowDeleteRow: false,
+                    allowDeleteColumn: false,
+                    columnSorting: true,
+                    columnResize: true,
+                    rowResize: true
+                }]
+            });
+
+            helper.sheet = worksheets[0];
+            if (helper.sheet && typeof helper.sheet.hideIndex === 'function') helper.sheet.hideIndex();
+            helper.applyStyles();
+            helper.resizeColumnsToFit(helper.sheet, element.clientWidth);
+        };
+
+        helper.setData = function (data) {
+            if (helper.sheet) {
+                helper._isEdit = helper.readEditFlag();
+                helper.sheet.setData(helper.to2DArray(data));
+                helper.applyStyles();
+            } else {
+                helper.createTable(data);
+            }
+        };
+
+        helper.destroy = function () {
+            if (helper._resizeTimer) clearTimeout(helper._resizeTimer);
+            if (helper._styleTimer) clearTimeout(helper._styleTimer);
+            if (helper.sheet) {
+                jspreadsheet.destroy(helper.sheet);
+                helper.sheet = null;
+            }
+        };
+
+        return helper;
+    }
+};

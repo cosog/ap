@@ -1,4 +1,3 @@
-//var importAcqUnitContentHandsontableHelper=null;
 var importAcqUnitContentJspreadsheetHelper=null;
 Ext.define("AP.view.acquisitionUnit.ImportAcqUnitWindow", {
     extend: 'Ext.window.Window',
@@ -461,60 +460,78 @@ var ImportAcqUnitContentJspreadsheetHelper = {
 	        helper.sheet = null;
 	        helper.classes = null;
 	        helper.groupType = null;
+	        helper._baseWidths = null;
 	        helper._resizeTimer = null;
 
 	        helper.to2DArray = function (data) {
-	            return data.map(function (row) {
+	            return (data || []).map(function (row) {
+	                row = row || {};
 	                return [
-	                    row.id || '', 
-	                    row.title || '', 
-	                    row.addr || '', 
-	                    row.RWType || '', 
+	                    row.id || '',
+	                    row.title || '',
+	                    row.addr || '',
+	                    row.RWType || '',
 	                    row.unit || '',
-	                    row.resolutionMode || '', 
-	                    row.bitIndex || '', 
-	                    row.dailyTotalCalculate ? 1 : 0, 
+	                    row.resolutionMode || '',
+	                    row.bitIndex || '',
+	                    row.dailyTotalCalculate ? 1 : 0,
 	                    row.dailyTotalCalculateName || ''
 	                ];
 	            });
 	        };
 
-	        //只计算可见列并按比例铺满
+	        // 只放大不压缩：容器足够宽时按基准列宽等比放大铺满，不足时恢复基准列宽（出现横向滚动条）
 	        helper.resizeColumnsToFit = function (instance, containerWidth) {
 	            if (!instance || !containerWidth) return;
 	            if (helper._resizeTimer) clearTimeout(helper._resizeTimer);
 	            helper._resizeTimer = setTimeout(function () {
-	                // 确定要隐藏的列（序号列始终隐藏）
-	                var hiddenCols = [0]; 
-	                if (helper.classes == 2 && helper.groupType == 0) {
-	                    hiddenCols = hiddenCols.concat([2, 3, 4, 5, 6]);
-	                } else {
-	                    hiddenCols = hiddenCols.concat([2, 3, 4, 5, 6, 7, 8]);
+	                var cols = instance.options.columns;
+	                if (!helper._baseWidths || helper._baseWidths.length !== cols.length) {
+	                    helper._baseWidths = instance.getWidth().slice();
 	                }
-	                
-	                var hiddenSet = {};
-	                for (var i = 0; i < hiddenCols.length; i++) {
-	                    hiddenSet[hiddenCols[i]] = true;
-	                }
+	                var baseWidths = helper._baseWidths;
 
-	                var totalVisibleWidth = 0;
 	                var visibleCols = [];
-	                var currentWidths = instance.getWidth();
-	                
-	                // 计算可见列的基础总宽度
-	                for (var i = 0; i < 9; i++) {
-	                    if (!hiddenSet[i]) {
-	                        totalVisibleWidth += currentWidths[i];
-	                        visibleCols.push(i);
-	                    }
+	                var totalBaseWidth = 0;
+	                for (var i = 0; i < cols.length; i++) {
+	                    if (cols[i].type === 'hidden') continue;
+	                    var bw = baseWidths[i];
+	                    if (typeof bw === 'undefined' || bw === null || bw === 0) continue;
+	                    visibleCols.push(i);
+	                    totalBaseWidth += bw;
 	                }
-	                
-	                var availableWidth = containerWidth - 40 -5; 
-	                if (availableWidth > totalVisibleWidth && visibleCols.length > 0) {
-	                    var ratio = availableWidth / totalVisibleWidth;
+	                if (visibleCols.length === 0 || totalBaseWidth <= 0) return;
+
+	                // 扣除左侧系统行号宽度 + 滚动条及边框余量
+	                var availableWidth = containerWidth - 50 - 5;
+	                if (availableWidth > totalBaseWidth) {
+	                    var ratio = availableWidth / totalBaseWidth;
 	                    for (var j = 0; j < visibleCols.length; j++) {
 	                        var c = visibleCols[j];
-	                        instance.setWidth(c, Math.ceil(currentWidths[c] * ratio));
+	                        instance.setWidth(c, Math.floor(baseWidths[c] * ratio));
+	                    }
+	                } else {
+	                    for (var k = 0; k < visibleCols.length; k++) {
+	                        instance.setWidth(visibleCols[k], baseWidths[visibleCols[k]]);
+	                    }
+	                }
+	            }, 50);
+	        };
+
+	        // 强制纯黑字体（覆盖库 readonly 灰字 + 子节点 div）
+	        helper.applyReadOnlyStyles = function () {
+	            setTimeout(function () {
+	                if (!helper.sheet) return;
+	                var d = helper.sheet.getData();
+	                for (var r = 0; r < d.length; r++) {
+	                    for (var c = 0; c < 9; c++) {
+	                        var el = helper.sheet.getCell(c, r);
+	                        if (!el) continue;
+	                        el.style.setProperty('color', '#000000', 'important');
+	                        var divs = el.getElementsByTagName('div');
+	                        for (var i = 0; i < divs.length; i++) {
+	                            divs[i].style.setProperty('color', '#000000', 'important');
+	                        }
 	                    }
 	                }
 	            }, 50);
@@ -524,72 +541,64 @@ var ImportAcqUnitContentJspreadsheetHelper = {
 	            $('#' + helper.divid).empty();
 	            var element = document.getElementById(helper.divid);
 	            if (!element) return;
+	            helper._baseWidths = null;
 	            var sheetData = helper.to2DArray(data);
+	            var R = loginUserLanguageResource;
+
+	            // 隐藏列直接写进列配置（type:'hidden'），不用 hideColumn，避免刷新/重建后隐藏列重现
+	            var hiddenIndex = [0];
+	            if (helper.classes == 2 && helper.groupType == 0) {
+	                hiddenIndex = hiddenIndex.concat([2, 3, 4, 5, 6]);
+	            } else {
+	                hiddenIndex = hiddenIndex.concat([2, 3, 4, 5, 6, 7, 8]);
+	            }
+	            var hiddenMap = {};
+	            for (var h = 0; h < hiddenIndex.length; h++) hiddenMap[hiddenIndex[h]] = true;
+
+	            var columns = [
+	                { type: 'text', title: R.idx, width: 50, readOnly: true },
+	                { type: 'text', title: R.name, width: 140, readOnly: true },
+	                { type: 'text', title: R.startAddress, width: 60, readOnly: true },
+	                { type: 'dropdown', title: R.RWType, width: 80, readOnly: true, source: [R.readOnly, R.readWrite] },
+	                { type: 'text', title: R.unit, width: 80, readOnly: true },
+	                { type: 'dropdown', title: R.resolutionMode, width: 80, readOnly: true, source: [R.switchingValue, R.enumValue, R.numericValue] },
+	                { type: 'text', title: '', width: 80, readOnly: true },
+	                { type: 'checkbox', title: R.dailyCalculate, width: 80, readOnly: true },
+	                { type: 'text', title: R.dailyCalculateColumn, width: 80, readOnly: true }
+	            ];
+	            for (var c = 0; c < columns.length; c++) {
+	                if (hiddenMap[c]) columns[c].type = 'hidden';
+	            }
 
 	            var worksheets = jspreadsheet(element, {
 	                tableOverflow: true,
-	                tableHeight: '100%',
 	                tableWidth: '100%',
 	                columnHeaderHeight: [30],
 	                contextMenu: false,
+	                onload: function () {
+	                    helper.sheet = worksheets[0];
+	                    helper.applyReadOnlyStyles();
+	                    helper.resizeColumnsToFit(worksheets[0], element.clientWidth);
+	                },
 	                worksheets: [{
 	                    data: sheetData,
-	                    columns: [
-	                        { type: 'text', title: loginUserLanguageResource.idx, width: 50, readOnly:true },
-	                        { type: 'text', title: loginUserLanguageResource.name, width: 140, readOnly:true },
-	                        { type: 'text', title: loginUserLanguageResource.startAddress, width: 60, readOnly:true },
-	                        { type: 'dropdown', title: loginUserLanguageResource.RWType, width: 80, readOnly:true, source: [loginUserLanguageResource.readOnly, loginUserLanguageResource.readWrite] },
-	                        { type: 'text', title: loginUserLanguageResource.unit, width: 80, readOnly:true },
-	                        { type: 'dropdown', title: loginUserLanguageResource.resolutionMode, width: 80, readOnly:true, source: [loginUserLanguageResource.switchingValue, loginUserLanguageResource.enumValue, loginUserLanguageResource.numericValue] },
-	                        { type: 'text', title: '', width: 80, readOnly:true },
-	                        { type: 'checkbox', title: loginUserLanguageResource.dailyCalculate, width: 80, readOnly:true },
-	                        { type: 'text', title: loginUserLanguageResource.dailyCalculateColumn, width: 80, readOnly:true }
-	                    ],
+	                    columns: columns,
 	                    minDimensions: [9, Math.max(sheetData.length, 30)],
 	                    allowInsertRow: false, allowInsertColumn: false,
 	                    allowDeleteRow: false, allowDeleteColumn: false,
-	                    columnSort: false, columnResize: true, rowResize: true,
-	                    cells: function (cell, col, row, prop) {
-	                        return { readOnly: true }; // 全表只读
-	                    }
+	                    columnSorting: false, columnResize: true, rowResize: true
 	                }]
 	            });
 
 	            helper.sheet = worksheets[0];
-
-	            // 隐藏第一列及业务不需要的列
-	            try { helper.sheet.hideColumn(0); } catch (e) { }
-	            if (helper.classes == 2 && helper.groupType == 0) {
-	                [2, 3, 4, 5, 6].forEach(function(c) { try { helper.sheet.hideColumn(c); } catch(e){} });
-	            } else {
-	                [2, 3, 4, 5, 6, 7, 8].forEach(function(c) { try { helper.sheet.hideColumn(c); } catch(e){} });
-	            }
-
-	            // 强制字体纯黑 
-	            setTimeout(function () {
-	                var d = helper.sheet.getData();
-	                for (var r = 0; r < d.length; r++) {
-	                    for (var c = 0; c < 9; c++) {
-	                        var el = helper.sheet.getCell(c, r);
-	                        if (el) {
-//	                            el.style.backgroundColor = 'rgb(245, 245, 245)';
-	                            el.style.setProperty('color', '#000000', 'important');
-	                            var divs = el.getElementsByTagName('div');
-	                            for (var i = 0; i < divs.length; i++) {
-	                                divs[i].style.setProperty('color', '#000000', 'important');
-	                            }
-	                        }
-	                    }
-	                }
-	            }, 50);
-
-	            // 首次渲染铺满
+	            helper.applyReadOnlyStyles();
 	            helper.resizeColumnsToFit(helper.sheet, element.clientWidth);
 	        };
 
 	        helper.setData = function (data) {
 	            if (helper.sheet) {
 	                helper.sheet.setData(helper.to2DArray(data));
+	                helper.applyReadOnlyStyles();
 	            } else {
 	                helper.createTable(data);
 	            }
@@ -597,13 +606,14 @@ var ImportAcqUnitContentJspreadsheetHelper = {
 
 	        helper.destroy = function () {
 	            if (helper._resizeTimer) clearTimeout(helper._resizeTimer);
+	            helper._baseWidths = null;
 	            if (helper.sheet) { jspreadsheet.destroy(helper.sheet); helper.sheet = null; }
 	        };
 	        return helper;
 	    }
 	};
 
-adviceImportAcqUnitCollisionInfoColor = function(val,o,p,e) {
+	adviceImportAcqUnitCollisionInfoColor = function(val,o,p,e) {
 	var saveSign=p.data.saveSign;
 	var tipval=val;
 	var backgroundColor='#FFFFFF';

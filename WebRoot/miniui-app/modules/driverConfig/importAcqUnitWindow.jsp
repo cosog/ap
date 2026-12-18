@@ -15,7 +15,7 @@ String context = path;
         .mini-toolbar { flex-shrink:0; padding:4px 8px; border-bottom:1px solid #e8e8e8; background:#fafafa; display:flex; align-items:center; flex-wrap:wrap; gap:4px; }
         .tree-wrapper { width:100%; height:100%; }
         .mini-treegrid { width:100%; height:100%; }
-        .handsontable-container { width:100%; height:100%; }
+        .jspreadsheet-container { width:100%; height:100%; overflow:auto; box-sizing:border-box; }
         .right-tab-area { padding:4px; height:100%; background:#fff; }
     </style>
 </head>
@@ -55,7 +55,7 @@ String context = path;
         <!-- 右侧表格 -->
         <div size="75%" showCollapseButton="false">
             <div style="padding:4px;height:100%;background:#fff;">
-                <div id="configContainer" class="handsontable-container"></div>
+                <div id="configContainer" class="jspreadsheet-container"></div>
             </div>
         </div>
     </div>
@@ -66,7 +66,7 @@ String context = path;
     var deviceTypeId = '';
     var deviceTypeName = '';
 
-    // Handsontable 实例
+    // Jspreadsheet 实例
     var importAcqUnitHelper = null;
     // 当前选中的节点
     var currentTreeNode = null;
@@ -233,12 +233,12 @@ String context = path;
                 var child = node.children[0];
                 loadConfigDataByNode(tree,child);
             } else {
-                clearHandsontable();
+                clearJspreadsheet();
             }
         } else if (node.classes === 1 || node.classes === 2) {
             loadConfigDataByNode(tree,node);
         } else {
-            clearHandsontable();
+            clearJspreadsheet();
         }
     }
 
@@ -299,14 +299,14 @@ String context = path;
     }
 
     // ================================================================
-    // 加载配置数据（Handsontable）
+    // 加载配置数据（Jspreadsheet）
     // ================================================================
     function loadConfigData(protocolName, protocolDeviceType, classes, unitName, groupName, groupType) {
         var container = document.getElementById('configContainer');
         if (!container) return;
         // 清空旧表格
-        if (importAcqUnitHelper && importAcqUnitHelper.hot) {
-            importAcqUnitHelper.hot.destroy();
+        if (importAcqUnitHelper) {
+            importAcqUnitHelper.destroy();
             importAcqUnitHelper = null;
         }
 
@@ -340,7 +340,7 @@ String context = path;
                 if (panel) {
                     // 如果希望显示标题，可添加顶部标题，但这里简化为直接渲染表格
                 }
-                importAcqUnitHelper = createAcqUnitHandsontable(container, data, classes, groupType);
+                importAcqUnitHelper = createAcqUnitJspreadsheet(container, data, classes, groupType);
             },
             error: function() {
                 mini.unmask(document.body);
@@ -349,74 +349,143 @@ String context = path;
         });
     }
 
-    function createAcqUnitHandsontable(container, data, classes, groupType) {
+    // 创建 Jspreadsheet 表格（对齐 ExtJS ImportAcqUnitContentJspreadsheetHelper）
+    function createAcqUnitJspreadsheet(container, data, classes, groupType) {
         var helper = {};
-        var colHeaders = [
-            _loginUserLanguageResource.idx,
-            _loginUserLanguageResource.name,
-            _loginUserLanguageResource.startAddress,
-            _loginUserLanguageResource.RWType,
-            _loginUserLanguageResource.unit,
-            _loginUserLanguageResource.resolutionMode,
-            '',
-            _loginUserLanguageResource.dailyCalculate,
-            _loginUserLanguageResource.dailyCalculateColumn
-        ];
+        helper.divid = (container && container.id) ? container.id : 'configContainer';
+        helper.sheet = null;
+        helper.classes = classes;
+        helper.groupType = groupType;
+        helper._resizeTimer = null;
 
-        var columns = [
-            { data: 'id' },
-            { data: 'title' },
-            { data: 'addr', type: 'text' },
-            { data: 'RWType', type: 'dropdown', source: [_loginUserLanguageResource.readOnly, _loginUserLanguageResource.readWrite] },
-            { data: 'unit' },
-            { data: 'resolutionMode', type: 'dropdown', source: [_loginUserLanguageResource.switchingValue, _loginUserLanguageResource.enumValue, _loginUserLanguageResource.numericValue] },
-            { data: 'bitIndex' },
-            { data: 'dailyTotalCalculate', type: 'checkbox' },
-            { data: 'dailyTotalCalculateName' }
-        ];
+        helper.to2DArray = function(data) {
+            return (data || []).map(function(row) {
+                row = row || {};
+                return [
+                    row.id || '',
+                    row.title || '',
+                    row.addr || '',
+                    row.RWType || '',
+                    row.unit || '',
+                    row.resolutionMode || '',
+                    row.bitIndex || '',
+                    row.dailyTotalCalculate ? 1 : 0,
+                    row.dailyTotalCalculateName || ''
+                ];
+            });
+        };
 
-        var hiddenColumns = [];
-        if (classes === 2 && groupType==0) {
-            hiddenColumns = [2, 3, 4, 5, 6];
-        } else {
-            hiddenColumns = [2, 3, 4, 5, 6, 7, 8];
-        }
+        // 只放大不压缩：容器不足保持基准列宽 + 横向滚动条（对齐 ExtJS 版语义）
+        helper.resizeColumnsToFit = function(instance, containerWidth) {
+            jspFitColumns(helper, instance || helper.sheet, { noShrink: true, padding: 2 });
+        };
 
-        var hot = new Handsontable(container, {
-            licenseKey: '96860-f3be6-b4941-2bd32-fd62b',
-            theme: 'ht-theme-classic',
-            data: data,
-            hiddenColumns: {
-                columns: hiddenColumns,
-                indicators: false,
-                copyPasteEnabled: false
-            },
-            colWidths: [50, 140, 60, 80, 80, 80, 80, 80, 80],
-            columns: columns,
-            stretchH: 'all',
-            rowHeaders: false,
-            colHeaders: colHeaders,
-            columnSorting: true,
-            sortIndicator: true,
-            manualColumnResize: true,
-            manualRowResize: true,
-            filters: true,
-            renderAllRows: true,
-            search: true,
-            outsideClickDeselects: false,
-            cells: function(row, col, prop) {
-                var cellProperties = {};
-                cellProperties.editor = false; // 只读
-                return cellProperties;
+        helper.applyReadOnlyStyles = function() {
+            setTimeout(function() {
+                if (!helper.sheet) return;
+                var d = helper.sheet.getData();
+                for (var r = 0; r < d.length; r++) {
+                    for (var c = 0; c < 9; c++) {
+                        var td = helper.sheet.getCell(c, r);
+                        if (!td) continue;
+                        td.style.setProperty('color', '#000000', 'important');
+                        var divs = td.getElementsByTagName('div');
+                        for (var i = 0; i < divs.length; i++) {
+                            divs[i].style.setProperty('color', '#000000', 'important');
+                        }
+                    }
+                }
+            }, 50);
+        };
+
+        helper.createTable = function(data) {
+            $('#' + helper.divid).empty();
+            var element = document.getElementById(helper.divid);
+            if (!element) return;
+            var sheetData = helper.to2DArray(data);
+            var R = _loginUserLanguageResource;
+
+            // 隐藏列直接写成 type:'hidden'（不用 hideColumn，避免刷新/重建后隐藏列重现）
+            var hiddenIndex = [0];
+            if (helper.classes == 2 && helper.groupType == 0) {
+                hiddenIndex = hiddenIndex.concat([2, 3, 4, 5, 6]);
+            } else {
+                hiddenIndex = hiddenIndex.concat([2, 3, 4, 5, 6, 7, 8]);
             }
-        });
-        helper.hot = hot;
+            var hiddenMap = {};
+            for (var h = 0; h < hiddenIndex.length; h++) hiddenMap[hiddenIndex[h]] = true;
+
+            var columns = [
+                { type: 'text', title: R.idx, width: 50, readOnly: true },
+                { type: 'text', title: R.name, width: 140, readOnly: true },
+                { type: 'text', title: R.startAddress, width: 60, readOnly: true },
+                { type: 'dropdown', title: R.RWType, width: 80, readOnly: true, source: [R.readOnly, R.readWrite] },
+                { type: 'text', title: R.unit, width: 80, readOnly: true },
+                { type: 'dropdown', title: R.resolutionMode, width: 80, readOnly: true, source: [R.switchingValue, R.enumValue, R.numericValue] },
+                { type: 'text', title: '', width: 80, readOnly: true },
+                { type: 'checkbox', title: R.dailyCalculate, width: 80, readOnly: true },
+                { type: 'text', title: R.dailyCalculateColumn, width: 80, readOnly: true }
+            ];
+            for (var c = 0; c < columns.length; c++) {
+                if (hiddenMap[c]) columns[c].type = 'hidden';
+            }
+
+            var worksheets = jspreadsheet(element, {
+                tableOverflow: true,
+                tableWidth: '100%',
+                columnHeaderHeight: [30],
+                contextMenu: false,
+                onload: function() {
+                    helper.sheet = worksheets[0];
+                    helper.applyReadOnlyStyles();
+                    helper.resizeColumnsToFit(worksheets[0], element.clientWidth);
+                },
+                worksheets: [{
+                    data: sheetData,
+                    columns: columns,
+                    minDimensions: [9, Math.max(sheetData.length, 30)],
+                    allowInsertRow: false,
+                    allowInsertColumn: false,
+                    allowDeleteRow: false,
+                    allowDeleteColumn: false,
+                    columnSorting: false,
+                    columnResize: true,
+                    rowResize: true
+                }]
+            });
+
+            helper.sheet = worksheets[0];
+            // 装载公共交互：复制/粘贴固定本表（无联动右表，reloadFn 传 null）
+            jspAttachProtocolSheet(helper, element, worksheets[0], null);
+            helper.applyReadOnlyStyles();
+            helper.resizeColumnsToFit(helper.sheet, element.clientWidth);
+        };
+
+        helper.setData = function(data) {
+            if (helper.sheet) {
+                helper.sheet.setData(helper.to2DArray(data));
+                helper.applyReadOnlyStyles();
+            } else {
+                helper.createTable(data);
+            }
+        };
+
+        helper.destroy = function() {
+            jspUnbindResize(helper);
+            if (helper._resizeTimer) clearTimeout(helper._resizeTimer);
+            if (helper.sheet) {
+                jspreadsheet.destroy(helper.sheet);
+                helper.sheet = null;
+            }
+        };
+
+        helper.createTable(data);
         return helper;
     }
 
-    function clearHandsontable() {
-        if (importAcqUnitHelper && importAcqUnitHelper.hot) {
-            importAcqUnitHelper.hot.destroy();
+    function clearJspreadsheet() {
+        if (importAcqUnitHelper) {
+            importAcqUnitHelper.destroy();
             importAcqUnitHelper = null;
         }
         var container = document.getElementById('configContainer');

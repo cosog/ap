@@ -766,6 +766,16 @@ var ProtocolItemsConfigJspreadsheetHelper = {
 	                        } else {
 	                            cell.style.backgroundColor = '';
 	                        }
+	                        // 起始地址/数量/精度/倍率：可为空，非空必须是数字，非法值标橙
+	                        if (editFlag === 1 && (c === helper.COL.addr || c === helper.COL.quantity
+	                                || c === helper.COL.prec || c === helper.COL.ratio)) {
+	                            var checkValue = data[r][c];
+	                            if (checkValue !== undefined && checkValue !== null && checkValue !== '') {
+	                                var checkValid = true;
+	                                jspreadsheetDataCheck_Num_Nullable(checkValue, function (result) { checkValid = result; }, r, c, helper);
+	                                if (!checkValid) cell.style.backgroundColor = '#f09614';
+	                            }
+	                        }
 	                        if (c === helper.COL.title && dupTitleRows.indexOf(r) > -1) {
 	                            cell.style.backgroundColor = '#FF4C42';
 	                        }
@@ -1085,7 +1095,7 @@ var ProtocolItemsConfigJspreadsheetHelper = {
 	        helper.onchangeHandler = function (instance, cell, col, row, newValue, oldValue) {
 	            var prop = helper.getPropByColumnIndex(col);
 	            if (!prop) return;
-	            if (prop === 'title' || prop === 'addr') {
+	            if (prop === 'title' || prop === 'addr' || prop === 'quantity' || prop === 'prec' || prop === 'ratio') {
 	                helper.updateStylesAndMap(instance);
 	            }
 	            var selectedRow = Ext.getCmp("ModbusProtocolAddrMappingItemsSelectRow_Id").getValue();

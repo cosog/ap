@@ -1,7 +1,7 @@
 //显示单元
-var protocolDisplayUnitAcqItemsConfigHandsontableHelper = null;
-var protocolDisplayUnitCtrlItemsConfigHandsontableHelper = null;
-var protocolDisplayUnitPropertiesHandsontableHelper = null;
+var protocolDisplayUnitAcqItemsConfigJspreadsheetHelper = null;
+var protocolDisplayUnitCtrlItemsConfigJspreadsheetHelper = null;
+var protocolDisplayUnitPropertiesJspreadsheetHelper = null;
 
 //显示单元状态变量
 var _currentDisplayProtocolNode = null;
@@ -14,10 +14,10 @@ var _newDisplayUnitObjectName = null;
 var _newDisplayUnitObjectClasses = null;
 
 function clearDisplayUnitRightSide() {
-    safeDestroyHotHelpers([
-        'protocolDisplayUnitPropertiesHandsontableHelper',
-        'protocolDisplayUnitAcqItemsConfigHandsontableHelper',
-        'protocolDisplayUnitCtrlItemsConfigHandsontableHelper'
+    safeDestroyJspreadsheetHelpers([
+        'protocolDisplayUnitPropertiesJspreadsheetHelper',
+        'protocolDisplayUnitAcqItemsConfigJspreadsheetHelper',
+        'protocolDisplayUnitCtrlItemsConfigJspreadsheetHelper'
     ]);
 
     clearContainers([
@@ -296,11 +296,9 @@ function loadDisplayUnitProperties(node) {
     if (!container) return;
 
     // 销毁已有表格
-    if (protocolDisplayUnitPropertiesHandsontableHelper) {
-        if (protocolDisplayUnitPropertiesHandsontableHelper.hot) {
-            protocolDisplayUnitPropertiesHandsontableHelper.hot.destroy();
-        }
-        protocolDisplayUnitPropertiesHandsontableHelper = null;
+    if (protocolDisplayUnitPropertiesJspreadsheetHelper) {
+        protocolDisplayUnitPropertiesJspreadsheetHelper.destroy();
+        protocolDisplayUnitPropertiesJspreadsheetHelper = null;
     }
 
     var root = [];
@@ -362,16 +360,12 @@ function loadDisplayUnitProperties(node) {
         root.push({ id: 5, title: _loginUserLanguageResource.remark, value: node.remark || '' });
     }
 
-    // 2. 创建或更新 Helper
-    protocolDisplayUnitPropertiesHandsontableHelper = ProtocolDisplayUnitPropertiesHandsontableHelper.createNew('displayUnitPropertiesContainer');
-    var colHeaders = [_loginUserLanguageResource.idx, _loginUserLanguageResource.variable, _loginUserLanguageResource.value];
-    var columns = [{ data: 'id' }, { data: 'title' }, { data: 'value' }];
-    protocolDisplayUnitPropertiesHandsontableHelper.colHeaders = colHeaders;
-    protocolDisplayUnitPropertiesHandsontableHelper.columns = columns;
-    protocolDisplayUnitPropertiesHandsontableHelper.classes = node.classes;
-    protocolDisplayUnitPropertiesHandsontableHelper.unitList = unitList;
-    protocolDisplayUnitPropertiesHandsontableHelper.unitIdNameList = unitIdNameList;
-    protocolDisplayUnitPropertiesHandsontableHelper.createTable(root);
+    // 2. 创建 Helper（列定义由 Helper 内置）
+    protocolDisplayUnitPropertiesJspreadsheetHelper = ProtocolDisplayUnitPropertiesJspreadsheetHelper.createNew('displayUnitPropertiesContainer');
+    protocolDisplayUnitPropertiesJspreadsheetHelper.classes = node.classes;
+    protocolDisplayUnitPropertiesJspreadsheetHelper.unitList = unitList;
+    protocolDisplayUnitPropertiesJspreadsheetHelper.unitIdNameList = unitIdNameList;
+    protocolDisplayUnitPropertiesJspreadsheetHelper.createTable(root);
 }
 
 /**
@@ -402,11 +396,9 @@ function loadDisplayUnitAcqItemsConfig(node) {
  }
  
  // 销毁已有 Helper（如有）
- if (protocolDisplayUnitAcqItemsConfigHandsontableHelper) {
-     if (protocolDisplayUnitAcqItemsConfigHandsontableHelper.hot) {
-         protocolDisplayUnitAcqItemsConfigHandsontableHelper.hot.destroy();
-     }
-     protocolDisplayUnitAcqItemsConfigHandsontableHelper = null;
+ if (protocolDisplayUnitAcqItemsConfigJspreadsheetHelper) {
+     protocolDisplayUnitAcqItemsConfigJspreadsheetHelper.destroy();
+     protocolDisplayUnitAcqItemsConfigJspreadsheetHelper = null;
  }
 
  // 遮罩父容器（displayUnitRightTabs 或 displayAcqItemsContainer）
@@ -444,79 +436,16 @@ function loadDisplayUnitAcqItemsConfig(node) {
              return;
          }
 
+         // 与 ExtJS 一致：不补空行，直接传入后端返回数据
          var tableData = result.totalRoot || [];
-         // 如果数据为空，可填充空行（如 30 行空数据，保持表格可编辑）
-         if (tableData.length === 0) {
-             for (var i = 0; i < 30; i++) tableData.push({});
-         }
 
-         // 创建 Helper（如果未创建）
-         if (!protocolDisplayUnitAcqItemsConfigHandsontableHelper) {
-             protocolDisplayUnitAcqItemsConfigHandsontableHelper = ProtocolDisplayUnitAcqItemsConfigHandsontableHelper.createNew('ModbusProtocolDisplayUnitAcqItemsConfigTableInfoDiv_id');
-
-             // 配置表头（nestedHeaders）和列定义（从 ExtJS 原版迁移）
-             var colHeaders = [
-                 ['', '', '', '', '', '',
-                     { label: _loginUserLanguageResource.realtimeMonitoring, colspan: 7 },
-                     { label: _loginUserLanguageResource.historyQuery, colspan: 7 },
-                     '', '', '', '', '', '', '', '', '', ''],
-                 ['', '', '', '', '', '',
-                     { label: _loginUserLanguageResource.deviceOverview, colspan: 2 },
-                     { label: _loginUserLanguageResource.dynamicData, colspan: 4 },
-                     _loginUserLanguageResource.trendCurve,
-                     { label: _loginUserLanguageResource.deviceOverview, colspan: 2 },
-                     { label: _loginUserLanguageResource.historyData, colspan: 4 },
-                     _loginUserLanguageResource.trendCurve,
-                     '', '', '', '', '', '', '', '', '', ''],
-                 ['', _loginUserLanguageResource.idx, _loginUserLanguageResource.name, _loginUserLanguageResource.dataSource, _loginUserLanguageResource.unit, _loginUserLanguageResource.showLevel,
-                     _loginUserLanguageResource.deviceOverview, _loginUserLanguageResource.columnSort,
-                     _loginUserLanguageResource.dynamicData, _loginUserLanguageResource.columnSort, _loginUserLanguageResource.foregroundColor, _loginUserLanguageResource.backgroundColor, _loginUserLanguageResource.curveConfig,
-                     _loginUserLanguageResource.deviceOverview, _loginUserLanguageResource.columnSort,
-                     _loginUserLanguageResource.historyData, _loginUserLanguageResource.columnSort, _loginUserLanguageResource.foregroundColor, _loginUserLanguageResource.backgroundColor, _loginUserLanguageResource.curveConfig,
-                     _loginUserLanguageResource.showName,
-                     '', '', '', '', '', '', '', '', '']
-             ];
-
-             var columns = [
-                 { data: 'checked', type: 'checkbox' },
-                 { data: 'id' },
-                 { data: 'showTitle' },
-                 { data: 'dataSource' },
-                 { data: 'unit' },
-                 { data: 'showLevel', type: 'text', allowInvalid: true },
-                 { data: 'realtimeOverview', type: 'checkbox' },
-                 { data: 'realtimeOverviewSort', type: 'text', allowInvalid: true },
-                 { data: 'realtimeData', type: 'checkbox' },
-                 { data: 'realtimeSort', type: 'text', allowInvalid: true },
-                 { data: 'realtimeColor' },
-                 { data: 'realtimeBgColor' },
-                 { data: 'realtimeCurveConfShowValue' },
-                 { data: 'historyOverview', type: 'checkbox' },
-                 { data: 'historyOverviewSort', type: 'text', allowInvalid: true },
-                 { data: 'historyData', type: 'checkbox' },
-                 { data: 'historySort', type: 'text', allowInvalid: true },
-                 { data: 'historyColor' },
-                 { data: 'historyBgColor' },
-                 { data: 'historyCurveConfShowValue' },
-                 { data: 'switchingValueShowType', type: 'dropdown', strict: true, allowInvalid: false, source: [_loginUserLanguageResource.meaning, _loginUserLanguageResource.dataColumn + '/' + _loginUserLanguageResource.meaning] },
-                 { data: 'realtimeCurveConf' },
-                 { data: 'historyCurveConf' },
-                 { data: 'resolutionMode', type: 'dropdown', strict: true, allowInvalid: false, source: [_loginUserLanguageResource.switchingValue, _loginUserLanguageResource.enumValue, _loginUserLanguageResource.numericValue] },
-                 { data: 'addr', type: 'text', allowInvalid: true },
-                 { data: 'highLowByte' },
-                 { data: 'bitIndex' },
-                 { data: 'type' },
-                 { data: 'code' },
-                 { data: 'title' }
-             ];
-
-             protocolDisplayUnitAcqItemsConfigHandsontableHelper.colHeaders = colHeaders;
-             protocolDisplayUnitAcqItemsConfigHandsontableHelper.columns = columns;
-             protocolDisplayUnitAcqItemsConfigHandsontableHelper.hiddenColumns = [0, 6, 7, 13, 14, 21, 22, 23, 24, 25, 26, 27, 28, 29];
-             protocolDisplayUnitAcqItemsConfigHandsontableHelper.colWidths = [25, 50, 200, 80, 80, 80, 80, 80, 60, 80, 80, 80, 180, 80, 80, 100, 80, 80, 80, 180, 100];
-             protocolDisplayUnitAcqItemsConfigHandsontableHelper.createTable(tableData);
-         }else{
-        	 protocolDisplayUnitAcqItemsConfigHandsontableHelper.hot.loadData(tableData);
+         if (!protocolDisplayUnitAcqItemsConfigJspreadsheetHelper || !protocolDisplayUnitAcqItemsConfigJspreadsheetHelper.sheet) {
+             protocolDisplayUnitAcqItemsConfigJspreadsheetHelper = ProtocolDisplayUnitAcqItemsConfigJspreadsheetHelper.createNew('ModbusProtocolDisplayUnitAcqItemsConfigTableInfoDiv_id');
+             protocolDisplayUnitAcqItemsConfigJspreadsheetHelper.classes = classes;
+             protocolDisplayUnitAcqItemsConfigJspreadsheetHelper.createTable(tableData);
+         } else {
+             protocolDisplayUnitAcqItemsConfigJspreadsheetHelper.classes = classes;
+             protocolDisplayUnitAcqItemsConfigJspreadsheetHelper.setData(tableData);
          }
          // 更新信息标签（可选）
          //var infoLabel = document.getElementById('displayUnitInfoLabel');
@@ -547,11 +476,9 @@ function loadDisplayUnitCtrlItemsConfig(node) {
      titleEl.innerHTML = unitName ? (unitName + '/' + ctrlItemsText) : ctrlItemsText;
  }
 
- if (protocolDisplayUnitCtrlItemsConfigHandsontableHelper) {
-     if (protocolDisplayUnitCtrlItemsConfigHandsontableHelper.hot) {
-         protocolDisplayUnitCtrlItemsConfigHandsontableHelper.hot.destroy();
-     }
-     protocolDisplayUnitCtrlItemsConfigHandsontableHelper = null;
+ if (protocolDisplayUnitCtrlItemsConfigJspreadsheetHelper) {
+     protocolDisplayUnitCtrlItemsConfigJspreadsheetHelper.destroy();
+     protocolDisplayUnitCtrlItemsConfigJspreadsheetHelper = null;
  }
 
  var maskEl = document.getElementById('displayUnitRightTabs') || document.body;
@@ -585,40 +512,16 @@ function loadDisplayUnitCtrlItemsConfig(node) {
              return;
          }
 
+         // 与 ExtJS 一致：不补空行，直接传入后端返回数据
          var tableData = result.totalRoot || [];
-         if (tableData.length === 0) {
-             for (var i = 0; i < 30; i++) tableData.push({});
-         }
 
-         if (!protocolDisplayUnitCtrlItemsConfigHandsontableHelper) {
-             protocolDisplayUnitCtrlItemsConfigHandsontableHelper = ProtocolDisplayUnitCtrlItemsConfigHandsontableHelper.createNew('ModbusProtocolDisplayUnitCtrlItemsConfigTableInfoDiv_id');
-
-             var colHeaders = [
-                 '', _loginUserLanguageResource.idx, _loginUserLanguageResource.name, _loginUserLanguageResource.unit,
-                 _loginUserLanguageResource.showLevel, _loginUserLanguageResource.columnSort, _loginUserLanguageResource.showName
-             ];
-             var columns = [
-                 { data: 'checked', type: 'checkbox' },
-                 { data: 'id' },
-                 { data: 'showTitle' },
-                 { data: 'unit' },
-                 { data: 'showLevel', type: 'text', allowInvalid: true },
-                 { data: 'realtimeSort', type: 'text', allowInvalid: true },
-                 { data: 'switchingValueShowType', type: 'dropdown', strict: true, allowInvalid: false, source: [_loginUserLanguageResource.meaning, _loginUserLanguageResource.dataColumn + '/' + _loginUserLanguageResource.meaning] },
-                 { data: 'resolutionMode', type: 'dropdown', strict: true, allowInvalid: false, source: [_loginUserLanguageResource.switchingValue, _loginUserLanguageResource.enumValue, _loginUserLanguageResource.numericValue] },
-                 { data: 'addr', type: 'text', allowInvalid: true },
-                 { data: 'highLowByte' },
-                 { data: 'bitIndex' },
-                 { data: 'title' }
-             ];
-
-             protocolDisplayUnitCtrlItemsConfigHandsontableHelper.colHeaders = colHeaders;
-             protocolDisplayUnitCtrlItemsConfigHandsontableHelper.columns = columns;
-             protocolDisplayUnitCtrlItemsConfigHandsontableHelper.hiddenColumns = [6, 7, 8, 9, 10, 11];
-             protocolDisplayUnitCtrlItemsConfigHandsontableHelper.colWidths = [30, 50, 140, 80, 60, 60, 80];
-             protocolDisplayUnitCtrlItemsConfigHandsontableHelper.createTable(tableData);
-         }else{
-        	 protocolDisplayUnitCtrlItemsConfigHandsontableHelper.hot.loadData(tableData);
+         if (!protocolDisplayUnitCtrlItemsConfigJspreadsheetHelper || !protocolDisplayUnitCtrlItemsConfigJspreadsheetHelper.sheet) {
+             protocolDisplayUnitCtrlItemsConfigJspreadsheetHelper = ProtocolDisplayUnitCtrlItemsConfigJspreadsheetHelper.createNew('ModbusProtocolDisplayUnitCtrlItemsConfigTableInfoDiv_id');
+             protocolDisplayUnitCtrlItemsConfigJspreadsheetHelper.classes = classes;
+             protocolDisplayUnitCtrlItemsConfigJspreadsheetHelper.createTable(tableData);
+         } else {
+             protocolDisplayUnitCtrlItemsConfigJspreadsheetHelper.classes = classes;
+             protocolDisplayUnitCtrlItemsConfigJspreadsheetHelper.setData(tableData);
          }
 
          // 更新信息标签（可选）
@@ -639,52 +542,49 @@ function loadDisplayUnitCtrlItemsConfig(node) {
 // ================================================================
 
 function displayAcqSelectAll() {
-    var helper = protocolDisplayUnitAcqItemsConfigHandsontableHelper;
-    if (helper && helper.hot) {
-        var rowCount = helper.hot.countRows();
-        var updateData = [];
+    var helper = protocolDisplayUnitAcqItemsConfigJspreadsheetHelper;
+    if (helper && helper.sheet) {
+        var rowCount = helper.sheet.getData().length;
         for (var i = 0; i < rowCount; i++) {
-            updateData.push([i, 'realtimeData', true]);
-            updateData.push([i, 'historyData', true]);
+            // 动态数据在第 4 列，历史数据在第 9 列
+            helper.sheet.setValueFromCoords(4, i, 1, true);
+            helper.sheet.setValueFromCoords(9, i, 1, true);
         }
-        helper.hot.setDataAtRowProp(updateData);
+        helper.applyStyles();
     }
 }
 
 function displayAcqDeselectAll() {
-    var helper = protocolDisplayUnitAcqItemsConfigHandsontableHelper;
-    if (helper && helper.hot) {
-        var rowCount = helper.hot.countRows();
-        var updateData = [];
+    var helper = protocolDisplayUnitAcqItemsConfigJspreadsheetHelper;
+    if (helper && helper.sheet) {
+        var rowCount = helper.sheet.getData().length;
         for (var i = 0; i < rowCount; i++) {
-            updateData.push([i, 'realtimeData', false]);
-            updateData.push([i, 'historyData', false]);
+            helper.sheet.setValueFromCoords(4, i, 0, true);
+            helper.sheet.setValueFromCoords(9, i, 0, true);
         }
-        helper.hot.setDataAtRowProp(updateData);
+        helper.applyStyles();
     }
 }
 
 function displayCtrlSelectAll() {
-    var helper = protocolDisplayUnitCtrlItemsConfigHandsontableHelper;
-    if (helper && helper.hot) {
-        var rowCount = helper.hot.countRows();
-        var updateData = [];
+    var helper = protocolDisplayUnitCtrlItemsConfigJspreadsheetHelper;
+    if (helper && helper.sheet) {
+        var rowCount = helper.sheet.getData().length;
         for (var i = 0; i < rowCount; i++) {
-            updateData.push([i, 'checked', true]);
+            helper.sheet.setValueFromCoords(0, i, 1, true);
         }
-        helper.hot.setDataAtRowProp(updateData);
+        helper.applyStyles();
     }
 }
 
 function displayCtrlDeselectAll() {
-    var helper = protocolDisplayUnitCtrlItemsConfigHandsontableHelper;
-    if (helper && helper.hot) {
-        var rowCount = helper.hot.countRows();
-        var updateData = [];
+    var helper = protocolDisplayUnitCtrlItemsConfigJspreadsheetHelper;
+    if (helper && helper.sheet) {
+        var rowCount = helper.sheet.getData().length;
         for (var i = 0; i < rowCount; i++) {
-            updateData.push([i, 'checked', false]);
+            helper.sheet.setValueFromCoords(0, i, 0, true);
         }
-        helper.hot.setDataAtRowProp(updateData);
+        helper.applyStyles();
     }
 }
 
@@ -729,13 +629,13 @@ function saveDisplayUnitConfigData() {
 }
 
 function saveDisplayUnitProperties(tree,node) {
-    var helper = protocolDisplayUnitPropertiesHandsontableHelper;
-    if (!helper || !helper.hot) {
+    var helper = protocolDisplayUnitPropertiesJspreadsheetHelper;
+    if (!helper || !helper.sheet) {
         mini.alert(_loginUserLanguageResource.noDataToSave);
         return;
     }
 
-    var propertiesData = helper.hot.getData();
+    var propertiesData = helper.sheet.getData();
     // propertiesData 每行: [id, title, value]
 
     // 获取单元名称（第0行，值列）
@@ -807,8 +707,8 @@ function saveDisplayUnitProperties(tree,node) {
 //保存采集项配置（grantDisplayAcqItemsPermission）
 //================================================================
 function grantDisplayAcqItemsPermission() {
- var helper = protocolDisplayUnitAcqItemsConfigHandsontableHelper;
- if (!helper || !helper.hot) {
+ var helper = protocolDisplayUnitAcqItemsConfigJspreadsheetHelper;
+ if (!helper || !helper.sheet) {
      return false;
  }
  var node = _currentDisplayUnitNode;
@@ -823,67 +723,57 @@ function grantDisplayAcqItemsPermission() {
      return false;
  }
 
- var rowCount = helper.hot.countRows();
+ var itemsData = helper.getData();
  var addjson = [];
  var addItemRealtimeSort = [];
  var matrixData = '';
 
- for (var i = 0; i < rowCount; i++) {
-     var realtimeDataSign = helper.hot.getDataAtRowProp(i, 'realtimeData');
-     var historyDataSign = helper.hot.getDataAtRowProp(i, 'historyData');
-     var itemEnable = helper.hot.getDataAtRowProp(i, 'checked');
+ for (var i = 0; i < itemsData.length; i++) {
+     var rowData = itemsData[i];
 
-     realtimeDataSign = realtimeDataSign && (realtimeDataSign + '' == 'true');
-     historyDataSign = historyDataSign && (historyDataSign + '' == 'true');
-     itemEnable = itemEnable && (itemEnable + '' == 'true');
+     var realtimeDataSign = (rowData.realtimeData == true);
+     var historyDataSign = (rowData.historyData == true);
+     var itemEnable = (rowData.checked == true);
 
      if (itemEnable || realtimeDataSign || historyDataSign) {
-         itemEnable = itemEnable ? 1 : 0;
          itemEnable = 1;
+         var itemName = rowData.title;
+         var itemShowLevel = rowData.showLevel;
 
-         var itemName = helper.hot.getDataAtRowProp(i, 'title');
-         var itemShowLevel = helper.hot.getDataAtRowProp(i, 'showLevel');
-
-         var realtimeOverview = helper.hot.getDataAtRowProp(i, 'realtimeOverview') ? 1 : 0;
-         var realtimeOverviewSort = helper.hot.getDataAtRowProp(i, 'realtimeOverviewSort');
+         var realtimeOverview = rowData.realtimeOverview ? 1 : 0;
+         var realtimeOverviewSort = rowData.realtimeOverviewSort;
          var realtimeData = realtimeDataSign ? 1 : 0;
 
-         var itemRealtimeSort = helper.hot.getDataAtRowProp(i, 'realtimeSort');
-         var realtimeColor = helper.hot.getDataAtRowProp(i, 'realtimeColor');
-         var realtimeBgColor = helper.hot.getDataAtRowProp(i, 'realtimeBgColor');
+         var itemRealtimeSort = rowData.realtimeSort;
+         var realtimeColor = rowData.realtimeColor;
+         var realtimeBgColor = rowData.realtimeBgColor;
 
          var realtimeCurveConfigStr = '';
-         var realtimeCurveConfig = null;
-         if (isNotVal(helper.hot.getDataAtRowProp(i, 'realtimeCurveConfShowValue')) &&
-             isNotVal(helper.hot.getDataAtRowProp(i, 'realtimeCurveConf'))) {
-             realtimeCurveConfig = helper.hot.getDataAtRowProp(i, 'realtimeCurveConf');
-             realtimeCurveConfigStr = JSON.stringify(realtimeCurveConfig);
+         if (isNotVal(rowData.realtimeCurveConfShowValue) && isNotVal(rowData.realtimeCurveConf)) {
+             realtimeCurveConfigStr = JSON.stringify(rowData.realtimeCurveConf);
          }
 
-         var historyOverview = helper.hot.getDataAtRowProp(i, 'historyOverview') ? 1 : 0;
-         var historyOverviewSort = helper.hot.getDataAtRowProp(i, 'historyOverviewSort');
+         var historyOverview = rowData.historyOverview ? 1 : 0;
+         var historyOverviewSort = rowData.historyOverviewSort;
          var historyData = historyDataSign ? 1 : 0;
 
-         var itemHistorySort = helper.hot.getDataAtRowProp(i, 'historySort');
-         var historyColor = helper.hot.getDataAtRowProp(i, 'historyColor');
-         var historyBgColor = helper.hot.getDataAtRowProp(i, 'historyBgColor');
+         var itemHistorySort = rowData.historySort;
+         var historyColor = rowData.historyColor;
+         var historyBgColor = rowData.historyBgColor;
+
          var historyCurveConfigStr = '';
-         var historyCurveConfig = null;
-         if (isNotVal(helper.hot.getDataAtRowProp(i, 'historyCurveConfShowValue')) &&
-             isNotVal(helper.hot.getDataAtRowProp(i, 'historyCurveConf'))) {
-             historyCurveConfig = helper.hot.getDataAtRowProp(i, 'historyCurveConf');
-             historyCurveConfigStr = JSON.stringify(historyCurveConfig);
+         if (isNotVal(rowData.historyCurveConfShowValue) && isNotVal(rowData.historyCurveConf)) {
+             historyCurveConfigStr = JSON.stringify(rowData.historyCurveConf);
          }
 
-         var resolutionMode = helper.hot.getDataAtRowProp(i, 'resolutionMode');
-         var itemAddr = helper.hot.getDataAtRowProp(i, 'addr');
-         var itemHighLowByte = helper.hot.getDataAtRowProp(i, 'highLowByte');
-         var bitIndex = helper.hot.getDataAtRowProp(i, 'bitIndex');
+         var resolutionMode = rowData.resolutionMode;
+         var itemAddr = rowData.addr;
+         var itemHighLowByte = rowData.highLowByte;
+         var bitIndex = rowData.bitIndex;
 
-         var type = helper.hot.getDataAtRowProp(i, 'type');
-         var itemCode = helper.hot.getDataAtRowProp(i, 'code');
-
-         var switchingValueShowType = helper.hot.getDataAtRowProp(i, 'switchingValueShowType');
+         var type = rowData.type;
+         var itemCode = rowData.code;
+         var switchingValueShowType = rowData.switchingValueShowType;
 
          if (resolutionMode == _loginUserLanguageResource.switchingValue &&
              switchingValueShowType == (_loginUserLanguageResource.dataColumn + '/' + _loginUserLanguageResource.meaning)) {
@@ -959,13 +849,12 @@ function grantDisplayAcqItemsPermission() {
 
  return false;
 }
-
 //================================================================
 //保存控制项配置（grantDisplayCtrlItemsPermission）
 //================================================================
 function grantDisplayCtrlItemsPermission() {
- var helper = protocolDisplayUnitCtrlItemsConfigHandsontableHelper;
- if (!helper || !helper.hot) {
+ var helper = protocolDisplayUnitCtrlItemsConfigJspreadsheetHelper;
+ if (!helper || !helper.sheet) {
      return false;
  }
  var node = _currentDisplayUnitNode;
@@ -975,30 +864,31 @@ function grantDisplayCtrlItemsPermission() {
 
  var unitCode = node.code || '';
  var unitId = node.id || '';
- var protocol = node.protocolCode || node.protocol || '';
+ var protocol = node.protocolCode || '';
  if (!isNotVal(unitCode)) {
      return false;
  }
 
- var ctrlItemsData = helper.hot.getData();
+ var ctrlItemsData = helper.getData();
  var addjson = [];
  var addItemRealtimeSort = [];
  var matrixData = '';
 
  for (var index = 0; index < ctrlItemsData.length; index++) {
-     var itemEnable = helper.hot.getDataAtRowProp(index, 'checked');
-     var itemShowLevel = helper.hot.getDataAtRowProp(index, 'showLevel');
-     var itemRealtimeSort = helper.hot.getDataAtRowProp(index, 'realtimeSort');
+     var rowData = ctrlItemsData[index];
+
+     var itemEnable = (rowData.checked == true);
+     var itemShowLevel = rowData.showLevel;
+     var itemRealtimeSort = rowData.realtimeSort;
 
      if (itemEnable || isNotVal(itemShowLevel) || isNotVal(itemRealtimeSort)) {
          itemEnable = itemEnable ? 1 : 0;
-         var itemName = helper.hot.getDataAtRowProp(index, 'title');
-         var resolutionMode = helper.hot.getDataAtRowProp(index, 'resolutionMode');
-         var itemAddr = helper.hot.getDataAtRowProp(index, 'addr');
-         var itemHighLowByte = helper.hot.getDataAtRowProp(index, 'highLowByte');
-         var bitIndex = helper.hot.getDataAtRowProp(index, 'bitIndex');
-
-         var switchingValueShowType = helper.hot.getDataAtRowProp(index, 'switchingValueShowType');
+         var itemName = rowData.title;
+         var resolutionMode = rowData.resolutionMode;
+         var itemAddr = rowData.addr;
+         var itemHighLowByte = rowData.highLowByte;
+         var bitIndex = rowData.bitIndex;
+         var switchingValueShowType = rowData.switchingValueShowType;
 
          if (resolutionMode == _loginUserLanguageResource.switchingValue &&
              switchingValueShowType == (_loginUserLanguageResource.dataColumn + '/' + _loginUserLanguageResource.meaning)) {
@@ -1064,7 +954,6 @@ function grantDisplayCtrlItemsPermission() {
 
  return false;
 }
-
 //---- 打开添加显示单元窗口 ----
 function addDisplayUnitInfo() {
     var deviceTree = mini.get('deviceTypeTree');
@@ -1293,33 +1182,39 @@ function saveDisplayUnitTreeData(displayUnitSaveData, protocol, deviceType) {
 /**
  * 更新曲线配置
  * @param {number} row - 行索引
- * @param {number} col - 列索引（12 或 19）
+ * @param {number} col - 列索引（8：实时曲线，13：历史曲线）
  * @param {number} tableType - 表类型（0:采集项, 1:控制项等）
  * @param {object} config - 曲线配置对象
  */
 window.updateCurveConfig = function(row, col, tableType, config) {
     var helper = null;
     if (tableType === 0) {
-        helper = protocolDisplayUnitAcqItemsConfigHandsontableHelper;
+        helper = protocolDisplayUnitAcqItemsConfigJspreadsheetHelper;
     } else if (tableType === 1) {
-        helper = protocolDisplayUnitCtrlItemsConfigHandsontableHelper;
+        helper = protocolDisplayUnitCtrlItemsConfigJspreadsheetHelper;
     } else {
         return;
     }
-    if (!helper || !helper.hot) return;
+    if (!helper || !helper.sheet) return;
 
     // 构造显示字符串（与 ExtJS 格式一致）
     var showValue = _loginUserLanguageResource.curveGroup + ':' + (config.groupName || _loginUserLanguageResource.nothing) + ';' +
                     config.sort + ';' +
                     (config.yAxisOpposite ? _loginUserLanguageResource.right : _loginUserLanguageResource.left) + ';' +
                     config.color;
-    // 更新显示列（col=12 实时曲线，col=19 历史曲线）
-    helper.hot.setDataAtCell(row, col, showValue);
-    // 更新隐藏的配置对象列（实时曲线对应索引21，历史曲线对应索引22）
-    var configCol = (col === 12) ? 21 : 22;
-    //alert(configCol+","+JSON.stringify(config));
-    helper.hot.setDataAtCell(row, configCol, config);
-    helper.hot.render();
+
+    if (col === 8 || col === 13) {
+        // 更新显示列（col=8 实时曲线，col=13 历史曲线）
+        helper.sheet.setValueFromCoords(col, row, showValue, true);
+        // 更新隐藏的配置对象（存于 extraData，与 ExtJS 一致）
+        helper.extraData[row] = helper.extraData[row] || {};
+        if (col === 8) {
+            helper.extraData[row].realtimeCurveConf = config;
+        } else {
+            helper.extraData[row].historyCurveConf = config;
+        }
+        helper.applyStyles();
+    }
 };
 
 /**
@@ -1332,17 +1227,17 @@ window.updateCurveConfig = function(row, col, tableType, config) {
 window.updateColor = function(row, col, tableType, color) {
     var helper = null;
     if (tableType === 0) {
-        helper = protocolDisplayUnitAcqItemsConfigHandsontableHelper;
+        helper = protocolDisplayUnitAcqItemsConfigJspreadsheetHelper;
     } else if (tableType === 1) {
-        helper = protocolDisplayUnitCtrlItemsConfigHandsontableHelper;
+        helper = protocolDisplayUnitCtrlItemsConfigJspreadsheetHelper;
     } else {
         return;
     }
 
-    if (!helper || !helper.hot) return;
+    if (!helper || !helper.sheet) return;
 
-    helper.hot.setDataAtCell(row, col, color);
-    helper.hot.render();
+    helper.sheet.setValueFromCoords(col, row, color || '', true);
+    helper.applyStyles();
 };
 
 // ================================================================
@@ -1352,20 +1247,22 @@ function openCurveConfigWindow(row, column, tableType) {
     // 确定使用的 Helper
     var helper = null;
     if (tableType === 0) {
-        helper = protocolDisplayUnitAcqItemsConfigHandsontableHelper;
+        helper = protocolDisplayUnitAcqItemsConfigJspreadsheetHelper;
     } else if (tableType === 1) {
-        helper = protocolDisplayUnitCtrlItemsConfigHandsontableHelper;
+        helper = protocolDisplayUnitCtrlItemsConfigJspreadsheetHelper;
     } else {
         return;
     }
-    if (!helper || !helper.hot) return;
+    if (!helper || !helper.sheet) return;
 
     // 获取当前行数据，提取已有配置
-    var rowData = helper.hot.getDataAtRow(row);
     var config = null;
-    if (column === 12 && rowData[21]) config = rowData[21];
-    else if (column === 19 && rowData[22]) config = rowData[22];
-    var curveType = (column === 12) ? 1 : 2; // 1:实时曲线，2:历史曲线
+    if (tableType === 0) {
+        var rowData = helper.getRowData(row);
+        if (column === 8) config = rowData.realtimeCurveConf || null;
+        else if (column === 13) config = rowData.historyCurveConf || null;
+    }
+    var curveType = (column === 8) ? 1 : 2; // 1:实时曲线，2:历史曲线
     mini.open({
         title: _loginUserLanguageResource.curveConfig,
         url: context + '/miniui-app/modules/driverConfig/curveConfigWindow.jsp',
@@ -1399,21 +1296,25 @@ function openCurveConfigWindow(row, column, tableType) {
 function openColorPickerWindow(row, column, tableType) {
     var helper = null;
     if (tableType === 0) {
-        helper = protocolDisplayUnitAcqItemsConfigHandsontableHelper;
+        helper = protocolDisplayUnitAcqItemsConfigJspreadsheetHelper;
     } else if (tableType === 1) {
-        helper = protocolDisplayUnitCtrlItemsConfigHandsontableHelper;
+        helper = protocolDisplayUnitCtrlItemsConfigJspreadsheetHelper;
     } else {
         return;
     }
 
-    if (!helper || !helper.hot) return;
+    if (!helper || !helper.sheet) return;
 
-    var currentColor = helper.hot.getDataAtCell(row, column) || 'ff0000';
-    
+    var currentColor = helper.sheet.getValueFromCoords(column, row);
+    if (currentColor === null || currentColor === undefined || currentColor === '') {
+        currentColor = 'ff0000';
+    }
+    currentColor = '' + currentColor;
+
     mini.open({
         title: _loginUserLanguageResource.colorSelect,
         url: context + '/miniui-app/modules/driverConfig/colorSelectWindow.jsp',
-        width: 400, 
+        width: 400,
         height: 280,
         modal: true,
         allowResize: false,

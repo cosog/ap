@@ -23,7 +23,7 @@ if(otherStaticResourceTimestamp == null) otherStaticResourceTimestamp = "";
     <script src="js/modules/alarmInstanceConfig.js?timestamp=<%=otherStaticResourceTimestamp%>"></script>
     <script src="js/modules/reportInstanceConfig.js?timestamp=<%=otherStaticResourceTimestamp%>"></script>
     <style>
-        /* 表格容器：表格自然撑开，由本容器提供滚动条（对齐 ExtJS 容器级滚动） */
+        /* 表格容器：表格自然撑开，由本容器提供滚动条 */
         .driver-jsp-content {
             width: 100%; height: 100%;
             overflow: auto;
@@ -651,8 +651,8 @@ if(otherStaticResourceTimestamp == null) otherStaticResourceTimestamp = "";
                                                                         <div id="alarmUnitRightTabs" class="mini-tabs" style="width:100%;height:100%;" activeIndex="1" tabPosition="top" onactivechanged="onAlarmUnitDetailTabChanged">
                                                                             <!-- 属性 Tab -->
                                                                             <div title="Properties" name="props" style="height:100%;">
-                                                                                <div style="width:100%;height:100%;overflow:hidden;padding:4px;">
-                                                                                    <div id="alarmUnitPropertiesContainer" style="width:100%;height:100%;"></div>
+                                                                                <div style="width:100%;height:100%;overflow:hidden;padding:4px;box-sizing:border-box;">
+                                                                                    <div id="alarmUnitPropertiesContainer" class="driver-jsp-content" style="width:100%;height:100%;"></div>
                                                                                 </div>
                                                                             </div>
                                                                             <!-- 配置 Tab：内部嵌套 6 个报警类型子标签 -->
@@ -668,7 +668,7 @@ if(otherStaticResourceTimestamp == null) otherStaticResourceTimestamp = "";
                                                                                                 <span style="flex:1;"></span>
                                                                                             </div>
                                                                                             <div style="flex:1;min-height:0;overflow:hidden;padding:4px;">
-                                                                                                <div id="alarmFESTableDiv_id" style="width:100%;height:100%;"></div>
+                                                                                                <div id="alarmFESTableDiv_id" class="driver-jsp-content" style="width:100%;height:100%;"></div>
                                                                                             </div>
                                                                                         </div>
                                                                                     </div>
@@ -682,7 +682,7 @@ if(otherStaticResourceTimestamp == null) otherStaticResourceTimestamp = "";
                                                                                                 <span style="flex:1;"></span>
                                                                                             </div>
                                                                                             <div style="flex:1;min-height:0;overflow:hidden;padding:4px;">
-                                                                                                <div id="alarmCommTableDiv_id" style="width:100%;height:100%;"></div>
+                                                                                                <div id="alarmCommTableDiv_id" class="driver-jsp-content" style="width:100%;height:100%;"></div>
                                                                                             </div>
                                                                                         </div>
                                                                                     </div>
@@ -696,7 +696,7 @@ if(otherStaticResourceTimestamp == null) otherStaticResourceTimestamp = "";
                                                                                                 <span style="flex:1;"></span>
                                                                                             </div>
                                                                                             <div style="flex:1;min-height:0;overflow:hidden;padding:4px;">
-                                                                                                <div id="alarmRunTableDiv_id" style="width:100%;height:100%;"></div>
+                                                                                                <div id="alarmRunTableDiv_id" class="driver-jsp-content" style="width:100%;height:100%;"></div>
                                                                                             </div>
                                                                                         </div>
                                                                                     </div>
@@ -710,7 +710,7 @@ if(otherStaticResourceTimestamp == null) otherStaticResourceTimestamp = "";
                                                                                                 <span style="flex:1;"></span>
                                                                                             </div>
                                                                                             <div style="flex:1;min-height:0;overflow:hidden;padding:4px;">
-                                                                                                <div id="alarmNumericTableDiv_id" style="width:100%;height:100%;"></div>
+                                                                                                <div id="alarmNumericTableDiv_id" class="driver-jsp-content" style="width:100%;height:100%;"></div>
                                                                                             </div>
                                                                                         </div>
                                                                                     </div>
@@ -736,7 +736,7 @@ if(otherStaticResourceTimestamp == null) otherStaticResourceTimestamp = "";
                                                                                                         <span style="flex:1;"></span>
                                                                                                     </div>
                                                                                                     <div style="flex:1;min-height:0;overflow:hidden;padding:4px;">
-                                                                                                        <div id="alarmEnumTableDiv_id" style="width:100%;height:100%;"></div>
+                                                                                                        <div id="alarmEnumTableDiv_id" class="driver-jsp-content" style="width:100%;height:100%;"></div>
                                                                                                     </div>
                                                                                                 </div>
                                                                                             </div>
@@ -764,7 +764,7 @@ if(otherStaticResourceTimestamp == null) otherStaticResourceTimestamp = "";
                                                                                                         <span style="flex:1;"></span>
                                                                                                     </div>
                                                                                                     <div style="flex:1;min-height:0;overflow:hidden;padding:4px;">
-                                                                                                        <div id="alarmSwitchTableDiv_id" style="width:100%;height:100%;"></div>
+                                                                                                        <div id="alarmSwitchTableDiv_id" class="driver-jsp-content" style="width:100%;height:100%;"></div>
                                                                                                     </div>
                                                                                                 </div>
                                                                                             </div>
@@ -815,7 +815,7 @@ if(otherStaticResourceTimestamp == null) otherStaticResourceTimestamp = "";
                                                             <!-- ===================== Tab 1: 属性 ===================== -->
                                                             <div title="Properties" name="props" style="height:100%;">
                                                                 <div style="width:100%;height:100%;overflow:hidden;padding:4px;">
-                                                                    <div id="reportUnitPropertiesContainer" style="width:100%;height:100%;"></div>
+                                                                    <div id="reportUnitPropertiesContainer" class="driver-jsp-content" style="width:100%;height:100%;"></div>
                                                                 </div>
                                                             </div>
 
@@ -846,7 +846,7 @@ if(otherStaticResourceTimestamp == null) otherStaticResourceTimestamp = "";
                                                                                                         <span id="hourlyReportTemplateTitle"></span>
                                                                                                     </div>
                                                                                                     <div style="flex:1;overflow:hidden;padding:4px;">
-                                                                                                        <div id="hourlyReportTemplateContainer" style="width:100%;height:100%;"></div>
+                                                                                                        <div id="hourlyReportTemplateContainer" class="driver-jsp-content" style="width:100%;height:100%;"></div>
                                                                                                     </div>
                                                                                                 </div>
                                                                                             </div>
@@ -856,7 +856,7 @@ if(otherStaticResourceTimestamp == null) otherStaticResourceTimestamp = "";
                                                                                                         <span id="hourlyReportContentTitle"></span>
                                                                                                     </div>
                                                                                                     <div style="flex:1;overflow:hidden;padding:4px;">
-                                                                                                        <div id="hourlyReportContentContainer" style="width:100%;height:100%;"></div>
+                                                                                                        <div id="hourlyReportContentContainer" class="driver-jsp-content" style="width:100%;height:100%;"></div>
                                                                                                     </div>
                                                                                                 </div>
                                                                                             </div>
@@ -884,7 +884,7 @@ if(otherStaticResourceTimestamp == null) otherStaticResourceTimestamp = "";
                                                                                                         <span id="dailyReportTemplateTitle"></span>
                                                                                                     </div>
                                                                                                     <div style="flex:1;overflow:hidden;padding:4px;">
-                                                                                                        <div id="dailyReportTemplateContainer" style="width:100%;height:100%;"></div>
+                                                                                                        <div id="dailyReportTemplateContainer" class="driver-jsp-content" style="width:100%;height:100%;"></div>
                                                                                                     </div>
                                                                                                 </div>
                                                                                             </div>
@@ -894,7 +894,7 @@ if(otherStaticResourceTimestamp == null) otherStaticResourceTimestamp = "";
                                                                                                         <span id="dailyReportContentTitle"></span>
                                                                                                     </div>
                                                                                                     <div style="flex:1;overflow:hidden;padding:4px;">
-                                                                                                        <div id="dailyReportContentContainer" style="width:100%;height:100%;"></div>
+                                                                                                        <div id="dailyReportContentContainer" class="driver-jsp-content" style="width:100%;height:100%;"></div>
                                                                                                     </div>
                                                                                                 </div>
                                                                                             </div>
@@ -928,7 +928,7 @@ if(otherStaticResourceTimestamp == null) otherStaticResourceTimestamp = "";
                                                                                                         <span id="areaReportTemplateTitle"></span>
                                                                                                     </div>
                                                                                                     <div style="flex:1;overflow:hidden;padding:4px;">
-                                                                                                        <div id="areaReportTemplateContainer" style="width:100%;height:100%;"></div>
+                                                                                                        <div id="areaReportTemplateContainer" class="driver-jsp-content" style="width:100%;height:100%;"></div>
                                                                                                     </div>
                                                                                                 </div>
                                                                                             </div>
@@ -938,7 +938,7 @@ if(otherStaticResourceTimestamp == null) otherStaticResourceTimestamp = "";
                                                                                                         <span id="areaReportContentTitle"></span>
                                                                                                     </div>
                                                                                                     <div style="flex:1;overflow:hidden;padding:4px;">
-                                                                                                        <div id="areaReportContentContainer" style="width:100%;height:100%;"></div>
+                                                                                                        <div id="areaReportContentContainer" class="driver-jsp-content" style="width:100%;height:100%;"></div>
                                                                                                     </div>
                                                                                                 </div>
                                                                                             </div>
@@ -961,7 +961,7 @@ if(otherStaticResourceTimestamp == null) otherStaticResourceTimestamp = "";
                                                                                 <span id="hydroReportTemplateTitle"></span>
                                                                             </div>
                                                                             <div style="flex:1;overflow:hidden;padding:4px;">
-                                                                                <div id="hydroReportTemplateContainer" style="width:100%;height:100%;"></div>
+                                                                                <div id="hydroReportTemplateContainer" class="driver-jsp-content" style="width:100%;height:100%;"></div>
                                                                             </div>
                                                                         </div>
                                                                     </div>
@@ -971,7 +971,7 @@ if(otherStaticResourceTimestamp == null) otherStaticResourceTimestamp = "";
                                                                                 <span id="hydroReportContentTitle"></span>
                                                                             </div>
                                                                             <div style="flex:1;overflow:hidden;padding:4px;">
-                                                                                <div id="hydroReportContentContainer" style="width:100%;height:100%;"></div>
+                                                                                <div id="hydroReportContentContainer" class="driver-jsp-content" style="width:100%;height:100%;"></div>
                                                                             </div>
                                                                         </div>
                                                                     </div>
@@ -994,7 +994,7 @@ if(otherStaticResourceTimestamp == null) otherStaticResourceTimestamp = "";
 															                            <span id="acqSingleWellTemplateTitle"></span>
 															                        </div>
 															                        <div style="flex:1;overflow:hidden;padding:4px;">
-															                            <div id="ReportUnitClasses2SingleWellRangeReportTemplateTableInfoDiv_id"
+															                            <div id="ReportUnitClasses2SingleWellRangeReportTemplateTableInfoDiv_id" class="driver-jsp-content"
 															                                 style="width:100%;height:100%;"></div>
 															                        </div>
 															                    </div>
@@ -1007,7 +1007,7 @@ if(otherStaticResourceTimestamp == null) otherStaticResourceTimestamp = "";
 															                            <span id="acqSingleWellContentTitle"></span>
 															                        </div>
 															                        <div style="flex:1;overflow:hidden;padding:4px;">
-															                            <div id="ReportUnitClasses2SingleWellRangeReportContentConfigTableInfoDiv_id"
+															                            <div id="ReportUnitClasses2SingleWellRangeReportContentConfigTableInfoDiv_id" class="driver-jsp-content"
 															                                 style="width:100%;height:100%;"></div>
 															                        </div>
 															                    </div>
@@ -1026,7 +1026,7 @@ if(otherStaticResourceTimestamp == null) otherStaticResourceTimestamp = "";
 															                            <span id="acqAreaTemplateTitle"></span>
 															                        </div>
 															                        <div style="flex:1;overflow:hidden;padding:4px;">
-															                            <div id="ModbusProtocolReportUnitClasses2ProductionTemplateTableInfoDiv_id"
+															                            <div id="ModbusProtocolReportUnitClasses2ProductionTemplateTableInfoDiv_id" class="driver-jsp-content"
 															                                 style="width:100%;height:100%;"></div>
 															                        </div>
 															                    </div>
@@ -1039,7 +1039,7 @@ if(otherStaticResourceTimestamp == null) otherStaticResourceTimestamp = "";
 															                            <span id="acqAreaContentTitle"></span>
 															                        </div>
 															                        <div style="flex:1;overflow:hidden;padding:4px;">
-															                            <div id="ModbusProtocolProductionReportUnitClasses2ContentConfigTableInfoDiv_id"
+															                            <div id="ModbusProtocolProductionReportUnitClasses2ContentConfigTableInfoDiv_id" class="driver-jsp-content"
 															                                 style="width:100%;height:100%;"></div>
 															                        </div>
 															                    </div>
@@ -1106,7 +1106,7 @@ if(otherStaticResourceTimestamp == null) otherStaticResourceTimestamp = "";
                                                                 <!-- 属性面板 -->
                                                                 <div size="60%" showCollapseButton="false">
                                                                     <div id="acqInstancePropertiesPanel" class="mini-panel" title="" style="width:100%;height:100%;" showCollapseButton="false" showCloseButton="false" allowResize="false" bodyStyle="padding:0;">
-                                                                        <div id="acqInstancePropertiesContainer" style="width:100%;height:100%;"></div>
+                                                                        <div id="acqInstancePropertiesContainer" class="driver-jsp-content" style="width:100%;height:100%;"></div>
                                                                     </div>
                                                                 </div>
                                                             </div>
@@ -1154,7 +1154,7 @@ if(otherStaticResourceTimestamp == null) otherStaticResourceTimestamp = "";
                                                                 </div>
                                                                 <div size="60%" showCollapseButton="false">
                                                                     <div id="displayInstancePropertiesPanel" class="mini-panel" title="" style="width:100%;height:100%;" showCollapseButton="false" showCloseButton="false" allowResize="false" bodyStyle="padding:0;">
-                                                                        <div id="displayInstancePropertiesContainer" style="width:100%;height:100%;"></div>
+                                                                        <div id="displayInstancePropertiesContainer" class="driver-jsp-content" style="width:100%;height:100%;"></div>
                                                                     </div>
                                                                 </div>
                                                             </div>
@@ -1202,7 +1202,7 @@ if(otherStaticResourceTimestamp == null) otherStaticResourceTimestamp = "";
                                                                 </div>
                                                                 <div size="60%" showCollapseButton="false">
                                                                     <div id="alarmInstancePropertiesPanel" class="mini-panel" title="" style="width:100%;height:100%;" showCollapseButton="false" showCloseButton="false" allowResize="false" bodyStyle="padding:0;">
-                                                                        <div id="alarmInstancePropertiesContainer" style="width:100%;height:100%;"></div>
+                                                                        <div id="alarmInstancePropertiesContainer" class="driver-jsp-content" style="width:100%;height:100%;"></div>
                                                                     </div>
                                                                 </div>
                                                             </div>
@@ -1244,7 +1244,7 @@ if(otherStaticResourceTimestamp == null) otherStaticResourceTimestamp = "";
                                                         <!-- 属性面板 -->
                                                         <div size="70%" showCollapseButton="false">
                                                             <div id="reportInstancePropertiesPanel" class="mini-panel" title="" style="width:100%;height:100%;" showCollapseButton="false" showCloseButton="false" allowResize="false" bodyStyle="padding:0;">
-                                                                <div id="reportInstancePropertiesContainer" style="width:100%;height:100%;"></div>
+                                                                <div id="reportInstancePropertiesContainer" class="driver-jsp-content" style="width:100%;height:100%;"></div>
                                                             </div>
                                                         </div>
                                                     </div>

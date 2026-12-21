@@ -3,13 +3,13 @@
 // ================================================================
 
 // 全局 Helper 变量
-var protocolConfigAlarmUnitPropertiesHandsontableHelper = null;
-var protocolAlarmUnitConfigNumItemsHandsontableHelper = null;
-var protocolAlarmUnitConfigSwitchItemsHandsontableHelper = null;
-var protocolAlarmUnitConfigEnumItemsHandsontableHelper = null;
-var protocolAlarmUnitConfigCommStatusItemsHandsontableHelper = null;
-var protocolAlarmUnitConfigFESDiagramConditionsItemsHandsontableHelper = null;
-var protocolAlarmUnitConfigRunStatusItemsHandsontableHelper = null;
+var protocolConfigAlarmUnitPropertiesJspreadsheetHelper = null;
+var protocolAlarmUnitConfigNumItemsJspreadsheetHelper = null;
+var protocolAlarmUnitConfigSwitchItemsJspreadsheetHelper = null;
+var protocolAlarmUnitConfigEnumItemsJspreadsheetHelper = null;
+var protocolAlarmUnitConfigCommStatusItemsJspreadsheetHelper = null;
+var protocolAlarmUnitConfigFESDiagramConditionsItemsJspreadsheetHelper = null;
+var protocolAlarmUnitConfigRunStatusItemsJspreadsheetHelper = null;
 
 // 报警单元状态变量
 var _currentAlarmProtocolNode = null;
@@ -22,14 +22,14 @@ var _newAlarmUnitObjectName = null;
 var _newAlarmUnitObjectClasses = null;
 
 function clearAlarmUnitRightSide() {
-    safeDestroyHotHelpers([
-        'protocolConfigAlarmUnitPropertiesHandsontableHelper',
-        'protocolAlarmUnitConfigNumItemsHandsontableHelper',
-        'protocolAlarmUnitConfigSwitchItemsHandsontableHelper',
-        'protocolAlarmUnitConfigEnumItemsHandsontableHelper',
-        'protocolAlarmUnitConfigCommStatusItemsHandsontableHelper',
-        'protocolAlarmUnitConfigFESDiagramConditionsItemsHandsontableHelper',
-        'protocolAlarmUnitConfigRunStatusItemsHandsontableHelper'
+    safeDestroyJspreadsheetHelpers([
+        'protocolConfigAlarmUnitPropertiesJspreadsheetHelper',
+        'protocolAlarmUnitConfigNumItemsJspreadsheetHelper',
+        'protocolAlarmUnitConfigSwitchItemsJspreadsheetHelper',
+        'protocolAlarmUnitConfigEnumItemsJspreadsheetHelper',
+        'protocolAlarmUnitConfigCommStatusItemsJspreadsheetHelper',
+        'protocolAlarmUnitConfigFESDiagramConditionsItemsJspreadsheetHelper',
+        'protocolAlarmUnitConfigRunStatusItemsJspreadsheetHelper'
     ]);
 
     clearContainers([
@@ -42,7 +42,6 @@ function clearAlarmUnitRightSide() {
         'alarmSwitchTableDiv_id'
     ]);
 
-    // 枚举/开关量上下布局的上方两个 mini-datagrid
     var enumGrid = mini.get('alarmEnumItemsGrid');
     if (enumGrid) enumGrid.setData([]);
     var switchGrid = mini.get('alarmSwitchItemsGrid');
@@ -325,78 +324,29 @@ function loadAlarmUnitProperties(node) {
     var container = document.getElementById('alarmUnitPropertiesContainer');
     if (!container) return;
 
-    // 销毁已有表格
-    if (protocolConfigAlarmUnitPropertiesHandsontableHelper) {
-        if (protocolConfigAlarmUnitPropertiesHandsontableHelper.hot) {
-            protocolConfigAlarmUnitPropertiesHandsontableHelper.hot.destroy();
-        }
-        protocolConfigAlarmUnitPropertiesHandsontableHelper = null;
+    if (protocolConfigAlarmUnitPropertiesJspreadsheetHelper) {
+        protocolConfigAlarmUnitPropertiesJspreadsheetHelper.destroy();
+        protocolConfigAlarmUnitPropertiesJspreadsheetHelper = null;
     }
 
-    // 构建表格数据（root）
     var root = [];
     var classes = node.classes;
-
     if (classes === 0) {
-        // 根节点
-        root.push({
-            id: 1,
-            title: _loginUserLanguageResource.rootNode,
-            value: _loginUserLanguageResource.unitList
-        });
+        root.push({ id: 1, title: _loginUserLanguageResource.rootNode, value: _loginUserLanguageResource.unitList });
     } else if (classes === 1) {
-        // 协议节点
-        root.push({
-            id: 1,
-            title: _loginUserLanguageResource.protocolName,
-            value: node.text
-        });
+        root.push({ id: 1, title: _loginUserLanguageResource.protocolName, value: node.text });
     } else if (classes === 3) {
-        // 报警单元节点
-        root.push({
-            id: 1,
-            title: _loginUserLanguageResource.unitName,
-            value: node.text
-        });
-        root.push({
-            id: 2,
-            title: _loginUserLanguageResource.calculationType,
-            value: node.calculateTypeName
-        });
-        root.push({
-            id: 3,
-            title: _loginUserLanguageResource.sequenceNumber,
-            value: node.sort
-        });
-        root.push({
-            id: 4,
-            title: _loginUserLanguageResource.remark,
-            value: node.remark
-        });
+        root.push({ id: 1, title: _loginUserLanguageResource.unitName, value: node.text || '' });
+        root.push({ id: 2, title: _loginUserLanguageResource.calculationType, value: node.calculateTypeName });
+        root.push({ id: 3, title: _loginUserLanguageResource.sequenceNumber, value: node.sort });
+        root.push({ id: 4, title: _loginUserLanguageResource.remark, value: node.remark });
     }
 
-    // 创建 Helper
-    protocolConfigAlarmUnitPropertiesHandsontableHelper =ProtocolConfigAlarmUnitPropertiesHandsontableHelper.createNew('alarmUnitPropertiesContainer');
-
-    // 设置列头
-    var colHeaders = [
-        _loginUserLanguageResource.idx,
-        _loginUserLanguageResource.variable,
-        _loginUserLanguageResource.value
-    ];
-    var columns = [
-        { data: 'id' },
-        { data: 'title' },
-        { data: 'value' }
-    ];
-
-    protocolConfigAlarmUnitPropertiesHandsontableHelper.colHeaders = colHeaders;
-    protocolConfigAlarmUnitPropertiesHandsontableHelper.columns = columns;
-    protocolConfigAlarmUnitPropertiesHandsontableHelper.classes = classes;
-    protocolConfigAlarmUnitPropertiesHandsontableHelper.createTable(root);
+    protocolConfigAlarmUnitPropertiesJspreadsheetHelper = ProtocolConfigAlarmUnitPropertiesJspreadsheetHelper.createNew('alarmUnitPropertiesContainer');
+    protocolConfigAlarmUnitPropertiesJspreadsheetHelper.classes = classes;
+    protocolConfigAlarmUnitPropertiesJspreadsheetHelper.createTable(root);
 }
 
-// ================================================================
 // 5. 加载报警单元配置（按激活的报警类型子标签分发）
 // ================================================================
 function loadAlarmUnitConfig(node) {
@@ -440,13 +390,10 @@ function loadAlarmUnitConfig(node) {
 // 6. 各报警类型配置加载
 // ================================================================
 function loadAlarmFESConfig(protocolCode, classes, code, calculateType) {
-	if (protocolAlarmUnitConfigFESDiagramConditionsItemsHandsontableHelper) {
-        if (protocolAlarmUnitConfigFESDiagramConditionsItemsHandsontableHelper.hot) protocolAlarmUnitConfigFESDiagramConditionsItemsHandsontableHelper.hot.destroy();
-        protocolAlarmUnitConfigFESDiagramConditionsItemsHandsontableHelper = null;
-    }
+    var helper = protocolAlarmUnitConfigFESDiagramConditionsItemsJspreadsheetHelper;
+    if (helper) { helper.destroy(); protocolAlarmUnitConfigFESDiagramConditionsItemsJspreadsheetHelper = null; }
     var container = document.getElementById('alarmFESTableDiv_id');
     if (!container) return;
-
     var mask = mini.mask({ el: 'alarmFESTableDiv_id', html: _loginUserLanguageResource.loadingData });
     $.ajax({
         type: 'POST',
@@ -456,41 +403,19 @@ function loadAlarmFESConfig(protocolCode, classes, code, calculateType) {
         success: function(result) {
             mini.unmask('alarmFESTableDiv_id');
             var data = result.totalRoot || [];
-            if (data.length === 0) { for (var i = 0; i < 30; i++) data.push({}); }
-
-            protocolAlarmUnitConfigFESDiagramConditionsItemsHandsontableHelper = ProtocolAlarmUnitConfigFESDiagramConditionsItemsHandsontableHelper.createNew('alarmFESTableDiv_id');
-
-            var colHeaders = ['', _loginUserLanguageResource.idx, _loginUserLanguageResource.name,
-                _loginUserLanguageResource.delay + '(s)', _loginUserLanguageResource.retriggerTime + '(s)',
-                _loginUserLanguageResource.alarmLevel,
-                _loginUserLanguageResource.isSendMessage, _loginUserLanguageResource.isSendEmail,
-                _loginUserLanguageResource.code];
-            var columns = [
-                { data: 'checked', type: 'checkbox' },
-                { data: 'id' },
-                { data: 'title' },
-                { data: 'delay', type: 'text', validator: function(val, cb) { return handsontableDataCheck_Num_Nullable(val, cb, this.row, this.col, protocolAlarmUnitConfigFESDiagramConditionsItemsHandsontableHelper); } },
-                { data: 'retriggerTime', type: 'text', validator: function(val, cb) { return handsontableDataCheck_Num_Nullable(val, cb, this.row, this.col, protocolAlarmUnitConfigFESDiagramConditionsItemsHandsontableHelper); } },
-                { data: 'alarmLevel', type: 'dropdown', strict: true, allowInvalid: false, source: [_loginUserLanguageResource.normal, _loginUserLanguageResource.alarmLevel1, _loginUserLanguageResource.alarmLevel2, _loginUserLanguageResource.alarmLevel3] },
-                { data: 'isSendMessage', type: 'dropdown', strict: true, allowInvalid: false, source: [_loginUserLanguageResource.yes, _loginUserLanguageResource.no] },
-                { data: 'isSendMail', type: 'dropdown', strict: true, allowInvalid: false, source: [_loginUserLanguageResource.yes, _loginUserLanguageResource.no] },
-                { data: 'code' }
-            ];
-            protocolAlarmUnitConfigFESDiagramConditionsItemsHandsontableHelper.colHeaders = colHeaders;
-            protocolAlarmUnitConfigFESDiagramConditionsItemsHandsontableHelper.columns = columns;
-            protocolAlarmUnitConfigFESDiagramConditionsItemsHandsontableHelper.createTable(data);
+            protocolAlarmUnitConfigFESDiagramConditionsItemsJspreadsheetHelper = ProtocolAlarmUnitConfigFESDiagramConditionsItemsJspreadsheetHelper.createNew('alarmFESTableDiv_id');
+            protocolAlarmUnitConfigFESDiagramConditionsItemsJspreadsheetHelper.classes = classes;
+            protocolAlarmUnitConfigFESDiagramConditionsItemsJspreadsheetHelper.createTable(data);
         },
         error: function() { mini.unmask('alarmFESTableDiv_id'); mini.alert(_loginUserLanguageResource.requestFailed); }
     });
 }
+
 function loadAlarmCommConfig(protocolName, classes, code) {
-	if (protocolAlarmUnitConfigCommStatusItemsHandsontableHelper) {
-        if (protocolAlarmUnitConfigCommStatusItemsHandsontableHelper.hot) protocolAlarmUnitConfigCommStatusItemsHandsontableHelper.hot.destroy();
-        protocolAlarmUnitConfigCommStatusItemsHandsontableHelper = null;
-    }
+    var helper = protocolAlarmUnitConfigCommStatusItemsJspreadsheetHelper;
+    if (helper) { helper.destroy(); protocolAlarmUnitConfigCommStatusItemsJspreadsheetHelper = null; }
     var container = document.getElementById('alarmCommTableDiv_id');
     if (!container) return;
-
     var mask = mini.mask({ el: 'alarmCommTableDiv_id', html: _loginUserLanguageResource.loadingData });
     $.ajax({
         type: 'POST',
@@ -500,42 +425,19 @@ function loadAlarmCommConfig(protocolName, classes, code) {
         success: function(result) {
             mini.unmask('alarmCommTableDiv_id');
             var data = result.totalRoot || [];
-            if (data.length === 0) { for (var i = 0; i < 30; i++) data.push({}); }
-
-            protocolAlarmUnitConfigCommStatusItemsHandsontableHelper = ProtocolAlarmUnitConfigCommStatusItemsHandsontableHelper.createNew('alarmCommTableDiv_id');
-
-            var colHeaders = ['', _loginUserLanguageResource.idx, _loginUserLanguageResource.name,
-                _loginUserLanguageResource.delay + '(s)', _loginUserLanguageResource.retriggerTime + '(s)',
-                _loginUserLanguageResource.alarmLevel,
-                _loginUserLanguageResource.isSendMessage, _loginUserLanguageResource.isSendEmail,
-                _loginUserLanguageResource.code, _loginUserLanguageResource.value];
-            var columns = [
-                { data: 'checked', type: 'checkbox' },
-                { data: 'id' },
-                { data: 'title' },
-                { data: 'delay', type: 'text', validator: function(val, cb) { return handsontableDataCheck_Num_Nullable(val, cb, this.row, this.col, protocolAlarmUnitConfigCommStatusItemsHandsontableHelper); } },
-                { data: 'retriggerTime', type: 'text', validator: function(val, cb) { return handsontableDataCheck_Num_Nullable(val, cb, this.row, this.col, protocolAlarmUnitConfigCommStatusItemsHandsontableHelper); } },
-                { data: 'alarmLevel', type: 'dropdown', strict: true, allowInvalid: false, source: [_loginUserLanguageResource.normal, _loginUserLanguageResource.alarmLevel1, _loginUserLanguageResource.alarmLevel2, _loginUserLanguageResource.alarmLevel3] },
-                { data: 'isSendMessage', type: 'dropdown', strict: true, allowInvalid: false, source: [_loginUserLanguageResource.yes, _loginUserLanguageResource.no] },
-                { data: 'isSendMail', type: 'dropdown', strict: true, allowInvalid: false, source: [_loginUserLanguageResource.yes, _loginUserLanguageResource.no] },
-                { data: 'code' },
-                { data: 'value' }
-            ];
-            protocolAlarmUnitConfigCommStatusItemsHandsontableHelper.colHeaders = colHeaders;
-            protocolAlarmUnitConfigCommStatusItemsHandsontableHelper.columns = columns;
-            protocolAlarmUnitConfigCommStatusItemsHandsontableHelper.createTable(data);
+            protocolAlarmUnitConfigCommStatusItemsJspreadsheetHelper = ProtocolAlarmUnitConfigCommStatusItemsJspreadsheetHelper.createNew('alarmCommTableDiv_id');
+            protocolAlarmUnitConfigCommStatusItemsJspreadsheetHelper.classes = classes;
+            protocolAlarmUnitConfigCommStatusItemsJspreadsheetHelper.createTable(data);
         },
         error: function() { mini.unmask('alarmCommTableDiv_id'); mini.alert(_loginUserLanguageResource.requestFailed); }
     });
 }
+
 function loadAlarmRunConfig(protocolName, classes, code) {
-	if (protocolAlarmUnitConfigRunStatusItemsHandsontableHelper) {
-        if (protocolAlarmUnitConfigRunStatusItemsHandsontableHelper.hot) protocolAlarmUnitConfigRunStatusItemsHandsontableHelper.hot.destroy();
-        protocolAlarmUnitConfigRunStatusItemsHandsontableHelper = null;
-    }
+    var helper = protocolAlarmUnitConfigRunStatusItemsJspreadsheetHelper;
+    if (helper) { helper.destroy(); protocolAlarmUnitConfigRunStatusItemsJspreadsheetHelper = null; }
     var container = document.getElementById('alarmRunTableDiv_id');
     if (!container) return;
-
     var mask = mini.mask({ el: 'alarmRunTableDiv_id', html: _loginUserLanguageResource.loadingData });
     $.ajax({
         type: 'POST',
@@ -545,42 +447,19 @@ function loadAlarmRunConfig(protocolName, classes, code) {
         success: function(result) {
             mini.unmask('alarmRunTableDiv_id');
             var data = result.totalRoot || [];
-            if (data.length === 0) { for (var i = 0; i < 30; i++) data.push({}); }
-
-            protocolAlarmUnitConfigRunStatusItemsHandsontableHelper = ProtocolAlarmUnitConfigRunStatusItemsHandsontableHelper.createNew('alarmRunTableDiv_id');
-
-            var colHeaders = ['', _loginUserLanguageResource.idx, _loginUserLanguageResource.name,
-                _loginUserLanguageResource.delay + '(s)', _loginUserLanguageResource.retriggerTime + '(s)',
-                _loginUserLanguageResource.alarmLevel,
-                _loginUserLanguageResource.isSendMessage, _loginUserLanguageResource.isSendEmail,
-                _loginUserLanguageResource.code, _loginUserLanguageResource.value];
-            var columns = [
-                { data: 'checked', type: 'checkbox' },
-                { data: 'id' },
-                { data: 'title' },
-                { data: 'delay', type: 'text', validator: function(val, cb) { return handsontableDataCheck_Num_Nullable(val, cb, this.row, this.col, protocolAlarmUnitConfigRunStatusItemsHandsontableHelper); } },
-                { data: 'retriggerTime', type: 'text', validator: function(val, cb) { return handsontableDataCheck_Num_Nullable(val, cb, this.row, this.col, protocolAlarmUnitConfigRunStatusItemsHandsontableHelper); } },
-                { data: 'alarmLevel', type: 'dropdown', strict: true, allowInvalid: false, source: [_loginUserLanguageResource.normal, _loginUserLanguageResource.alarmLevel1, _loginUserLanguageResource.alarmLevel2, _loginUserLanguageResource.alarmLevel3] },
-                { data: 'isSendMessage', type: 'dropdown', strict: true, allowInvalid: false, source: [_loginUserLanguageResource.yes, _loginUserLanguageResource.no] },
-                { data: 'isSendMail', type: 'dropdown', strict: true, allowInvalid: false, source: [_loginUserLanguageResource.yes, _loginUserLanguageResource.no] },
-                { data: 'code' },
-                { data: 'value' }
-            ];
-            protocolAlarmUnitConfigRunStatusItemsHandsontableHelper.colHeaders = colHeaders;
-            protocolAlarmUnitConfigRunStatusItemsHandsontableHelper.columns = columns;
-            protocolAlarmUnitConfigRunStatusItemsHandsontableHelper.createTable(data);
+            protocolAlarmUnitConfigRunStatusItemsJspreadsheetHelper = ProtocolAlarmUnitConfigRunStatusItemsJspreadsheetHelper.createNew('alarmRunTableDiv_id');
+            protocolAlarmUnitConfigRunStatusItemsJspreadsheetHelper.classes = classes;
+            protocolAlarmUnitConfigRunStatusItemsJspreadsheetHelper.createTable(data);
         },
         error: function() { mini.unmask('alarmRunTableDiv_id'); mini.alert(_loginUserLanguageResource.requestFailed); }
     });
 }
+
 function loadAlarmNumericConfig(protocolCode, classes, code, calculateType) {
-	if (protocolAlarmUnitConfigNumItemsHandsontableHelper) {
-        if (protocolAlarmUnitConfigNumItemsHandsontableHelper.hot) protocolAlarmUnitConfigNumItemsHandsontableHelper.hot.destroy();
-        protocolAlarmUnitConfigNumItemsHandsontableHelper = null;
-    }
+    var helper = protocolAlarmUnitConfigNumItemsJspreadsheetHelper;
+    if (helper) { helper.destroy(); protocolAlarmUnitConfigNumItemsJspreadsheetHelper = null; }
     var container = document.getElementById('alarmNumericTableDiv_id');
     if (!container) return;
-
     var mask = mini.mask({ el: 'alarmNumericTableDiv_id', html: _loginUserLanguageResource.loadingData });
     $.ajax({
         type: 'POST',
@@ -590,46 +469,18 @@ function loadAlarmNumericConfig(protocolCode, classes, code, calculateType) {
         success: function(result) {
             mini.unmask('alarmNumericTableDiv_id');
             var data = result.totalRoot || [];
-            if (data.length === 0) { for (var i = 0; i < 30; i++) data.push({}); }
-
-            protocolAlarmUnitConfigNumItemsHandsontableHelper = ProtocolAlarmUnitConfigNumItemsHandsontableHelper.createNew('alarmNumericTableDiv_id');
-
-            var colHeaders = ['', _loginUserLanguageResource.idx, _loginUserLanguageResource.name,
-                _loginUserLanguageResource.unit, _loginUserLanguageResource.dataSource,
-                _loginUserLanguageResource.upperLimit, _loginUserLanguageResource.lowerLimit, _loginUserLanguageResource.hystersis,
-                _loginUserLanguageResource.delay + '(s)', _loginUserLanguageResource.retriggerTime + '(s)',
-                _loginUserLanguageResource.alarmLevel,
-                _loginUserLanguageResource.isSendMessage, _loginUserLanguageResource.isSendEmail];
-
-            var columns = [
-                { data: 'checked', type: 'checkbox' },
-                { data: 'id' },
-                { data: 'title' },
-                { data: 'unit' },
-                { data: 'dataSource' },
-                { data: 'upperLimit', type: 'text', validator: function(val, cb) { return handsontableDataCheck_Num_Nullable(val, cb, this.row, this.col, protocolAlarmUnitConfigNumItemsHandsontableHelper); } },
-                { data: 'lowerLimit', type: 'text', validator: function(val, cb) { return handsontableDataCheck_Num_Nullable(val, cb, this.row, this.col, protocolAlarmUnitConfigNumItemsHandsontableHelper); } },
-                { data: 'hystersis', type: 'text', validator: function(val, cb) { return handsontableDataCheck_Num_Nullable(val, cb, this.row, this.col, protocolAlarmUnitConfigNumItemsHandsontableHelper); } },
-                { data: 'delay', type: 'text', validator: function(val, cb) { return handsontableDataCheck_Num_Nullable(val, cb, this.row, this.col, protocolAlarmUnitConfigNumItemsHandsontableHelper); } },
-                { data: 'retriggerTime', type: 'text', validator: function(val, cb) { return handsontableDataCheck_Num_Nullable(val, cb, this.row, this.col, protocolAlarmUnitConfigNumItemsHandsontableHelper); } },
-                { data: 'alarmLevel', type: 'dropdown', strict: true, allowInvalid: false, source: [_loginUserLanguageResource.normal, _loginUserLanguageResource.alarmLevel1, _loginUserLanguageResource.alarmLevel2, _loginUserLanguageResource.alarmLevel3] },
-                { data: 'isSendMessage', type: 'dropdown', strict: true, allowInvalid: false, source: [_loginUserLanguageResource.yes, _loginUserLanguageResource.no] },
-                { data: 'isSendMail', type: 'dropdown', strict: true, allowInvalid: false, source: [_loginUserLanguageResource.yes, _loginUserLanguageResource.no] },
-                { data: 'addr' },
-                { data: 'code' },
-                { data: 'type' }
-            ];
-            protocolAlarmUnitConfigNumItemsHandsontableHelper.colHeaders = colHeaders;
-            protocolAlarmUnitConfigNumItemsHandsontableHelper.columns = columns;
-            protocolAlarmUnitConfigNumItemsHandsontableHelper.createTable(data);
+            protocolAlarmUnitConfigNumItemsJspreadsheetHelper = ProtocolAlarmUnitConfigNumItemsJspreadsheetHelper.createNew('alarmNumericTableDiv_id');
+            protocolAlarmUnitConfigNumItemsJspreadsheetHelper.classes = classes;
+            protocolAlarmUnitConfigNumItemsJspreadsheetHelper.createTable(data);
         },
         error: function() { mini.unmask('alarmNumericTableDiv_id'); mini.alert(_loginUserLanguageResource.requestFailed); }
     });
 }
+
 function loadAlarmEnumConfig(protocolCode, classes, unitCode, itemAddr, itemHighLowByte, itemTitle, itemCode) {
 	// 1. 加载上方列表（枚举量项）
     loadAlarmEnumOrSwitchItemsGrid('enum', protocolCode,unitCode, 1, function() {
-        // 2. 选中行后加载下方 Handsontable 由 grid 选中事件处理
+        // 2. 选中行后加载下方 Jspreadsheet 由 grid 选中事件处理
     });
 }
 function loadAlarmSwitchConfig(protocolCode, classes, unitCode, itemAddr, itemHighLowByte, itemTitle, itemCode) {
@@ -731,11 +582,11 @@ function convertToMiniuiColumns(columnsData) {
         if (c.width) col.width = c.width;
         if (c.hidden) col.visible = false;
         
-        if (col.dataIndex === 'id') {
-            column.type = 'indexcolumn';
-            column.width = 50;
-            column.header = _loginUserLanguageResource.idx;
-            delete column.field;
+        if (col.field === 'id') {
+            col.type = 'indexcolumn';
+            col.width = 50;
+            col.header = _loginUserLanguageResource.idx;
+            delete col.field;
         }
         
         cols.push(col);
@@ -744,599 +595,642 @@ function convertToMiniuiColumns(columnsData) {
 }
 
 /**
- * 加载枚举量报警详情（下方 Handsontable）
+ * 加载枚举量报警详情（下方 Jspreadsheet）
  */
 function loadAlarmEnumItemsDetail(protocolCode, resolutionMode, unitCode, record) {
-    if (protocolAlarmUnitConfigEnumItemsHandsontableHelper) {
-        if (protocolAlarmUnitConfigEnumItemsHandsontableHelper.hot) protocolAlarmUnitConfigEnumItemsHandsontableHelper.hot.destroy();
-        protocolAlarmUnitConfigEnumItemsHandsontableHelper = null;
-    }
+    var helper = protocolAlarmUnitConfigEnumItemsJspreadsheetHelper;
+    if (helper) { helper.destroy(); protocolAlarmUnitConfigEnumItemsJspreadsheetHelper = null; }
     var container = document.getElementById('alarmEnumTableDiv_id');
     if (!container) return;
-
     var itemAddr = record.addr || '';
     var itemHighLowByte = record.highLowByte || '';
     var itemTitle = record.title || '';
     var itemCode = record.itemCode || '';
-
     var mask = mini.mask({ el: 'alarmEnumTableDiv_id', html: _loginUserLanguageResource.loadingData });
     $.ajax({
         type: 'POST',
         url: context + '/acquisitionUnitManagerController/getModbusProtocolEnumAlarmItemsConfigData',
         data: {
-            protocolCode: protocolCode,
-            classes: 3,
-            unitCode: unitCode,
-            itemAddr: itemAddr,
-            itemHighLowByte: itemHighLowByte,
-            itemResolutionMode: resolutionMode,
-            itemTitle: itemTitle,
-            itemCode: itemCode
+            protocolCode: protocolCode, classes: 3, unitCode: unitCode,
+            itemAddr: itemAddr, itemHighLowByte: itemHighLowByte,
+            itemResolutionMode: resolutionMode, itemTitle: itemTitle, itemCode: itemCode
         },
         dataType: 'json',
         success: function(result) {
             mini.unmask('alarmEnumTableDiv_id');
             var data = result.totalRoot || [];
-            if (data.length === 0) { for (var i = 0; i < 30; i++) data.push({}); }
-
-            protocolAlarmUnitConfigEnumItemsHandsontableHelper = ProtocolAlarmUnitConfigEnumItemsHandsontableHelper.createNew('alarmEnumTableDiv_id');
-
-            var colHeaders = ['', _loginUserLanguageResource.idx, _loginUserLanguageResource.value, _loginUserLanguageResource.meaning,
-                _loginUserLanguageResource.delay + '(s)', _loginUserLanguageResource.retriggerTime + '(s)',
-                _loginUserLanguageResource.alarmLevel,
-                _loginUserLanguageResource.isSendMessage, _loginUserLanguageResource.isSendEmail];
-            var columns = [
-                { data: 'checked', type: 'checkbox' },
-                { data: 'id' },
-                { data: 'value', type: 'text', validator: function(val, cb) { return handsontableDataCheck_Num(val, cb, this.row, this.col, protocolAlarmUnitConfigEnumItemsHandsontableHelper); } },
-                { data: 'meaning' },
-                { data: 'delay', type: 'text', validator: function(val, cb) { return handsontableDataCheck_Num_Nullable(val, cb, this.row, this.col, protocolAlarmUnitConfigEnumItemsHandsontableHelper); } },
-                { data: 'retriggerTime', type: 'text', validator: function(val, cb) { return handsontableDataCheck_Num_Nullable(val, cb, this.row, this.col, protocolAlarmUnitConfigEnumItemsHandsontableHelper); } },
-                { data: 'alarmLevel', type: 'dropdown', strict: true, allowInvalid: false, source: [_loginUserLanguageResource.normal, _loginUserLanguageResource.alarmLevel1, _loginUserLanguageResource.alarmLevel2, _loginUserLanguageResource.alarmLevel3] },
-                { data: 'isSendMessage', type: 'dropdown', strict: true, allowInvalid: false, source: [_loginUserLanguageResource.yes, _loginUserLanguageResource.no] },
-                { data: 'isSendMail', type: 'dropdown', strict: true, allowInvalid: false, source: [_loginUserLanguageResource.yes, _loginUserLanguageResource.no] }
-            ];
-            protocolAlarmUnitConfigEnumItemsHandsontableHelper.colHeaders = colHeaders;
-            protocolAlarmUnitConfigEnumItemsHandsontableHelper.columns = columns;
-            protocolAlarmUnitConfigEnumItemsHandsontableHelper.createTable(data);
+            protocolAlarmUnitConfigEnumItemsJspreadsheetHelper = ProtocolAlarmUnitConfigEnumItemsJspreadsheetHelper.createNew('alarmEnumTableDiv_id');
+            protocolAlarmUnitConfigEnumItemsJspreadsheetHelper.classes = 3;
+            protocolAlarmUnitConfigEnumItemsJspreadsheetHelper.createTable(data);
         },
         error: function() { mini.unmask('alarmEnumTableDiv_id'); mini.alert(_loginUserLanguageResource.requestFailed); }
     });
 }
 
 function loadAlarmSwitchItemsDetail(protocolCode, resolutionMode, unitCode, record) {
-    if (protocolAlarmUnitConfigSwitchItemsHandsontableHelper) {
-        if (protocolAlarmUnitConfigSwitchItemsHandsontableHelper.hot) protocolAlarmUnitConfigSwitchItemsHandsontableHelper.hot.destroy();
-        protocolAlarmUnitConfigSwitchItemsHandsontableHelper = null;
-    }
+    var helper = protocolAlarmUnitConfigSwitchItemsJspreadsheetHelper;
+    if (helper) { helper.destroy(); protocolAlarmUnitConfigSwitchItemsJspreadsheetHelper = null; }
     var container = document.getElementById('alarmSwitchTableDiv_id');
     if (!container) return;
-
     var itemAddr = record.addr || '';
     var itemHighLowByte = record.highLowByte || '';
     var itemTitle = record.title || '';
     var itemCode = record.itemCode || '';
-
     var mask = mini.mask({ el: 'alarmSwitchTableDiv_id', html: _loginUserLanguageResource.loadingData });
     $.ajax({
         type: 'POST',
         url: context + '/acquisitionUnitManagerController/getModbusProtocolEnumAlarmItemsConfigData',
         data: {
-            protocolCode: protocolCode,
-            classes: 3,
-            unitCode: unitCode,
-            itemAddr: itemAddr,
-            itemHighLowByte: itemHighLowByte,
-            itemResolutionMode: resolutionMode,
-            itemTitle: itemTitle,
-            itemCode: itemCode
+            protocolCode: protocolCode, classes: 3, unitCode: unitCode,
+            itemAddr: itemAddr, itemHighLowByte: itemHighLowByte,
+            itemResolutionMode: resolutionMode, itemTitle: itemTitle, itemCode: itemCode
         },
         dataType: 'json',
         success: function(result) {
             mini.unmask('alarmSwitchTableDiv_id');
             var data = result.totalRoot || [];
-            if (data.length === 0) { for (var i = 0; i < 30; i++) data.push({}); }
-
-            protocolAlarmUnitConfigSwitchItemsHandsontableHelper = ProtocolAlarmUnitConfigSwitchItemsHandsontableHelper.createNew('alarmSwitchTableDiv_id');
-
-            var colHeaders = ['', _loginUserLanguageResource.idx, _loginUserLanguageResource.bit, _loginUserLanguageResource.meaning,
-                _loginUserLanguageResource.switchItemAlarmValue,
-                _loginUserLanguageResource.delay + '(s)', _loginUserLanguageResource.retriggerTime + '(s)',
-                _loginUserLanguageResource.alarmLevel,
-                _loginUserLanguageResource.isSendMessage, _loginUserLanguageResource.isSendEmail];
-            var columns = [
-                { data: 'checked', type: 'checkbox' },
-                { data: 'id' },
-                { data: 'bitIndex', type: 'text', validator: function(val, cb) { return handsontableDataCheck_Num(val, cb, this.row, this.col, protocolAlarmUnitConfigSwitchItemsHandsontableHelper); } },
-                { data: 'meaning' },
-                { data: 'value', type: 'dropdown', strict: true, allowInvalid: false, source: [_loginUserLanguageResource.switchingOpenValue, _loginUserLanguageResource.switchingCloseValue] },
-                { data: 'delay', type: 'text', validator: function(val, cb) { return handsontableDataCheck_Num_Nullable(val, cb, this.row, this.col, protocolAlarmUnitConfigSwitchItemsHandsontableHelper); } },
-                { data: 'retriggerTime', type: 'text', validator: function(val, cb) { return handsontableDataCheck_Num_Nullable(val, cb, this.row, this.col, protocolAlarmUnitConfigSwitchItemsHandsontableHelper); } },
-                { data: 'alarmLevel', type: 'dropdown', strict: true, allowInvalid: false, source: [_loginUserLanguageResource.normal, _loginUserLanguageResource.alarmLevel1, _loginUserLanguageResource.alarmLevel2, _loginUserLanguageResource.alarmLevel3] },
-                { data: 'isSendMessage', type: 'dropdown', strict: true, allowInvalid: false, source: [_loginUserLanguageResource.yes, _loginUserLanguageResource.no] },
-                { data: 'isSendMail', type: 'dropdown', strict: true, allowInvalid: false, source: [_loginUserLanguageResource.yes, _loginUserLanguageResource.no] },
-                { data: 'status0' },
-                { data: 'status1' }
-            ];
-            protocolAlarmUnitConfigSwitchItemsHandsontableHelper.colHeaders = colHeaders;
-            protocolAlarmUnitConfigSwitchItemsHandsontableHelper.columns = columns;
-            protocolAlarmUnitConfigSwitchItemsHandsontableHelper.createTable(data);
+            protocolAlarmUnitConfigSwitchItemsJspreadsheetHelper = ProtocolAlarmUnitConfigSwitchItemsJspreadsheetHelper.createNew('alarmSwitchTableDiv_id');
+            protocolAlarmUnitConfigSwitchItemsJspreadsheetHelper.classes = 3;
+            protocolAlarmUnitConfigSwitchItemsJspreadsheetHelper.createTable(data);
         },
         error: function() { mini.unmask('alarmSwitchTableDiv_id'); mini.alert(_loginUserLanguageResource.requestFailed); }
     });
 }
 
-
 //================================================================
-//1. 数值量报警 Helper + 加载
+// 报警单元 Jspreadsheet Helper（数值/工况/通信/运行/枚举/开关）
 //================================================================
-var ProtocolAlarmUnitConfigNumItemsHandsontableHelper = {
- createNew: function(divid) {
-     var helper = {};
-     helper.hot = null;
-     helper.divid = divid;
-     helper.colHeaders = [];
-     helper.columns = [];
+function _alarmVal(v) { return (v === null || v === undefined) ? '' : v; }
 
-     helper.addCellStyle = _alarmMakeCellStyle();
-     helper.addReadOnlyBg = _alarmMakeReadOnlyBg(helper);
+function _alarmCreateUnitJspreadsheetHelper(options) {
+    var helper = {};
+    helper.divid = options.divid;
+    helper.sheet = null;
+    helper.classes = null;
+    helper.extraData = [];
+    helper.columns = options.columns;
+    helper.readOnlyEnd = options.readOnlyEnd || 0;
+    helper.fields = options.fields;
+    helper.extraKeys = options.extraKeys || [];
+    helper.emailCols = options.emailCols || [];
+    helper.validateRules = options.validate || {};
+    helper._resizeTimer = null;
+    helper._styleTimer = null;
 
-     helper.createTable = function(data) {
-         $('#' + helper.divid).empty();
-         var hotElement = document.querySelector('#' + helper.divid);
-         helper.hot = new Handsontable(hotElement, {
-             licenseKey: '96860-f3be6-b4941-2bd32-fd62b',
-             theme: 'ht-theme-classic',
-             data: data,
-             hiddenColumns: {
-                 columns: (emailEnable ? [13, 14, 15] : [11, 12, 13, 14, 15]),
-                 indicators: false,
-                 copyPasteEnabled: false
-             },
-             colWidths: [40, 50, 120, 80, 80, 80, 80, 80, 100, 100, 120, 120, 120, 80, 80, 80],
-             columns: helper.columns,
-             width: '100%',
-             height: '100%',
-             fixedColumnsStart: 3,
-             stretchH: 'all',
-             autoWrapRow: true,
-             rowHeaders: false,
-             colHeaders: helper.colHeaders,
-             columnSorting: true,
-             sortIndicator: true,
-             manualColumnResize: true,
-             manualRowResize: true,
-             filters: true,
-             renderAllRows: true,
-             search: true,
-             contextMenu: {
-                 items: {
-                     "copy": { name: _loginUserLanguageResource.contextMenu_copy },
-                     "cut": { name: _loginUserLanguageResource.contextMenu_cut }
-                 }
-             },
-             cells: function(row, col, prop) {
-                 var cellProperties = {};
-                 var visualColIndex = this.instance.toVisualColumn(col);
-                 if (!editFlag) {
-                     cellProperties.editor = false;
-                     cellProperties.renderer = helper.addReadOnlyBg;
-                     return cellProperties;
-                 }
-                 // 单元节点：仅允许编辑第 5 列之后的字段（1~4 列只读）
-                 if (visualColIndex >= 1 && visualColIndex <= 4) {
-                     cellProperties.editor = false;
-                     cellProperties.renderer = helper.addReadOnlyBg;
-                 } else {
-                     if (helper.columns[visualColIndex].type !== 'dropdown' && helper.columns[visualColIndex].type !== 'checkbox') {
-                         cellProperties.renderer = helper.addCellStyle;
-                     }
-                 }
-                 return cellProperties;
-             },
-             beforeChange: function(changes, source) {
-                 if (!changes) return true;
-                 if (!editFlag) return false;
-                 return true;
-             },
-             afterOnCellMouseOver: _alarmMakeMouseOver(helper)
-         });
-     };
-     return helper;
- }
+    helper.isTruthy = function(v) { return v === true || v === 1 || v === '1' || v === 'true'; };
+    helper.isEmailEnabled = function() {
+        return (typeof emailEnable !== 'undefined') && (emailEnable === true || emailEnable === 1 || emailEnable === '1' || emailEnable === 'true');
+    };
+    helper.readEditFlag = function() {
+        return (typeof editFlag !== 'undefined') && (editFlag === true || editFlag === 1 || editFlag === '1');
+    };
+    helper.isEditMode = function() { return helper.readEditFlag() && helper.classes == 3; };
+
+    helper.to2DArray = function(data) {
+        data = data || [];
+        helper.extraData = data.map(function(row) {
+            row = row || {};
+            var extra = {};
+            for (var i = 0; i < helper.extraKeys.length; i++) extra[helper.extraKeys[i]] = row[helper.extraKeys[i]];
+            extra.id = row.id;
+            if (options.extraOf) options.extraOf(extra, row);
+            return extra;
+        });
+        return data.map(function(row) {
+            row = row || {};
+            var out = [];
+            for (var i = 0; i < helper.fields.length; i++) {
+                var f = helper.fields[i];
+                out.push(f === 'checked' ? (row.checked ? 1 : 0) : _alarmVal(row[f]));
+            }
+            return out;
+        });
+    };
+
+    helper.getData = function() {
+        if (!helper.sheet) return [];
+        return helper.sheet.getData().map(function(row, i) {
+            var item = {};
+            var extra = helper.extraData[i] || {};
+            for (var j = 0; j < helper.fields.length; j++) {
+                var f = helper.fields[j];
+                item[f] = (f === 'checked') ? helper.isTruthy(row[j]) : row[j];
+            }
+            for (var k = 0; k < helper.extraKeys.length; k++) item[helper.extraKeys[k]] = extra[helper.extraKeys[k]];
+            item.id = extra.id;
+            if (options.dataOf) options.dataOf(item, extra);
+            return item;
+        });
+    };
+
+    helper.buildColumns = function() {
+        var cols = [];
+        var emailOn = helper.isEmailEnabled();
+        for (var i = 0; i < options.columns.length; i++) {
+            var c = {};
+            for (var k in options.columns[i]) c[k] = options.columns[i][k];
+            if (helper.emailCols.indexOf(i) >= 0 && !emailOn) c.type = 'hidden';
+            c.readOnly = !helper.isEditMode() || (i >= 1 && i <= helper.readOnlyEnd);
+            cols.push(c);
+        }
+        return cols;
+    };
+
+    helper.isCellEditable = function(x, y) {
+        if (!helper.isEditMode()) return false;
+        if (x === 0) return true;
+        if (x >= 1 && x <= helper.readOnlyEnd) return false;
+        if (!helper.isEmailEnabled() && helper.emailCols.indexOf(x) >= 0) return false;
+        return true;
+    };
+
+    helper.applyStyles = function() {
+        if (helper._styleTimer) clearTimeout(helper._styleTimer);
+        helper._styleTimer = setTimeout(function() {
+            helper._styleTimer = null;
+            if (!helper.sheet) return;
+            var rows = helper.sheet.getData();
+            var emailOn = helper.isEmailEnabled();
+            for (var r = 0; r < rows.length; r++) {
+                for (var c = 0; c < helper.fields.length; c++) {
+                    if (!emailOn && helper.emailCols.indexOf(c) >= 0) continue;
+                    var td = helper.sheet.getCell(c, r);
+                    if (!td) continue;
+                    var editable = helper.isCellEditable(c, r);
+                    td.style.setProperty('color', '#000000', 'important');
+                    td.style.setProperty('background-color', editable ? '#ffffff' : 'rgb(245,245,245)', 'important');
+                    td.style.textAlign = 'center';
+                    td.style.whiteSpace = 'nowrap';
+                    td.style.overflow = 'hidden';
+                    td.style.textOverflow = 'ellipsis';
+                    var chk = td.querySelector ? td.querySelector('input[type=checkbox]') : null;
+                    if (chk) chk.disabled = !editable;
+                    if (editable) {
+                        if (td.classList) td.classList.remove('readonly');
+                        td.ondblclick = null;
+                    } else {
+                        if (td.classList) td.classList.add('readonly');
+                        td.ondblclick = function(e) {
+                            e = e || window.event;
+                            if (e.stopPropagation) e.stopPropagation(); else e.cancelBubble = true;
+                            if (e.preventDefault) e.preventDefault();
+                            return false;
+                        };
+                    }
+                }
+            }
+        }, 50);
+    };
+
+    helper.validateCell = function(x, y, value) {
+        var rule = helper.validateRules[x];
+        if (!rule) return;
+        setTimeout(function() {
+            if (rule === 'num') jspreadsheetDataCheck_Num(value, function() {}, y, x, helper);
+            else if (rule === 'numNullable') jspreadsheetDataCheck_Num_Nullable(value, function() {}, y, x, helper);
+            else if (rule === 'notNull') jspreadsheetDataCheck_NotNull(value, function() {}, y, x, helper);
+        }, 90);
+    };
+
+    helper.resizeColumnsToFit = function(instance) {
+        jspFitColumns(helper, instance || helper.sheet, { fixed: { 0: true, 1: true }, minWidth: 60 });
+    };
+
+    helper.createTable = function(data) {
+        $('#' + helper.divid).empty();
+        var element = document.getElementById(helper.divid);
+        if (!element) return;
+        var sheetData = helper.to2DArray(data);
+        var cols = [];
+        var emailEnabled = helper.isEmailEnabled();
+        for (var i = 0; i < helper.columns.length; i++) {
+            var c = {};
+            for (var k in helper.columns[i]) c[k] = helper.columns[i][k];
+            if (helper.emailCols.indexOf(i) >= 0 && !emailEnabled) c.type = 'hidden';
+            if (i === 0) c.readOnly = !helper.isEditMode();
+            else if (i >= 1 && i <= helper.readOnlyEnd) c.readOnly = true;
+            else c.readOnly = !helper.isEditMode();
+            cols.push(c);
+        }
+        if (options.sourceOf) options.sourceOf(helper, cols);
+
+        var worksheets = jspreadsheet(element, {
+            tableOverflow: true,
+            tableWidth: '100%',
+            contextMenu: false,
+            onload: function() {
+                helper.sheet = worksheets[0];
+                if (helper.sheet && typeof helper.sheet.hideIndex === 'function') helper.sheet.hideIndex();
+                helper.applyStyles();
+                helper.resizeColumnsToFit(worksheets[0]);
+            },
+            onbeforechange: function(instance, cell, x, y, value) {
+                x = parseInt(x, 10); y = parseInt(y, 10);
+                var oldValue = instance.options.data[y] ? instance.options.data[y][x] : '';
+                if (oldValue === null || oldValue === undefined) oldValue = '';
+                if (!helper.isEditMode()) return oldValue;
+                if (!helper.isCellEditable(x, y)) return oldValue;
+                var col = helper.columns[x] || {};
+                if (col.type === 'dropdown' && col.source && col.source.length > 0 && col.source.indexOf('' + value) < 0) return oldValue;
+                return;
+            },
+            onchange: function(instance, cell, x, y, value) {
+                x = parseInt(x, 10);
+                helper.applyStyles();
+                if (helper.validateRules[x]) helper.validateRules[x](value, helper, x, y);
+                if (options.onChange) options.onChange(helper, x, y, value);
+            },
+            onsort: function(instance, column, order, rows) {
+                if (!rows || !helper.extraData) return;
+                var next = [];
+                for (var i = 0; i < rows.length; i++) next.push(helper.extraData[rows[i]]);
+                helper.extraData = next;
+                helper.applyStyles();
+            },
+            worksheets: [{
+                data: sheetData,
+                columns: cols,
+                defaultRowHeight: 23,
+                allowInsertRow: false,
+                allowInsertColumn: false,
+                allowDeleteRow: false,
+                allowDeleteColumn: false,
+                columnSorting: true,
+                columnResize: true,
+                rowResize: true
+            }]
+        });
+
+        helper.sheet = worksheets[0];
+        if (helper.sheet && typeof helper.sheet.hideIndex === 'function') helper.sheet.hideIndex();
+        jspAttachProtocolSheet(helper, element, worksheets[0], null);
+        helper.applyStyles();
+        helper.resizeColumnsToFit(helper.sheet);
+    };
+
+    helper.setData = function(data) {
+        if (helper.sheet) {
+            helper.sheet.setData(helper.to2DArray(data));
+            helper.applyStyles();
+        } else {
+            helper.createTable(data);
+        }
+    };
+
+    helper.destroy = function() {
+        jspUnbindResize(helper);
+        if (helper._resizeTimer) clearTimeout(helper._resizeTimer);
+        if (helper._styleTimer) clearTimeout(helper._styleTimer);
+        if (helper.sheet) {
+            jspreadsheet.destroy(helper.sheet);
+            helper.sheet = null;
+        }
+    };
+
+    return helper;
+}
+
+var ProtocolConfigAlarmUnitPropertiesJspreadsheetHelper = {
+    createNew: function(divid) {
+        var R = _loginUserLanguageResource;
+        var helper = {};
+        helper.divid = divid;
+        helper.sheet = null;
+        helper.classes = null;
+        helper.extraData = [];
+        helper._resizeTimer = null;
+        helper._styleTimer = null;
+
+        helper.readEditFlag = function() {
+            return (typeof editFlag !== 'undefined') && (editFlag === true || editFlag === 1 || editFlag === '1');
+        };
+        helper.isEditMode = function() { return helper.readEditFlag() && helper.classes == 3; };
+        helper.getSelectOptions = function() { return [R.nothing, R.SRPCalculate, R.PCPCalculate]; };
+
+        helper.to2DArray = function(data) {
+            data = data || [];
+            helper.extraData = data.map(function(row) {
+                row = row || {};
+                return { id: row.id, title: row.title, value: row.value };
+            });
+            return data.map(function(row) {
+                row = row || {};
+                return [row.id, row.title, _alarmVal(row.value)];
+            });
+        };
+
+        helper.getData = function() {
+            return helper.sheet ? helper.sheet.getData() : [];
+        };
+
+        helper.isValueEditable = function(x, y) {
+            return helper.isEditMode() && x === 2 && y >= 0 && y <= 3;
+        };
+
+        helper.isValueValid = function(x, y, value) {
+            if (!helper.isValueEditable(x, y)) return false;
+            var text = (value === null || value === undefined) ? '' : String(value);
+            if (y === 0) return text.replace(/^\s+|\s+$/g, '') !== '';
+            if (y === 1) return helper.getSelectOptions().indexOf(text) >= 0;
+            if (y === 2) return text.replace(/^\s+|\s+$/g, '') === '' || !isNaN(text);
+            return true;
+        };
+
+        helper.applyStyles = function() {
+            if (helper._styleTimer) clearTimeout(helper._styleTimer);
+            helper._styleTimer = setTimeout(function() {
+                helper._styleTimer = null;
+                if (!helper.sheet) return;
+                var data = helper.sheet.getData();
+                for (var r = 0; r < data.length; r++) {
+                    for (var c = 0; c < 3; c++) {
+                        var td = helper.sheet.getCell(c, r);
+                        if (!td) continue;
+                        var editable = helper.isValueEditable(c, r);
+                        td.style.setProperty('color', '#000000', 'important');
+                        td.style.setProperty('background-color', editable ? '#ffffff' : 'rgb(245,245,245)', 'important');
+                        td.style.textAlign = 'center';
+                        td.style.whiteSpace = 'nowrap';
+                        td.style.overflow = 'hidden';
+                        td.style.textOverflow = 'ellipsis';
+                        if (editable) {
+                            if (td.classList) td.classList.remove('readonly');
+                            td.ondblclick = null;
+                        } else {
+                            if (td.classList) td.classList.add('readonly');
+                            td.ondblclick = function(e) {
+                                e = e || window.event;
+                                if (e.stopPropagation) e.stopPropagation(); else e.cancelBubble = true;
+                                if (e.preventDefault) e.preventDefault();
+                                return false;
+                            };
+                        }
+                    }
+                }
+            }, 50);
+        };
+
+        helper.resizeColumnsToFit = function(instance) {
+            jspFitColumns(helper, instance || helper.sheet, { fixed: { 0: true, 1: true }, minWidth: 100 });
+        };
+
+        helper.createTable = function(data) {
+            $('#' + helper.divid).empty();
+            var element = document.getElementById(helper.divid);
+            if (!element) return;
+            var sheetData = helper.to2DArray(data);
+
+            var worksheets = jspreadsheet(element, {
+                tableOverflow: true,
+                tableWidth: '100%',
+                contextMenu: false,
+                onbeforechange: function(instance, cell, x, y, value) {
+                    x = parseInt(x, 10); y = parseInt(y, 10);
+                    var oldValue = instance.options.data[y] ? instance.options.data[y][x] : '';
+                    if (oldValue === null || oldValue === undefined) oldValue = '';
+                    if (!helper.isValueValid(x, y, value)) return oldValue;
+                    return;
+                },
+                onchange: function(instance, cell, x, y, value) {
+                    x = parseInt(x, 10); y = parseInt(y, 10);
+                    helper.applyStyles();
+                    if (!helper.isEditMode() || x !== 2) return;
+                    if (y === 0) jspreadsheetDataCheck_NotNull(value, function() {}, y, x, helper);
+                    else if (y === 2) jspreadsheetDataCheck_Num_Nullable(value, function() {}, y, x, helper);
+                },
+                onload: function() {
+                    helper.sheet = worksheets[0];
+                    if (helper.sheet && typeof helper.sheet.hideIndex === 'function') helper.sheet.hideIndex();
+                    helper.applyStyles();
+                    helper.resizeColumnsToFit(worksheets[0]);
+                },
+                worksheets: [{
+                    data: sheetData,
+                    columns: [
+                        { type: 'hidden', title: R.idx, width: 80, readOnly: true, align: 'center' },
+                        { type: 'text', title: R.variable, width: 200, readOnly: true, align: 'center' },
+                        {
+                            type: 'text',
+                            title: R.value,
+                            width: 400,
+                            align: 'center',
+                            readOnly: true,
+                            render: function(td, value, x, y, worksheet) {
+                                if (helper.isEditMode() && x === 2 && y === 1) {
+                                    td.innerHTML = '';
+                                    td.style.padding = '0';
+                                    var select = document.createElement('select');
+                                    select.style.width = '100%';
+                                    select.style.height = '100%';
+                                    select.style.border = 'none';
+                                    select.style.outline = 'none';
+                                    select.style.backgroundColor = 'transparent';
+                                    select.style.boxSizing = 'border-box';
+                                    select.style.fontSize = '13px';
+                                    select.style.textAlign = 'center';
+                                    select.style.textAlignLast = 'center';
+                                    select.style.cursor = 'pointer';
+                                    select.style.color = '#000000';
+                                    var options = helper.getSelectOptions();
+                                    for (var i = 0; i < options.length; i++) {
+                                        var option = document.createElement('option');
+                                        option.value = options[i];
+                                        option.text = options[i];
+                                        if (options[i] === value) option.selected = true;
+                                        select.appendChild(option);
+                                    }
+                                    select.onchange = function() { worksheet.setValueFromCoords(x, y, this.value, true); };
+                                    select.onmousedown = function(e) { if (e && e.stopPropagation) e.stopPropagation(); };
+                                    select.onclick = function(e) { if (e && e.stopPropagation) e.stopPropagation(); };
+                                    td.appendChild(select);
+                                    return;
+                                }
+                                td.innerHTML = (value === null || value === undefined) ? '' : value;
+                            }
+                        }
+                    ],
+                    defaultRowHeight: 23,
+                    allowInsertRow: false,
+                    allowInsertColumn: false,
+                    allowDeleteRow: false,
+                    allowDeleteColumn: false,
+                    columnSorting: false,
+                    columnResize: true,
+                    rowResize: true
+                }]
+            });
+
+            helper.sheet = worksheets[0];
+            if (helper.sheet && typeof helper.sheet.hideIndex === 'function') helper.sheet.hideIndex();
+            jspAttachProtocolSheet(helper, element, worksheets[0], null);
+            helper.applyStyles();
+            helper.resizeColumnsToFit(helper.sheet);
+        };
+
+        helper.setData = function(data) {
+            if (helper.sheet) {
+                helper.sheet.setData(helper.to2DArray(data));
+                helper.applyStyles();
+            } else {
+                helper.createTable(data);
+            }
+        };
+
+        helper.destroy = function() {
+            jspUnbindResize(helper);
+            if (helper._resizeTimer) clearTimeout(helper._resizeTimer);
+            if (helper._styleTimer) clearTimeout(helper._styleTimer);
+            if (helper.sheet) {
+                jspreadsheet.destroy(helper.sheet);
+                helper.sheet = null;
+            }
+        };
+
+        return helper;
+    }
 };
 
-//================================================================
-//2. 工况诊断报警（FES）Helper + 加载
-//================================================================
-var ProtocolAlarmUnitConfigFESDiagramConditionsItemsHandsontableHelper = {
- createNew: function(divid) {
-     var helper = {};
-     helper.hot = null;
-     helper.divid = divid;
-     helper.colHeaders = [];
-     helper.columns = [];
-     helper.addCellStyle = _alarmMakeCellStyle();
-     helper.addReadOnlyBg = _alarmMakeReadOnlyBg(helper);
+function _alarmNum(value, helper, x, y) { jspreadsheetDataCheck_Num(value, function() {}, y, x, helper); }
+function _alarmNumNullable(value, helper, x, y) { jspreadsheetDataCheck_Num_Nullable(value, function() {}, y, x, helper); }
 
-     helper.createTable = function(data) {
-         $('#' + helper.divid).empty();
-         var hotElement = document.querySelector('#' + helper.divid);
-         helper.hot = new Handsontable(hotElement, {
-             licenseKey: '96860-f3be6-b4941-2bd32-fd62b',
-             theme: 'ht-theme-classic',
-             data: data,
-             hiddenColumns: {
-                 columns: (emailEnable ? [8] : [6, 7, 8]),
-                 indicators: false,
-                 copyPasteEnabled: false
-             },
-             colWidths: [40, 50, 80, 100, 100, 120, 120, 120],
-             columns: helper.columns,
-             width: '100%',
-             height: '100%',
-             stretchH: 'all',
-             autoWrapRow: true,
-             rowHeaders: false,
-             colHeaders: helper.colHeaders,
-             columnSorting: true,
-             sortIndicator: true,
-             manualColumnResize: true,
-             manualRowResize: true,
-             filters: true,
-             renderAllRows: true,
-             search: true,
-             contextMenu: {
-                 items: {
-                     "copy": { name: _loginUserLanguageResource.contextMenu_copy },
-                     "cut": { name: _loginUserLanguageResource.contextMenu_cut }
-                 }
-             },
-             cells: function(row, col, prop) {
-                 var cellProperties = {};
-                 var visualColIndex = this.instance.toVisualColumn(col);
-                 if (!editFlag) {
-                     cellProperties.editor = false;
-                     cellProperties.renderer = helper.addReadOnlyBg;
-                     return cellProperties;
-                 }
-                 if (visualColIndex >= 1 && visualColIndex <= 2) {
-                     cellProperties.editor = false;
-                     cellProperties.renderer = helper.addReadOnlyBg;
-                 } else {
-                     if (helper.columns[visualColIndex].type !== 'dropdown' && helper.columns[visualColIndex].type !== 'checkbox') {
-                         cellProperties.renderer = helper.addCellStyle;
-                     }
-                 }
-                 return cellProperties;
-             },
-             beforeChange: function(changes, source) {
-                 if (!changes) return true;
-                 if (!editFlag) return false;
-                 return true;
-             },
-             afterOnCellMouseOver: _alarmMakeMouseOver(helper)
-         });
-     };
-     return helper;
- }
+var ProtocolAlarmUnitConfigNumItemsJspreadsheetHelper = {
+    createNew: function(divid) {
+        var R = _loginUserLanguageResource;
+        var levels = [R.normal, R.alarmLevel1, R.alarmLevel2, R.alarmLevel3];
+        var yesno = [R.yes, R.no];
+        return _alarmCreateUnitJspreadsheetHelper({
+            divid: divid, readOnlyEnd: 4,
+            fields: ['checked','id','title','unit','dataSource','upperLimit','lowerLimit','hystersis','delay','retriggerTime','alarmLevel','isSendMessage','isSendMail'],
+            extraKeys: ['addr','code','type'],
+            emailCols: [11,12],
+            validate: { 5: _alarmNumNullable, 6: _alarmNumNullable, 7: _alarmNumNullable, 8: _alarmNumNullable, 9: _alarmNumNullable },
+            columns: [
+                { type: 'checkbox', title: ' ', width: 40 },
+                { type: 'text', title: R.idx, width: 50 },
+                { type: 'text', title: R.name, width: 140 },
+                { type: 'text', title: R.unit, width: 80 },
+                { type: 'text', title: R.dataSource, width: 80 },
+                { type: 'text', title: R.upperLimit, width: 80 },
+                { type: 'text', title: R.lowerLimit, width: 80 },
+                { type: 'text', title: R.hystersis, width: 80 },
+                { type: 'text', title: R.delay + '(s)', width: 100 },
+                { type: 'text', title: R.retriggerTime + '(s)', width: 100 },
+                { type: 'dropdown', title: R.alarmLevel, width: 100, source: levels },
+                { type: 'dropdown', title: R.isSendMessage, width: 100, source: yesno },
+                { type: 'dropdown', title: R.isSendEmail, width: 100, source: yesno }
+            ]
+        });
+    }
 };
 
-//================================================================
-//3. 通信状态报警 Helper + 加载
-//================================================================
-var ProtocolAlarmUnitConfigCommStatusItemsHandsontableHelper = {
- createNew: function(divid) {
-     var helper = {};
-     helper.hot = null;
-     helper.divid = divid;
-     helper.colHeaders = [];
-     helper.columns = [];
-     helper.addCellStyle = _alarmMakeCellStyle();
-     helper.addReadOnlyBg = _alarmMakeReadOnlyBg(helper);
-
-     helper.createTable = function(data) {
-         $('#' + helper.divid).empty();
-         var hotElement = document.querySelector('#' + helper.divid);
-         helper.hot = new Handsontable(hotElement, {
-             licenseKey: '96860-f3be6-b4941-2bd32-fd62b',
-             theme: 'ht-theme-classic',
-             data: data,
-             hiddenColumns: {
-                 columns: (emailEnable ? [8, 9] : [6, 7, 8, 9]),
-                 indicators: false,
-                 copyPasteEnabled: false
-             },
-             colWidths: [40, 50, 80, 100, 100, 120, 120, 120],
-             columns: helper.columns,
-             width: '100%',
-             height: '100%',
-             stretchH: 'all',
-             autoWrapRow: true,
-             rowHeaders: false,
-             colHeaders: helper.colHeaders,
-             columnSorting: true,
-             sortIndicator: true,
-             manualColumnResize: true,
-             manualRowResize: true,
-             filters: true,
-             renderAllRows: true,
-             search: true,
-             contextMenu: {
-                 items: {
-                     "copy": { name: _loginUserLanguageResource.contextMenu_copy },
-                     "cut": { name: _loginUserLanguageResource.contextMenu_cut }
-                 }
-             },
-             cells: function(row, col, prop) {
-                 var cellProperties = {};
-                 var visualColIndex = this.instance.toVisualColumn(col);
-                 if (!editFlag) {
-                     cellProperties.editor = false;
-                     cellProperties.renderer = helper.addReadOnlyBg;
-                     return cellProperties;
-                 }
-                 if (visualColIndex >= 1 && visualColIndex <= 2) {
-                     cellProperties.editor = false;
-                     cellProperties.renderer = helper.addReadOnlyBg;
-                 } else {
-                     if (helper.columns[visualColIndex].type !== 'dropdown' && helper.columns[visualColIndex].type !== 'checkbox') {
-                         cellProperties.renderer = helper.addCellStyle;
-                     }
-                 }
-                 return cellProperties;
-             },
-             beforeChange: function(changes, source) {
-                 if (!changes) return true;
-                 if (!editFlag) return false;
-                 return true;
-             },
-             afterOnCellMouseOver: _alarmMakeMouseOver(helper)
-         });
-     };
-     return helper;
- }
+var ProtocolAlarmUnitConfigEnumItemsJspreadsheetHelper = {
+    createNew: function(divid) {
+        var R = _loginUserLanguageResource;
+        return _alarmCreateUnitJspreadsheetHelper({
+            divid: divid, readOnlyEnd: 3,
+            fields: ['checked','id','value','meaning','delay','retriggerTime','alarmLevel','isSendMessage','isSendMail'],
+            extraKeys: [],
+            emailCols: [7,8],
+            validate: { 2: _alarmNum, 4: _alarmNumNullable, 5: _alarmNumNullable },
+            columns: [
+                { type: 'checkbox', title: ' ', width: 40 },
+                { type: 'text', title: R.idx, width: 50 },
+                { type: 'text', title: R.value, width: 50 },
+                { type: 'text', title: R.meaning, width: 120 },
+                { type: 'text', title: R.delay + '(s)', width: 100 },
+                { type: 'text', title: R.retriggerTime + '(s)', width: 100 },
+                { type: 'dropdown', title: R.alarmLevel, width: 120, source: [R.normal, R.alarmLevel1, R.alarmLevel2, R.alarmLevel3] },
+                { type: 'dropdown', title: R.isSendMessage, width: 120, source: [R.yes, R.no] },
+                { type: 'dropdown', title: R.isSendEmail, width: 120, source: [R.yes, R.no] }
+            ]
+        });
+    }
 };
 
-//================================================================
-//4. 运行状态报警 Helper + 加载
-//================================================================
-var ProtocolAlarmUnitConfigRunStatusItemsHandsontableHelper = {
- createNew: function(divid) {
-     var helper = {};
-     helper.hot = null;
-     helper.divid = divid;
-     helper.colHeaders = [];
-     helper.columns = [];
-     helper.addCellStyle = _alarmMakeCellStyle();
-     helper.addReadOnlyBg = _alarmMakeReadOnlyBg(helper);
-
-     helper.createTable = function(data) {
-         $('#' + helper.divid).empty();
-         var hotElement = document.querySelector('#' + helper.divid);
-         helper.hot = new Handsontable(hotElement, {
-             licenseKey: '96860-f3be6-b4941-2bd32-fd62b',
-             theme: 'ht-theme-classic',
-             data: data,
-             hiddenColumns: {
-                 columns: (emailEnable ? [8, 9] : [6, 7, 8, 9]),
-                 indicators: false,
-                 copyPasteEnabled: false
-             },
-             colWidths: [40, 50, 80, 100, 100, 120, 120, 120],
-             columns: helper.columns,
-             width: '100%',
-             height: '100%',
-             stretchH: 'all',
-             autoWrapRow: true,
-             rowHeaders: false,
-             colHeaders: helper.colHeaders,
-             columnSorting: true,
-             sortIndicator: true,
-             manualColumnResize: true,
-             manualRowResize: true,
-             filters: true,
-             renderAllRows: true,
-             search: true,
-             contextMenu: {
-                 items: {
-                     "copy": { name: _loginUserLanguageResource.contextMenu_copy },
-                     "cut": { name: _loginUserLanguageResource.contextMenu_cut }
-                 }
-             },
-             cells: function(row, col, prop) {
-                 var cellProperties = {};
-                 var visualColIndex = this.instance.toVisualColumn(col);
-                 if (!editFlag) {
-                     cellProperties.editor = false;
-                     cellProperties.renderer = helper.addReadOnlyBg;
-                     return cellProperties;
-                 }
-                 if (visualColIndex >= 1 && visualColIndex <= 2) {
-                     cellProperties.editor = false;
-                     cellProperties.renderer = helper.addReadOnlyBg;
-                 } else {
-                     if (helper.columns[visualColIndex].type !== 'dropdown' && helper.columns[visualColIndex].type !== 'checkbox') {
-                         cellProperties.renderer = helper.addCellStyle;
-                     }
-                 }
-                 return cellProperties;
-             },
-             beforeChange: function(changes, source) {
-                 if (!changes) return true;
-                 if (!editFlag) return false;
-                 return true;
-             },
-             afterOnCellMouseOver: _alarmMakeMouseOver(helper)
-         });
-     };
-     return helper;
- }
+var ProtocolAlarmUnitConfigSwitchItemsJspreadsheetHelper = {
+    createNew: function(divid) {
+        var R = _loginUserLanguageResource;
+        return _alarmCreateUnitJspreadsheetHelper({
+            divid: divid, readOnlyEnd: 3,
+            fields: ['checked','id','bitIndex','meaning','value','delay','retriggerTime','alarmLevel','isSendMessage','isSendMail'],
+            extraKeys: ['status0','status1'],
+            emailCols: [8,9],
+            validate: { 2: _alarmNum, 5: _alarmNumNullable, 6: _alarmNumNullable },
+            extraOf: function(extra, row) { extra.allOptions = []; },
+            sourceOf: function(helper, cols) {
+                // 全量选项：仅用于渲染器把单元格值匹配成文字，避免已选值显示空白
+                var list = [];
+                helper.extraData.forEach(function(item) {
+                    var s1 = item.status1 ? String(item.status1).trim() : '';
+                    var s0 = item.status0 ? String(item.status0).trim() : '';
+                    if (s1 !== '' && list.indexOf(s1) < 0) list.push(s1);
+                    if (s0 !== '' && list.indexOf(s0) < 0) list.push(s0);
+                });
+                cols[4].source = list;
+                // 双击时只展示当前行的 status0/status1，与 ExtJS 版 getDropdownFilter 保持一致
+                cols[4].filter = function(instance, cell, column, row, source) {
+                    var extra = helper.extraData[row] || {};
+                    var options = [];
+                    var s1 = extra.status1 ? String(extra.status1).trim() : '';
+                    var s0 = extra.status0 ? String(extra.status0).trim() : '';
+                    if (s1 !== '' && s1 !== '&nbsp;') options.push(s1);
+                    if (s0 !== '' && s0 !== '&nbsp;') options.push(s0);
+                    return options;
+                };
+            },
+            columns: [
+                { type: 'checkbox', title: ' ', width: 40 },
+                { type: 'text', title: R.idx, width: 50 },
+                { type: 'text', title: R.bit, width: 50 },
+                { type: 'text', title: R.meaning, width: 120 },
+                { type: 'dropdown', title: R.switchItemAlarmValue, width: 150, source: [] },
+                { type: 'text', title: R.delay + '(s)', width: 100 },
+                { type: 'text', title: R.retriggerTime + '(s)', width: 100 },
+                { type: 'dropdown', title: R.alarmLevel, width: 120, source: [R.normal, R.alarmLevel1, R.alarmLevel2, R.alarmLevel3] },
+                { type: 'dropdown', title: R.isSendMessage, width: 120, source: [R.yes, R.no] },
+                { type: 'dropdown', title: R.isSendEmail, width: 120, source: [R.yes, R.no] }
+            ],
+            onChange: function(helper, x) { if (x === 4) helper.applyStyles(); }
+        });
+    }
 };
 
-//================================================================
-//5. 枚举量报警 Helper + 加载（上下布局：上 grid，下 Handsontable）
-//================================================================
-var ProtocolAlarmUnitConfigEnumItemsHandsontableHelper = {
- createNew: function(divid) {
-     var helper = {};
-     helper.hot = null;
-     helper.divid = divid;
-     helper.colHeaders = [];
-     helper.columns = [];
-     helper.addCellStyle = _alarmMakeCellStyle();
-     helper.addReadOnlyBg = _alarmMakeReadOnlyBg(helper);
+function _alarmSimpleHelper(divid, withCodeValue, withCodeOnly) {
+    var R = _loginUserLanguageResource;
+    var fields = withCodeOnly
+        ? ['checked','id','title','delay','retriggerTime','alarmLevel','isSendMessage','isSendMail']
+        : ['checked','id','title','delay','retriggerTime','alarmLevel','isSendMessage','isSendMail'];
+    var extraKeys = withCodeOnly ? ['code'] : ['code','value'];
+    return _alarmCreateUnitJspreadsheetHelper({
+        divid: divid, readOnlyEnd: 2,
+        fields: fields,
+        extraKeys: extraKeys,
+        emailCols: [6,7],
+        validate: { 3: _alarmNumNullable, 4: _alarmNumNullable },
+        dataOf: withCodeOnly ? function(item, extra) { item.value = extra.code; } : null,
+        columns: [
+            { type: 'checkbox', title: ' ', width: 40 },
+            { type: 'text', title: R.idx, width: 50 },
+            { type: 'text', title: R.name, width: 80 },
+            { type: 'text', title: R.delay + '(s)', width: 100 },
+            { type: 'text', title: R.retriggerTime + '(s)', width: 100 },
+            { type: 'dropdown', title: R.alarmLevel, width: 120, source: [R.normal, R.alarmLevel1, R.alarmLevel2, R.alarmLevel3] },
+            { type: 'dropdown', title: R.isSendMessage, width: 120, source: [R.yes, R.no] },
+            { type: 'dropdown', title: R.isSendEmail, width: 120, source: [R.yes, R.no] }
+        ]
+    });
+}
 
-     helper.createTable = function(data) {
-         $('#' + helper.divid).empty();
-         var hotElement = document.querySelector('#' + helper.divid);
-         helper.hot = new Handsontable(hotElement, {
-             licenseKey: '96860-f3be6-b4941-2bd32-fd62b',
-             theme: 'ht-theme-classic',
-             data: data,
-             hiddenColumns: {
-                 columns: (emailEnable ? [] : [7, 8]),
-                 indicators: false,
-                 copyPasteEnabled: false
-             },
-             colWidths: [40, 50, 50, 120, 100, 100, 120, 120, 120],
-             columns: helper.columns,
-             width: '100%',
-             height: '100%',
-             fixedColumnsStart: 4,
-             stretchH: 'all',
-             autoWrapRow: true,
-             rowHeaders: false,
-             colHeaders: helper.colHeaders,
-             columnSorting: true,
-             sortIndicator: true,
-             manualColumnResize: true,
-             manualRowResize: true,
-             filters: true,
-             renderAllRows: true,
-             search: true,
-             contextMenu: {
-                 items: {
-                     "copy": { name: _loginUserLanguageResource.contextMenu_copy },
-                     "cut": { name: _loginUserLanguageResource.contextMenu_cut }
-                 }
-             },
-             cells: function(row, col, prop) {
-                 var cellProperties = {};
-                 var visualColIndex = this.instance.toVisualColumn(col);
-                 if (!editFlag) {
-                     cellProperties.editor = false;
-                     cellProperties.renderer = helper.addReadOnlyBg;
-                     return cellProperties;
-                 }
-                 if (visualColIndex >= 1 && visualColIndex <= 3) {
-                     cellProperties.editor = false;
-                     cellProperties.renderer = helper.addReadOnlyBg;
-                 } else {
-                     if (helper.columns[visualColIndex].type !== 'dropdown' && helper.columns[visualColIndex].type !== 'checkbox') {
-                         cellProperties.renderer = helper.addCellStyle;
-                     }
-                 }
-                 return cellProperties;
-             },
-             beforeChange: function(changes, source) {
-                 if (!changes) return true;
-                 if (!editFlag) return false;
-                 return true;
-             },
-             afterOnCellMouseOver: _alarmMakeMouseOver(helper)
-         });
-     };
-     return helper;
- }
+var ProtocolAlarmUnitConfigFESDiagramConditionsItemsJspreadsheetHelper = {
+    createNew: function(divid) { return _alarmSimpleHelper(divid, false, true); }
+};
+var ProtocolAlarmUnitConfigCommStatusItemsJspreadsheetHelper = {
+    createNew: function(divid) { return _alarmSimpleHelper(divid, true, false); }
+};
+var ProtocolAlarmUnitConfigRunStatusItemsJspreadsheetHelper = {
+    createNew: function(divid) { return _alarmSimpleHelper(divid, true, false); }
 };
 
-//================================================================
-//6. 开关量报警 Helper + 加载（上下布局）
-//================================================================
-var ProtocolAlarmUnitConfigSwitchItemsHandsontableHelper = {
- createNew: function(divid) {
-     var helper = {};
-     helper.hot = null;
-     helper.divid = divid;
-     helper.colHeaders = [];
-     helper.columns = [];
-     helper.addCellStyle = _alarmMakeCellStyle();
-     helper.addReadOnlyBg = _alarmMakeReadOnlyBg(helper);
-
-     helper.createTable = function(data) {
-         $('#' + helper.divid).empty();
-         var hotElement = document.querySelector('#' + helper.divid);
-         helper.hot = new Handsontable(hotElement, {
-             licenseKey: '96860-f3be6-b4941-2bd32-fd62b',
-             theme: 'ht-theme-classic',
-             data: data,
-             hiddenColumns: {
-                 columns: (emailEnable ? [10, 11] : [8, 9, 10, 11]),
-                 indicators: false,
-                 copyPasteEnabled: false
-             },
-             colWidths: [40, 50, 50, 120, 150, 100, 100, 120, 120, 120],
-             columns: helper.columns,
-             width: '100%',
-             height: '100%',
-             fixedColumnsStart: 4,
-             stretchH: 'all',
-             autoWrapRow: true,
-             rowHeaders: false,
-             colHeaders: helper.colHeaders,
-             columnSorting: true,
-             sortIndicator: true,
-             manualColumnResize: true,
-             manualRowResize: true,
-             filters: true,
-             renderAllRows: true,
-             search: true,
-             contextMenu: {
-                 items: {
-                     "copy": { name: _loginUserLanguageResource.contextMenu_copy },
-                     "cut": { name: _loginUserLanguageResource.contextMenu_cut }
-                 }
-             },
-             cells: function(row, col, prop) {
-                 var cellProperties = {};
-                 var visualColIndex = this.instance.toVisualColumn(col);
-                 if (!editFlag) {
-                     cellProperties.editor = false;
-                     cellProperties.renderer = helper.addReadOnlyBg;
-                     return cellProperties;
-                 }
-                 if (prop === 'value') {
-                     var status0 = this.instance.getDataAtRowProp(row, 'status0');
-                     var status1 = this.instance.getDataAtRowProp(row, 'status1');
-                     this.type = 'dropdown';
-                     this.source = [status1, status0];
-                     this.strict = true;
-                     this.allowInvalid = false;
-                 }
-                 if (visualColIndex >= 1 && visualColIndex <= 3) {
-                     cellProperties.editor = false;
-                     cellProperties.renderer = helper.addReadOnlyBg;
-                 } else {
-                     if (helper.columns[visualColIndex].type !== 'dropdown' && helper.columns[visualColIndex].type !== 'checkbox') {
-                         cellProperties.renderer = helper.addCellStyle;
-                     }
-                 }
-                 return cellProperties;
-             },
-             beforeChange: function(changes, source) {
-                 if (!changes) return true;
-                 if (!editFlag) return false;
-                 return true;
-             },
-             afterOnCellMouseOver: _alarmMakeMouseOver(helper)
-         });
-     };
-     return helper;
- }
-};
-
-// ================================================================
 // 7. 刷新
 // ================================================================
 function refreshAlarmUnitProtocolTree() {
@@ -1348,170 +1242,6 @@ function refreshAlarmUnitList() {
     var tree = mini.get('alarmUnitList');
     if (tree) tree.load();
 }
-var ProtocolConfigAlarmUnitPropertiesHandsontableHelper = {
-    createNew: function(divid) {
-        var helper = {};
-        helper.hot = null;
-        helper.classes = null;
-        helper.divid = divid;
-        helper.validresult = true;
-        helper.colHeaders = [];
-        helper.columns = [];
-        helper.AllData = [];
-
-        helper.addBoldBg = function(instance, td, row, col, prop, value, cellProperties) {
-            Handsontable.renderers.TextRenderer.apply(this, arguments);
-            td.style.backgroundColor = 'rgb(245, 245, 245)';
-            td.style.whiteSpace = 'nowrap';
-            td.style.overflow = 'hidden';
-            td.style.textOverflow = 'ellipsis';
-        };
-
-        helper.addCellStyle = function(instance, td, row, col, prop, value, cellProperties) {
-            Handsontable.renderers.TextRenderer.apply(this, arguments);
-            td.style.whiteSpace = 'nowrap';
-            td.style.overflow = 'hidden';
-            td.style.textOverflow = 'ellipsis';
-        };
-
-        helper.createTable = function(data) {
-            $('#' + helper.divid).empty();
-            var hotElement = document.querySelector('#' + helper.divid);
-
-            helper.hot = new Handsontable(hotElement, {
-                licenseKey: '96860-f3be6-b4941-2bd32-fd62b',
-                theme: 'ht-theme-classic',
-                data: data,
-                colWidths: [1,4,5],
-                columns: helper.columns,
-                stretchH: 'all',
-                width: '100%',
-                height: '100%',
-                autoWrapRow: true,
-                rowHeaders: false,
-                colHeaders: helper.colHeaders,
-                columnSorting: true,
-                sortIndicator: true,
-                manualColumnResize: true,
-                manualRowResize: true,
-                filters: true,
-                renderAllRows: true,
-                search: true,
-                contextMenu: {
-                    items: {
-                        "copy": { name: _loginUserLanguageResource.contextMenu_copy },
-                        "cut": { name: _loginUserLanguageResource.contextMenu_cut }
-                    }
-                },
-                cells: function(row, col, prop) {
-                    var cellProperties = {};
-                    var visualRowIndex = this.instance.toVisualRow(row);
-                    var visualColIndex = this.instance.toVisualColumn(col);
-
-                    // 权限控制
-                    if (!editFlag) {
-                        cellProperties.editor = false;
-                        cellProperties.renderer = helper.addBoldBg;
-                        return cellProperties;
-                    }
-
-                    // 根据 classes 控制编辑规则
-                    if (helper.classes === 0 || helper.classes === 1) {
-                        // 根/协议节点：只读
-                        cellProperties.editor = false;
-                        cellProperties.renderer = helper.addBoldBg;
-                    } else if (helper.classes === 3) {
-                        // 报警单元
-                        if (visualColIndex === 0 || visualColIndex === 1) {
-                            // 序号列、变量名列：只读
-                            cellProperties.editor = false;
-                            cellProperties.renderer = helper.addBoldBg;
-                        } else {
-                            // 值列（visualColIndex === 2）
-                            if (visualRowIndex === 0) {
-                                // 单元名称：非空校验
-                                this.validator = function(val, callback) {
-                                    return handsontableDataCheck_NotNull(val, callback, row, col, helper);
-                                };
-                                cellProperties.renderer = helper.addCellStyle;
-                            } else if (visualRowIndex === 1) {
-                                // 计算类型：下拉框
-                                this.type = 'dropdown';
-                                this.strict = true;
-                                this.allowInvalid = false;
-                                this.source = [
-                                    _loginUserLanguageResource.nothing,
-                                    _loginUserLanguageResource.SRPCalculate,
-                                    _loginUserLanguageResource.PCPCalculate
-                                ];
-                                cellProperties.renderer = helper.addCellStyle;
-                            } else if (visualRowIndex === 2) {
-                                // 序号：可空数字校验
-                                this.validator = function(val, callback) {
-                                    return handsontableDataCheck_Num_Nullable(val, callback, row, col, helper);
-                                };
-                                cellProperties.renderer = helper.addCellStyle;
-                            } else {
-                                // 备注：普通文本
-                                cellProperties.renderer = helper.addCellStyle;
-                            }
-                        }
-                    }
-                    return cellProperties;
-                },
-                afterOnCellMouseOver: _alarmMakeMouseOver(helper)
-            });
-        };
-
-        helper.saveData = function() {};
-        helper.clearContainer = function() {
-            helper.AllData = [];
-        };
-        return helper;
-    }
-};
-
-function _alarmMakeReadOnlyBg(helper) {
-    return function(instance, td, row, col, prop, value, cellProperties) {
-        if (cellProperties.type === 'checkbox') {
-            Handsontable.renderers.CheckboxRenderer.apply(this, arguments);
-            td.style.backgroundColor = 'rgb(245, 245, 245)';
-        } else if (cellProperties.type === 'dropdown') {
-            Handsontable.renderers.DropdownRenderer.apply(this, arguments);
-            td.style.backgroundColor = 'rgb(245, 245, 245)';
-            td.style.whiteSpace = 'nowrap';
-            td.style.overflow = 'hidden';
-            td.style.textOverflow = 'ellipsis';
-        } else {
-            Handsontable.renderers.TextRenderer.apply(this, arguments);
-            td.style.backgroundColor = 'rgb(245, 245, 245)';
-            td.style.whiteSpace = 'nowrap';
-            td.style.overflow = 'hidden';
-            td.style.textOverflow = 'ellipsis';
-        }
-    };
-}
-
-function _alarmMakeCellStyle() {
-    return function(instance, td, row, col, prop, value, cellProperties) {
-        Handsontable.renderers.TextRenderer.apply(this, arguments);
-        td.style.whiteSpace = 'nowrap';
-        td.style.overflow = 'hidden';
-        td.style.textOverflow = 'ellipsis';
-    };
-}
-
-function _alarmMakeMouseOver(helper) {
-    return function(event, coords, TD) {
-        if (coords.col >= 0 && coords.row >= 0 && helper.columns[coords.col] && helper.columns[coords.col].type !== 'checkbox' &&
-            helper.hot && helper.hot.getDataAtCell) {
-            var rawValue = helper.hot.getDataAtCell(coords.row, coords.col);
-            if (rawValue && rawValue.length > 0) {
-                TD.title = rawValue;
-            }
-        }
-    };
-}
 
 function alarmItemsSelectAll() {
     var helper = null;
@@ -1520,65 +1250,35 @@ function alarmItemsSelectAll() {
     var activeSub = subTabs.getActiveTab();
     if (!activeSub) return;
     var subName = activeSub.name;
-    if(subName=='fes'){
-    	helper = protocolAlarmUnitConfigFESDiagramConditionsItemsHandsontableHelper;
-    }else if(subName=='comm'){
-    	helper = protocolAlarmUnitConfigCommStatusItemsHandsontableHelper;
-    }else if(subName=='run'){
-    	helper = protocolAlarmUnitConfigRunStatusItemsHandsontableHelper;
-    }else if(subName=='numeric'){
-    	helper = protocolAlarmUnitConfigNumItemsHandsontableHelper;
-    }else if(subName=='enum'){
-    	helper = protocolAlarmUnitConfigEnumItemsHandsontableHelper;
-    }else if(subName=='switching'){
-    	helper = protocolAlarmUnitConfigSwitchItemsHandsontableHelper;
-    }
-    
-    
-    if(helper!=null){
-    	if (helper && helper.hot) {
-            var rowCount = helper.hot.countRows();
-            var updateData = [];
-            for (var i = 0; i < rowCount; i++) {
-                updateData.push([i, 'checked', true]);
-            }
-            helper.hot.setDataAtRowProp(updateData);
-        }
-    }
+    if (subName === 'fes') helper = protocolAlarmUnitConfigFESDiagramConditionsItemsJspreadsheetHelper;
+    else if (subName === 'comm') helper = protocolAlarmUnitConfigCommStatusItemsJspreadsheetHelper;
+    else if (subName === 'run') helper = protocolAlarmUnitConfigRunStatusItemsJspreadsheetHelper;
+    else if (subName === 'numeric') helper = protocolAlarmUnitConfigNumItemsJspreadsheetHelper;
+    else if (subName === 'enum') helper = protocolAlarmUnitConfigEnumItemsJspreadsheetHelper;
+    else if (subName === 'switching') helper = protocolAlarmUnitConfigSwitchItemsJspreadsheetHelper;
+    if (!helper || !helper.sheet) return;
+    var rowCount = helper.sheet.getData().length;
+    for (var i = 0; i < rowCount; i++) helper.sheet.setValueFromCoords(0, i, 1, true);
+    if (helper.applyStyles) helper.applyStyles();
 }
 
 function alarmItemsDeselectAll() {
-	var helper = null;
-	var subTabs = mini.get('alarmConfigSubTabs');
+    var helper = null;
+    var subTabs = mini.get('alarmConfigSubTabs');
     if (!subTabs) return;
     var activeSub = subTabs.getActiveTab();
     if (!activeSub) return;
     var subName = activeSub.name;
-    if(subName=='fes'){
-    	helper = protocolAlarmUnitConfigFESDiagramConditionsItemsHandsontableHelper;
-    }else if(subName=='comm'){
-    	helper = protocolAlarmUnitConfigCommStatusItemsHandsontableHelper;
-    }else if(subName=='run'){
-    	helper = protocolAlarmUnitConfigRunStatusItemsHandsontableHelper;
-    }else if(subName=='numeric'){
-    	helper = protocolAlarmUnitConfigNumItemsHandsontableHelper;
-    }else if(subName=='enum'){
-    	helper = protocolAlarmUnitConfigEnumItemsHandsontableHelper;
-    }else if(subName=='switching'){
-    	helper = protocolAlarmUnitConfigSwitchItemsHandsontableHelper;
-    }
-    
-    
-    if(helper!=null){
-    	if (helper && helper.hot) {
-            var rowCount = helper.hot.countRows();
-            var updateData = [];
-            for (var i = 0; i < rowCount; i++) {
-                updateData.push([i, 'checked', false]);
-            }
-            helper.hot.setDataAtRowProp(updateData);
-        }
-    }
+    if (subName === 'fes') helper = protocolAlarmUnitConfigFESDiagramConditionsItemsJspreadsheetHelper;
+    else if (subName === 'comm') helper = protocolAlarmUnitConfigCommStatusItemsJspreadsheetHelper;
+    else if (subName === 'run') helper = protocolAlarmUnitConfigRunStatusItemsJspreadsheetHelper;
+    else if (subName === 'numeric') helper = protocolAlarmUnitConfigNumItemsJspreadsheetHelper;
+    else if (subName === 'enum') helper = protocolAlarmUnitConfigEnumItemsJspreadsheetHelper;
+    else if (subName === 'switching') helper = protocolAlarmUnitConfigSwitchItemsJspreadsheetHelper;
+    if (!helper || !helper.sheet) return;
+    var rowCount = helper.sheet.getData().length;
+    for (var i = 0; i < rowCount; i++) helper.sheet.setValueFromCoords(0, i, 0, true);
+    if (helper.applyStyles) helper.applyStyles();
 }
 
 function addAlarmUnitInfo() {
@@ -1676,47 +1376,31 @@ function SaveModbusProtocolAlarmUnitConfigTreeData() {
 //保存报警单元属性
 //================================================================
 function saveAlarmUnitProperties(tree, node) {
- var helper = protocolConfigAlarmUnitPropertiesHandsontableHelper;
- if (!helper || !helper.hot) {
-     mini.alert(_loginUserLanguageResource.noDataToSave);
-     return;
- }
-
- var propertiesData = helper.hot.getData();
- // propertiesData 每行: [id, title, value]
- // 索引0: 单元名称
- // 索引1: 计算类型（显示文本）
- // 索引2: 排序
- // 索引3: 备注
-
- var unitName = propertiesData[0] && propertiesData[0][2] ? propertiesData[0][2] : '';
- var calcTypeText = propertiesData[1] && propertiesData[1][2] ? propertiesData[1][2] : '';
- var sort = propertiesData[2] && propertiesData[2][2] ? propertiesData[2][2] : '';
- var remark = propertiesData[3] && propertiesData[3][2] ? propertiesData[3][2] : '';
-
- // 计算类型文本转数字
- var calculateType = 0;
- if (calcTypeText === _loginUserLanguageResource.SRPCalculate) {
-     calculateType = 1;
- } else if (calcTypeText === _loginUserLanguageResource.PCPCalculate) {
-     calculateType = 2;
- }
-
- var saveData = {
-     id: node.id,
-     unitCode: node.code || '',
-     unitName: unitName,
-     oldUnitName: node.text || '',
-     protocol: node.protocol || '',
-     calculateType: calculateType,
-     sort: sort,
-     remark: remark
- };
-
- SaveModbusProtocolAlarmUnitConfigData(saveData);
+    var helper = protocolConfigAlarmUnitPropertiesJspreadsheetHelper;
+    if (!helper || !helper.sheet) {
+        mini.alert(_loginUserLanguageResource.noDataToSave);
+        return;
+    }
+    var propertiesData = helper.sheet.getData();
+    var unitName = propertiesData[0] && propertiesData[0][2] ? propertiesData[0][2] : '';
+    var calcTypeText = propertiesData[1] && propertiesData[1][2] ? propertiesData[1][2] : '';
+    var sort = propertiesData[2] && propertiesData[2][2] ? propertiesData[2][2] : '';
+    var remark = propertiesData[3] && propertiesData[3][2] ? propertiesData[3][2] : '';
+    var calculateType = 0;
+    if (calcTypeText === _loginUserLanguageResource.SRPCalculate) calculateType = 1;
+    else if (calcTypeText === _loginUserLanguageResource.PCPCalculate) calculateType = 2;
+    SaveModbusProtocolAlarmUnitConfigData({
+        id: node.id,
+        unitCode: node.code || '',
+        unitName: unitName,
+        oldUnitName: node.text || '',
+        protocol: node.protocol || '',
+        calculateType: calculateType,
+        sort: sort,
+        remark: remark
+    });
 }
 
-//================================================================
 //保存报警单元属性到后端
 //================================================================
 function SaveModbusProtocolAlarmUnitConfigData(saveData) {
@@ -1803,285 +1487,163 @@ mini.confirm(
 //保存报警项配置（配置 Tab 下各报警类型）
 //================================================================
 function grantAlarmItemsPermission(tree, node) {
- var subTabs = mini.get('alarmConfigSubTabs');
- if (!subTabs) return;
- var activeSub = subTabs.getActiveTab();
- if (!activeSub) return;
- var subName = activeSub.name; // fes / comm / run / numeric / enum / switching
-
- var saveData = {
-     id: node.id,
-     unitCode: node.code || '',
-     unitName: node.text || '',
-     oldUnitName: node.text || '',
-     protocol: node.protocol || '',
-     alarmItems: []
- };
-
- // 根据报警类型收集数据
- var helper = null;
-
- if (subName === 'numeric') {
-     // 数值量
-     helper = protocolAlarmUnitConfigNumItemsHandsontableHelper;
-     saveData.resolutionMode = 2;
-     collectNumericItems(helper, saveData);
- } else if (subName === 'switching') {
-     // 开关量
-     helper = protocolAlarmUnitConfigSwitchItemsHandsontableHelper;
-     saveData.resolutionMode = 0;
-     collectSwitchItems(tree, helper, saveData);
- } else if (subName === 'enum') {
-     // 枚举量
-     helper = protocolAlarmUnitConfigEnumItemsHandsontableHelper;
-     saveData.resolutionMode = 1;
-     collectEnumItems(tree, helper, saveData);
- } else if (subName === 'comm') {
-     // 通信状态
-     helper = protocolAlarmUnitConfigCommStatusItemsHandsontableHelper;
-     saveData.resolutionMode = 3;
-     collectCommStatusItems(helper, saveData);
- } else if (subName === 'run') {
-     // 运行状态
-     helper = protocolAlarmUnitConfigRunStatusItemsHandsontableHelper;
-     saveData.resolutionMode = 6;
-     collectRunStatusItems(helper, saveData);
- } else if (subName === 'fes') {
-     // 功图工况
-     helper = protocolAlarmUnitConfigFESDiagramConditionsItemsHandsontableHelper;
-     saveData.resolutionMode = 4;
-     collectFESItems(helper, saveData);
- }
-
- if (!helper || !helper.hot) {
-     mini.alert(_loginUserLanguageResource.noDataToSave);
-     return;
- }
-
- // 提交
- grantAlarmItemsToPermission(saveData);
+    var subTabs = mini.get('alarmConfigSubTabs');
+    if (!subTabs) return;
+    var activeSub = subTabs.getActiveTab();
+    if (!activeSub) return;
+    var subName = activeSub.name;
+    var saveData = {
+        id: node.id, unitCode: node.code || '', unitName: node.text || '',
+        oldUnitName: node.text || '', protocol: node.protocol || '', alarmItems: []
+    };
+    var helper = null;
+    if (subName === 'numeric') {
+        helper = protocolAlarmUnitConfigNumItemsJspreadsheetHelper;
+        saveData.resolutionMode = 2;
+        collectNumericItems(helper, saveData);
+    } else if (subName === 'switching') {
+        helper = protocolAlarmUnitConfigSwitchItemsJspreadsheetHelper;
+        saveData.resolutionMode = 0;
+        collectSwitchItems(tree, helper, saveData);
+    } else if (subName === 'enum') {
+        helper = protocolAlarmUnitConfigEnumItemsJspreadsheetHelper;
+        saveData.resolutionMode = 1;
+        collectEnumItems(tree, helper, saveData);
+    } else if (subName === 'comm') {
+        helper = protocolAlarmUnitConfigCommStatusItemsJspreadsheetHelper;
+        saveData.resolutionMode = 3;
+        collectCommStatusItems(helper, saveData);
+    } else if (subName === 'run') {
+        helper = protocolAlarmUnitConfigRunStatusItemsJspreadsheetHelper;
+        saveData.resolutionMode = 6;
+        collectRunStatusItems(helper, saveData);
+    } else if (subName === 'fes') {
+        helper = protocolAlarmUnitConfigFESDiagramConditionsItemsJspreadsheetHelper;
+        saveData.resolutionMode = 4;
+        collectFESItems(helper, saveData);
+    }
+    if (!helper || !helper.sheet) {
+        mini.alert(_loginUserLanguageResource.noDataToSave);
+        return;
+    }
+    grantAlarmItemsToPermission(saveData);
 }
 
-//================================================================
-//各报警类型的数据收集
-//================================================================
+function _alarmNeedSave(item, mode, extraCheck) {
+    if (item.alarmSign == 1 || isNotVal(item.delay) || isNotVal(item.retriggerTime) || isNotVal(item.alarmLevel)) return true;
+    if (mode === 2) {
+        return isNotVal(item.upperLimit) || isNotVal(item.lowerLimit) || isNotVal(item.hystersis) || isNotVal(item.isSendMessage) || isNotVal(item.isSendMail);
+    }
+    if (mode === 0) return item.isSendMessage == _loginUserLanguageResource.yes || item.isSendMail == _loginUserLanguageResource.yes;
+    return isNotVal(item.isSendMessage) || isNotVal(item.isSendMail);
+}
 
-//数值量
 function collectNumericItems(helper, saveData) {
- var data = helper.hot.getData();
- for (var i = 0; i < data.length; i++) {
-     var item = {};
-     item.alarmSign = helper.hot.getDataAtRowProp(i, 'checked') ? 1 : 0;
-     item.itemName = helper.hot.getDataAtRowProp(i, 'title');
-     item.upperLimit = helper.hot.getDataAtRowProp(i, 'upperLimit');
-     item.lowerLimit = helper.hot.getDataAtRowProp(i, 'lowerLimit');
-     item.hystersis = helper.hot.getDataAtRowProp(i, 'hystersis');
-     item.delay = helper.hot.getDataAtRowProp(i, 'delay');
-     item.retriggerTime = helper.hot.getDataAtRowProp(i, 'retriggerTime');
-     item.alarmLevel = helper.hot.getDataAtRowProp(i, 'alarmLevel');
-     item.isSendMessage = helper.hot.getDataAtRowProp(i, 'isSendMessage');
-     item.isSendMail = helper.hot.getDataAtRowProp(i, 'isSendMail');
-     item.itemCode = helper.hot.getDataAtRowProp(i, 'code');
-     item.type = helper.hot.getDataAtRowProp(i, 'type');
-     if (item.type == 2) {
-         item.itemAddr = helper.hot.getDataAtRowProp(i, 'addr');
-     }
-     if (item.alarmSign == 1
-             || isNotVal(item.upperLimit)
-             || isNotVal(item.lowerLimit)
-             || isNotVal(item.hystersis)
-             || isNotVal(item.delay)
-             || isNotVal(item.retriggerTime)
-             || isNotVal(item.alarmLevel)
-             || isNotVal(item.isSendMessage)
-             || isNotVal(item.isSendMail)) {
-         saveData.alarmItems.push(item);
-     }
- }
+    var rows = helper.getData();
+    for (var i = 0; i < rows.length; i++) {
+        var r = rows[i];
+        var item = {
+            alarmSign: r.checked ? 1 : 0, itemName: r.title, upperLimit: r.upperLimit,
+            lowerLimit: r.lowerLimit, hystersis: r.hystersis, delay: r.delay,
+            retriggerTime: r.retriggerTime, alarmLevel: r.alarmLevel,
+            isSendMessage: r.isSendMessage, isSendMail: r.isSendMail,
+            itemCode: r.code, type: r.type
+        };
+        if (item.type == 2) item.itemAddr = r.addr;
+        if (_alarmNeedSave(item, 2)) saveData.alarmItems.push(item);
+    }
 }
 
-//开关量
+function _alarmSelectedRecord(gridId) {
+    var grid = mini.get(gridId);
+    if (!grid) return null;
+    var records = grid.getSelecteds();
+    return (records && records.length > 0) ? records[0] : null;
+}
+
 function collectSwitchItems(tree, helper, saveData) {
- // 从上方 grid 获取当前选中项
- var grid = mini.get('alarmSwitchItemsGrid');
- var record = null;
- if (grid) {
-     var records = grid.getSelecteds();
-     if (records && records.length > 0) record = records[0];
- }
-
- if (!record) {
-     // 没有选中报警项，不能保存
-     return;
- }
-
- saveData.alarmItemName = record.title || '';
- saveData.alarmItemAddr = record.addr || '';
- saveData.alarmItemCode = record.itemCode || '';
- saveData.alarmItemHighLowByte = record.highLowByte || '';
-
- var data = helper.hot.getData();
- for (var i = 0; i < data.length; i++) {
-     var item = {};
-     item.bitIndex = helper.hot.getDataAtRowProp(i, 'bitIndex');
-     item.itemName = record.title || '';
-     item.itemAddr = record.addr || '';
-     item.itemCode = record.itemCode || '';
-     // 开关量 0/1 状态
-     var value0 = helper.hot.getDataAtRowProp(i, 'status0');
-     var value1 = helper.hot.getDataAtRowProp(i, 'status1');
-     var rowValue = helper.hot.getDataAtRowProp(i, 'value');
-     if (value1 != null && rowValue == value1) {
-         item.value = 1;
-     } else {
-         item.value = 0;
-     }
-
-     item.alarmSign = helper.hot.getDataAtRowProp(i, 'checked') ? 1 : 0;
-     item.delay = helper.hot.getDataAtRowProp(i, 'delay');
-     item.retriggerTime = helper.hot.getDataAtRowProp(i, 'retriggerTime');
-     item.alarmLevel = helper.hot.getDataAtRowProp(i, 'alarmLevel');
-     item.isSendMessage = helper.hot.getDataAtRowProp(i, 'isSendMessage');
-     item.isSendMail = helper.hot.getDataAtRowProp(i, 'isSendMail');
-     item.type = saveData.resolutionMode;
-
-     if (item.alarmSign == 1
-             || isNotVal(item.delay)
-             || isNotVal(item.retriggerTime)
-             || isNotVal(item.alarmLevel)
-             || item.isSendMessage == _loginUserLanguageResource.yes
-             || item.isSendMail == _loginUserLanguageResource.yes) {
-         saveData.alarmItems.push(item);
-     }
- }
+    var record = _alarmSelectedRecord('alarmSwitchItemsGrid');
+    if (!record) return;
+    saveData.alarmItemName = record.title || '';
+    saveData.alarmItemAddr = record.addr || '';
+    saveData.alarmItemCode = record.itemCode || '';
+    saveData.alarmItemHighLowByte = record.highLowByte || '';
+    var rows = helper.getData();
+    for (var i = 0; i < rows.length; i++) {
+        var r = rows[i];
+        var item = {
+            bitIndex: r.bitIndex, itemName: record.title || '', itemAddr: record.addr || '',
+            itemCode: record.itemCode || '',
+            value: (r.status1 != null && r.value == r.status1) ? 1 : 0,
+            alarmSign: r.checked ? 1 : 0, delay: r.delay, retriggerTime: r.retriggerTime,
+            alarmLevel: r.alarmLevel, isSendMessage: r.isSendMessage, isSendMail: r.isSendMail,
+            type: saveData.resolutionMode
+        };
+        if (_alarmNeedSave(item, 0)) saveData.alarmItems.push(item);
+    }
 }
 
-//枚举量
 function collectEnumItems(tree, helper, saveData) {
- var grid = mini.get('alarmEnumItemsGrid');
- var record = null;
- if (grid) {
-     var records = grid.getSelecteds();
-     if (records && records.length > 0) record = records[0];
- }
-
- if (!record) {
-     return;
- }
-
- saveData.alarmItemName = record.title || '';
- saveData.alarmItemAddr = record.addr || '';
- saveData.alarmItemCode = record.itemCode || '';
-
- var data = helper.hot.getData();
- for (var i = 0; i < data.length; i++) {
-     var item = {};
-     item.itemName = record.title || '';
-     item.itemAddr = record.addr || '';
-     item.itemCode = record.itemCode || '';
-
-     item.alarmSign = helper.hot.getDataAtRowProp(i, 'checked') ? 1 : 0;
-     item.value = helper.hot.getDataAtRowProp(i, 'value');
-     item.delay = helper.hot.getDataAtRowProp(i, 'delay');
-     item.retriggerTime = helper.hot.getDataAtRowProp(i, 'retriggerTime');
-     item.alarmLevel = helper.hot.getDataAtRowProp(i, 'alarmLevel');
-     item.isSendMessage = helper.hot.getDataAtRowProp(i, 'isSendMessage');
-     item.isSendMail = helper.hot.getDataAtRowProp(i, 'isSendMail');
-     item.type = saveData.resolutionMode;
-
-     if (item.alarmSign == 1
-             || isNotVal(item.delay)
-             || isNotVal(item.retriggerTime)
-             || isNotVal(item.alarmLevel)
-             || isNotVal(item.isSendMessage)
-             || isNotVal(item.isSendMail)) {
-         saveData.alarmItems.push(item);
-     }
- }
+    var record = _alarmSelectedRecord('alarmEnumItemsGrid');
+    if (!record) return;
+    saveData.alarmItemName = record.title || '';
+    saveData.alarmItemAddr = record.addr || '';
+    saveData.alarmItemCode = record.itemCode || '';
+    var rows = helper.getData();
+    for (var i = 0; i < rows.length; i++) {
+        var r = rows[i];
+        var item = {
+            itemName: record.title || '', itemAddr: record.addr || '', itemCode: record.itemCode || '',
+            alarmSign: r.checked ? 1 : 0, value: r.value, delay: r.delay,
+            retriggerTime: r.retriggerTime, alarmLevel: r.alarmLevel,
+            isSendMessage: r.isSendMessage, isSendMail: r.isSendMail, type: saveData.resolutionMode
+        };
+        if (_alarmNeedSave(item, 1)) saveData.alarmItems.push(item);
+    }
 }
 
-//通信状态
 function collectCommStatusItems(helper, saveData) {
- var data = helper.hot.getData();
- for (var i = 0; i < data.length; i++) {
-     var item = {};
-     item.alarmSign = helper.hot.getDataAtRowProp(i, 'checked') ? 1 : 0;
-     item.itemName = helper.hot.getDataAtRowProp(i, 'title');
-     item.delay = helper.hot.getDataAtRowProp(i, 'delay');
-     item.retriggerTime = helper.hot.getDataAtRowProp(i, 'retriggerTime');
-     item.alarmLevel = helper.hot.getDataAtRowProp(i, 'alarmLevel');
-     item.isSendMessage = helper.hot.getDataAtRowProp(i, 'isSendMessage');
-     item.isSendMail = helper.hot.getDataAtRowProp(i, 'isSendMail');
-     item.itemCode = helper.hot.getDataAtRowProp(i, 'code');
-     item.value = helper.hot.getDataAtRowProp(i, 'value');
-     item.type = saveData.resolutionMode;
-
-     if (item.alarmSign == 1
-             || isNotVal(item.delay)
-             || isNotVal(item.retriggerTime)
-             || isNotVal(item.alarmLevel)
-             || isNotVal(item.isSendMessage)
-             || isNotVal(item.isSendMail)) {
-         saveData.alarmItems.push(item);
-     }
- }
+    var rows = helper.getData();
+    for (var i = 0; i < rows.length; i++) {
+        var r = rows[i];
+        var item = {
+            alarmSign: r.checked ? 1 : 0, itemName: r.title, delay: r.delay,
+            retriggerTime: r.retriggerTime, alarmLevel: r.alarmLevel,
+            isSendMessage: r.isSendMessage, isSendMail: r.isSendMail,
+            itemCode: r.code, value: r.value, type: saveData.resolutionMode
+        };
+        if (_alarmNeedSave(item, 3)) saveData.alarmItems.push(item);
+    }
 }
 
-//运行状态
 function collectRunStatusItems(helper, saveData) {
- var data = helper.hot.getData();
- for (var i = 0; i < data.length; i++) {
-     var item = {};
-     item.alarmSign = helper.hot.getDataAtRowProp(i, 'checked') ? 1 : 0;
-     item.itemName = helper.hot.getDataAtRowProp(i, 'title');
-     item.delay = helper.hot.getDataAtRowProp(i, 'delay');
-     item.retriggerTime = helper.hot.getDataAtRowProp(i, 'retriggerTime');
-     item.alarmLevel = helper.hot.getDataAtRowProp(i, 'alarmLevel');
-     item.isSendMessage = helper.hot.getDataAtRowProp(i, 'isSendMessage');
-     item.isSendMail = helper.hot.getDataAtRowProp(i, 'isSendMail');
-     item.itemCode = helper.hot.getDataAtRowProp(i, 'code');
-     item.value = helper.hot.getDataAtRowProp(i, 'value');
-     item.type = saveData.resolutionMode;
-
-     if (item.alarmSign == 1
-             || isNotVal(item.delay)
-             || isNotVal(item.retriggerTime)
-             || isNotVal(item.alarmLevel)
-             || isNotVal(item.isSendMessage)
-             || isNotVal(item.isSendMail)) {
-         saveData.alarmItems.push(item);
-     }
- }
+    var rows = helper.getData();
+    for (var i = 0; i < rows.length; i++) {
+        var r = rows[i];
+        var item = {
+            alarmSign: r.checked ? 1 : 0, itemName: r.title, delay: r.delay,
+            retriggerTime: r.retriggerTime, alarmLevel: r.alarmLevel,
+            isSendMessage: r.isSendMessage, isSendMail: r.isSendMail,
+            itemCode: r.code, value: r.value, type: saveData.resolutionMode
+        };
+        if (_alarmNeedSave(item, 6)) saveData.alarmItems.push(item);
+    }
 }
 
-//功图工况
 function collectFESItems(helper, saveData) {
- var data = helper.hot.getData();
- for (var i = 0; i < data.length; i++) {
-     var item = {};
-     item.alarmSign = helper.hot.getDataAtRowProp(i, 'checked') ? 1 : 0;
-     item.itemName = helper.hot.getDataAtRowProp(i, 'title');
-     item.delay = helper.hot.getDataAtRowProp(i, 'delay');
-     item.retriggerTime = helper.hot.getDataAtRowProp(i, 'retriggerTime');
-     item.alarmLevel = helper.hot.getDataAtRowProp(i, 'alarmLevel');
-     item.isSendMessage = helper.hot.getDataAtRowProp(i, 'isSendMessage');
-     item.isSendMail = helper.hot.getDataAtRowProp(i, 'isSendMail');
-     item.itemCode = helper.hot.getDataAtRowProp(i, 'code');
-     item.value = helper.hot.getDataAtRowProp(i, 'code');
-     item.type = saveData.resolutionMode;
-
-     if (item.alarmSign == 1
-             || isNotVal(item.delay)
-             || isNotVal(item.retriggerTime)
-             || isNotVal(item.alarmLevel)
-             || isNotVal(item.isSendMessage)
-             || isNotVal(item.isSendMail)) {
-         saveData.alarmItems.push(item);
-     }
- }
+    var rows = helper.getData();
+    for (var i = 0; i < rows.length; i++) {
+        var r = rows[i];
+        var item = {
+            alarmSign: r.checked ? 1 : 0, itemName: r.title, delay: r.delay,
+            retriggerTime: r.retriggerTime, alarmLevel: r.alarmLevel,
+            isSendMessage: r.isSendMessage, isSendMail: r.isSendMail,
+            itemCode: r.code, value: r.code, type: saveData.resolutionMode
+        };
+        if (_alarmNeedSave(item, 4)) saveData.alarmItems.push(item);
+    }
 }
 
-//================================================================
 //提交报警项权限到后端
 //================================================================
 function grantAlarmItemsToPermission(saveData) {

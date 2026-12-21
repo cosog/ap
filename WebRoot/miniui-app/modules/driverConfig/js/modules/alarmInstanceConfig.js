@@ -1,6 +1,5 @@
 // ================================================================
 // 报警实例配置模块
-// 对应原 ExtJS: AP.view.acquisitionUnit.ModbusProtocolAlarmInstanceConfigInfoView
 // ================================================================
 
 // ---------- 状态变量 ----------
@@ -8,10 +7,10 @@ var _currentAlarmInstanceProtocolNode = null;
 var _currentAlarmInstanceNode = null;
 var _selectedAlarmInstanceId = null;
 
-var protocolAlarmInstancePropertiesHandsontableHelper = null;
+var protocolAlarmInstancePropertiesJspreadsheetHelper = null;
 
 function clearAlarmInstanceRightSide() {
-    safeDestroyHotHelpers(['protocolAlarmInstancePropertiesHandsontableHelper']);
+    safeDestroyJspreadsheetHelpers(['protocolAlarmInstancePropertiesJspreadsheetHelper']);
 
     clearContainers(['alarmInstancePropertiesContainer']);
 
@@ -241,11 +240,11 @@ function loadAlarmInstanceProperties(node) {
     var container = document.getElementById('alarmInstancePropertiesContainer');
     if (!container) return;
 
-    if (protocolAlarmInstancePropertiesHandsontableHelper) {
-        if (protocolAlarmInstancePropertiesHandsontableHelper.hot) {
-            protocolAlarmInstancePropertiesHandsontableHelper.hot.destroy();
+    if (protocolAlarmInstancePropertiesJspreadsheetHelper) {
+        if (protocolAlarmInstancePropertiesJspreadsheetHelper.sheet) {
+            protocolAlarmInstancePropertiesJspreadsheetHelper.destroy();
         }
-        protocolAlarmInstancePropertiesHandsontableHelper = null;
+        protocolAlarmInstancePropertiesJspreadsheetHelper = null;
     }
 
     // 收集协议列表
@@ -300,29 +299,29 @@ function loadAlarmInstanceProperties(node) {
                 root.push({ id: 1, title: _loginUserLanguageResource.alarmUnit, value: node.text });
             }
 
-            if (protocolAlarmInstancePropertiesHandsontableHelper == null ||
-                protocolAlarmInstancePropertiesHandsontableHelper.hot == undefined) {
+            if (protocolAlarmInstancePropertiesJspreadsheetHelper == null ||
+                protocolAlarmInstancePropertiesJspreadsheetHelper.sheet == undefined) {
 
-                protocolAlarmInstancePropertiesHandsontableHelper =
-                    ProtocolAlarmInstancePropertiesHandsontableHelper.createNew('alarmInstancePropertiesContainer');
+                protocolAlarmInstancePropertiesJspreadsheetHelper =
+                    ProtocolAlarmInstancePropertiesJspreadsheetHelper.createNew('alarmInstancePropertiesContainer');
 
-                protocolAlarmInstancePropertiesHandsontableHelper.colHeaders = [
+                protocolAlarmInstancePropertiesJspreadsheetHelper.colHeaders = [
                     _loginUserLanguageResource.idx,
                     _loginUserLanguageResource.variable,
                     _loginUserLanguageResource.value
                 ];
-                protocolAlarmInstancePropertiesHandsontableHelper.columns = [
+                protocolAlarmInstancePropertiesJspreadsheetHelper.columns = [
                     { data: 'id' },
                     { data: 'title' },
                     { data: 'value' }
                 ];
-                protocolAlarmInstancePropertiesHandsontableHelper.classes = classes;
-                protocolAlarmInstancePropertiesHandsontableHelper.unitList = unitList;
-                protocolAlarmInstancePropertiesHandsontableHelper.createTable(root);
+                protocolAlarmInstancePropertiesJspreadsheetHelper.classes = classes;
+                protocolAlarmInstancePropertiesJspreadsheetHelper.unitList = unitList;
+                protocolAlarmInstancePropertiesJspreadsheetHelper.createTable(root);
             } else {
-                protocolAlarmInstancePropertiesHandsontableHelper.classes = classes;
-                protocolAlarmInstancePropertiesHandsontableHelper.unitList = unitList;
-                protocolAlarmInstancePropertiesHandsontableHelper.hot.loadData(root);
+                protocolAlarmInstancePropertiesJspreadsheetHelper.classes = classes;
+                protocolAlarmInstancePropertiesJspreadsheetHelper.unitList = unitList;
+                protocolAlarmInstancePropertiesJspreadsheetHelper.setData(root);
             }
         },
         error: function () {
@@ -335,127 +334,185 @@ function loadAlarmInstanceProperties(node) {
 //================================================================
 //报警实例属性表格 Helper
 //================================================================
-var ProtocolAlarmInstancePropertiesHandsontableHelper = {
- createNew: function (divid) {
-     var helper = {};
-     helper.hot = null;
-     helper.classes = null;
-     helper.divid = divid;
-     helper.validresult = true;
-     helper.colHeaders = [];
-     helper.columns = [];
-     helper.AllData = [];
-     helper.unitList = [];
+var ProtocolAlarmInstancePropertiesJspreadsheetHelper = {
+    createNew: function(divid) {
+        var helper = {};
+        helper.divid = divid;
+        helper.sheet = null;
+        helper.classes = null;
+        helper.unitList = [];
+        helper.validresult = true;
+        helper.AllData = [];
+        helper._resizeTimer = null;
 
-     helper.addBoldBg = function (instance, td, row, col, prop, value, cellProperties) {
-         Handsontable.renderers.TextRenderer.apply(this, arguments);
-         td.style.backgroundColor = 'rgb(245, 245, 245)';
-         td.style.whiteSpace = 'nowrap';
-         td.style.overflow = 'hidden';
-         td.style.textOverflow = 'ellipsis';
-     };
+        // 编辑权限：实例模块用 loginUserProtocolConfigModuleRight.editFlag == 1（无全局 editFlag）
+        helper.isEditMode = function() {
+            return (typeof loginUserProtocolConfigModuleRight !== 'undefined'
+                && loginUserProtocolConfigModuleRight != null
+                && loginUserProtocolConfigModuleRight.editFlag == 1);
+        };
 
-     helper.addCellStyle = function (instance, td, row, col, prop, value, cellProperties) {
-         Handsontable.renderers.TextRenderer.apply(this, arguments);
-         td.style.whiteSpace = 'nowrap';
-         td.style.overflow = 'hidden';
-         td.style.textOverflow = 'ellipsis';
-     };
+        helper.toRows = function(data) {
+            return (data || []).map(function(row) {
+                row = row || {};
+                if (Array.isArray(row)) {
+                    return [
+                        row[0] != null ? row[0] : '',
+                        row[1] != null ? row[1] : '',
+                        row[2] != null ? row[2] : ''
+                    ];
+                }
+                return [
+                    row.id != null ? row.id : '',
+                    row.title != null ? row.title : '',
+                    row.value != null ? row.value : ''
+                ];
+            });
+        };
 
-     helper.createTable = function (data) {
-         $('#' + helper.divid).empty();
-         var hotElement = document.querySelector('#' + helper.divid);
-         helper.hot = new Handsontable(hotElement, {
-             licenseKey: '96860-f3be6-b4941-2bd32-fd62b',
-             theme: 'ht-theme-classic',
-             data: data,
-             colWidths: [1, 4, 5],
-             columns: helper.columns,
-             stretchH: 'all',
-             width: '100%',
-             height: '100%',
-             autoWrapRow: true,
-             rowHeaders: false,
-             colHeaders: helper.colHeaders,
-             columnSorting: true,
-             sortIndicator: true,
-             manualColumnResize: true,
-             manualRowResize: true,
-             filters: true,
-             renderAllRows: true,
-             search: true,
-             contextMenu: {
-                 items: {
-                     "copy": { name: _loginUserLanguageResource.contextMenu_copy },
-                     "cut": { name: _loginUserLanguageResource.contextMenu_cut }
-                 }
-             },
-             cells: function (row, col, prop) {
-                 var cellProperties = {};
-                 var visualRowIndex = this.instance.toVisualRow(row);
-                 var visualColIndex = this.instance.toVisualColumn(col);
+        helper.resizeColumnsToFit = function(instance, containerWidth) {
+            jspFitColumns(helper, instance || helper.sheet, { fixed: { 1: true }, minWidth: 100 });
+        };
 
-                 var editFlag = (typeof loginUserProtocolConfigModuleRight !== 'undefined'
-                     && loginUserProtocolConfigModuleRight != null
-                     && loginUserProtocolConfigModuleRight.editFlag == 1);
+        // 只读格/特殊格（下拉、checkbox）阻断库编辑器；字体统一黑字，背景按可编辑态
+        helper.applyStyles = function() {
+            var sheet = helper.sheet;
+            if (!sheet) return;
+            setTimeout(function() {
+                if (!helper.sheet) return;
+                var rows = helper.sheet.getData();
+                var isEdit = helper.isEditMode() && helper.classes === 1;
+                var special = [1];
+                for (var r = 0; r < rows.length; r++) {
+                    for (var c = 0; c < 3; c++) {
+                        var td = helper.sheet.getCell(c, r);
+                        if (!td) continue;
+                        td.style.setProperty('color', '#000000', 'important');
+                        td.style.textAlign = 'center';
+                        // 可编辑态值列（含下拉、checkbox 行）统一白底；只读单元格灰底
+                        var editable = isEdit && c === 2;
+                        td.style.setProperty('background-color', editable ? '#ffffff' : 'rgb(245,245,245)', 'important');
+                        // 下拉/checkbox 行使用原生控件，仍需阻断库双击编辑器
+                        if (!editable || special.indexOf(r) >= 0) {
+                            td.ondblclick = function(e) {
+                                e = e || window.event;
+                                if (e.stopPropagation) e.stopPropagation();
+                                if (e.preventDefault) e.preventDefault();
+                                return false;
+                            };
+                        }
+                    }
+                }
+            }, 50);
+        };
 
-                 if (editFlag) {
-                     if (helper.classes === 0 || helper.classes === 2) {
-                         cellProperties.editor = false;
-                         cellProperties.renderer = helper.addBoldBg;
-                     } else if (helper.classes === 1) {
-                         if (visualColIndex === 2 && visualRowIndex === 0) {
-                             // 实例名称
-                             this.validator = function (val, callback) {
-                                 return handsontableDataCheck_NotNull(val, callback, row, col, helper);
-                             };
-                             cellProperties.renderer = helper.addCellStyle;
-                         } else if (visualColIndex === 2 && visualRowIndex === 2) {
-                             // 序号
-                             this.validator = function (val, callback) {
-                                 return handsontableDataCheck_Num_Nullable(val, callback, row, col, helper);
-                             };
-                             cellProperties.renderer = helper.addCellStyle;
-                         } else if (visualColIndex === 2 && visualRowIndex === 1) {
-                             // 报警单元
-                             this.type = 'dropdown';
-                             this.source = helper.unitList;
-                             this.strict = true;
-                             this.allowInvalid = false;
-                         } else if (visualColIndex == 0 || visualColIndex == 1) {
-                             cellProperties.editor = false;
-                             cellProperties.renderer = helper.addBoldBg;
-                         } else {
-                             cellProperties.renderer = helper.addCellStyle;
-                         }
-                     }
-                 } else {
-                     cellProperties.editor = false;
-                     cellProperties.renderer = helper.addBoldBg;
-                 }
+        helper.createTable = function(data) {
+            $('#' + helper.divid).empty();
+            var element = document.getElementById(helper.divid);
+            if (!element) return;
+            var isEdit = helper.isEditMode() && helper.classes === 1;
+            var R = _loginUserLanguageResource;
 
-                 return cellProperties;
-             },
-             afterOnCellMouseOver: function (event, coords, TD) {
-                 if (coords.col >= 0 && coords.row >= 0
-                     && helper.columns[coords.col] && helper.columns[coords.col].type != 'checkbox'
-                     && helper.hot && helper.hot.getDataAtCell) {
-                     var rawValue = helper.hot.getDataAtCell(coords.row, coords.col);
-                     if (isNotVal(rawValue)) {
-                         TD.title = rawValue;
-                     }
-                 }
-             }
-         });
-     };
+            var worksheets = jspreadsheet(element, {
+                tableOverflow: true,
+                tableWidth: '100%',
+                onload: function() {
+                    helper.sheet = worksheets[0];
+                    helper.applyStyles();
+                    helper.resizeColumnsToFit(worksheets[0], element.clientWidth);
+                },
+                // CE v5: onbeforechange 返回值会写回；非法时 return oldValue 还原，合法不返回
+                onbeforechange: function(instance, cell, x, y, value) {
+                    x = parseInt(x, 10); y = parseInt(y, 10);
+                    var oldValue = instance.options.data[y] ? instance.options.data[y][x] : '';
+                    if (oldValue === null || oldValue === undefined) oldValue = '';
+                    if (!isEdit) return oldValue;
+                    if (x !== 2) return oldValue;
+                    if (y === 0 && (value === undefined || value === null || value === '')) return oldValue;
+                    if (y === 1) return;
+                    if (y === 2 && !(value === '' || value === null || !isNaN(value))) return oldValue;
+                },
+                worksheets: [{
+                    data: helper.toRows(data),
+                    columns: [
+                        { type: 'hidden', title: R.idx, width: 50 },
+                        { type: 'text', title: R.variable, width: 200, readOnly: true, align: 'center' },
+                        {
+                            type: 'text', title: R.value, width: 300, align: 'center',
+                            render: function(td, value, x, y, worksheet) {
+                                if (x === 2 && isEdit) {
+                                    if (y === 1) {
+                                        td.innerHTML = '';
+                                        td.style.padding = '0';
+                                        var select = document.createElement('select');
+                                        select.style.width = '100%'; select.style.height = '100%';
+                                        select.style.border = 'none'; select.style.outline = 'none';
+                                        select.style.backgroundColor = 'transparent'; select.style.boxSizing = 'border-box';
+                                        select.style.fontSize = '13px'; select.style.textAlign = 'center';
+                                        select.style.textAlignLast = 'center'; select.style.cursor = 'pointer';
+                                        select.style.color = '#000000';
+                                        helper.unitList.forEach(function(opt) {
+                                            var option = document.createElement('option');
+                                            option.value = opt; option.text = opt;
+                                            if (String(opt) === String(value)) option.selected = true;
+                                            select.appendChild(option);
+                                        });
+                                        select.onchange = function() {
+                                            worksheet.setValueFromCoords(x, y, this.value, true);
+                                        };
+                                        select.onmousedown = function(e) { e.stopPropagation(); };
+                                        select.onclick = function(e) { e.stopPropagation(); };
+                                        td.appendChild(select);
+                                        return;
+                                    }
 
-     helper.saveData = function () {};
-     helper.clearContainer = function () {
-         helper.AllData = [];
-     };
-     return helper;
- }
+                                }
+                                td.innerHTML = (value === null || value === undefined) ? '' : value;
+                            }
+                        }
+                    ],
+                    defaultRowHeight: 23,
+                    allowInsertRow: false,
+                    allowInsertColumn: false,
+                    allowDeleteRow: false,
+                    allowDeleteColumn: false,
+                    columnSorting: false,
+                    columnResize: true,
+                    rowResize: true,
+                    contextMenu: false
+                }]
+            });
+            helper.sheet = worksheets[0];
+            try { helper.sheet.hideIndex(); } catch (e) {}
+            jspAttachProtocolSheet(helper, element, worksheets[0], null);
+            helper.applyStyles();
+            helper.resizeColumnsToFit(helper.sheet, element.clientWidth);
+        };
+
+        helper.setData = function(data, hiddenRows) {
+            if (helper.sheet) {
+                helper.sheet.setData(helper.toRows(data));
+                helper.applyStyles();
+            } else {
+                helper.createTable(data, hiddenRows);
+            }
+        };
+
+        helper.saveData = function() {};
+        helper.clearContainer = function() { helper.AllData = []; };
+        helper.destroy = function() {
+            jspUnbindResize(helper);
+            if (helper._resizeTimer) clearTimeout(helper._resizeTimer);
+            if (helper.sheet) {
+                jspreadsheet.destroy(helper.sheet);
+                helper.sheet = null;
+            }
+        };
+
+        return helper;
+    }
 };
+
 
 // ================================================================
 // 4. 刷新方法
@@ -483,13 +540,13 @@ function saveAlarmInstanceConfigData() {
         return;
     }
 
-    var helper = protocolAlarmInstancePropertiesHandsontableHelper;
-    if (!helper || !helper.hot) {
+    var helper = protocolAlarmInstancePropertiesJspreadsheetHelper;
+    if (!helper || !helper.sheet) {
         mini.alert(_loginUserLanguageResource.noDataToSave);
         return;
     }
 
-    var propertiesData = helper.hot.getData();
+    var propertiesData = helper.sheet.getData();
     if (!propertiesData || propertiesData.length < 3) {
         mini.alert(_loginUserLanguageResource.noDataToSave);
         return;

@@ -22,14 +22,15 @@ String context = path;
             padding: 4px;
             box-sizing: border-box;
         }
-        /* 内层 100%×100% div，Handsontable 在这里创建 */
+        /* 内层 100%×100% div，Jspreadsheet 在这里创建 */
         .hot-inner {
             width: 100%;
             height: 100%;
-            overflow: hidden;
+            overflow: auto;
+            box-sizing: border-box;
             position: relative;
         }
-        .tab-pad { padding:4px;height:100%;background:#fff;display:flex;flex-direction:column;overflow:hidden; }
+        .tab-pad { padding:4px;height:100%;background:#fff;display:flex;flex-direction:column;overflow:hidden;box-sizing:border-box; }
     </style>
 </head>
 <body>
@@ -132,11 +133,16 @@ String context = path;
     var isInitializing = true;
 
     // 各表格的 Helper 实例
-    var _hotFES = null, _hotComm = null, _hotRun = null,
-        _hotNumeric = null, _hotEnum = null, _hotSwitch = null;
+    var importAlarmUnitConfigNumItemsJspreadsheetHelper = null;
+    var importAlarmUnitConfigSwitchItemsJspreadsheetHelper = null;
+    var importAlarmUnitConfigEnumItemsJspreadsheetHelper = null;
+    var importAlarmUnitConfigFESDiagramResultItemsJspreadsheetHelper = null;
+    var importAlarmUnitConfigRunStatusItemsJspreadsheetHelper = null;
+    var importAlarmUnitConfigCommStatusItemsJspreadsheetHelper = null;
 
     // ================================================================
-    // 初始化
+    // 初始化 / 父窗口调用 / 文件上传（迁移时曾整段遗漏，导致
+    // initI18n / setData / onFileSelect / onAlarmConfigTabChanged 未定义）
     // ================================================================
     function initI18n() {
         document.title = _loginUserLanguageResource.importAlarmUnit;
@@ -144,11 +150,9 @@ String context = path;
         if (uploadLabel) uploadLabel.textContent = _loginUserLanguageResource.uploadFile;
         var saveAll = mini.get('saveAllBtn');
         if (saveAll) saveAll.setText(_loginUserLanguageResource.saveAll);
-
         var tree = mini.get('unitTree');
         if (tree) tree.setEmptyText(_loginUserLanguageResource.emptyMsg);
 
-        // 设置 Tabs 标题（顺序与报警单元配置一致）
         var tabs = mini.get('alarmConfigSubTabs');
         if (tabs) {
             var ts = tabs.getTabs();
@@ -160,7 +164,6 @@ String context = path;
                 tabs.updateTab(ts[4], { title: _loginUserLanguageResource.enumValue });
                 tabs.updateTab(ts[5], { title: _loginUserLanguageResource.switchingValue });
 
-                // 根据 _onlyMonitor 隐藏功图工况标签
                 var onlyMonitor = (typeof _onlyMonitor !== 'undefined') ? _onlyMonitor : false;
                 if (onlyMonitor) {
                     tabs.updateTab(ts[0], { visible: false });
@@ -172,9 +175,6 @@ String context = path;
         }
     }
 
-    // ================================================================
-    // 父窗口调用
-    // ================================================================
     function setData(data) {
         if (data) {
             deviceTypeId = data.deviceTypeId || '';
@@ -182,9 +182,6 @@ String context = path;
         }
     }
 
-    // ================================================================
-    // 文件上传
-    // ================================================================
     function onFileSelect(e) {
         var form = document.getElementById('uploadForm');
         mini.mask({ el: document.body, html: _loginUserLanguageResource.uploadingFile });
@@ -232,7 +229,6 @@ String context = path;
         ];
         tree.setColumns(columns);
 
-        // 默认选中第一个可保存的报警单元节点（classes==1）
         var root = tree.getRootNode();
         if (root && root.children) {
             var targetNode = null;
@@ -268,37 +264,52 @@ String context = path;
         var node = e.node;
         if (!node) return;
         currentTreeNode = node;
-
         if (node.classes === 0) {
             if (node.children && node.children.length > 0) {
                 loadConfigDataByNode(node.children[0]);
             } else {
-                clearAllHandsontable();
+                clearAllJspreadsheet();
             }
         } else if (node.classes === 1) {
             loadConfigDataByNode(node);
         } else {
-            clearAllHandsontable();
+            clearAllJspreadsheet();
         }
     }
 
-    /**
-     * 根据节点加载当前激活 Tab 对应的配置
-     */
+    function onMsgRenderer(e) {
+        var record = e.record;
+        var value = record.msg || '';
+        var saveSign = record.saveSign;
+        var color = (saveSign == 0) ? '#000000' : '#DC2828';
+        e.cellStyle = 'color:' + color + ';';
+        e.cellHtml = value ? '<span title="' + value + '">' + value + '</span>' : '';
+    }
+
+    function onActionRenderer(e) {
+        var record = e.record;
+        if (record.classes === 1 && record.saveSign != 2) {
+            var unitName = encodeURIComponent(record.text || '');
+            var protocolName = encodeURIComponent(record.protocol || '');
+            var protocolDeviceType = encodeURIComponent(record.protocolDeviceType || '');
+            var saveSign = encodeURIComponent(record.saveSign || '');
+            var msg = encodeURIComponent(record.msg || '');
+            e.cellHtml = '<a href="javascript:void(0)" onclick="saveSingleUnit(\'' + unitName + '\',\'' + protocolName + '\',\'' + protocolDeviceType + '\',\'' + saveSign + '\',\'' + msg + '\')" style="text-decoration:none;">' + (_loginUserLanguageResource.save || '保存') + '</a>';
+        } else {
+            e.cellHtml = '';
+        }
+    }
+
     function loadConfigDataByNode(node) {
         var tabs = mini.get('alarmConfigSubTabs');
         if (!tabs) return;
         var active = tabs.getActiveTab();
         if (!active) return;
-        var tabName = active.name;
-        loadAlarmConfigByType(tabName, node);
+        loadAlarmConfigByType(active.name, node);
     }
 
-    /**
-     * Tab 切换事件：根据当前节点和激活 Tab 重新加载
-     */
     function onAlarmConfigTabChanged(e) {
-    	if (isInitializing) return;
+        if (isInitializing) return;
         if (!currentTreeNode) return;
         if (currentTreeNode.classes !== 1) return;
         var tabs = e.sender;
@@ -307,18 +318,12 @@ String context = path;
         loadAlarmConfigByType(active.name, currentTreeNode);
     }
 
-    /**
-     * 根据报警类型加载数据
-     * @param {string} type fes/comm/run/numeric/enum/switching
-     * @param {object} node 树节点
-     */
     function loadAlarmConfigByType(type, node) {
         if (!node) return;
         var protocolName = node.protocol || '';
         var protocolDeviceType = node.protocolDeviceType || '';
         var unitName = node.text || '';
         var calculateType = node.calculateType || 0;
-
         if (type === 'fes') {
             loadFESConfig(protocolName, protocolDeviceType, unitName, calculateType);
         } else if (type === 'comm') {
@@ -335,282 +340,292 @@ String context = path;
     }
 
     // ================================================================
-    // 冲突信息渲染器
+    // 通用只读 Jspreadsheet Helper
     // ================================================================
-    function onMsgRenderer(e) {
-        var record = e.record;
-        var value = record.msg || '';
-        var saveSign = record.saveSign;
-        var color = (saveSign == 0) ? '#000000' : '#DC2828';
-        e.cellStyle = 'color:' + color + ';';
-        e.cellHtml = value ? '<span title="' + value + '">' + value + '</span>' : '';
-    }
+    var GenericImportAlarmUnitJspreadsheetHelper = {
+        createNew: function(divid, columns) {
+            var helper = {};
+            helper.divid = divid;
+            helper.sheet = null;
+            helper.columns = columns;
+            helper._resizeTimer = null;
+            helper._styleTimer = null;
 
-    // 操作列渲染器（单个保存）
-    function onActionRenderer(e) {
-        var record = e.record;
-        if (record.classes === 1 && record.saveSign != 2) {
-            var unitName = encodeURIComponent(record.text || '');
-            var protocolName = encodeURIComponent(record.protocol || '');
-            var protocolDeviceType = encodeURIComponent(record.protocolDeviceType || '');
-            var saveSign = encodeURIComponent(record.saveSign || '');
-            var msg = encodeURIComponent(record.msg || '');
-            e.cellHtml = '<a href="javascript:void(0)" onclick="saveSingleUnit(\'' + unitName + '\',\'' + protocolName + '\',\'' + protocolDeviceType + '\',\'' + saveSign + '\',\'' + msg + '\')" style="text-decoration:none;">' + (_loginUserLanguageResource.save || '保存') + '</a>';
-        } else {
-            e.cellHtml = '';
+            helper.resizeColumnsToFit = function(instance) {
+                jspFitColumns(helper, instance || helper.sheet, { minWidth: 60 });
+            };
+
+            helper.applyStyles = function() {
+                if (helper._styleTimer) clearTimeout(helper._styleTimer);
+                helper._styleTimer = setTimeout(function() {
+                    helper._styleTimer = null;
+                    if (!helper.sheet) return;
+                    var rows = helper.sheet.getData();
+                    for (var r = 0; r < rows.length; r++) {
+                        for (var c = 0; c < helper.columns.length; c++) {
+                            var td = helper.sheet.getCell(c, r);
+                            if (!td) continue;
+                            td.style.setProperty('color', '#000000', 'important');
+                            td.style.setProperty('background-color', 'rgb(245,245,245)', 'important');
+                            td.style.textAlign = 'center';
+                            td.style.whiteSpace = 'nowrap';
+                            td.style.overflow = 'hidden';
+                            td.style.textOverflow = 'ellipsis';
+                            if (td.classList) td.classList.add('readonly');
+                            td.ondblclick = function(e) {
+                                e = e || window.event;
+                                if (e.stopPropagation) e.stopPropagation(); else e.cancelBubble = true;
+                                if (e.preventDefault) e.preventDefault();
+                                return false;
+                            };
+                        }
+                    }
+                }, 50);
+            };
+
+            helper.toRows = function(data) {
+                data = data || [];
+                var rows = data.map(function(row) {
+                    return helper.columns.map(function(col) {
+                        var v = row[col.data];
+                        return (v === undefined || v === null) ? '' : v;
+                    });
+                });
+                if (rows.length === 0) {
+                    for (var i = 0; i < 30; i++) rows.push(new Array(helper.columns.length).fill(''));
+                }
+                return rows;
+            };
+
+            helper.createTable = function(data) {
+                $('#' + helper.divid).empty();
+                var element = document.getElementById(helper.divid);
+                if (!element) return;
+                var cols = helper.columns.map(function(col) {
+                    var c = {};
+                    for (var k in col) c[k] = col[k];
+                    c.readOnly = true;
+                    return c;
+                });
+                var worksheets = jspreadsheet(element, {
+                    tableOverflow: true,
+                    tableWidth: '100%',
+                    contextMenu: false,
+                    onload: function() {
+                        helper.sheet = worksheets[0];
+                        if (helper.sheet && typeof helper.sheet.hideIndex === 'function') helper.sheet.hideIndex();
+                        helper.applyStyles();
+                        helper.resizeColumnsToFit(worksheets[0]);
+                    },
+                    onbeforechange: function(instance, cell, x, y, value) {
+                        x = parseInt(x, 10); y = parseInt(y, 10);
+                        var oldValue = instance.options.data[y] ? instance.options.data[y][x] : '';
+                        if (oldValue === null || oldValue === undefined) oldValue = '';
+                        return oldValue;
+                    },
+                    worksheets: [{
+                        data: helper.toRows(data),
+                        columns: cols,
+                        defaultRowHeight: 23,
+                        allowInsertRow: false,
+                        allowInsertColumn: false,
+                        allowDeleteRow: false,
+                        allowDeleteColumn: false,
+                        columnSorting: true,
+                        columnResize: true,
+                        rowResize: true
+                    }]
+                });
+                helper.sheet = worksheets[0];
+                if (helper.sheet && typeof helper.sheet.hideIndex === 'function') helper.sheet.hideIndex();
+                jspAttachProtocolSheet(helper, element, worksheets[0], null);
+                helper.applyStyles();
+                helper.resizeColumnsToFit(helper.sheet);
+            };
+
+            helper.destroy = function() {
+                jspUnbindResize(helper);
+                if (helper._resizeTimer) clearTimeout(helper._resizeTimer);
+                if (helper._styleTimer) clearTimeout(helper._styleTimer);
+                if (helper.sheet) { jspreadsheet.destroy(helper.sheet); helper.sheet = null; }
+            };
+
+            return helper;
         }
-    }
+    };
 
     // ================================================================
-    // 通用加载函数：请求后端 + 创建只读 Handsontable
+    // 通用加载函数：请求后端 + 创建只读 Jspreadsheet
     // ================================================================
-    function loadAlarmConfigData(alarmType, protocolName, protocolDeviceType, unitName, calculateType, containerId, setHelper, colHeaders, columns, colWidths) {
-        // 销毁旧实例
-        var helper = (typeof setHelper === 'function') ? setHelper() : null;
-        if (helper && helper.hot) { helper.hot.destroy(); helper = null; }
+    function loadAlarmConfigData(alarmType, protocolName, protocolDeviceType, unitName, calculateType, containerId, columns, getHelper, setHelper) {
+        var helper = getHelper();
+        if (helper) { helper.destroy(); setHelper(null); }
         var container = document.getElementById(containerId);
         if (!container) return;
         container.innerHTML = '';
-
         var mask = mini.mask({ el: document.body, html: _loginUserLanguageResource.loadingData });
         $.ajax({
             type: 'POST',
             url: context + '/acquisitionUnitManagerController/getImportAlarmUnitItemsData',
             data: {
-                protocolName: protocolName,
-                protocolDeviceType: protocolDeviceType,
-                unitName: unitName,
-                alarmType: alarmType,
-                calculateType: calculateType
+                protocolName: protocolName, protocolDeviceType: protocolDeviceType,
+                unitName: unitName, alarmType: alarmType, calculateType: calculateType
             },
             dataType: 'json',
             success: function(result) {
                 mini.unmask(document.body);
                 var data = result.totalRoot || [];
-                if (data.length === 0) {
-                    for (var i = 0; i < 30; i++) data.push({});
-                }
-                var hot = new Handsontable(container, {
-                    licenseKey: '96860-f3be6-b4941-2bd32-fd62b',
-                    theme: 'ht-theme-classic',
-                    data: data,
-                    colWidths: colWidths,
-                    columns: columns,
-                    width: '100%',
-                    height: '100%',
-                    stretchH: 'all',
-                    autoWrapRow: true,
-                    rowHeaders: false,
-                    colHeaders: colHeaders,
-                    columnSorting: true,
-                    sortIndicator: true,
-                    manualColumnResize: true,
-                    manualRowResize: true,
-                    filters: true,
-                    renderAllRows: true,
-                    search: true,
-                    cells: function(row, col, prop) {
-                        var cellProperties = {};
-                        var visualColIndex = this.instance.toVisualColumn(col);
-                        cellProperties.editor = false;
-                        if (columns[visualColIndex] && columns[visualColIndex].type !== 'dropdown'
-                            && columns[visualColIndex].type !== 'checkbox') {
-                            cellProperties.renderer = function(instance, td, row, col, prop, value, cellProperties) {
-                                Handsontable.renderers.TextRenderer.apply(this, arguments);
-                                td.style.whiteSpace = 'nowrap';
-                                td.style.overflow = 'hidden';
-                                td.style.textOverflow = 'ellipsis';
-                            };
-                        }
-                        return cellProperties;
-                    }
-                });
-                // 保存实例
-                if (typeof setHelper === 'function') {
-                    setHelper(hot);
-                }
+                var h = GenericImportAlarmUnitJspreadsheetHelper.createNew(containerId, columns);
+                h.createTable(data);
+                setHelper(h);
             },
-            error: function() {
-                mini.unmask(document.body);
-                mini.alert(_loginUserLanguageResource.requestFailed);
-            }
+            error: function() { mini.unmask(document.body); mini.alert(_loginUserLanguageResource.requestFailed); }
         });
     }
 
-    // ================================================================
-    // 6 个报警类型配置的加载
-    // ================================================================
+    function _alarmImportTitle(unitName, suffix) {
+        return unitName ? (unitName + '/' + suffix) : suffix;
+    }
 
     // ① 功图工况 FES
     function loadFESConfig(protocolName, protocolDeviceType, unitName, calculateType) {
-        var colHeaders = ['', _loginUserLanguageResource.idx, _loginUserLanguageResource.name,
-            _loginUserLanguageResource.delay + '(s)', _loginUserLanguageResource.retriggerTime + '(s)',
-            _loginUserLanguageResource.alarmLevel, _loginUserLanguageResource.isSendMessage,
-            _loginUserLanguageResource.isSendEmail, _loginUserLanguageResource.code];
-        var columns = [
-            { data: 'checked', type: 'checkbox' },
-            { data: 'id' },
-            { data: 'title' },
-            { data: 'delay' },
-            { data: 'retriggerTime' },
-            { data: 'alarmLevel' },
-            { data: 'isSendMessage' },
-            { data: 'isSendMail' },
-            { data: 'code' }
+        var R = _loginUserLanguageResource;
+        var cols = [
+            { type: 'text', title: R.idx, data: 'id', width: 50, readOnly: true },
+            { type: 'text', title: R.name, data: 'title', width: 100, readOnly: true },
+            { type: 'text', title: R.delay + '(s)', data: 'delay', width: 100, readOnly: true },
+            { type: 'text', title: R.retriggerTime + '(s)', data: 'retriggerTime', width: 100, readOnly: true },
+            { type: 'text', title: R.alarmLevel, data: 'alarmLevel', width: 120, readOnly: true },
+            { type: 'text', title: R.alarmSign, data: 'alarmSign', width: 120, readOnly: true },
+            { type: 'text', title: R.isSendMessage, data: 'isSendMessage', width: 120, readOnly: true },
+            { type: 'text', title: R.isSendEmail, data: 'isSendMail', width: 120, readOnly: true }
         ];
-        var colWidths = [40, 50, 80, 100, 100, 120, 120, 120, 120];
-        loadAlarmConfigData(4, protocolName, protocolDeviceType, unitName, calculateType,
-            'importAlarmFESTableDiv_id', setFESHelper, colHeaders, columns, colWidths);
+        loadAlarmConfigData(4, protocolName, protocolDeviceType, unitName, calculateType, 'importAlarmFESTableDiv_id', cols,
+            function() { return importAlarmUnitConfigFESDiagramResultItemsJspreadsheetHelper; },
+            function(h) { importAlarmUnitConfigFESDiagramResultItemsJspreadsheetHelper = h; });
     }
 
-    // ② 通信状态 CommStatus
+    // ② 通信状态
     function loadCommConfig(protocolName, protocolDeviceType, unitName, calculateType) {
-        var colHeaders = ['', _loginUserLanguageResource.idx, _loginUserLanguageResource.name,
-            _loginUserLanguageResource.delay + '(s)', _loginUserLanguageResource.retriggerTime + '(s)',
-            _loginUserLanguageResource.alarmLevel, _loginUserLanguageResource.isSendMessage,
-            _loginUserLanguageResource.isSendEmail];
-        var columns = [
-            { data: 'checked', type: 'checkbox' },
-            { data: 'id' },
-            { data: 'title' },
-            { data: 'delay' },
-            { data: 'retriggerTime' },
-            { data: 'alarmLevel' },
-            { data: 'isSendMessage' },
-            { data: 'isSendMail' }
-        ];
-        var colWidths = [40, 50, 80, 100, 100, 120, 120, 120];
-        loadAlarmConfigData(3, protocolName, protocolDeviceType, unitName, calculateType,
-            'importAlarmCommTableDiv_id', setCommHelper, colHeaders, columns, colWidths);
+        loadSimpleImport(3, protocolName, protocolDeviceType, unitName, calculateType, 'importAlarmCommTableDiv_id',
+            function() { return importAlarmUnitConfigCommStatusItemsJspreadsheetHelper; },
+            function(h) { importAlarmUnitConfigCommStatusItemsJspreadsheetHelper = h; });
     }
 
-    // ③ 运行状态 RunStatus
+    // ③ 运行状态
     function loadRunConfig(protocolName, protocolDeviceType, unitName, calculateType) {
-        var colHeaders = ['', _loginUserLanguageResource.idx, _loginUserLanguageResource.name,
-            _loginUserLanguageResource.delay + '(s)', _loginUserLanguageResource.retriggerTime + '(s)',
-            _loginUserLanguageResource.alarmLevel, _loginUserLanguageResource.isSendMessage,
-            _loginUserLanguageResource.isSendEmail];
-        var columns = [
-            { data: 'checked', type: 'checkbox' },
-            { data: 'id' },
-            { data: 'title' },
-            { data: 'delay' },
-            { data: 'retriggerTime' },
-            { data: 'alarmLevel' },
-            { data: 'isSendMessage' },
-            { data: 'isSendMail' }
-        ];
-        var colWidths = [40, 50, 80, 100, 100, 120, 120, 120];
-        loadAlarmConfigData(6, protocolName, protocolDeviceType, unitName, calculateType,
-            'importAlarmRunTableDiv_id', setRunHelper, colHeaders, columns, colWidths);
+        loadSimpleImport(6, protocolName, protocolDeviceType, unitName, calculateType, 'importAlarmRunTableDiv_id',
+            function() { return importAlarmUnitConfigRunStatusItemsJspreadsheetHelper; },
+            function(h) { importAlarmUnitConfigRunStatusItemsJspreadsheetHelper = h; });
     }
 
-    // ④ 数值量 Numeric
+    function loadSimpleImport(type, protocolName, protocolDeviceType, unitName, calculateType, divId, getHelper, setHelper) {
+        var R = _loginUserLanguageResource;
+        var cols = [
+            { type: 'text', title: R.idx, data: 'id', width: 50, readOnly: true },
+            { type: 'text', title: R.name, data: 'title', width: 100, readOnly: true },
+            { type: 'text', title: R.delay + '(s)', data: 'delay', width: 100, readOnly: true },
+            { type: 'text', title: R.retriggerTime + '(s)', data: 'retriggerTime', width: 100, readOnly: true },
+            { type: 'text', title: R.alarmLevel, data: 'alarmLevel', width: 120, readOnly: true },
+            { type: 'text', title: R.alarmSign, data: 'alarmSign', width: 120, readOnly: true },
+            { type: 'text', title: R.isSendMessage, data: 'isSendMessage', width: 120, readOnly: true },
+            { type: 'text', title: R.isSendEmail, data: 'isSendMail', width: 120, readOnly: true }
+        ];
+        loadAlarmConfigData(type, protocolName, protocolDeviceType, unitName, calculateType, divId, cols, getHelper, setHelper);
+    }
+
+    // ④ 数值量
     function loadNumericConfig(protocolName, protocolDeviceType, unitName, calculateType) {
-        var colHeaders = ['', _loginUserLanguageResource.idx, _loginUserLanguageResource.name,
-            _loginUserLanguageResource.unit, _loginUserLanguageResource.dataSource,
-            _loginUserLanguageResource.upperLimit, _loginUserLanguageResource.lowerLimit,
-            _loginUserLanguageResource.hystersis, _loginUserLanguageResource.delay + '(s)',
-            _loginUserLanguageResource.retriggerTime + '(s)',
-            _loginUserLanguageResource.alarmLevel, _loginUserLanguageResource.isSendMessage,
-            _loginUserLanguageResource.isSendEmail];
-        var columns = [
-            { data: 'checked', type: 'checkbox' },
-            { data: 'id' },
-            { data: 'title' },
-            { data: 'unit' },
-            { data: 'dataSource' },
-            { data: 'upperLimit' },
-            { data: 'lowerLimit' },
-            { data: 'hystersis' },
-            { data: 'delay' },
-            { data: 'retriggerTime' },
-            { data: 'alarmLevel' },
-            { data: 'isSendMessage' },
-            { data: 'isSendMail' }
+        var R = _loginUserLanguageResource;
+        var cols = [
+            { type: 'text', title: R.idx, data: 'id', width: 50, readOnly: true },
+            { type: 'text', title: R.name, data: 'title', width: 120, readOnly: true },
+            { type: 'text', title: R.unit, data: 'unit', width: 80, readOnly: true },
+            { type: 'text', title: R.dataSource, data: 'dataSource', width: 80, readOnly: true },
+            { type: 'text', title: R.upperLimit, data: 'upperLimit', width: 80, readOnly: true },
+            { type: 'text', title: R.lowerLimit, data: 'lowerLimit', width: 80, readOnly: true },
+            { type: 'text', title: R.hystersis, data: 'hystersis', width: 80, readOnly: true },
+            { type: 'text', title: R.delay + '(s)', data: 'delay', width: 100, readOnly: true },
+            { type: 'text', title: R.retriggerTime + '(s)', data: 'retriggerTime', width: 100, readOnly: true },
+            { type: 'text', title: R.alarmLevel, data: 'alarmLevel', width: 120, readOnly: true },
+            { type: 'text', title: R.alarmSign, data: 'alarmSign', width: 120, readOnly: true },
+            { type: 'text', title: R.isSendMessage, data: 'isSendMessage', width: 120, readOnly: true },
+            { type: 'text', title: R.isSendEmail, data: 'isSendMail', width: 120, readOnly: true }
         ];
-        var colWidths = [40, 50, 120, 80, 80, 80, 80, 80, 100, 100, 120, 120, 120];
-        loadAlarmConfigData(2, protocolName, protocolDeviceType, unitName, calculateType,
-            'importAlarmNumericTableDiv_id', setNumericHelper, colHeaders, columns, colWidths);
+        loadAlarmConfigData(2, protocolName, protocolDeviceType, unitName, calculateType, 'importAlarmNumericTableDiv_id', cols,
+            function() { return importAlarmUnitConfigNumItemsJspreadsheetHelper; },
+            function(h) { importAlarmUnitConfigNumItemsJspreadsheetHelper = h; });
     }
 
-    // ⑤ 枚举量 Enum
+    // ⑤ 枚举量
     function loadEnumConfig(protocolName, protocolDeviceType, unitName, calculateType) {
-        var colHeaders = ['', _loginUserLanguageResource.idx, _loginUserLanguageResource.value,
-            _loginUserLanguageResource.meaning, _loginUserLanguageResource.delay + '(s)',
-            _loginUserLanguageResource.retriggerTime + '(s)',
-            _loginUserLanguageResource.alarmLevel, _loginUserLanguageResource.isSendMessage,
-            _loginUserLanguageResource.isSendEmail];
-        var columns = [
-            { data: 'checked', type: 'checkbox' },
-            { data: 'id' },
-            { data: 'value' },
-            { data: 'meaning' },
-            { data: 'delay' },
-            { data: 'retriggerTime' },
-            { data: 'alarmLevel' },
-            { data: 'isSendMessage' },
-            { data: 'isSendMail' }
+        var R = _loginUserLanguageResource;
+        var cols = [
+            { type: 'text', title: R.idx, data: 'id', width: 50, readOnly: true },
+            { type: 'text', title: R.value, data: 'value', width: 50, readOnly: true },
+            { type: 'text', title: R.meaning, data: 'meaning', width: 120, readOnly: true },
+            { type: 'text', title: R.delay + '(s)', data: 'delay', width: 100, readOnly: true },
+            { type: 'text', title: R.retriggerTime + '(s)', data: 'retriggerTime', width: 100, readOnly: true },
+            { type: 'text', title: R.alarmLevel, data: 'alarmLevel', width: 120, readOnly: true },
+            { type: 'text', title: R.alarmSign, data: 'alarmSign', width: 120, readOnly: true },
+            { type: 'text', title: R.isSendMessage, data: 'isSendMessage', width: 120, readOnly: true },
+            { type: 'text', title: R.isSendEmail, data: 'isSendMail', width: 120, readOnly: true }
         ];
-        var colWidths = [40, 50, 50, 120, 100, 100, 120, 120, 120];
-        loadAlarmConfigData(1, protocolName, protocolDeviceType, unitName, calculateType,
-            'importAlarmEnumTableDiv_id', setEnumHelper, colHeaders, columns, colWidths);
+        loadAlarmConfigData(1, protocolName, protocolDeviceType, unitName, calculateType, 'importAlarmEnumTableDiv_id', cols,
+            function() { return importAlarmUnitConfigEnumItemsJspreadsheetHelper; },
+            function(h) { importAlarmUnitConfigEnumItemsJspreadsheetHelper = h; });
     }
 
-    // ⑥ 开关量 Switching
+    // ⑥ 开关量
     function loadSwitchConfig(protocolName, protocolDeviceType, unitName, calculateType) {
-        var colHeaders = ['', _loginUserLanguageResource.idx, _loginUserLanguageResource.bit,
-            _loginUserLanguageResource.meaning, _loginUserLanguageResource.switchItemAlarmValue,
-            _loginUserLanguageResource.delay + '(s)', _loginUserLanguageResource.retriggerTime + '(s)',
-            _loginUserLanguageResource.alarmLevel, _loginUserLanguageResource.isSendMessage,
-            _loginUserLanguageResource.isSendEmail];
-        var columns = [
-            { data: 'checked', type: 'checkbox' },
-            { data: 'id' },
-            { data: 'bitIndex' },
-            { data: 'meaning' },
-            { data: 'value' },
-            { data: 'delay' },
-            { data: 'retriggerTime' },
-            { data: 'alarmLevel' },
-            { data: 'isSendMessage' },
-            { data: 'isSendMail' }
+        var R = _loginUserLanguageResource;
+        var cols = [
+            { type: 'text', title: R.idx, data: 'id', width: 50, readOnly: true },
+            { type: 'text', title: R.bit, data: 'bitIndex', width: 50, readOnly: true },
+            { type: 'text', title: R.meaning, data: 'meaning', width: 120, readOnly: true },
+            { type: 'text', title: R.switchItemAlarmValue, data: 'value', width: 80, readOnly: true },
+            { type: 'text', title: R.delay + '(s)', data: 'delay', width: 100, readOnly: true },
+            { type: 'text', title: R.retriggerTime + '(s)', data: 'retriggerTime', width: 100, readOnly: true },
+            { type: 'text', title: R.alarmLevel, data: 'alarmLevel', width: 120, readOnly: true },
+            { type: 'text', title: R.alarmSign, data: 'alarmSign', width: 120, readOnly: true },
+            { type: 'text', title: R.isSendMessage, data: 'isSendMessage', width: 120, readOnly: true },
+            { type: 'text', title: R.isSendEmail, data: 'isSendMail', width: 120, readOnly: true }
         ];
-        var colWidths = [40, 50, 50, 120, 150, 100, 100, 120, 120, 120];
-        loadAlarmConfigData(0, protocolName, protocolDeviceType, unitName, calculateType,
-            'importAlarmSwitchTableDiv_id', setSwitchHelper, colHeaders, columns, colWidths);
+        loadAlarmConfigData(0, protocolName, protocolDeviceType, unitName, calculateType, 'importAlarmSwitchTableDiv_id', cols,
+            function() { return importAlarmUnitConfigSwitchItemsJspreadsheetHelper; },
+            function(h) { importAlarmUnitConfigSwitchItemsJspreadsheetHelper = h; });
     }
 
-    // ---- 各 helper 的 setter/getter ----
-    function setFESHelper(hot) { if (hot !== undefined) { _hotFES = hot; } return _hotFES; }
-    function setCommHelper(hot) { if (hot !== undefined) { _hotComm = hot; } return _hotComm; }
-    function setRunHelper(hot) { if (hot !== undefined) { _hotRun = hot; } return _hotRun; }
-    function setNumericHelper(hot) { if (hot !== undefined) { _hotNumeric = hot; } return _hotNumeric; }
-    function setEnumHelper(hot) { if (hot !== undefined) { _hotEnum = hot; } return _hotEnum; }
-    function setSwitchHelper(hot) { if (hot !== undefined) { _hotSwitch = hot; } return _hotSwitch; }
-
     // ================================================================
-    // 清空全部 Handsontable
+    // 清空全部 Jspreadsheet
     // ================================================================
-    function clearAllHandsontable() {
+    function clearAllJspreadsheet() {
+        var helpers = [
+            importAlarmUnitConfigFESDiagramResultItemsJspreadsheetHelper,
+            importAlarmUnitConfigCommStatusItemsJspreadsheetHelper,
+            importAlarmUnitConfigRunStatusItemsJspreadsheetHelper,
+            importAlarmUnitConfigNumItemsJspreadsheetHelper,
+            importAlarmUnitConfigEnumItemsJspreadsheetHelper,
+            importAlarmUnitConfigSwitchItemsJspreadsheetHelper
+        ];
+        for (var i = 0; i < helpers.length; i++) {
+            if (helpers[i] && helpers[i].destroy) helpers[i].destroy();
+        }
+        importAlarmUnitConfigFESDiagramResultItemsJspreadsheetHelper = null;
+        importAlarmUnitConfigCommStatusItemsJspreadsheetHelper = null;
+        importAlarmUnitConfigRunStatusItemsJspreadsheetHelper = null;
+        importAlarmUnitConfigNumItemsJspreadsheetHelper = null;
+        importAlarmUnitConfigEnumItemsJspreadsheetHelper = null;
+        importAlarmUnitConfigSwitchItemsJspreadsheetHelper = null;
         var ids = ['importAlarmFESTableDiv_id', 'importAlarmCommTableDiv_id',
             'importAlarmRunTableDiv_id', 'importAlarmNumericTableDiv_id',
             'importAlarmEnumTableDiv_id', 'importAlarmSwitchTableDiv_id'];
-        for (var i = 0; i < ids.length; i++) {
-            var el = document.getElementById(ids[i]);
+        for (var j = 0; j < ids.length; j++) {
+            var el = document.getElementById(ids[j]);
             if (el) el.innerHTML = '';
         }
-        // 销毁 Handsontable
-        if (_hotFES && _hotFES.destroy) try { _hotFES.destroy(); } catch(e) {} _hotFES = null;
-        if (_hotComm && _hotComm.destroy) try { _hotComm.destroy(); } catch(e) {} _hotComm = null;
-        if (_hotRun && _hotRun.destroy) try { _hotRun.destroy(); } catch(e) {} _hotRun = null;
-        if (_hotNumeric && _hotNumeric.destroy) try { _hotNumeric.destroy(); } catch(e) {} _hotNumeric = null;
-        if (_hotEnum && _hotEnum.destroy) try { _hotEnum.destroy(); } catch(e) {} _hotEnum = null;
-        if (_hotSwitch && _hotSwitch.destroy) try { _hotSwitch.destroy(); } catch(e) {} _hotSwitch = null;
     }
 
-    // ================================================================
-    // 单个保存
     // ================================================================
     function saveSingleUnit(unitName, protocolName, protocolDeviceType, saveSign, msg) {
         unitName = decodeURIComponent(unitName);

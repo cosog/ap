@@ -40,7 +40,7 @@ var importAlarmUnitConfigRightTabPanelItems = [{
         layout: 'fit',
         autoScroll: true,
         scrollable: true,
-        id: 'importAlarmUnitSwitchItemsConfigHandsontablePanel_id',
+        id: 'importAlarmUnitSwitchItemsConfigJspreadsheetPanel_id',
         html: '<div class="importAlarmUnitSwitchItemsConfigTableInfoContainer" style="width:100%;height:100%;"><div class="con" id="importAlarmUnitSwitchItemsConfigTableInfoDiv_id"></div></div>',
         listeners: {
             resize: function (thisPanel, width, height, oldWidth, oldHeight, eOpts) {
@@ -61,7 +61,7 @@ var importAlarmUnitConfigRightTabPanelItems = [{
         layout: 'fit',
         autoScroll: true,
         scrollable: true,
-        id: 'importAlarmUnitEnumItemsConfigHandsontablePanel_id',
+        id: 'importAlarmUnitEnumItemsConfigJspreadsheetPanel_id',
         html: '<div class="importAlarmUnitEnumItemsConfigTableInfoContainer" style="width:100%;height:100%;"><div class="con" id="importAlarmUnitEnumItemsConfigTableInfoDiv_id"></div></div>',
         listeners: {
             resize: function (thisPanel, width, height, oldWidth, oldHeight, eOpts) {
@@ -589,7 +589,6 @@ var GenericImportAlarmUnitJspreadsheetHelper = {
 
             var worksheets = jspreadsheet(element, {
                 tableOverflow: true, 
-                tableHeight: '100%', 
                 tableWidth: '100%',
                 contextMenu: false,
                 onload: function () { helper.applyReadOnlyStyles(); },
@@ -597,12 +596,10 @@ var GenericImportAlarmUnitJspreadsheetHelper = {
                     data: sheetData,
                     columns: helper.columns,
                     defaultRowHeight: 23,
-                    columnSort: true, 
+                    columnSorting: true, 
                     columnResize: true, 
                     rowResize: true,
-                    cells: function (cell, col, row, prop) {
-                        return { readOnly: true }; // 全表只读
-                    }
+                    
                 }]
             });
 
@@ -674,15 +671,15 @@ function CreateImportAlarmUnitNumItemsConfigInfoTable(protocolName,protocolDevic
 };
 
 function CreateImportAlarmUnitSwitchItemsConfigInfoTable(protocolName,protocolDeviceType,unitName,calculateType){
-	if(Ext.getCmp("importAlarmUnitSwitchItemsConfigHandsontablePanel_id")!=undefined){
-		Ext.getCmp("importAlarmUnitSwitchItemsConfigHandsontablePanel_id").el.mask(loginUserLanguageResource.updateWait+'...').show();
+	if(Ext.getCmp("importAlarmUnitSwitchItemsConfigJspreadsheetPanel_id")!=undefined){
+		Ext.getCmp("importAlarmUnitSwitchItemsConfigJspreadsheetPanel_id").el.mask(loginUserLanguageResource.updateWait+'...').show();
     }
 	Ext.Ajax.request({
 		method:'POST',
 		url:context + '/acquisitionUnitManagerController/getImportAlarmUnitItemsData',
 		success:function(response) {
-			if(Ext.getCmp("importAlarmUnitSwitchItemsConfigHandsontablePanel_id")!=undefined){
-				Ext.getCmp("importAlarmUnitSwitchItemsConfigHandsontablePanel_id").getEl().unmask();
+			if(Ext.getCmp("importAlarmUnitSwitchItemsConfigJspreadsheetPanel_id")!=undefined){
+				Ext.getCmp("importAlarmUnitSwitchItemsConfigJspreadsheetPanel_id").getEl().unmask();
 		    }
 			Ext.getCmp("importAlarmUnitItemsConfigTabPanel_Id").setTitle(unitName+"/"+loginUserLanguageResource.switchingValue);
 			var result = Ext.JSON.decode(response.responseText);
@@ -720,15 +717,15 @@ function CreateImportAlarmUnitSwitchItemsConfigInfoTable(protocolName,protocolDe
 };
 
 function CreateImportAlarmUnitEnumItemsConfigInfoTable(protocolName,protocolDeviceType,unitName,calculateType){
-	if(Ext.getCmp("importAlarmUnitEnumItemsConfigHandsontablePanel_id")!=undefined){
-		Ext.getCmp("importAlarmUnitEnumItemsConfigHandsontablePanel_id").el.mask(loginUserLanguageResource.updateWait+'...').show();
+	if(Ext.getCmp("importAlarmUnitEnumItemsConfigJspreadsheetPanel_id")!=undefined){
+		Ext.getCmp("importAlarmUnitEnumItemsConfigJspreadsheetPanel_id").el.mask(loginUserLanguageResource.updateWait+'...').show();
     }
 	Ext.Ajax.request({
 		method:'POST',
 		url:context + '/acquisitionUnitManagerController/getImportAlarmUnitItemsData',
 		success:function(response) {
-			if(Ext.getCmp("importAlarmUnitEnumItemsConfigHandsontablePanel_id")!=undefined){
-				Ext.getCmp("importAlarmUnitEnumItemsConfigHandsontablePanel_id").getEl().unmask();
+			if(Ext.getCmp("importAlarmUnitEnumItemsConfigJspreadsheetPanel_id")!=undefined){
+				Ext.getCmp("importAlarmUnitEnumItemsConfigJspreadsheetPanel_id").getEl().unmask();
 		    }
 			Ext.getCmp("importAlarmUnitItemsConfigTabPanel_Id").setTitle(unitName+"/"+loginUserLanguageResource.enumValue);
 			var result = Ext.JSON.decode(response.responseText);

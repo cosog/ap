@@ -1,10 +1,10 @@
-//var protocolConfigAlarmUnitPropertiesHandsontableHelper=null;
-//var protocolAlarmUnitConfigNumItemsHandsontableHelper=null;
-//var protocolAlarmUnitConfigSwitchItemsHandsontableHelper=null;
-//var protocolAlarmUnitConfigEnumItemsHandsontableHelper=null;
-//var protocolAlarmUnitConfigCommStatusItemsHandsontableHelper=null;
-//var protocolAlarmUnitConfigFESDiagramConditionsItemsHandsontableHelper=null;
-//var protocolAlarmUnitConfigRunStatusItemsHandsontableHelper=null;
+//var protocolConfigAlarmUnitPropertiesJspreadsheetHelper=null;
+//var protocolAlarmUnitConfigNumItemsJspreadsheetHelper=null;
+//var protocolAlarmUnitConfigSwitchItemsJspreadsheetHelper=null;
+//var protocolAlarmUnitConfigEnumItemsJspreadsheetHelper=null;
+//var protocolAlarmUnitConfigCommStatusItemsJspreadsheetHelper=null;
+//var protocolAlarmUnitConfigFESDiagramConditionsItemsJspreadsheetHelper=null;
+//var protocolAlarmUnitConfigRunStatusItemsJspreadsheetHelper=null;
 
 var protocolConfigAlarmUnitPropertiesJspreadsheetHelper=null;
 var protocolAlarmUnitConfigNumItemsJspreadsheetHelper = null;
@@ -269,7 +269,7 @@ var alarmUnitConfigRightTabPanelItems=[{
             layout: 'fit',
             autoScroll: true,
             scrollable: true,
-            id:'ModbusProtocolAlarmUnitEnumItemsConfigHandsontablePanel_id',
+            id:'ModbusProtocolAlarmUnitEnumItemsConfigJspreadsheetPanel_id',
             html:'<div class="ModbusProtocolAlarmUnitEnumItemsConfigTableInfoContainer" style="width:100%;height:100%;"><div class="con" id="ModbusProtocolAlarmUnitEnumItemsConfigTableInfoDiv_id"></div></div>',
             listeners: {
                 resize: function (thisPanel, width, height, oldWidth, oldHeight, eOpts) {
@@ -328,7 +328,7 @@ var alarmUnitConfigRightTabPanelItems=[{
             layout: 'fit',
             autoScroll: true,
             scrollable: true,
-            id:'ModbusProtocolAlarmUnitSwitchItemsConfigHandsontablePanel_id',
+            id:'ModbusProtocolAlarmUnitSwitchItemsConfigJspreadsheetPanel_id',
             html:'<div class="ModbusProtocolAlarmUnitSwitchItemsConfigTableInfoContainer" style="width:100%;height:100%;"><div class="con" id="ModbusProtocolAlarmUnitSwitchItemsConfigTableInfoDiv_id"></div></div>',
             listeners: {
                 resize: function (thisPanel, width, height, oldWidth, oldHeight, eOpts) {
@@ -353,11 +353,11 @@ var alarmUnitConfigRightTabPanelItems=[{
     			var selectRow= Ext.getCmp("ModbusProtocolAlarmUnitConfigSelectRow_Id").getValue();
     			var selectedItem=Ext.getCmp("ModbusProtocolAlarmUnitConfigTreeGridPanel_Id").getStore().getAt(selectRow);
     			if(selectedItem.data.classes==0){
-    				if(protocolAlarmUnitConfigNumItemsHandsontableHelper!=null){
-    					if(protocolAlarmUnitConfigNumItemsHandsontableHelper.hot!=undefined){
-    						protocolAlarmUnitConfigNumItemsHandsontableHelper.hot.destroy();
+    				if(protocolAlarmUnitConfigNumItemsJspreadsheetHelper!=null){
+    					if(protocolAlarmUnitConfigNumItemsJspreadsheetHelper.sheet!=undefined){
+    						protocolAlarmUnitConfigNumItemsJspreadsheetHelper.sheet.destroy();
     					}
-    					protocolAlarmUnitConfigNumItemsHandsontableHelper=null;
+    					protocolAlarmUnitConfigNumItemsJspreadsheetHelper=null;
     				}
             	}else if(selectedItem.data.classes==1){
             		CreateProtocolAlarmUnitNumItemsConfigInfoTable(selectedItem.data.code,selectedItem.data.classes,selectedItem.data.code,0);
@@ -382,11 +382,11 @@ var alarmUnitConfigRightTabPanelItems=[{
     			var selectRow= Ext.getCmp("ModbusProtocolAlarmUnitConfigSelectRow_Id").getValue();
     			var selectedItem=Ext.getCmp("ModbusProtocolAlarmUnitConfigTreeGridPanel_Id").getStore().getAt(selectRow);
     			if(selectedItem.data.classes==0){
-    				if(protocolAlarmUnitConfigCommStatusItemsHandsontableHelper!=null){
-    					if(protocolAlarmUnitConfigCommStatusItemsHandsontableHelper.hot!=undefined){
-    						protocolAlarmUnitConfigCommStatusItemsHandsontableHelper.hot.destroy();
+    				if(protocolAlarmUnitConfigCommStatusItemsJspreadsheetHelper!=null){
+    					if(protocolAlarmUnitConfigCommStatusItemsJspreadsheetHelper.sheet!=undefined){
+    						protocolAlarmUnitConfigCommStatusItemsJspreadsheetHelper.sheet.destroy();
     					}
-    					protocolAlarmUnitConfigCommStatusItemsHandsontableHelper=null;
+    					protocolAlarmUnitConfigCommStatusItemsJspreadsheetHelper=null;
     				}
     			}else if(selectedItem.data.classes==1){
             		CreateProtocolAlarmUnitCommStatusItemsConfigInfoTable(selectedItem.data.text,selectedItem.data.classes,selectedItem.data.code);
@@ -397,11 +397,11 @@ var alarmUnitConfigRightTabPanelItems=[{
     			var selectRow= Ext.getCmp("ModbusProtocolAlarmUnitConfigSelectRow_Id").getValue();
     			var selectedItem=Ext.getCmp("ModbusProtocolAlarmUnitConfigTreeGridPanel_Id").getStore().getAt(selectRow);
     			if(selectedItem.data.classes==0){
-    				if(protocolAlarmUnitConfigRunStatusItemsHandsontableHelper!=null){
-    					if(protocolAlarmUnitConfigRunStatusItemsHandsontableHelper.hot!=undefined){
-    						protocolAlarmUnitConfigRunStatusItemsHandsontableHelper.hot.destroy();
+    				if(protocolAlarmUnitConfigRunStatusItemsJspreadsheetHelper!=null){
+    					if(protocolAlarmUnitConfigRunStatusItemsJspreadsheetHelper.sheet!=undefined){
+    						protocolAlarmUnitConfigRunStatusItemsJspreadsheetHelper.sheet.destroy();
     					}
-    					protocolAlarmUnitConfigRunStatusItemsHandsontableHelper=null;
+    					protocolAlarmUnitConfigRunStatusItemsJspreadsheetHelper=null;
     				}
     			}else if(selectedItem.data.classes==1){
             		CreateProtocolAlarmUnitRunStatusItemsConfigInfoTable(selectedItem.data.text,selectedItem.data.classes,selectedItem.data.code);
@@ -412,11 +412,11 @@ var alarmUnitConfigRightTabPanelItems=[{
     			var selectRow= Ext.getCmp("ModbusProtocolAlarmUnitConfigSelectRow_Id").getValue();
     			var selectedItem=Ext.getCmp("ModbusProtocolAlarmUnitConfigTreeGridPanel_Id").getStore().getAt(selectRow);
     			if(selectedItem.data.classes==0){
-    				if(protocolAlarmUnitConfigFESDiagramConditionsItemsHandsontableHelper!=null){
-    					if(protocolAlarmUnitConfigFESDiagramConditionsItemsHandsontableHelper.hot!=undefined){
-    						protocolAlarmUnitConfigFESDiagramConditionsItemsHandsontableHelper.hot.destroy();
+    				if(protocolAlarmUnitConfigFESDiagramConditionsItemsJspreadsheetHelper!=null){
+    					if(protocolAlarmUnitConfigFESDiagramConditionsItemsJspreadsheetHelper.sheet!=undefined){
+    						protocolAlarmUnitConfigFESDiagramConditionsItemsJspreadsheetHelper.sheet.destroy();
     					}
-    					protocolAlarmUnitConfigFESDiagramConditionsItemsHandsontableHelper=null;
+    					protocolAlarmUnitConfigFESDiagramConditionsItemsJspreadsheetHelper=null;
     				}
     			}else if(selectedItem.data.classes==1){
             		CreateProtocolAlarmUnitFESDiagramConditionsConfigInfoTable(selectedItem.data.text,selectedItem.data.classes,selectedItem.data.code,0);
@@ -709,7 +709,7 @@ function CreateProtocolAlarmUnitNumItemsConfigInfoTable(protocolCode,classes,cod
 				Ext.getCmp("ModbusProtocolAlarmUnitItemsConfigTableInfoPanel_id").getEl().unmask();
 		    }
 			var result = Ext.JSON.decode(response.responseText);
-            var data = result.totalRoot.length == 0 ? Array(30).fill({}) : result.totalRoot;
+            var data = result.totalRoot;
 
             if(protocolAlarmUnitConfigNumItemsJspreadsheetHelper != null){
                 protocolAlarmUnitConfigNumItemsJspreadsheetHelper.destroy();
@@ -830,14 +830,28 @@ var ProtocolAlarmUnitConfigNumItemsJspreadsheetHelper = {
 	            var sheetData = helper.to2DArray(data);
 
 	            var worksheets = jspreadsheet(element, {
-	                tableOverflow: true, tableHeight: '100%', tableWidth: '100%', contextMenu: false,
+	                tableOverflow: true, tableWidth: '100%', contextMenu: false,
+                onbeforechange: function(instance, cell, x, y, value) {
+                    x = parseInt(x, 10); y = parseInt(y, 10);
+                    var oldValue = instance.options.data[y] ? instance.options.data[y][x] : '';
+                    if (oldValue === null || oldValue === undefined) oldValue = '';
+                    var edit = parseInt(Ext.getCmp("ProtocolConfigModuleEditFlag").getValue(), 10) === 1;
+                    if (!edit || helper.classes != 3) return oldValue;
+                    var col = instance.options.columns[x] || {};
+                    if (col.readOnly === true) return oldValue;
+                    return;
+                },
+                onsort: function(instance, column, order, rows) {
+                    if (rows && helper.extraData) {
+                        var next = [];
+                        for (var i = 0; i < rows.length; i++) next.push(helper.extraData[rows[i]]);
+                        helper.extraData = next;
+                    }
+                    if (helper.applyReadOnlyStyles) helper.applyReadOnlyStyles();
+                },
 	                onload: function () { helper.applyReadOnlyStyles(); },
-	                oneditionstart: function (worksheet, cell, x, y) {
-	                    if (!isEdit || helper.classes != 3) return false;
-	                    if (x >= 1 && x <= 4) return false;
-	                },
 	                worksheets: [{
-	                    rowHeaders: false, data: sheetData,
+	                    data: sheetData,
 	                    columns: [
 	                        { type: 'checkbox', title: ' ', width: 40 }, 
 	                        { type: 'text', title: loginUserLanguageResource.idx, width: 50, readOnly: true },
@@ -854,12 +868,8 @@ var ProtocolAlarmUnitConfigNumItemsJspreadsheetHelper = {
 	                        { type: emailEnabled ? 'dropdown' : 'hidden', title: loginUserLanguageResource.isSendMessage, width: 100, source: [loginUserLanguageResource.yes, loginUserLanguageResource.no] },
 	                        { type: emailEnabled ? 'dropdown' : 'hidden', title: loginUserLanguageResource.isSendEmail, width: 100, source: [loginUserLanguageResource.yes, loginUserLanguageResource.no] }
 	                    ],
-	                    defaultRowHeight: 23, columnSort: true, columnResize: true, rowResize: true,
-	                    cells: function (cell, col, row, prop) {
-	                        if (!isEdit || helper.classes != 3) return { readOnly: true };
-	                        if (col >= 1 && col <= 4) return { readOnly: true };
-	                        return {};
-	                    }
+	                    defaultRowHeight: 23, columnSorting: true, columnResize: true, rowResize: true,
+	                    
 	                }]
 	            });
 	            helper.sheet = worksheets[0];
@@ -964,10 +974,27 @@ var ProtocolConfigAlarmUnitPropertiesJspreadsheetHelper = {
 	            var editFlag = parseInt(Ext.getCmp("ProtocolConfigModuleEditFlag").getValue());
 
 	            var worksheets = jspreadsheet(element, {
-	                tableOverflow: true, tableHeight: '100%', tableWidth: '100%',
+	                tableOverflow: true, tableWidth: '100%',
+                onbeforechange: function(instance, cell, x, y, value) {
+                    x = parseInt(x, 10); y = parseInt(y, 10);
+                    var oldValue = instance.options.data[y] ? instance.options.data[y][x] : '';
+                    if (oldValue === null || oldValue === undefined) oldValue = '';
+                    var edit = parseInt(Ext.getCmp("ProtocolConfigModuleEditFlag").getValue(), 10) === 1;
+                    if (!edit || helper.classes != 3) return oldValue;
+                    var col = instance.options.columns[x] || {};
+                    if (col.readOnly === true) return oldValue;
+                    return;
+                },
+                onsort: function(instance, column, order, rows) {
+                    if (rows && helper.extraData) {
+                        var next = [];
+                        for (var i = 0; i < rows.length; i++) next.push(helper.extraData[rows[i]]);
+                        helper.extraData = next;
+                    }
+                    if (helper.applyReadOnlyStyles) helper.applyReadOnlyStyles();
+                },
 	                onload: function () { helper.applyReadOnlyStyles(); },
 	                worksheets: [{
-	                    rowHeaders: false,
 	                    data: data,
 	                    columns: [
 	                        { type: 'hidden', title: loginUserLanguageResource.idx, width: 80, readOnly: true, align: 'center' },
@@ -1017,18 +1044,8 @@ var ProtocolConfigAlarmUnitPropertiesJspreadsheetHelper = {
 	                        }
 	                    ],
 	                    allowInsertRow: false, allowInsertColumn: false, allowDeleteRow: false, allowDeleteColumn: false,
-	                    columnSort: false, columnResize: true, rowResize: true, contextMenu: false,
-	                    cells: function (cell, col, row, prop) {
-	                        var isReadOnly = false;
-	                        if (editFlag !== 1 || helper.classes !== 3) {
-	                            isReadOnly = true;
-	                        } else if (col === 2 && (row === 0 || row === 2 || row === 3)) {
-	                            isReadOnly = false; // 普通文本可编辑
-	                        } else {
-	                            isReadOnly = true; // row === 1 时在这里返回 true，拦截双击输入框
-	                        }
-	                        return { readOnly: isReadOnly };
-	                    }
+	                    columnSorting: false, columnResize: true, rowResize: true, contextMenu: false,
+	                    
 	                }]
 	            });
 	            helper.sheet = worksheets[0];
@@ -1050,14 +1067,14 @@ var ProtocolConfigAlarmUnitPropertiesJspreadsheetHelper = {
 	};
 
 function CreateProtocolAlarmUnitEnumItemsConfigInfoTable(protocolCode,classes,unitCode,itemAddr,itemHighLowByte,itemTitle,itemCode){
-	if(Ext.getCmp("ModbusProtocolAlarmUnitEnumItemsConfigHandsontablePanel_id")!=undefined){
-		Ext.getCmp("ModbusProtocolAlarmUnitEnumItemsConfigHandsontablePanel_id").el.mask(loginUserLanguageResource.updateWait+'...').show();
+	if(Ext.getCmp("ModbusProtocolAlarmUnitEnumItemsConfigJspreadsheetPanel_id")!=undefined){
+		Ext.getCmp("ModbusProtocolAlarmUnitEnumItemsConfigJspreadsheetPanel_id").el.mask(loginUserLanguageResource.updateWait+'...').show();
     }
 	Ext.Ajax.request({
 		method:'POST', url:context + '/acquisitionUnitManagerController/getModbusProtocolEnumAlarmItemsConfigData',
 		success:function(response) {
-			if(Ext.getCmp("ModbusProtocolAlarmUnitEnumItemsConfigHandsontablePanel_id")!=undefined){
-				Ext.getCmp("ModbusProtocolAlarmUnitEnumItemsConfigHandsontablePanel_id").getEl().unmask();
+			if(Ext.getCmp("ModbusProtocolAlarmUnitEnumItemsConfigJspreadsheetPanel_id")!=undefined){
+				Ext.getCmp("ModbusProtocolAlarmUnitEnumItemsConfigJspreadsheetPanel_id").getEl().unmask();
 		    }
 			var result = Ext.JSON.decode(response.responseText);
             var data = result.totalRoot;
@@ -1182,21 +1199,31 @@ var ProtocolAlarmUnitConfigEnumItemsJspreadsheetHelper = {
 	            ];
 
 	            var worksheets = jspreadsheet(element, {
-	                tableOverflow: true, tableHeight: '100%', tableWidth: '100%',
+	                tableOverflow: true, tableWidth: '100%',
+                onbeforechange: function(instance, cell, x, y, value) {
+                    x = parseInt(x, 10); y = parseInt(y, 10);
+                    var oldValue = instance.options.data[y] ? instance.options.data[y][x] : '';
+                    if (oldValue === null || oldValue === undefined) oldValue = '';
+                    var edit = parseInt(Ext.getCmp("ProtocolConfigModuleEditFlag").getValue(), 10) === 1;
+                    if (!edit || helper.classes != 3) return oldValue;
+                    var col = instance.options.columns[x] || {};
+                    if (col.readOnly === true) return oldValue;
+                    return;
+                },
+                onsort: function(instance, column, order, rows) {
+                    if (rows && helper.extraData) {
+                        var next = [];
+                        for (var i = 0; i < rows.length; i++) next.push(helper.extraData[rows[i]]);
+                        helper.extraData = next;
+                    }
+                    if (helper.applyReadOnlyStyles) helper.applyReadOnlyStyles();
+                },
 	                contextMenu: false,
 	                onload: function () { helper.applyReadOnlyStyles(); },
-	                oneditionstart: function (worksheet, cell, x, y) {
-	                    if (!isEdit || helper.classes != 3) return false;
-	                    if (x >= 1 && x <= 3) return false;
-	                },
 	                worksheets: [{
-	                    rowHeaders: false, data: sheetData, columns: cols,
-	                    defaultRowHeight: 23, columnSort: true, columnResize: true, rowResize: true,
-	                    cells: function (cell, col, row, prop) {
-	                        if (!isEdit || helper.classes != 3) return { readOnly: true };
-	                        if (col >= 1 && col <= 3) return { readOnly: true };
-	                        return {};
-	                    }
+	                    data: sheetData, columns: cols,
+	                    defaultRowHeight: 23, columnSorting: true, columnResize: true, rowResize: true,
+	                    
 	                }]
 	            });
 	            helper.sheet = worksheets[0];
@@ -1219,17 +1246,17 @@ var ProtocolAlarmUnitConfigEnumItemsJspreadsheetHelper = {
 	};
 
 function CreateProtocolAlarmUnitSwitchItemsConfigInfoTable(protocolCode,classes,unitCode,itemAddr,itemHighLowByte,itemTitle,itemCode){
-	if(Ext.getCmp("ModbusProtocolAlarmUnitSwitchItemsConfigHandsontablePanel_id")!=undefined){
-		Ext.getCmp("ModbusProtocolAlarmUnitSwitchItemsConfigHandsontablePanel_id").el.mask(loginUserLanguageResource.updateWait+'...').show();
+	if(Ext.getCmp("ModbusProtocolAlarmUnitSwitchItemsConfigJspreadsheetPanel_id")!=undefined){
+		Ext.getCmp("ModbusProtocolAlarmUnitSwitchItemsConfigJspreadsheetPanel_id").el.mask(loginUserLanguageResource.updateWait+'...').show();
     }
 	Ext.Ajax.request({
 		method:'POST', url:context + '/acquisitionUnitManagerController/getModbusProtocolEnumAlarmItemsConfigData',
 		success:function(response) {
-			if(Ext.getCmp("ModbusProtocolAlarmUnitSwitchItemsConfigHandsontablePanel_id")!=undefined){
-				Ext.getCmp("ModbusProtocolAlarmUnitSwitchItemsConfigHandsontablePanel_id").getEl().unmask();
+			if(Ext.getCmp("ModbusProtocolAlarmUnitSwitchItemsConfigJspreadsheetPanel_id")!=undefined){
+				Ext.getCmp("ModbusProtocolAlarmUnitSwitchItemsConfigJspreadsheetPanel_id").getEl().unmask();
 		    }
 			var result = Ext.JSON.decode(response.responseText);
-            var data = result.totalRoot.length == 0 ? Array(30).fill({}) : result.totalRoot;
+            var data = result.totalRoot;
 
             if(protocolAlarmUnitConfigSwitchItemsJspreadsheetHelper != null){
                 protocolAlarmUnitConfigSwitchItemsJspreadsheetHelper.destroy();
@@ -1382,23 +1409,33 @@ var ProtocolAlarmUnitConfigSwitchItemsJspreadsheetHelper = {
 	            ];
 
 	            var worksheets = jspreadsheet(element, {
-	                tableOverflow: true, tableHeight: '100%', tableWidth: '100%',
+	                tableOverflow: true, tableWidth: '100%',
+                onbeforechange: function(instance, cell, x, y, value) {
+                    x = parseInt(x, 10); y = parseInt(y, 10);
+                    var oldValue = instance.options.data[y] ? instance.options.data[y][x] : '';
+                    if (oldValue === null || oldValue === undefined) oldValue = '';
+                    var edit = parseInt(Ext.getCmp("ProtocolConfigModuleEditFlag").getValue(), 10) === 1;
+                    if (!edit || helper.classes != 3) return oldValue;
+                    var col = instance.options.columns[x] || {};
+                    if (col.readOnly === true) return oldValue;
+                    return;
+                },
+                onsort: function(instance, column, order, rows) {
+                    if (rows && helper.extraData) {
+                        var next = [];
+                        for (var i = 0; i < rows.length; i++) next.push(helper.extraData[rows[i]]);
+                        helper.extraData = next;
+                    }
+                    if (helper.applyReadOnlyStyles) helper.applyReadOnlyStyles();
+                },
 	                contextMenu: false,
 	                onload: function () { 
 	                    helper.applyReadOnlyStyles(); 
 	                },
-	                oneditionstart: function (worksheet, cell, x, y) {
-	                    if (!isEdit || helper.classes != 3) return false;
-	                    if (x >= 1 && x <= 3) return false;
-	                },
 	                worksheets: [{
-	                    rowHeaders: false, data: sheetData, columns: cols,
-	                    defaultRowHeight: 23, columnSort: true, columnResize: true, rowResize: true,
-	                    cells: function (cell, col, row, prop) {
-	                        if (!isEdit || helper.classes != 3) return { readOnly: true };
-	                        if (col >= 1 && col <= 3) return { readOnly: true };
-	                        return {};
-	                    }
+	                    data: sheetData, columns: cols,
+	                    defaultRowHeight: 23, columnSorting: true, columnResize: true, rowResize: true,
+	                    
 	                }]
 	            });
 	            helper.sheet = worksheets[0];
@@ -1437,7 +1474,7 @@ function CreateProtocolAlarmUnitCommStatusItemsConfigInfoTable(protocolName,clas
 				Ext.getCmp("ModbusProtocolAlarmUnitCommStatusConfigTableInfoPanel_Id").getEl().unmask();
 		    }
 			var result = Ext.JSON.decode(response.responseText);
-            var data = result.totalRoot.length == 0 ? Array(30).fill({}) : result.totalRoot;
+            var data = result.totalRoot;
 
             if(protocolAlarmUnitConfigCommStatusItemsJspreadsheetHelper != null){
                 protocolAlarmUnitConfigCommStatusItemsJspreadsheetHelper.destroy();
@@ -1556,26 +1593,34 @@ var ProtocolAlarmUnitConfigCommStatusItemsJspreadsheetHelper = {
 
 	            var worksheets = jspreadsheet(element, {
 	                tableOverflow: true, 
-	                tableHeight: '100%', 
 	                tableWidth: '100%',
+                onbeforechange: function(instance, cell, x, y, value) {
+                    x = parseInt(x, 10); y = parseInt(y, 10);
+                    var oldValue = instance.options.data[y] ? instance.options.data[y][x] : '';
+                    if (oldValue === null || oldValue === undefined) oldValue = '';
+                    var edit = parseInt(Ext.getCmp("ProtocolConfigModuleEditFlag").getValue(), 10) === 1;
+                    if (!edit || helper.classes != 3) return oldValue;
+                    var col = instance.options.columns[x] || {};
+                    if (col.readOnly === true) return oldValue;
+                    return;
+                },
+                onsort: function(instance, column, order, rows) {
+                    if (rows && helper.extraData) {
+                        var next = [];
+                        for (var i = 0; i < rows.length; i++) next.push(helper.extraData[rows[i]]);
+                        helper.extraData = next;
+                    }
+                    if (helper.applyReadOnlyStyles) helper.applyReadOnlyStyles();
+                },
 	                contextMenu: false,
 	                onload: function () { 
 	                	helper.applyReadOnlyStyles(); 
 	                },
-	                oneditionstart: function (worksheet, cell, x, y) {
-	                    if (!isEdit || helper.classes != 3) return false;
-	                    if (x >= 1 && x <= 2) return false;
-	                },
 	                worksheets: [{
-	                    rowHeaders: false, 
 	                    data: sheetData, 
 	                    columns: cols,
-	                    defaultRowHeight: 23, columnSort: true, columnResize: true, rowResize: true,
-	                    cells: function (cell, col, row, prop) {
-	                        if (!isEdit || helper.classes != 3) return { readOnly: true };
-	                        if (col >= 1 && col <= 2) return { readOnly: true };
-	                        return {};
-	                    }
+	                    defaultRowHeight: 23, columnSorting: true, columnResize: true, rowResize: true,
+	                    
 	                }]
 	            });
 	            helper.sheet = worksheets[0];
@@ -1607,7 +1652,7 @@ function CreateProtocolAlarmUnitFESDiagramConditionsConfigInfoTable(protocolName
 				Ext.getCmp("ModbusProtocolAlarmUnitFESDiagramConditionsConfigTableInfoPanel_Id").getEl().unmask();
 		    }
 			var result = Ext.JSON.decode(response.responseText);
-            var data = result.totalRoot.length == 0 ? Array(30).fill({}) : result.totalRoot;
+            var data = result.totalRoot;
 
             if(protocolAlarmUnitConfigFESDiagramConditionsItemsJspreadsheetHelper != null){
                 protocolAlarmUnitConfigFESDiagramConditionsItemsJspreadsheetHelper.destroy();
@@ -1729,11 +1774,28 @@ var ProtocolAlarmUnitConfigFESDiagramConditionsItemsJspreadsheetHelper = {
 	            ];
 
 	            var worksheets = jspreadsheet(element, {
-	                tableOverflow: true, tableHeight: '100%', tableWidth: '100%', contextMenu: false,
+	                tableOverflow: true, tableWidth: '100%', contextMenu: false,
+                onbeforechange: function(instance, cell, x, y, value) {
+                    x = parseInt(x, 10); y = parseInt(y, 10);
+                    var oldValue = instance.options.data[y] ? instance.options.data[y][x] : '';
+                    if (oldValue === null || oldValue === undefined) oldValue = '';
+                    var edit = parseInt(Ext.getCmp("ProtocolConfigModuleEditFlag").getValue(), 10) === 1;
+                    if (!edit || helper.classes != 3) return oldValue;
+                    var col = instance.options.columns[x] || {};
+                    if (col.readOnly === true) return oldValue;
+                    return;
+                },
+                onsort: function(instance, column, order, rows) {
+                    if (rows && helper.extraData) {
+                        var next = [];
+                        for (var i = 0; i < rows.length; i++) next.push(helper.extraData[rows[i]]);
+                        helper.extraData = next;
+                    }
+                    if (helper.applyReadOnlyStyles) helper.applyReadOnlyStyles();
+                },
 	                onload: function () { helper.applyReadOnlyStyles(); },
-	                oneditionstart: function (worksheet, cell, x, y) { if (!isEdit || helper.classes != 3 || (x >= 1 && x <= 2)) return false; },
-	                worksheets: [{ rowHeaders: false, data: sheetData, columns: cols, defaultRowHeight: 23, columnSort: true, columnResize: true, rowResize: true,
-	                    cells: function (cell, col, row, prop) { if (!isEdit || helper.classes != 3 || (col >= 1 && col <= 2)) return { readOnly: true }; return {}; } }]
+	                worksheets: [{ data: sheetData, columns: cols, defaultRowHeight: 23, columnSorting: true, columnResize: true, rowResize: true,
+	                     }]
 	            });
 	            helper.sheet = worksheets[0];
 	            if (helper.sheet && typeof helper.sheet.hideIndex === 'function') helper.sheet.hideIndex();
@@ -1757,7 +1819,7 @@ function CreateProtocolAlarmUnitRunStatusItemsConfigInfoTable(protocolName,class
 				Ext.getCmp("ModbusProtocolAlarmUnitRunStatusConfigTableInfoPanel_Id").getEl().unmask();
 		    }
 			var result = Ext.JSON.decode(response.responseText);
-            var data = result.totalRoot.length == 0 ? Array(30).fill({}) : result.totalRoot;
+            var data = result.totalRoot;
 
             if(protocolAlarmUnitConfigRunStatusItemsJspreadsheetHelper != null){
                 protocolAlarmUnitConfigRunStatusItemsJspreadsheetHelper.destroy();
@@ -1873,11 +1935,28 @@ var ProtocolAlarmUnitConfigRunStatusItemsJspreadsheetHelper = {
 	            ];
 
 	            var worksheets = jspreadsheet(element, {
-	                tableOverflow: true, tableHeight: '100%', tableWidth: '100%', contextMenu: false,
+	                tableOverflow: true, tableWidth: '100%', contextMenu: false,
+                onbeforechange: function(instance, cell, x, y, value) {
+                    x = parseInt(x, 10); y = parseInt(y, 10);
+                    var oldValue = instance.options.data[y] ? instance.options.data[y][x] : '';
+                    if (oldValue === null || oldValue === undefined) oldValue = '';
+                    var edit = parseInt(Ext.getCmp("ProtocolConfigModuleEditFlag").getValue(), 10) === 1;
+                    if (!edit || helper.classes != 3) return oldValue;
+                    var col = instance.options.columns[x] || {};
+                    if (col.readOnly === true) return oldValue;
+                    return;
+                },
+                onsort: function(instance, column, order, rows) {
+                    if (rows && helper.extraData) {
+                        var next = [];
+                        for (var i = 0; i < rows.length; i++) next.push(helper.extraData[rows[i]]);
+                        helper.extraData = next;
+                    }
+                    if (helper.applyReadOnlyStyles) helper.applyReadOnlyStyles();
+                },
 	                onload: function () { helper.applyReadOnlyStyles(); },
-	                oneditionstart: function (worksheet, cell, x, y) { if (!isEdit || helper.classes != 3 || (x >= 1 && x <= 2)) return false; },
-	                worksheets: [{ rowHeaders: false, data: sheetData, columns: cols, defaultRowHeight: 23, columnSort: true, columnResize: true, rowResize: true,
-	                    cells: function (cell, col, row, prop) { if (!isEdit || helper.classes != 3 || (col >= 1 && col <= 2)) return { readOnly: true }; return {}; } }]
+	                worksheets: [{ data: sheetData, columns: cols, defaultRowHeight: 23, columnSorting: true, columnResize: true, rowResize: true,
+	                     }]
 	            });
 	            helper.sheet = worksheets[0];
 	            if (helper.sheet && typeof helper.sheet.hideIndex === 'function') helper.sheet.hideIndex();

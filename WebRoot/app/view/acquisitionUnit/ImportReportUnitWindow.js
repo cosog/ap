@@ -826,6 +826,10 @@ var ImportReportTemplateJspreadsheetHelper = {
                         
                         // 强制黑色字体
                         el.style.setProperty('color', '#000000', 'important');
+                        // 内容超出列宽时自动换行，行高随内容自适应
+                        el.style.whiteSpace = 'pre-wrap';
+                        el.style.wordBreak = 'break-word';
+                        el.style.lineHeight = '1.3';
 
                         //除第一行外，其余行强制背景置灰
                         if (r > 0) {
@@ -872,6 +876,7 @@ var ImportReportTemplateJspreadsheetHelper = {
                             }
                         });
                     }
+                    try { if (helper.sheet && typeof helper.sheet.resetSelection === 'function') helper.sheet.resetSelection(); } catch (e) {}
                     helper.applyReadOnlyStyles();
                 },
                 worksheets: [{

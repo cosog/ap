@@ -49,11 +49,9 @@ Ext.define('AP.store.acquisitionUnit.ModbusProtocolAlarmUnitSwitchItemsStore', {
                     		var selectedUnit=Ext.getCmp("ModbusProtocolAlarmUnitConfigTreeGridPanel_Id").getStore().getAt(selectUnitRow);
                     		
                     		if(selectedUnit.data.classes==0){
-                    			if(protocolAlarmUnitConfigSwitchItemsHandsontableHelper!=null){
-                					if(protocolAlarmUnitConfigSwitchItemsHandsontableHelper.hot!=undefined){
-                						protocolAlarmUnitConfigSwitchItemsHandsontableHelper.hot.destroy();
-                					}
-                					protocolAlarmUnitConfigSwitchItemsHandsontableHelper=null;
+                    			if(protocolAlarmUnitConfigSwitchItemsJspreadsheetHelper!=null){
+                					protocolAlarmUnitConfigSwitchItemsJspreadsheetHelper.destroy();
+                					protocolAlarmUnitConfigSwitchItemsJspreadsheetHelper=null;
                 				}
                     		}else if(selectedUnit.data.classes==1){
                     			CreateProtocolAlarmUnitSwitchItemsConfigInfoTable(selectedUnit.data.code,selectedUnit.data.classes,selectedUnit.data.code,record.data.addr,record.data.highLowByte,record.data.title,record.data.itemCode);
@@ -75,15 +73,13 @@ Ext.define('AP.store.acquisitionUnit.ModbusProtocolAlarmUnitSwitchItemsStore', {
             }else{
             	Ext.getCmp("ModbusProtocolAlarmUnitSwitchItemsSelectRow_Id").setValue(0);
             	if(isNotVal(get_rawData.protocolCode)){
-            		if(protocolAlarmUnitConfigSwitchItemsHandsontableHelper!=null && protocolAlarmUnitConfigSwitchItemsHandsontableHelper.hot!=undefined){
-                		protocolAlarmUnitConfigSwitchItemsHandsontableHelper.hot.loadData([]);
+            		if(protocolAlarmUnitConfigSwitchItemsJspreadsheetHelper!=null && protocolAlarmUnitConfigSwitchItemsJspreadsheetHelper.sheet!=null){
+                		protocolAlarmUnitConfigSwitchItemsJspreadsheetHelper.setData([]);
                 	}
             	}else{
-            		if(protocolAlarmUnitConfigSwitchItemsHandsontableHelper!=null){
-    					if(protocolAlarmUnitConfigSwitchItemsHandsontableHelper.hot!=undefined){
-    						protocolAlarmUnitConfigSwitchItemsHandsontableHelper.hot.destroy();
-    					}
-    					protocolAlarmUnitConfigSwitchItemsHandsontableHelper=null;
+            		if(protocolAlarmUnitConfigSwitchItemsJspreadsheetHelper!=null){
+    					protocolAlarmUnitConfigSwitchItemsJspreadsheetHelper.destroy();
+    					protocolAlarmUnitConfigSwitchItemsJspreadsheetHelper=null;
     				}
             	}
             }

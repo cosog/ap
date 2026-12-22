@@ -1,62 +1,62 @@
 var loginUserProtocolConfigModuleRight=getRoleModuleRight('DriverManagement');
 
+// 以下表格Helper变量在各子模块中另有同名声明，此处保留作为兜底：子模块按需加载前变量仍已定义，避免关闭时销毁逻辑引用未定义变量
 //协议配置
-var protocolItemsConfigHandsontableHelper=null;
-var protocolPropertiesHandsontableHelper=null;
-var protocolItemsMeaningConfigHandsontableHelper=null;
-var protocolExtendedFieldConfigHandsontableHelper=null;
-var protocolSwitchingValueBitStatusConfigHandsontableHelper=null;
+var protocolItemsConfigJspreadsheetHelper=null;
+var protocolPropertiesJspreadsheetHelper=null;
+var protocolItemsMeaningConfigJspreadsheetHelper=null;
+var protocolExtendedFieldConfigJspreadsheetHelper=null;
+var protocolSwitchingValueBitStatusConfigJspreadsheetHelper=null;
 
-var protocolExtendedFieldHighLowByteConfigHandsontableHelper=null;
-var protocolExtendedFieldMeaningConfigHandsontableHelper=null;
-var protocolExtendedFieldSwitchingValueBitStatusConfigHandsontableHelper=null;
+var protocolExtendedFieldHighLowByteConfigJspreadsheetHelper=null;
+var protocolExtendedFieldMeaningConfigJspreadsheetHelper=null;
+var protocolExtendedFieldSwitchingValueBitStatusConfigJspreadsheetHelper=null;
 
 //采控单元
-var protocolAcqUnitConfigItemsHandsontableHelper=null;
-var protocolConfigAcqUnitPropertiesHandsontableHelper=null;
+var protocolAcqUnitConfigItemsJspreadsheetHelper=null;
+var protocolConfigAcqUnitPropertiesJspreadsheetHelper=null;
 
 //报警单元
-var protocolConfigAlarmUnitPropertiesHandsontableHelper=null;
-var protocolAlarmUnitConfigNumItemsHandsontableHelper=null;
-var protocolAlarmUnitConfigSwitchItemsHandsontableHelper=null;
-var protocolAlarmUnitConfigEnumItemsHandsontableHelper=null;
-var protocolAlarmUnitConfigCommStatusItemsHandsontableHelper=null;
-var protocolAlarmUnitConfigFESDiagramConditionsItemsHandsontableHelper=null;
-var protocolAlarmUnitConfigRunStatusItemsHandsontableHelper=null;
+var protocolConfigAlarmUnitPropertiesJspreadsheetHelper=null;
+var protocolAlarmUnitConfigNumItemsJspreadsheetHelper=null;
+var protocolAlarmUnitConfigSwitchItemsJspreadsheetHelper=null;
+var protocolAlarmUnitConfigEnumItemsJspreadsheetHelper=null;
+var protocolAlarmUnitConfigCommStatusItemsJspreadsheetHelper=null;
+var protocolAlarmUnitConfigFESDiagramConditionsItemsJspreadsheetHelper=null;
+var protocolAlarmUnitConfigRunStatusItemsJspreadsheetHelper=null;
 
 //显示单元
-var protocolDisplayUnitAcqItemsConfigHandsontableHelper=null;
-var protocolDisplayUnitCtrlItemsConfigHandsontableHelper=null;
-var protocolDisplayUnitPropertiesHandsontableHelper=null;
+var protocolDisplayUnitAcqItemsConfigJspreadsheetHelper=null;
+var protocolDisplayUnitCtrlItemsConfigJspreadsheetHelper=null;
+var protocolDisplayUnitPropertiesJspreadsheetHelper=null;
 
 //报表单元
-var reportUnitPropertiesHandsontableHelper = null;
-var singleWellRangeReportTemplateHandsontableHelper = null;
-var singleWellRangeReportTemplateContentHandsontableHelper = null;
-var productionReportTemplateHandsontableHelper = null;
-var productionReportTemplateContentHandsontableHelper = null;
-var singleWellDailyReportTemplateHandsontableHelper = null;
-var singleWellDailyReportTemplateContentHandsontableHelper = null;
-var hydrologicalWellDailyReportTemplateHandsontableHelper=null;
-var hydrologicalWellDailyReportContentHandsontableHelper=null;
+var protocolReportUnitPropertiesJspreadsheetHelper = null;
+var singleWellRangeReportTemplateJspreadsheetHelper = null;
+var singleWellRangeReportTemplateContentJspreadsheetHelper = null;
+var productionReportTemplateJspreadsheetHelper = null;
+var productionReportTemplateContentJspreadsheetHelper = null;
+var singleWellDailyReportTemplateJspreadsheetHelper = null;
+var singleWellDailyReportContentJspreadsheetHelper = null;
+var hydrologicalWellDailyReportTemplateJspreadsheetHelper=null;
+var hydrologicalWellDailyReportContentJspreadsheetHelper=null;
 
-var singleWellRangeClasses2ReportTemplateHandsontableHelper=null;
-var singleWellRangeClasses2ReportTemplateContentHandsontableHelper=null;
-var productionReportTemplateClasses2HandsontableHelper=null;
-var productionReportTemplateClasses2ContentHandsontableHelper=null;
-
+var singleWellRangeClasses2ReportTemplateJspreadsheetHelper=null;
+var singleWellRangeClasses2ReportTemplateContentJspreadsheetHelper=null;
+var productionReportTemplateClasses2JspreadsheetHelper=null;
+var productionReportTemplateClasses2ContentJspreadsheetHelper=null;
 
 //采控实例
-var protocolConfigInstancePropertiesHandsontableHelper=null;
+var protocolConfigInstancePropertiesJspreadsheetHelper=null;
 
 //显示实例
-var protocolDisplayInstancePropertiesHandsontableHelper=null;
+var protocolDisplayInstancePropertiesJspreadsheetHelper=null;
 
 //报警实例
-var protocolAlarmInstancePropertiesHandsontableHelper=null;
+var protocolAlarmInstancePropertiesJspreadsheetHelper=null;
 
 //报表实例
-var protocolReportInstancePropertiesHandsontableHelper=null;
+var protocolReportInstancePropertiesJspreadsheetHelper=null;
 
 Ext.define('AP.view.acquisitionUnit.ProtocolConfigInfoView', {
     extend: 'Ext.panel.Panel',
@@ -267,246 +267,170 @@ Ext.define('AP.view.acquisitionUnit.ProtocolConfigInfoView', {
     		}],
     		listeners: {
     			beforeclose: function ( panel, eOpts) {
-    				//地址映射HandsontableHelper资源
-    				if(protocolItemsConfigHandsontableHelper!=null){
-    					if(protocolItemsConfigHandsontableHelper.hot!=undefined){
-    						protocolItemsConfigHandsontableHelper.hot.destroy();
-    					}
-    					protocolItemsConfigHandsontableHelper=null;
+    				//协议配置JspreadsheetHelper资源
+    				if(protocolItemsConfigJspreadsheetHelper!=null){
+    					protocolItemsConfigJspreadsheetHelper.destroy();
+    					protocolItemsConfigJspreadsheetHelper=null;
     				}
-    				if(protocolPropertiesHandsontableHelper!=null){
-    					if(protocolPropertiesHandsontableHelper.hot!=undefined){
-    						protocolPropertiesHandsontableHelper.hot.destroy();
-    					}
-    					protocolPropertiesHandsontableHelper=null;
+    				if(protocolPropertiesJspreadsheetHelper!=null){
+    					protocolPropertiesJspreadsheetHelper.destroy();
+    					protocolPropertiesJspreadsheetHelper=null;
     				}
-    				if(protocolItemsMeaningConfigHandsontableHelper!=null){
-    					if(protocolItemsMeaningConfigHandsontableHelper.hot!=undefined){
-    						protocolItemsMeaningConfigHandsontableHelper.hot.destroy();
-    					}
-    					protocolItemsMeaningConfigHandsontableHelper=null;
+    				if(protocolItemsMeaningConfigJspreadsheetHelper!=null){
+    					protocolItemsMeaningConfigJspreadsheetHelper.destroy();
+    					protocolItemsMeaningConfigJspreadsheetHelper=null;
     				}
-    				if(protocolExtendedFieldConfigHandsontableHelper!=null){
-    					if(protocolExtendedFieldConfigHandsontableHelper.hot!=undefined){
-    						protocolExtendedFieldConfigHandsontableHelper.hot.destroy();
-    					}
-    					protocolExtendedFieldConfigHandsontableHelper=null;
+    				if(protocolExtendedFieldConfigJspreadsheetHelper!=null){
+    					protocolExtendedFieldConfigJspreadsheetHelper.destroy();
+    					protocolExtendedFieldConfigJspreadsheetHelper=null;
     				}
-    				if(protocolSwitchingValueBitStatusConfigHandsontableHelper!=null){
-    					if(protocolSwitchingValueBitStatusConfigHandsontableHelper.hot!=undefined){
-    						protocolSwitchingValueBitStatusConfigHandsontableHelper.hot.destroy();
-    					}
-    					protocolSwitchingValueBitStatusConfigHandsontableHelper=null;
+    				if(protocolSwitchingValueBitStatusConfigJspreadsheetHelper!=null){
+    					protocolSwitchingValueBitStatusConfigJspreadsheetHelper.destroy();
+    					protocolSwitchingValueBitStatusConfigJspreadsheetHelper=null;
     				}
-    				
-    				if(protocolExtendedFieldHighLowByteConfigHandsontableHelper!=null){
-    					if(protocolExtendedFieldHighLowByteConfigHandsontableHelper.hot!=undefined){
-    						protocolExtendedFieldHighLowByteConfigHandsontableHelper.hot.destroy();
-    					}
-    					protocolExtendedFieldHighLowByteConfigHandsontableHelper=null;
+    				if(protocolExtendedFieldHighLowByteConfigJspreadsheetHelper!=null){
+    					protocolExtendedFieldHighLowByteConfigJspreadsheetHelper.destroy();
+    					protocolExtendedFieldHighLowByteConfigJspreadsheetHelper=null;
     				}
-    				if(protocolExtendedFieldMeaningConfigHandsontableHelper!=null){
-    					if(protocolExtendedFieldMeaningConfigHandsontableHelper.hot!=undefined){
-    						protocolExtendedFieldMeaningConfigHandsontableHelper.hot.destroy();
-    					}
-    					protocolExtendedFieldMeaningConfigHandsontableHelper=null;
+    				if(protocolExtendedFieldMeaningConfigJspreadsheetHelper!=null){
+    					protocolExtendedFieldMeaningConfigJspreadsheetHelper.destroy();
+    					protocolExtendedFieldMeaningConfigJspreadsheetHelper=null;
     				}
-    				if(protocolExtendedFieldSwitchingValueBitStatusConfigHandsontableHelper!=null){
-    					if(protocolExtendedFieldSwitchingValueBitStatusConfigHandsontableHelper.hot!=undefined){
-    						protocolExtendedFieldSwitchingValueBitStatusConfigHandsontableHelper.hot.destroy();
-    					}
-    					protocolExtendedFieldSwitchingValueBitStatusConfigHandsontableHelper=null;
+    				if(protocolExtendedFieldSwitchingValueBitStatusConfigJspreadsheetHelper!=null){
+    					protocolExtendedFieldSwitchingValueBitStatusConfigJspreadsheetHelper.destroy();
+    					protocolExtendedFieldSwitchingValueBitStatusConfigJspreadsheetHelper=null;
     				}
-    				
-    				//采控组HandsontableHelper资源
-    				if(protocolAcqUnitConfigItemsHandsontableHelper!=null){
-    					if(protocolAcqUnitConfigItemsHandsontableHelper.hot!=undefined){
-    						protocolAcqUnitConfigItemsHandsontableHelper.hot.destroy();
-    					}
-    					protocolAcqUnitConfigItemsHandsontableHelper=null;
+
+    				//采控组JspreadsheetHelper资源
+    				if(protocolAcqUnitConfigItemsJspreadsheetHelper!=null){
+    					protocolAcqUnitConfigItemsJspreadsheetHelper.destroy();
+    					protocolAcqUnitConfigItemsJspreadsheetHelper=null;
     				}
-    				if(protocolConfigAcqUnitPropertiesHandsontableHelper!=null){
-    					if(protocolConfigAcqUnitPropertiesHandsontableHelper.hot!=undefined){
-    						protocolConfigAcqUnitPropertiesHandsontableHelper.hot.destroy();
-    					}
-    					protocolConfigAcqUnitPropertiesHandsontableHelper=null;
+    				if(protocolConfigAcqUnitPropertiesJspreadsheetHelper!=null){
+    					protocolConfigAcqUnitPropertiesJspreadsheetHelper.destroy();
+    					protocolConfigAcqUnitPropertiesJspreadsheetHelper=null;
     				}
-    				
-    				//报警单元HandsontableHelper资源
-    				if(protocolConfigAlarmUnitPropertiesHandsontableHelper!=null){
-    					if(protocolConfigAlarmUnitPropertiesHandsontableHelper.hot!=undefined){
-    						protocolConfigAlarmUnitPropertiesHandsontableHelper.hot.destroy();
-    					}
-    					protocolConfigAlarmUnitPropertiesHandsontableHelper=null;
+
+    				//报警单元JspreadsheetHelper资源
+    				if(protocolConfigAlarmUnitPropertiesJspreadsheetHelper!=null){
+    					protocolConfigAlarmUnitPropertiesJspreadsheetHelper.destroy();
+    					protocolConfigAlarmUnitPropertiesJspreadsheetHelper=null;
     				}
-    				if(protocolAlarmUnitConfigNumItemsHandsontableHelper!=null){
-    					if(protocolAlarmUnitConfigNumItemsHandsontableHelper.hot!=undefined){
-    						protocolAlarmUnitConfigNumItemsHandsontableHelper.hot.destroy();
-    					}
-    					protocolAlarmUnitConfigNumItemsHandsontableHelper=null;
+    				if(protocolAlarmUnitConfigNumItemsJspreadsheetHelper!=null){
+    					protocolAlarmUnitConfigNumItemsJspreadsheetHelper.destroy();
+    					protocolAlarmUnitConfigNumItemsJspreadsheetHelper=null;
     				}
-    				if(protocolAlarmUnitConfigSwitchItemsHandsontableHelper!=null){
-    					if(protocolAlarmUnitConfigSwitchItemsHandsontableHelper.hot!=undefined){
-    						protocolAlarmUnitConfigSwitchItemsHandsontableHelper.hot.destroy();
-    					}
-    					protocolAlarmUnitConfigSwitchItemsHandsontableHelper=null;
+    				if(protocolAlarmUnitConfigSwitchItemsJspreadsheetHelper!=null){
+    					protocolAlarmUnitConfigSwitchItemsJspreadsheetHelper.destroy();
+    					protocolAlarmUnitConfigSwitchItemsJspreadsheetHelper=null;
     				}
-    				if(protocolAlarmUnitConfigEnumItemsHandsontableHelper!=null){
-    					if(protocolAlarmUnitConfigEnumItemsHandsontableHelper.hot!=undefined){
-    						protocolAlarmUnitConfigEnumItemsHandsontableHelper.hot.destroy();
-    					}
-    					protocolAlarmUnitConfigEnumItemsHandsontableHelper=null;
+    				if(protocolAlarmUnitConfigEnumItemsJspreadsheetHelper!=null){
+    					protocolAlarmUnitConfigEnumItemsJspreadsheetHelper.destroy();
+    					protocolAlarmUnitConfigEnumItemsJspreadsheetHelper=null;
     				}
-    				if(protocolAlarmUnitConfigCommStatusItemsHandsontableHelper!=null){
-    					if(protocolAlarmUnitConfigCommStatusItemsHandsontableHelper.hot!=undefined){
-    						protocolAlarmUnitConfigCommStatusItemsHandsontableHelper.hot.destroy();
-    					}
-    					protocolAlarmUnitConfigCommStatusItemsHandsontableHelper=null;
+    				if(protocolAlarmUnitConfigCommStatusItemsJspreadsheetHelper!=null){
+    					protocolAlarmUnitConfigCommStatusItemsJspreadsheetHelper.destroy();
+    					protocolAlarmUnitConfigCommStatusItemsJspreadsheetHelper=null;
     				}
-    				if(protocolAlarmUnitConfigFESDiagramConditionsItemsHandsontableHelper!=null){
-    					if(protocolAlarmUnitConfigFESDiagramConditionsItemsHandsontableHelper.hot!=undefined){
-    						protocolAlarmUnitConfigFESDiagramConditionsItemsHandsontableHelper.hot.destroy();
-    					}
-    					protocolAlarmUnitConfigFESDiagramConditionsItemsHandsontableHelper=null;
+    				if(protocolAlarmUnitConfigFESDiagramConditionsItemsJspreadsheetHelper!=null){
+    					protocolAlarmUnitConfigFESDiagramConditionsItemsJspreadsheetHelper.destroy();
+    					protocolAlarmUnitConfigFESDiagramConditionsItemsJspreadsheetHelper=null;
     				}
-    				if(protocolAlarmUnitConfigRunStatusItemsHandsontableHelper!=null){
-    					if(protocolAlarmUnitConfigRunStatusItemsHandsontableHelper.hot!=undefined){
-    						protocolAlarmUnitConfigRunStatusItemsHandsontableHelper.hot.destroy();
-    					}
-    					protocolAlarmUnitConfigRunStatusItemsHandsontableHelper=null;
+    				if(protocolAlarmUnitConfigRunStatusItemsJspreadsheetHelper!=null){
+    					protocolAlarmUnitConfigRunStatusItemsJspreadsheetHelper.destroy();
+    					protocolAlarmUnitConfigRunStatusItemsJspreadsheetHelper=null;
     				}
-    				
-    				//采控实例HandsontableHelper资源
-    				if(protocolConfigInstancePropertiesHandsontableHelper!=null){
-    					if(protocolConfigInstancePropertiesHandsontableHelper.hot!=undefined){
-    						protocolConfigInstancePropertiesHandsontableHelper.hot.destroy();
-    					}
-    					protocolConfigInstancePropertiesHandsontableHelper=null;
+
+    				//采控实例JspreadsheetHelper资源
+    				if(protocolConfigInstancePropertiesJspreadsheetHelper!=null){
+    					protocolConfigInstancePropertiesJspreadsheetHelper.destroy();
+    					protocolConfigInstancePropertiesJspreadsheetHelper=null;
     				}
-    				
-    				//显示实例HandsontableHelper资源
-    				if(protocolDisplayInstancePropertiesHandsontableHelper!=null){
-    					if(protocolDisplayInstancePropertiesHandsontableHelper.hot!=undefined){
-    						protocolDisplayInstancePropertiesHandsontableHelper.hot.destroy();
-    					}
-    					protocolDisplayInstancePropertiesHandsontableHelper=null;
+
+    				//显示实例JspreadsheetHelper资源
+    				if(protocolDisplayInstancePropertiesJspreadsheetHelper!=null){
+    					protocolDisplayInstancePropertiesJspreadsheetHelper.destroy();
+    					protocolDisplayInstancePropertiesJspreadsheetHelper=null;
     				}
-    				
-    				//报表实例
-    				if(protocolReportInstancePropertiesHandsontableHelper!=null){
-    					if(protocolReportInstancePropertiesHandsontableHelper.hot!=undefined){
-    						protocolReportInstancePropertiesHandsontableHelper.hot.destroy();
-    					}
-    					protocolReportInstancePropertiesHandsontableHelper=null;
+
+    				//报表实例JspreadsheetHelper资源
+    				if(protocolReportInstancePropertiesJspreadsheetHelper!=null){
+    					protocolReportInstancePropertiesJspreadsheetHelper.destroy();
+    					protocolReportInstancePropertiesJspreadsheetHelper=null;
     				}
-    				
-    				//报警实例HandsontableHelper资源
-    				if(protocolAlarmInstancePropertiesHandsontableHelper!=null){
-    					if(protocolAlarmInstancePropertiesHandsontableHelper.hot!=undefined){
-    						protocolAlarmInstancePropertiesHandsontableHelper.hot.destroy();
-    					}
-    					protocolAlarmInstancePropertiesHandsontableHelper=null;
+
+    				//报警实例JspreadsheetHelper资源
+    				if(protocolAlarmInstancePropertiesJspreadsheetHelper!=null){
+    					protocolAlarmInstancePropertiesJspreadsheetHelper.destroy();
+    					protocolAlarmInstancePropertiesJspreadsheetHelper=null;
     				}
-    				
-    				//显示单元
-    				if(protocolDisplayUnitAcqItemsConfigHandsontableHelper!=null){
-    					if(protocolDisplayUnitAcqItemsConfigHandsontableHelper.hot!=undefined){
-    						protocolDisplayUnitAcqItemsConfigHandsontableHelper.hot.destroy();
-    					}
-    					protocolDisplayUnitAcqItemsConfigHandsontableHelper=null;
+
+    				//显示单元JspreadsheetHelper资源
+    				if(protocolDisplayUnitAcqItemsConfigJspreadsheetHelper!=null){
+    					protocolDisplayUnitAcqItemsConfigJspreadsheetHelper.destroy();
+    					protocolDisplayUnitAcqItemsConfigJspreadsheetHelper=null;
     				}
-    				if(protocolDisplayUnitCtrlItemsConfigHandsontableHelper!=null){
-    					if(protocolDisplayUnitCtrlItemsConfigHandsontableHelper.hot!=undefined){
-    						protocolDisplayUnitCtrlItemsConfigHandsontableHelper.hot.destroy();
-    					}
-    					protocolDisplayUnitCtrlItemsConfigHandsontableHelper=null;
+    				if(protocolDisplayUnitCtrlItemsConfigJspreadsheetHelper!=null){
+    					protocolDisplayUnitCtrlItemsConfigJspreadsheetHelper.destroy();
+    					protocolDisplayUnitCtrlItemsConfigJspreadsheetHelper=null;
     				}
-    				if(protocolDisplayUnitPropertiesHandsontableHelper!=null){
-    					if(protocolDisplayUnitPropertiesHandsontableHelper.hot!=undefined){
-    						protocolDisplayUnitPropertiesHandsontableHelper.hot.destroy();
-    					}
-    					protocolDisplayUnitPropertiesHandsontableHelper=null;
+    				if(protocolDisplayUnitPropertiesJspreadsheetHelper!=null){
+    					protocolDisplayUnitPropertiesJspreadsheetHelper.destroy();
+    					protocolDisplayUnitPropertiesJspreadsheetHelper=null;
     				}
-    				
-    				//报表单元
-    				if(singleWellRangeReportTemplateHandsontableHelper!=null){
-    					if(singleWellRangeReportTemplateHandsontableHelper.hot!=undefined){
-    						singleWellRangeReportTemplateHandsontableHelper.hot.destroy();
-    					}
-    					singleWellRangeReportTemplateHandsontableHelper=null;
+
+    				//报表单元JspreadsheetHelper资源
+    				if(singleWellRangeReportTemplateJspreadsheetHelper!=null){
+    					singleWellRangeReportTemplateJspreadsheetHelper.destroy();
+    					singleWellRangeReportTemplateJspreadsheetHelper=null;
     				}
-    				if(singleWellRangeReportTemplateContentHandsontableHelper!=null){
-    					if(singleWellRangeReportTemplateContentHandsontableHelper.hot!=undefined){
-    						singleWellRangeReportTemplateContentHandsontableHelper.hot.destroy();
-    					}
-    					singleWellRangeReportTemplateContentHandsontableHelper=null;
+    				if(singleWellRangeReportTemplateContentJspreadsheetHelper!=null){
+    					singleWellRangeReportTemplateContentJspreadsheetHelper.destroy();
+    					singleWellRangeReportTemplateContentJspreadsheetHelper=null;
     				}
-    				if(reportUnitPropertiesHandsontableHelper!=null){
-    					if(reportUnitPropertiesHandsontableHelper.hot!=undefined){
-    						reportUnitPropertiesHandsontableHelper.hot.destroy();
-    					}
-    					reportUnitPropertiesHandsontableHelper=null;
+    				if(protocolReportUnitPropertiesJspreadsheetHelper!=null){
+    					protocolReportUnitPropertiesJspreadsheetHelper.destroy();
+    					protocolReportUnitPropertiesJspreadsheetHelper=null;
     				}
-    				if(productionReportTemplateHandsontableHelper!=null){
-    					if(productionReportTemplateHandsontableHelper.hot!=undefined){
-    						productionReportTemplateHandsontableHelper.hot.destroy();
-    					}
-    					productionReportTemplateHandsontableHelper=null;
+    				if(productionReportTemplateJspreadsheetHelper!=null){
+    					productionReportTemplateJspreadsheetHelper.destroy();
+    					productionReportTemplateJspreadsheetHelper=null;
     				}
-    				if(productionReportTemplateContentHandsontableHelper!=null){
-    					if(productionReportTemplateContentHandsontableHelper.hot!=undefined){
-    						productionReportTemplateContentHandsontableHelper.hot.destroy();
-    					}
-    					productionReportTemplateContentHandsontableHelper=null;
+    				if(productionReportTemplateContentJspreadsheetHelper!=null){
+    					productionReportTemplateContentJspreadsheetHelper.destroy();
+    					productionReportTemplateContentJspreadsheetHelper=null;
     				}
-    				if(singleWellDailyReportTemplateHandsontableHelper!=null){
-    					if(singleWellDailyReportTemplateHandsontableHelper.hot!=undefined){
-    						singleWellDailyReportTemplateHandsontableHelper.hot.destroy();
-    					}
-    					singleWellDailyReportTemplateHandsontableHelper=null;
+    				if(singleWellDailyReportTemplateJspreadsheetHelper!=null){
+    					singleWellDailyReportTemplateJspreadsheetHelper.destroy();
+    					singleWellDailyReportTemplateJspreadsheetHelper=null;
     				}
-    				if(singleWellDailyReportTemplateContentHandsontableHelper!=null){
-    					if(singleWellDailyReportTemplateContentHandsontableHelper.hot!=undefined){
-    						singleWellDailyReportTemplateContentHandsontableHelper.hot.destroy();
-    					}
-    					singleWellDailyReportTemplateContentHandsontableHelper=null;
+    				if(singleWellDailyReportContentJspreadsheetHelper!=null){
+    					singleWellDailyReportContentJspreadsheetHelper.destroy();
+    					singleWellDailyReportContentJspreadsheetHelper=null;
     				}
-    				if(hydrologicalWellDailyReportTemplateHandsontableHelper!=null){
-    					if(hydrologicalWellDailyReportTemplateHandsontableHelper.hot!=undefined){
-    						hydrologicalWellDailyReportTemplateHandsontableHelper.hot.destroy();
-    					}
-    					hydrologicalWellDailyReportTemplateHandsontableHelper=null;
+    				if(hydrologicalWellDailyReportTemplateJspreadsheetHelper!=null){
+    					hydrologicalWellDailyReportTemplateJspreadsheetHelper.destroy();
+    					hydrologicalWellDailyReportTemplateJspreadsheetHelper=null;
     				}
-    				if(hydrologicalWellDailyReportContentHandsontableHelper!=null){
-    					if(hydrologicalWellDailyReportContentHandsontableHelper.hot!=undefined){
-    						hydrologicalWellDailyReportContentHandsontableHelper.hot.destroy();
-    					}
-    					hydrologicalWellDailyReportContentHandsontableHelper=null;
+    				if(hydrologicalWellDailyReportContentJspreadsheetHelper!=null){
+    					hydrologicalWellDailyReportContentJspreadsheetHelper.destroy();
+    					hydrologicalWellDailyReportContentJspreadsheetHelper=null;
     				}
-    				
-    				if(singleWellRangeClasses2ReportTemplateHandsontableHelper!=null){
-    					if(singleWellRangeClasses2ReportTemplateHandsontableHelper.hot!=undefined){
-    						singleWellRangeClasses2ReportTemplateHandsontableHelper.hot.destroy();
-    					}
-    					singleWellRangeClasses2ReportTemplateHandsontableHelper=null;
+    				if(singleWellRangeClasses2ReportTemplateJspreadsheetHelper!=null){
+    					singleWellRangeClasses2ReportTemplateJspreadsheetHelper.destroy();
+    					singleWellRangeClasses2ReportTemplateJspreadsheetHelper=null;
     				}
-    				if(singleWellRangeClasses2ReportTemplateContentHandsontableHelper!=null){
-    					if(singleWellRangeClasses2ReportTemplateContentHandsontableHelper.hot!=undefined){
-    						singleWellRangeClasses2ReportTemplateContentHandsontableHelper.hot.destroy();
-    					}
-    					singleWellRangeClasses2ReportTemplateContentHandsontableHelper=null;
+    				if(singleWellRangeClasses2ReportTemplateContentJspreadsheetHelper!=null){
+    					singleWellRangeClasses2ReportTemplateContentJspreadsheetHelper.destroy();
+    					singleWellRangeClasses2ReportTemplateContentJspreadsheetHelper=null;
     				}
-    				if(productionReportTemplateClasses2HandsontableHelper!=null){
-    					if(productionReportTemplateClasses2HandsontableHelper.hot!=undefined){
-    						productionReportTemplateClasses2HandsontableHelper.hot.destroy();
-    					}
-    					productionReportTemplateClasses2HandsontableHelper=null;
+    				if(productionReportTemplateClasses2JspreadsheetHelper!=null){
+    					productionReportTemplateClasses2JspreadsheetHelper.destroy();
+    					productionReportTemplateClasses2JspreadsheetHelper=null;
     				}
-    				if(productionReportTemplateClasses2ContentHandsontableHelper!=null){
-    					if(productionReportTemplateClasses2ContentHandsontableHelper.hot!=undefined){
-    						productionReportTemplateClasses2ContentHandsontableHelper.hot.destroy();
-    					}
-    					productionReportTemplateClasses2ContentHandsontableHelper=null;
+    				if(productionReportTemplateClasses2ContentJspreadsheetHelper!=null){
+    					productionReportTemplateClasses2ContentJspreadsheetHelper.destroy();
+    					productionReportTemplateClasses2ContentJspreadsheetHelper=null;
     				}
     			},
     			afterrender: function ( panel, eOpts) {}

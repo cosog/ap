@@ -18,9 +18,11 @@ if(browserLang == null) browserLang = "zh_CN";
 <link rel="stylesheet" href="<%=path%>/scripts/miniui/themes/metro-blue/skin.css?timestamp=<%=otherStaticResourceTimestamp%>" type="text/css"/>
 <link rel="stylesheet" href="<%=path%>/styles/icon.css?timestamp=<%=otherStaticResourceTimestamp%>" type="text/css"/>
 <!-- handsontable 主题 -->
+<!--
 <link rel="stylesheet" href="<%=path%>/scripts/handsontable/css/handsontable.min.css?timestamp=<%=otherStaticResourceTimestamp%>" type="text/css"/>
 <link rel="stylesheet" href="<%=path%>/scripts/handsontable/css/ht-theme-classic.min.css?timestamp=<%=otherStaticResourceTimestamp%>" type="text/css"/>
 <link rel="stylesheet" href="<%=path%>/scripts/handsontable/css/table.css?timestamp=<%=otherStaticResourceTimestamp%>" type="text/css"/>
+-->
 
  <!-- jspreadsheet CE v5 -->
 <link rel="stylesheet" href="<%=path%>/scripts/jsuites/jsuites.min.css?timestamp=<%=otherStaticResourceTimestamp%>">
@@ -46,10 +48,6 @@ if(browserLang == null) browserLang = "zh_CN";
 	<script src="<%=path%>/scripts/miniui/locale/zh_CN.js?timestamp=<%=otherStaticResourceTimestamp%>"></script>
 <% } %>
 
-
-
-
-
 <!-- MiniUI 公共配置 -->
 <script src="<%=path%>/miniui-app/common/miniui-common.js?timestamp=<%=otherStaticResourceTimestamp%>"></script>
 
@@ -65,9 +63,11 @@ if(browserLang == null) browserLang = "zh_CN";
 <% } %>
 
 <!-- handsontable -->
+<!--
 <script type="text/javascript" src="<%=path%>/scripts/handsontable/js/handsontable.full.min.js?timestamp=<%=otherStaticResourceTimestamp%>"></script>
 <script type="text/javascript" src="<%=path%>/scripts/handsontable/js/zh-CN.min.js?timestamp=<%=otherStaticResourceTimestamp%>"></script>
 <script type="text/javascript" src="<%=path%>/scripts/handsontable/js/accessibility.js?timestamp=<%=otherStaticResourceTimestamp%>"></script>
+-->
 
 <!-- jspreadsheet CE v5 -->
 <script type="text/javascript" src="<%=path%>/scripts/jsuites/jsuites.min.js?timestamp=<%=otherStaticResourceTimestamp%>"></script>

@@ -88,48 +88,34 @@ Ext.define('AP.store.acquisitionUnit.ModbusProtocolAlarmUnitTreeInfoStore', {
                         		Ext.getCmp("AlarmUnitConfigInformationLabel_Id").setHtml('');
                         	    Ext.getCmp("AlarmUnitConfigInformationLabel_Id").hide();
                         	    
-                        		if(protocolConfigAlarmUnitPropertiesHandsontableHelper!=null){
-                					if(protocolConfigAlarmUnitPropertiesHandsontableHelper.hot!=undefined){
-                						protocolConfigAlarmUnitPropertiesHandsontableHelper.hot.destroy();
-                					}
-                					protocolConfigAlarmUnitPropertiesHandsontableHelper=null;
+                        		if(protocolConfigAlarmUnitPropertiesJspreadsheetHelper!=null){
+                					protocolConfigAlarmUnitPropertiesJspreadsheetHelper.destroy();
+                					protocolConfigAlarmUnitPropertiesJspreadsheetHelper=null;
                 				}
                         		
-                        		if(protocolAlarmUnitConfigNumItemsHandsontableHelper!=null){
-                					if(protocolAlarmUnitConfigNumItemsHandsontableHelper.hot!=undefined){
-                						protocolAlarmUnitConfigNumItemsHandsontableHelper.hot.destroy();
-                					}
-                					protocolAlarmUnitConfigNumItemsHandsontableHelper=null;
+                        		if(protocolAlarmUnitConfigNumItemsJspreadsheetHelper!=null){
+                					protocolAlarmUnitConfigNumItemsJspreadsheetHelper.destroy();
+                					protocolAlarmUnitConfigNumItemsJspreadsheetHelper=null;
                 				}
-                				if(protocolAlarmUnitConfigSwitchItemsHandsontableHelper!=null){
-                					if(protocolAlarmUnitConfigSwitchItemsHandsontableHelper.hot!=undefined){
-                						protocolAlarmUnitConfigSwitchItemsHandsontableHelper.hot.destroy();
-                					}
-                					protocolAlarmUnitConfigSwitchItemsHandsontableHelper=null;
+                				if(protocolAlarmUnitConfigSwitchItemsJspreadsheetHelper!=null){
+                					protocolAlarmUnitConfigSwitchItemsJspreadsheetHelper.destroy();
+                					protocolAlarmUnitConfigSwitchItemsJspreadsheetHelper=null;
                 				}
-                				if(protocolAlarmUnitConfigEnumItemsHandsontableHelper!=null){
-                					if(protocolAlarmUnitConfigEnumItemsHandsontableHelper.hot!=undefined){
-                						protocolAlarmUnitConfigEnumItemsHandsontableHelper.hot.destroy();
-                					}
-                					protocolAlarmUnitConfigEnumItemsHandsontableHelper=null;
+                				if(protocolAlarmUnitConfigEnumItemsJspreadsheetHelper!=null){
+                					protocolAlarmUnitConfigEnumItemsJspreadsheetHelper.destroy();
+                					protocolAlarmUnitConfigEnumItemsJspreadsheetHelper=null;
                 				}
-                				if(protocolAlarmUnitConfigFESDiagramConditionsItemsHandsontableHelper!=null){
-                					if(protocolAlarmUnitConfigFESDiagramConditionsItemsHandsontableHelper.hot!=undefined){
-                						protocolAlarmUnitConfigFESDiagramConditionsItemsHandsontableHelper.hot.destroy();
-                					}
-                					protocolAlarmUnitConfigFESDiagramConditionsItemsHandsontableHelper=null;
+                				if(protocolAlarmUnitConfigFESDiagramConditionsItemsJspreadsheetHelper!=null){
+                					protocolAlarmUnitConfigFESDiagramConditionsItemsJspreadsheetHelper.destroy();
+                					protocolAlarmUnitConfigFESDiagramConditionsItemsJspreadsheetHelper=null;
                 				}
-                				if(protocolAlarmUnitConfigRunStatusItemsHandsontableHelper!=null){
-                					if(protocolAlarmUnitConfigRunStatusItemsHandsontableHelper.hot!=undefined){
-                						protocolAlarmUnitConfigRunStatusItemsHandsontableHelper.hot.destroy();
-                					}
-                					protocolAlarmUnitConfigRunStatusItemsHandsontableHelper=null;
+                				if(protocolAlarmUnitConfigRunStatusItemsJspreadsheetHelper!=null){
+                					protocolAlarmUnitConfigRunStatusItemsJspreadsheetHelper.destroy();
+                					protocolAlarmUnitConfigRunStatusItemsJspreadsheetHelper=null;
                 				}
-                				if(protocolAlarmUnitConfigCommStatusItemsHandsontableHelper!=null){
-                					if(protocolAlarmUnitConfigCommStatusItemsHandsontableHelper.hot!=undefined){
-                						protocolAlarmUnitConfigCommStatusItemsHandsontableHelper.hot.destroy();
-                					}
-                					protocolAlarmUnitConfigCommStatusItemsHandsontableHelper=null;
+                				if(protocolAlarmUnitConfigCommStatusItemsJspreadsheetHelper!=null){
+                					protocolAlarmUnitConfigCommStatusItemsJspreadsheetHelper.destroy();
+                					protocolAlarmUnitConfigCommStatusItemsJspreadsheetHelper=null;
                 				}
                         		if(propertiesTabPanel!=undefined){
                         			tabPanel.remove("ModbusProtocolAlarmUnitPropertiesConfigPanel_Id");

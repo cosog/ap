@@ -900,16 +900,25 @@ function buildReportOutJspreadsheetHelper(helper, eventNamespace, saveConfig) {
         if (!td) return;
         x = parseInt(x, 10);
         y = parseInt(y, 10);
-        td.style.whiteSpace = 'nowrap';
-        td.style.overflow = 'hidden';
-        td.style.textOverflow = 'ellipsis';
+        var headers = helper.templateData.header || [];
+        if (y < headers.length) {
+            // 表头单元格内容超出列宽时自动换行，行高随内容自适应
+            td.style.whiteSpace = 'pre-wrap';
+            td.style.wordBreak = 'break-word';
+            td.style.lineHeight = '1.3';
+            td.style.overflow = 'visible';
+            td.style.textOverflow = 'clip';
+        } else {
+            td.style.whiteSpace = 'nowrap';
+            td.style.overflow = 'hidden';
+            td.style.textOverflow = 'ellipsis';
+        }
         td.style.color = '#000000';
         td.style.backgroundColor = '';
         td.style.fontWeight = '';
         td.style.fontSize = '';
         td.style.height = '';
         td.style.textAlign = 'center';
-        var headers = helper.templateData.header || [];
         var header = headers[y];
         if (header && isNotVal(header.tdStyle)) {
             var st = header.tdStyle;

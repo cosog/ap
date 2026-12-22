@@ -87,8 +87,20 @@ if(otherStaticResourceTimestamp == null) otherStaticResourceTimestamp = "";
             border: 1px solid #e8e8e8 !important;
         }
 
-        /* Handsontable 容器占位 */
+        /* 表格容器占位 */
         .hot-container { width: 100%; height: 100%; }
+        /* Jspreadsheet CE v5：表格自然撑开，由容器提供滚动条 */
+        .driver-jsp-content {
+            width: 100%; height: 100%;
+            overflow: auto;
+            box-sizing: border-box;
+        }
+        /* 只读格字体保持黑色（库默认 readonly 会刷成灰色） */
+        #AuxiliaryDeviceTableDiv_id .jss_worksheet > tbody > tr > td.readonly,
+        #AuxiliaryDeviceDetailsTableDiv_id .jss_worksheet > tbody > tr > td.readonly,
+        #AuxiliaryDevicePumpingUnitPRTFTableDiv_id .jss_worksheet > tbody > tr > td.readonly {
+            color: #000000 !important;
+        }
     </style>
 </head>
 <body>
@@ -135,7 +147,7 @@ if(otherStaticResourceTimestamp == null) otherStaticResourceTimestamp = "";
                              style="width:100%;height:100%;"
                              showHeader="true" showToolbar="false" showCloseButton="false"
                              bodyStyle="padding:0;overflow:hidden;">
-                            <div id="AuxiliaryDeviceTableDiv_id" class="hot-container"></div>
+                            <div id="AuxiliaryDeviceTableDiv_id" class="hot-container driver-jsp-content"></div>
                         </div>
                     </div>
 
@@ -157,7 +169,7 @@ if(otherStaticResourceTimestamp == null) otherStaticResourceTimestamp = "";
                                                    onvaluechanged="onAdSpecificTypeChanged" />
                                         </div>
                                     </div>
-                                    <div id="AuxiliaryDeviceDetailsTableDiv_id" class="hot-container"></div>
+                                    <div id="AuxiliaryDeviceDetailsTableDiv_id" class="hot-container driver-jsp-content"></div>
                                 </div>
                             </div>
 
@@ -182,7 +194,7 @@ if(otherStaticResourceTimestamp == null) otherStaticResourceTimestamp = "";
                                             </div>
                                         </div>
                                     </div>
-                                    <div id="AuxiliaryDevicePumpingUnitPRTFTableDiv_id" class="hot-container"></div>
+                                    <div id="AuxiliaryDevicePumpingUnitPRTFTableDiv_id" class="hot-container driver-jsp-content"></div>
                                 </div>
                             </div>
 

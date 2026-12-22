@@ -231,12 +231,6 @@
     </script>
 
     <style type="text/css">
-    	.handsontable .htDropdownMenu {
-  			background-color: #c7c7c7 !important;
-		}
-    
-    
-    
         #loading_div_id {
             position: absolute;
             left: 40%;
@@ -373,19 +367,20 @@
 		}
 		
 		.res-monitor-item {
-    display: inline-block;
-    vertical-align: middle;
-    line-height: 1.4;
-    font-size: 12px;
-    margin-right: 8px;
-    padding: 0 2px;
-    cursor: pointer;
-}
-.res-monitor-item span {
-    vertical-align: middle;
-    line-height: 1.4;
-}
+		    display: inline-block;
+		    vertical-align: middle;
+		    line-height: 1.4;
+		    font-size: 12px;
+		    margin-right: 8px;
+		    padding: 0 2px;
+		    cursor: pointer;
+		}
+		.res-monitor-item span {
+		    vertical-align: middle;
+		    line-height: 1.4;
+		}
     </style>
+    <script type="text/javascript" src="<%=path%>/app/app.js?timestamp=<%=otherStaticResourceTimestamp%>"></script>
 </head>
 
 <body>

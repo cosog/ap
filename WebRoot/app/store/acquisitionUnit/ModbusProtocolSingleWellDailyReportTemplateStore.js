@@ -97,18 +97,14 @@ Ext.define('AP.store.acquisitionUnit.ModbusProtocolSingleWellDailyReportTemplate
 					}
 				}
             	if(!selected){
-            		if(singleWellDailyReportTemplateHandsontableHelper!=null){
-            			if(singleWellDailyReportTemplateHandsontableHelper.hot!=undefined){
-            				singleWellDailyReportTemplateHandsontableHelper.hot.destroy();
-            			}
-            			singleWellDailyReportTemplateHandsontableHelper=null;
+            		if(singleWellDailyReportTemplateJspreadsheetHelper!=null){
+            			singleWellDailyReportTemplateJspreadsheetHelper.destroy();
+            			singleWellDailyReportTemplateJspreadsheetHelper=null;
             		}
             		
-            		if(singleWellDailyReportTemplateContentHandsontableHelper!=null){
-            			if(singleWellDailyReportTemplateContentHandsontableHelper.hot!=undefined){
-            				singleWellDailyReportTemplateContentHandsontableHelper.hot.destroy();
-            			}
-            			singleWellDailyReportTemplateContentHandsontableHelper=null;
+            		if(singleWellDailyReportContentJspreadsheetHelper!=null){
+            			singleWellDailyReportContentJspreadsheetHelper.destroy();
+            			singleWellDailyReportContentJspreadsheetHelper=null;
             		}
             		if(selectUnit.classes==1){
             			Ext.getCmp("ReportUnitSingleWellDailyReportTemplateTableInfoPanel_Id").setTitle(selectUnitName + '/'+loginUserLanguageResource.deviceHourlyReportTemplate);

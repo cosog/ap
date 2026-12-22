@@ -1,4 +1,3 @@
-//var protocolConfigInstancePropertiesHandsontableHelper=null;
 var protocolConfigInstancePropertiesJspreadsheetHelper=null;
 Ext.define('AP.view.acquisitionUnit.ModbusProtocolAcqInstanceConfigInfoView', {
     extend: 'Ext.panel.Panel',
@@ -329,8 +328,8 @@ var ProtocolConfigInstancePropertiesJspreadsheetHelper = {
 	                                        checkbox.type = 'checkbox';
 	                                        checkbox.checked = (value == true || value == 'true' || value == 1);
 	                                        checkbox.style.cursor = 'pointer';
-	                                        checkbox.style.width = '16px';
-	                                        checkbox.style.height = '16px';
+	                                        checkbox.style.width = '12px';
+	                                        checkbox.style.height = '12px';
 	                                        checkbox.style.margin = '0 auto';
 	                                        checkbox.onchange = function () {
 	                                            worksheet.setValueFromCoords(x, y, this.checked, true);

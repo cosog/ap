@@ -77,23 +77,17 @@ Ext.define('AP.store.acquisitionUnit.ModbusProtocolTreeInfoStore', {
                         	}else if(Ext.getCmp("ProtocolConfigRightTabPanel_Id").getActiveTab().id=='ProtocolContentConfigRightTabPanel_Id'){
                         		Ext.getCmp("ModbusProtocolAddrMappingItemsSelectRow_Id").setValue(0);
                         		if(record.data.classes==0){
-                            		if(protocolItemsConfigHandsontableHelper!=null){
-                    					if(protocolItemsConfigHandsontableHelper.hot!=undefined){
-                    						protocolItemsConfigHandsontableHelper.hot.destroy();
-                    					}
-                    					protocolItemsConfigHandsontableHelper=null;
+                            		if(protocolItemsConfigJspreadsheetHelper!=null){
+                    					protocolItemsConfigJspreadsheetHelper.destroy();
+                    					protocolItemsConfigJspreadsheetHelper=null;
                     				}
-                            		if(protocolItemsMeaningConfigHandsontableHelper!=null){
-                    					if(protocolItemsMeaningConfigHandsontableHelper.hot!=undefined){
-                    						protocolItemsMeaningConfigHandsontableHelper.hot.destroy();
-                    					}
-                    					protocolItemsMeaningConfigHandsontableHelper=null;
+                            		if(protocolItemsMeaningConfigJspreadsheetHelper!=null){
+                    					protocolItemsMeaningConfigJspreadsheetHelper.destroy();
+                    					protocolItemsMeaningConfigJspreadsheetHelper=null;
                     				}
-                            		if(protocolSwitchingValueBitStatusConfigHandsontableHelper!=null){
-                    					if(protocolSwitchingValueBitStatusConfigHandsontableHelper.hot!=undefined){
-                    						protocolSwitchingValueBitStatusConfigHandsontableHelper.hot.destroy();
-                    					}
-                    					protocolSwitchingValueBitStatusConfigHandsontableHelper=null;
+                            		if(protocolSwitchingValueBitStatusConfigJspreadsheetHelper!=null){
+                    					protocolSwitchingValueBitStatusConfigJspreadsheetHelper.destroy();
+                    					protocolSwitchingValueBitStatusConfigJspreadsheetHelper=null;
                     				}
                             	}else if(record.data.classes==1){
                             		CreateModbusProtocolAddrMappingItemsConfigInfoTable(record.data.text,record.data.classes,record.data.code);
@@ -101,34 +95,26 @@ Ext.define('AP.store.acquisitionUnit.ModbusProtocolTreeInfoStore', {
                         	}else if(Ext.getCmp("ProtocolConfigRightTabPanel_Id").getActiveTab().id=="ProtocolExtendedFieldConfigRightTabPanel_Id"){
                         		if(Ext.getCmp("ProtocolExtendedFieldConfigRightTabPanel_Id").getActiveTab().id=='ProtocolExtendedFieldConfigSecondaryCalculationPanel_Id'){
                         			if(record.data.classes==0){
-                                		if(protocolExtendedFieldConfigHandsontableHelper!=null){
-                        					if(protocolExtendedFieldConfigHandsontableHelper.hot!=undefined){
-                        						protocolExtendedFieldConfigHandsontableHelper.hot.destroy();
-                        					}
-                        					protocolExtendedFieldConfigHandsontableHelper=null;
+                                		if(protocolExtendedFieldConfigJspreadsheetHelper!=null){
+                        					protocolExtendedFieldConfigJspreadsheetHelper.destroy();
+                        					protocolExtendedFieldConfigJspreadsheetHelper=null;
                         				}
                                 	}else if(record.data.classes==1){
                                 		CreateProtocolExtendedFieldConfigInfoTable(record.data.text,record.data.classes,record.data.code);
                                 	}
                         		}else if(Ext.getCmp("ProtocolExtendedFieldConfigRightTabPanel_Id").getActiveTab().id=='ProtocolExtendedFieldConfigHighLowBytePanel_Id'){
                         			if(record.data.classes==0){
-                        				if(protocolExtendedFieldHighLowByteConfigHandsontableHelper!=null){
-                        					if(protocolExtendedFieldHighLowByteConfigHandsontableHelper.hot!=undefined){
-                        						protocolExtendedFieldHighLowByteConfigHandsontableHelper.hot.destroy();
-                        					}
-                        					protocolExtendedFieldHighLowByteConfigHandsontableHelper=null;
+                        				if(protocolExtendedFieldHighLowByteConfigJspreadsheetHelper!=null){
+                        					protocolExtendedFieldHighLowByteConfigJspreadsheetHelper.destroy();
+                        					protocolExtendedFieldHighLowByteConfigJspreadsheetHelper=null;
                         				}
-                        				if(protocolExtendedFieldMeaningConfigHandsontableHelper!=null){
-                        					if(protocolExtendedFieldMeaningConfigHandsontableHelper.hot!=undefined){
-                        						protocolExtendedFieldMeaningConfigHandsontableHelper.hot.destroy();
-                        					}
-                        					protocolExtendedFieldMeaningConfigHandsontableHelper=null;
+                        				if(protocolExtendedFieldMeaningConfigJspreadsheetHelper!=null){
+                        					protocolExtendedFieldMeaningConfigJspreadsheetHelper.destroy();
+                        					protocolExtendedFieldMeaningConfigJspreadsheetHelper=null;
                         				}
-                        				if(protocolExtendedFieldSwitchingValueBitStatusConfigHandsontableHelper!=null){
-                        					if(protocolExtendedFieldSwitchingValueBitStatusConfigHandsontableHelper.hot!=undefined){
-                        						protocolExtendedFieldSwitchingValueBitStatusConfigHandsontableHelper.hot.destroy();
-                        					}
-                        					protocolExtendedFieldSwitchingValueBitStatusConfigHandsontableHelper=null;
+                        				if(protocolExtendedFieldSwitchingValueBitStatusConfigJspreadsheetHelper!=null){
+                        					protocolExtendedFieldSwitchingValueBitStatusConfigJspreadsheetHelper.destroy();
+                        					protocolExtendedFieldSwitchingValueBitStatusConfigJspreadsheetHelper=null;
                         				}
                                 	}else if(record.data.classes==1){
                                 		CreateProtocolExtendedFieldHighLowByteConfigInfoTable(record.data.text,record.data.classes,record.data.code);

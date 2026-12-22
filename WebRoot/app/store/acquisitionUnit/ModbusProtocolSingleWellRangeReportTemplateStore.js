@@ -97,18 +97,14 @@ Ext.define('AP.store.acquisitionUnit.ModbusProtocolSingleWellRangeReportTemplate
 					}
 				}
             	if(!selected){
-            		if(singleWellRangeReportTemplateHandsontableHelper!=null){
-            			if(singleWellRangeReportTemplateHandsontableHelper.hot!=undefined){
-            				singleWellRangeReportTemplateHandsontableHelper.hot.destroy();
-            			}
-            			singleWellRangeReportTemplateHandsontableHelper=null;
+            		if(singleWellRangeReportTemplateJspreadsheetHelper!=null){
+            			singleWellRangeReportTemplateJspreadsheetHelper.destroy();
+            			singleWellRangeReportTemplateJspreadsheetHelper=null;
             		}
             		
-            		if(singleWellRangeReportTemplateContentHandsontableHelper!=null){
-            			if(singleWellRangeReportTemplateContentHandsontableHelper.hot!=undefined){
-            				singleWellRangeReportTemplateContentHandsontableHelper.hot.destroy();
-            			}
-            			singleWellRangeReportTemplateContentHandsontableHelper=null;
+            		if(singleWellRangeReportTemplateContentJspreadsheetHelper!=null){
+            			singleWellRangeReportTemplateContentJspreadsheetHelper.destroy();
+            			singleWellRangeReportTemplateContentJspreadsheetHelper=null;
             		}
             		
             		if(selectUnit.classes==1){

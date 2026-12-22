@@ -1,4 +1,3 @@
-var importAcqInstanceConfigItemsHandsontableHelper=null;
 Ext.define("AP.view.acquisitionUnit.ImportAcqInstanceWindow", {
     extend: 'Ext.window.Window',
     id:'ImportAcqInstanceWindow_Id',
@@ -116,9 +115,6 @@ Ext.define("AP.view.acquisitionUnit.ImportAcqInstanceWindow", {
           	id:"importAcqInstanceTreePanel_Id"
           }],
             listeners: {
-                beforeclose: function ( panel, eOpts) {
-                	clearImportAcqInstanceHandsontable();
-                },
                 // 最大化时，确保窗口处于展开状态，并刷新表格
                 maximize: function (win) {
                     win._minimized = false;
@@ -331,17 +327,7 @@ Ext.define("AP.view.acquisitionUnit.ImportAcqInstanceWindow", {
     }
 });
 
-function clearImportAcqInstanceHandsontable(){
-	if(importAcqInstanceConfigItemsHandsontableHelper!=null){
-		if(importAcqInstanceConfigItemsHandsontableHelper.hot!=undefined){
-			importAcqInstanceConfigItemsHandsontableHelper.hot.destroy();
-		}
-		importAcqInstanceConfigItemsHandsontableHelper=null;
-	}
-}
-
 function submitImportedAcqInstanceFile() {
-	clearImportAcqInstanceHandsontable();
 	var form = Ext.getCmp("AcqInstanceImportForm_Id");
     if(form.isValid()) {
         form.submit({
@@ -530,106 +516,3 @@ iconImportSingleAcqInstanceAction = function(value, e, record) {
 	}
 	return resultstring;
 }
-
-var ImportAcqInstanceConfigItemsHandsontableHelper = {
-		createNew: function (divid) {
-	        var importAcqInstanceConfigItemsHandsontableHelper = {};
-	        importAcqInstanceConfigItemsHandsontableHelper.hot1 = '';
-	        importAcqInstanceConfigItemsHandsontableHelper.divid = divid;
-	        importAcqInstanceConfigItemsHandsontableHelper.validresult=true;//数据校验
-	        importAcqInstanceConfigItemsHandsontableHelper.colHeaders=[];
-	        importAcqInstanceConfigItemsHandsontableHelper.columns=[];
-	        importAcqInstanceConfigItemsHandsontableHelper.AllData=[];
-	        
-	        importAcqInstanceConfigItemsHandsontableHelper.addCellStyle = function (instance, td, row, col, prop, value, cellProperties) {
-	            Handsontable.renderers.TextRenderer.apply(this, arguments);
-	            td.style.whiteSpace='nowrap'; //文本不换行
-            	td.style.overflow='hidden';//超出部分隐藏
-            	td.style.textOverflow='ellipsis';//使用省略号表示溢出的文本
-	        }
-	        
-	        importAcqInstanceConfigItemsHandsontableHelper.createTable = function (data) {
-	        	$('#'+importAcqInstanceConfigItemsHandsontableHelper.divid).empty();
-	        	var hotElement = document.querySelector('#'+importAcqInstanceConfigItemsHandsontableHelper.divid);
-	        	importAcqInstanceConfigItemsHandsontableHelper.hot = new Handsontable(hotElement, {
-	        		licenseKey: '96860-f3be6-b4941-2bd32-fd62b',
-	        		theme: 'ht-theme-classic',
-	        		data: data,
-	        		colWidths: [50,130,80,90,90,80,80,90,80,80,80,80],
-	                columns:importAcqInstanceConfigItemsHandsontableHelper.columns,
-	                stretchH: 'all',//延伸列的宽度, last:延伸最后一列,all:延伸所有列,none默认不延伸
-	                autoWrapRow: true,
-	                rowHeaders: false,//显示行头
-//	                colHeaders:importAcqInstanceConfigItemsHandsontableHelper.colHeaders,//显示列头
-	                nestedHeaders:importAcqInstanceConfigItemsHandsontableHelper.colHeaders,//显示列头
-	                columnSorting: true,//允许排序
-	                sortIndicator: true,
-	                manualColumnResize:true,//当值为true时，允许拖动，当为false时禁止拖动
-	                manualRowResize:true,//当值为true时，允许拖动，当为false时禁止拖动
-	                filters: true,
-	                renderAllRows: true,
-	                search: true,
-	                cells: function (row, col, prop) {
-	                	var cellProperties = {};
-	                    var visualRowIndex = this.instance.toVisualRow(row);
-	                    var visualColIndex = this.instance.toVisualColumn(col);
-
-	                    cellProperties.editor = false;
-	                    
-	                    if(importAcqInstanceConfigItemsHandsontableHelper.columns[visualColIndex].type!='dropdown' 
-	    	            	&& importAcqInstanceConfigItemsHandsontableHelper.columns[visualColIndex].type!='checkbox'){
-	                    	cellProperties.renderer = importAcqInstanceConfigItemsHandsontableHelper.addCellStyle;
-	    	            }
-	                    
-	                    return cellProperties;
-	                },
-	                afterOnCellMouseOver: function(event, coords, TD){
-	                	if(coords.col>=0 && coords.row>=0 
-	                		&& importAcqInstanceConfigItemsHandsontableHelper.columns[coords.col].type!='checkbox' 
-	                		&& importAcqInstanceConfigItemsHandsontableHelper!=null
-	                		&& importAcqInstanceConfigItemsHandsontableHelper.hot!=''
-	                		&& importAcqInstanceConfigItemsHandsontableHelper.hot!=undefined 
-	                		&& importAcqInstanceConfigItemsHandsontableHelper.hot.getDataAtCell!=undefined){
-	                		var rawValue=importAcqInstanceConfigItemsHandsontableHelper.hot.getDataAtCell(coords.row,coords.col);
-	                		if(isNotVal(rawValue)){
-                				var showValue=rawValue;
-            					var rowChar=90;
-            					var maxWidth=rowChar*10;
-            					if(rawValue.length>rowChar){
-            						showValue='';
-            						let arr = [];
-            						let index = 0;
-            						while(index<rawValue.length){
-            							arr.push(rawValue.slice(index,index +=rowChar));
-            						}
-            						for(var i=0;i<arr.length;i++){
-            							showValue+=arr[i];
-            							if(i<arr.length-1){
-            								showValue+='<br>';
-            							}
-            						}
-            					}
-                				if(!isNotVal(TD.tip)){
-                					var height=28;
-                					TD.tip = Ext.create('Ext.tip.ToolTip', {
-		                			    target: event.target,
-		                			    maxWidth:maxWidth,
-		                			    html: showValue,
-		                			    listeners: {
-		                			    	hide: function (thisTip, eOpts) {
-		                                	},
-		                                	close: function (thisTip, eOpts) {
-		                                	}
-		                                }
-		                			});
-                				}else{
-                					TD.tip.setHtml(showValue);
-                				}
-                			}
-	                	}
-	                }
-	        	});
-	        }
-	        return importAcqInstanceConfigItemsHandsontableHelper;
-	    }
-};

@@ -87,18 +87,14 @@ Ext.define('AP.store.acquisitionUnit.ModbusProtocolAcqUnitTreeInfoStore', {
                         		Ext.getCmp("AcqUnitConfigInformationLabel_Id").setHtml('');
                         	    Ext.getCmp("AcqUnitConfigInformationLabel_Id").hide();
                         		
-                        		if(protocolConfigAcqUnitPropertiesHandsontableHelper!=null){
-                					if(protocolConfigAcqUnitPropertiesHandsontableHelper.hot!=undefined){
-                						protocolConfigAcqUnitPropertiesHandsontableHelper.hot.destroy();
-                					}
-                					protocolConfigAcqUnitPropertiesHandsontableHelper=null;
+                        		if(protocolConfigAcqUnitPropertiesJspreadsheetHelper!=null){
+                					protocolConfigAcqUnitPropertiesJspreadsheetHelper.destroy();
+                					protocolConfigAcqUnitPropertiesJspreadsheetHelper=null;
                 				}
                         		
-                        		if(protocolAcqUnitConfigItemsHandsontableHelper!=null){
-                					if(protocolAcqUnitConfigItemsHandsontableHelper.hot!=undefined){
-                						protocolAcqUnitConfigItemsHandsontableHelper.hot.destroy();
-                					}
-                					protocolAcqUnitConfigItemsHandsontableHelper=null;
+                        		if(protocolAcqUnitConfigItemsJspreadsheetHelper!=null){
+                					protocolAcqUnitConfigItemsJspreadsheetHelper.destroy();
+                					protocolAcqUnitConfigItemsJspreadsheetHelper=null;
                 				}
                         		if(propertiesTabPanel!=undefined){
                         			tabPanel.remove("ModbusProtocolAcqUnitPropertiesConfigPanel_Id");
@@ -119,21 +115,17 @@ Ext.define('AP.store.acquisitionUnit.ModbusProtocolAcqUnitTreeInfoStore', {
                     				var activeId = tabPanel.getActiveTab().id; 
                     				if(activeId=='ModbusProtocolAcqUnitPropertiesConfigPanel_Id'){
                     					if(acqGroupItemsTabPanel!=undefined){
-                    						if(protocolAcqUnitConfigItemsHandsontableHelper!=null){
-                            					if(protocolAcqUnitConfigItemsHandsontableHelper.hot!=undefined){
-                            						protocolAcqUnitConfigItemsHandsontableHelper.hot.destroy();
-                            					}
-                            					protocolAcqUnitConfigItemsHandsontableHelper=null;
+                    						if(protocolAcqUnitConfigItemsJspreadsheetHelper!=null){
+                            					protocolAcqUnitConfigItemsJspreadsheetHelper.destroy();
+                            					protocolAcqUnitConfigItemsJspreadsheetHelper=null;
                             				}
                                 			tabPanel.remove("ModbusProtocolAcqGroupItemsConfigTableInfoPanel_Id");
                                 		}
                     					CreateProtocolAcqUnitConfigPropertiesInfoTable(record.data);
                     				}else if(activeId=='ModbusProtocolAcqGroupItemsConfigTableInfoPanel_Id'){
-                    					if(protocolAcqUnitConfigItemsHandsontableHelper!=null){
-                        					if(protocolAcqUnitConfigItemsHandsontableHelper.hot!=undefined){
-                        						protocolAcqUnitConfigItemsHandsontableHelper.hot.destroy();
-                        					}
-                        					protocolAcqUnitConfigItemsHandsontableHelper=null;
+                    					if(protocolAcqUnitConfigItemsJspreadsheetHelper!=null){
+                        					protocolAcqUnitConfigItemsJspreadsheetHelper.destroy();
+                        					protocolAcqUnitConfigItemsJspreadsheetHelper=null;
                         				}
                     					tabPanel.remove("ModbusProtocolAcqGroupItemsConfigTableInfoPanel_Id");
                     					

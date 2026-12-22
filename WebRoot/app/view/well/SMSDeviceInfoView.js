@@ -1,5 +1,5 @@
 //短信设备
-var smsDeviceInfoHandsontableHelper = null;
+var smsDeviceInfoJspreadsheetHelper = null;
 Ext.define('AP.view.well.SMSDeviceInfoView', {
     extend: 'Ext.panel.Panel',
     alias: 'widget.SMSDeviceInfoView',
@@ -118,9 +118,9 @@ Ext.define('AP.view.well.SMSDeviceInfoView', {
                     var leftOrg_Id = Ext.getCmp('leftOrg_Id').getValue();
                     var wellInformationName = Ext.getCmp('SMSDeviceListComb_Id').getValue();
                     var url = context + '/wellInformationManagerController/exportWellInformationData';
-                    for (var i = 0; i < smsDeviceInfoHandsontableHelper.colHeaders.length; i++) {
-                        fields += smsDeviceInfoHandsontableHelper.columns[i].data + ",";
-                        heads += smsDeviceInfoHandsontableHelper.colHeaders[i] + ","
+                    for (var i = 0; i < smsDeviceInfoJspreadsheetHelper.colHeaders.length; i++) {
+                        fields += smsDeviceInfoJspreadsheetHelper.columns[i].data + ",";
+                        heads += smsDeviceInfoJspreadsheetHelper.colHeaders[i] + ","
                     }
                     if (isNotVal(fields)) {
                         fields = fields.substring(0, fields.length - 1);
@@ -193,15 +193,15 @@ Ext.define('AP.view.well.SMSDeviceInfoView', {
                         Ext.Msg.confirm(loginUserLanguageResource.tip, deleteInfo, function (btn) {
                             if (btn == "yes") {
                                 for (var i = startRow; i <= endRow; i++) {
-                                    var rowdata = smsDeviceInfoHandsontableHelper.hot.getDataAtRow(i);
+                                    var rowdata = smsDeviceInfoJspreadsheetHelper.getRowData(i);
                                     if (rowdata[0] != null && parseInt(rowdata[0]) > 0) {
-                                        smsDeviceInfoHandsontableHelper.delidslist.push(rowdata[0]);
+                                        smsDeviceInfoJspreadsheetHelper.delidslist.push(rowdata[0]);
                                     }
                                 }
                                 var saveData = {};
                                 saveData.updatelist = [];
                                 saveData.insertlist = [];
-                                saveData.delidslist = smsDeviceInfoHandsontableHelper.delidslist;
+                                saveData.delidslist = smsDeviceInfoJspreadsheetHelper.delidslist;
                                 Ext.Ajax.request({
                                     method: 'POST',
                                     url: context + '/wellInformationManagerController/saveWellHandsontableData',
@@ -210,7 +210,7 @@ Ext.define('AP.view.well.SMSDeviceInfoView', {
                                         if (rdata.success) {
                                             Ext.MessageBox.alert(loginUserLanguageResource.tip, loginUserLanguageResource.deleteSuccessfully);
                                             //保存以后重置全局容器
-                                            smsDeviceInfoHandsontableHelper.clearContainer();
+                                            smsDeviceInfoJspreadsheetHelper.clearContainer();
                                             CreateAndLoadSMSDeviceInfoTable();
                                         } else {
                                             Ext.MessageBox.alert(loginUserLanguageResource.tip, "<font color=red>"+loginUserLanguageResource.saveFailed+"</font>");
@@ -218,7 +218,7 @@ Ext.define('AP.view.well.SMSDeviceInfoView', {
                                     },
                                     failure: function () {
                                         Ext.MessageBox.alert(loginUserLanguageResource.tip, loginUserLanguageResource.requestFailed);
-                                        smsDeviceInfoHandsontableHelper.clearContainer();
+                                        smsDeviceInfoJspreadsheetHelper.clearContainer();
                                     },
                                     params: {
                                         data: JSON.stringify(saveData),
@@ -241,40 +241,33 @@ Ext.define('AP.view.well.SMSDeviceInfoView', {
                 text: loginUserLanguageResource.save,
                 iconCls: 'save',
                 handler: function (v, o) {
-                    smsDeviceInfoHandsontableHelper.saveData();
+                    smsDeviceInfoJspreadsheetHelper.saveData();
                 }
             }],
             items:[{
             	id: 'SMSDeviceTablePanel_id',
                 layout: 'fit',
-                html: '<div class="SMSDeviceContainer" style="width:100%;height:100%;"><div class="con" id="SMSDeviceTableDiv_id"></div></div>',
+                html: '<div class="SMSDeviceContainer" style="width:100%;height:100%;overflow:auto;box-sizing:border-box;"><div class="con" id="SMSDeviceTableDiv_id"></div></div>',
                 listeners: {
                 	resize: function (thisPanel, width, height, oldWidth, oldHeight, eOpts) {
-                        if (smsDeviceInfoHandsontableHelper != null 
-                        		&& smsDeviceInfoHandsontableHelper.hot != null 
-                        		&& smsDeviceInfoHandsontableHelper.hot != undefined
-                        		&& typeof smsDeviceInfoHandsontableHelper.hot.updateSettings === 'function') {
-                        	var newWidth=width;
-                    		var newHeight=height;
-                    		var header=thisPanel.getHeader();
-                    		if(header){
-                    			newHeight=newHeight-header.lastBox.height-2;
-                    		}
-                    		smsDeviceInfoHandsontableHelper.hot.updateSettings({
-                    			width:newWidth,
-                    			height:newHeight
-                    		});
+                        if (smsDeviceInfoJspreadsheetHelper != null
+                        		&& smsDeviceInfoJspreadsheetHelper.sheet != null) {
+                    		smsDeviceInfoJspreadsheetHelper.fitColumns();
                         }
                     }
                 }
             }],
             listeners: {
                 beforeclose: function (panel, eOpts) {
-                    if (smsDeviceInfoHandsontableHelper != null) {
-                        if (smsDeviceInfoHandsontableHelper.hot != undefined) {
-                            smsDeviceInfoHandsontableHelper.hot.destroy();
-                        }
-                        smsDeviceInfoHandsontableHelper = null;
+                    if (smsDeviceInfoJspreadsheetHelper != null) {
+                        smsDeviceInfoJspreadsheetHelper.destroy();
+                        smsDeviceInfoJspreadsheetHelper = null;
+                    }
+                },
+                beforeDestroy: function (panel, eOpts) {
+                    if (smsDeviceInfoJspreadsheetHelper != null) {
+                        smsDeviceInfoJspreadsheetHelper.destroy();
+                        smsDeviceInfoJspreadsheetHelper = null;
                     }
                 }
             }
@@ -284,10 +277,9 @@ Ext.define('AP.view.well.SMSDeviceInfoView', {
 });
 
 function CreateAndLoadSMSDeviceInfoTable(isNew) {
-    if (isNew && smsDeviceInfoHandsontableHelper != null) {
-        smsDeviceInfoHandsontableHelper.clearContainer();
-        smsDeviceInfoHandsontableHelper.hot.destroy();
-        smsDeviceInfoHandsontableHelper = null;
+    if (isNew && smsDeviceInfoJspreadsheetHelper != null) {
+        smsDeviceInfoJspreadsheetHelper.destroy();
+        smsDeviceInfoJspreadsheetHelper = null;
     }
     var leftOrg_Id = Ext.getCmp('leftOrg_Id').getValue();
     var deviceName = Ext.getCmp('SMSDeviceListComb_Id').getValue();
@@ -302,57 +294,37 @@ function CreateAndLoadSMSDeviceInfoTable(isNew) {
                 Ext.getCmp("SMSDeviceTablePanel_id").getEl().unmask();
         	}
             var result = Ext.JSON.decode(response.responseText);
-            if (smsDeviceInfoHandsontableHelper == null || smsDeviceInfoHandsontableHelper.hot == null || smsDeviceInfoHandsontableHelper.hot == undefined) {
-                smsDeviceInfoHandsontableHelper = SMSDeviceInfoHandsontableHelper.createNew("SMSDeviceTableDiv_id");
-                var colHeaders = "[";
-                var columns = "[";
-
-                for (var i = 0; i < result.columns.length; i++) {
-                    colHeaders += "'" + result.columns[i].header + "'";
-                    if (result.columns[i].dataIndex.toUpperCase() === "instanceName".toUpperCase()) {
-                        var source = "[";
-                        for (var j = 0; j < result.SMSInstanceDropdownData.length; j++) {
-                            source += "\'" + result.SMSInstanceDropdownData[j] + "\'";
-                            if (j < result.SMSInstanceDropdownData.length - 1) {
-                                source += ",";
-                            }
-                        }
-                        source += "]";
-                        columns += "{data:'" + result.columns[i].dataIndex + "',type:'dropdown',strict:true,allowInvalid:false,source:" + source + "}";
-                    } else if (result.columns[i].dataIndex.toUpperCase() === "sortNum".toUpperCase()) {
-                        columns += "{data:'" + result.columns[i].dataIndex + "',type:'text',allowInvalid: true, validator: function(val, callback){return handsontableDataCheck_Num_Nullable(val, callback,this.row, this.col,smsDeviceInfoHandsontableHelper);}}";
-                    } else {
-                        columns += "{data:'" + result.columns[i].dataIndex + "'}";
-                    }
-                    if (i < result.columns.length - 1) {
-                        colHeaders += ",";
-                        columns += ",";
-                    }
+            var colHeaders = [];
+            var columns = [];
+            for (var i = 0; i < result.columns.length; i++) {
+                var dataIndex = result.columns[i].dataIndex;
+                colHeaders.push(result.columns[i].header);
+                var cfg = { data: dataIndex };
+                if (dataIndex.toUpperCase() === "instanceName".toUpperCase()) {
+                    cfg.type = 'dropdown';
+                    cfg.strict = true;
+                    cfg.source = result.SMSInstanceDropdownData || [];
+                } else if (dataIndex.toUpperCase() === "sortNum".toUpperCase()) {
+                    cfg.numericCheck = true;
                 }
-                colHeaders += "]";
-                columns += "]";
-                smsDeviceInfoHandsontableHelper.colHeaders = Ext.JSON.decode(colHeaders);
-                smsDeviceInfoHandsontableHelper.columns = Ext.JSON.decode(columns);
-                if(result.totalRoot.length==0){
-                	smsDeviceInfoHandsontableHelper.hiddenRows = [0];
-                	smsDeviceInfoHandsontableHelper.createTable([{}]);
-                }else{
-                	smsDeviceInfoHandsontableHelper.hiddenRows = [];
-                	smsDeviceInfoHandsontableHelper.createTable(result.totalRoot);
-                }
-            } else {
-            	if(result.totalRoot.length==0){
-            		smsDeviceInfoHandsontableHelper.hiddenRows = [0];
-            		smsDeviceInfoHandsontableHelper.hot.loadData([{}]);
-            	}else{
-            		smsDeviceInfoHandsontableHelper.hiddenRows = [];
-            		smsDeviceInfoHandsontableHelper.hot.loadData(result.totalRoot);
-            	}
+                columns.push(cfg);
             }
-            if(smsDeviceInfoHandsontableHelper.hiddenRows.length>0){
-            	const plugin = smsDeviceInfoHandsontableHelper.hot.getPlugin('hiddenRows');
-            	plugin.hideRows(smsDeviceInfoHandsontableHelper.hiddenRows);
-            	smsDeviceInfoHandsontableHelper.hot.render();
+            if (smsDeviceInfoJspreadsheetHelper == null || smsDeviceInfoJspreadsheetHelper.sheet == null) {
+                smsDeviceInfoJspreadsheetHelper = SMSDeviceInfoJspreadsheetHelper.createNew("SMSDeviceTableDiv_id");
+            }
+            smsDeviceInfoJspreadsheetHelper.colHeaders = colHeaders;
+            smsDeviceInfoJspreadsheetHelper.columns = columns;
+            if (result.totalRoot.length == 0) {
+                smsDeviceInfoJspreadsheetHelper.hiddenRows = [0];
+                smsDeviceInfoJspreadsheetHelper.loadData([{}]);
+            } else {
+                smsDeviceInfoJspreadsheetHelper.hiddenRows = [];
+                smsDeviceInfoJspreadsheetHelper.loadData(result.totalRoot);
+            }
+            if (smsDeviceInfoJspreadsheetHelper.sheet && smsDeviceInfoJspreadsheetHelper.hiddenRows.length > 0) {
+                smsDeviceInfoJspreadsheetHelper.hiddenRows.forEach(function (r) {
+                    try { smsDeviceInfoJspreadsheetHelper.sheet.hideRow(r); } catch (e) {}
+                });
             }
             if (result.totalRoot.length == 0) {
                 Ext.getCmp("SMSDeviceSelectRow_Id").setValue('');
@@ -382,307 +354,566 @@ function CreateAndLoadSMSDeviceInfoTable(isNew) {
     });
 };
 
-var SMSDeviceInfoHandsontableHelper = {
+var SMSDeviceInfoJspreadsheetHelper = {
     createNew: function (divid) {
-        var smsDeviceInfoHandsontableHelper = {};
-        smsDeviceInfoHandsontableHelper.hot = null;
-        smsDeviceInfoHandsontableHelper.divid = divid;
-        smsDeviceInfoHandsontableHelper.validresult = true; //数据校验
-        smsDeviceInfoHandsontableHelper.colHeaders = [];
-        smsDeviceInfoHandsontableHelper.columns = [];
-        smsDeviceInfoHandsontableHelper.hiddenRows = [];
+        var helper = {};
+        helper.divid = divid;
+        helper.sheet = null;
+        helper.validresult = true;
+        helper.colHeaders = [];
+        helper.columns = [];
+        helper.fields = [];
+        helper.fieldToIndex = {};
+        helper.dropdownFields = {};
+        helper.hiddenRows = [];
+        helper.rows = [];
+        helper._resizeTimer = null;
+        helper._styleTimer = null;
+        helper._observer = null;
+        helper._applyingLayout = false;
+        helper._programmatic = false;
+        helper._saving = false;
+        helper._savingAt = 0;
 
-        smsDeviceInfoHandsontableHelper.AllData = {};
-        smsDeviceInfoHandsontableHelper.updatelist = [];
-        smsDeviceInfoHandsontableHelper.delidslist = [];
-        smsDeviceInfoHandsontableHelper.insertlist = [];
-        smsDeviceInfoHandsontableHelper.editWellNameList = [];
+        helper.AllData = {};
+        helper.updatelist = [];
+        helper.delidslist = [];
+        helper.insertlist = [];
+        helper.editWellNameList = [];
 
-        smsDeviceInfoHandsontableHelper.addColBg = function (instance, td, row, col, prop, value, cellProperties) {
-            Handsontable.renderers.TextRenderer.apply(this, arguments);
-            td.style.backgroundColor = 'rgb(242, 242, 242)';
-        }
+        var EMPTY = '\u00A0';
+        helper.normalize = function (v) {
+            if (v === EMPTY) return '';
+            return (v === null || v === undefined) ? '' : v;
+        };
+        helper.toSource = function (list) {
+            var arr = [], hasEmpty = false;
+            (list || []).forEach(function (v) {
+                if (v === null || v === undefined || v === '' || v === EMPTY) { hasEmpty = true; return; }
+                v = String(v);
+                if (arr.indexOf(v) < 0) arr.push(v);
+            });
+            if (hasEmpty || arr.length === 0) arr.unshift(EMPTY);
+            return arr;
+        };
 
-        smsDeviceInfoHandsontableHelper.createTable = function (data) {
-            $('#' + smsDeviceInfoHandsontableHelper.divid).empty();
-            var hotElement = document.querySelector('#' + smsDeviceInfoHandsontableHelper.divid);
-            smsDeviceInfoHandsontableHelper.hot = new Handsontable(hotElement, {
-                licenseKey: '96860-f3be6-b4941-2bd32-fd62b',
-        		theme: 'ht-theme-classic',
-                data: data,
-                hiddenColumns: {
-                    columns: [0],
-                    indicators: false,
-                    copyPasteEnabled: false
+        helper.rebuildFieldMap = function () {
+            helper.fields = [];
+            helper.fieldToIndex = {};
+            helper.dropdownFields = {};
+            for (var i = 0; i < helper.columns.length; i++) {
+                var f = String(helper.columns[i].data || '');
+                helper.fields.push(f);
+                helper.fieldToIndex[f.toLowerCase()] = i;
+                if ((helper.columns[i].type || '').toLowerCase() === 'dropdown') helper.dropdownFields[f.toLowerCase()] = true;
+            }
+        };
+
+        helper.to2DArray = function (data) {
+            helper.rebuildFieldMap();
+            var rows = (data || []).map(function (row) {
+                if (Array.isArray(row)) return row;
+                return helper.fields.map(function (f, i) {
+                    var v = row[f];
+                    if (v === null || v === undefined) v = '';
+                    if (helper.dropdownFields[f.toLowerCase()] && (v === '' || v === EMPTY)) v = EMPTY;
+                    return v;
+                });
+            });
+            if (rows.length === 0) {
+                rows = [ helper.fields.map(function (f) {
+                    return helper.dropdownFields[f.toLowerCase()] ? EMPTY : '';
+                }) ];
+            }
+            return rows;
+        };
+
+        helper.getData = function () {
+            if (!helper.sheet) return [];
+            return helper.sheet.getData().map(function (row) {
+                return row.map(function (cell) { return helper.normalize(cell); });
+            });
+        };
+        helper.getRowData = function (row) {
+            var d = helper.getData();
+            return d[parseInt(row, 10)] || [];
+        };
+        helper.getColumnData = function (col) {
+            return helper.getData().map(function (row) { return row[col]; });
+        };
+        helper.getValue = function (row, prop) {
+            var idx = helper.fieldToIndex[String(prop).toLowerCase()];
+            if (idx === undefined || !helper.sheet) return '';
+            return helper.normalize(helper.sheet.getValueFromCoords(idx, parseInt(row, 10)));
+        };
+        helper.getRowObject = function (row) {
+            var rowData = helper.getRowData(row);
+            var o = {};
+            for (var i = 0; i < helper.fields.length; i++) {
+                o[helper.fields[i]] = helper.normalize(rowData[i]);
+            }
+            return o;
+        };
+
+        // 复用公共数字可空校验（取单元格方式与旧版一致）
+        helper.legacyCheck = function (fn, value, row, col) {
+            var ok = true;
+            var fake = {
+                getCellAt: function (r, c) {
+                    return helper.sheet ? helper.sheet.getCell(parseInt(c, 10), parseInt(r, 10)) : null;
                 },
-                hiddenRows: {
-                    rows: [],
-                    indicators: false,
-                    copyPasteEnabled: false
-                },
-                columns: smsDeviceInfoHandsontableHelper.columns,
-                stretchH: 'all', //延伸列的宽度, last:延伸最后一列,all:延伸所有列,none默认不延伸
-                autoWrapRow: true,
-                rowHeaders: true, //显示行头
-                colHeaders: smsDeviceInfoHandsontableHelper.colHeaders, //显示列头
-                columnSorting: true, //允许排序
-                allowInsertRow: false,
-                sortIndicator: true,
-                manualColumnResize: true, //当值为true时，允许拖动，当为false时禁止拖动
-                manualRowResize: true, //当值为true时，允许拖动，当为false时禁止拖动
-                filters: true,
-                renderAllRows: true,
-                search: true,
-                contextMenu: {
-                    items: {
-                        "copy": {
-                            name: loginUserLanguageResource.contextMenu_copy
-                        },
-                        "cut": {
-                            name: loginUserLanguageResource.contextMenu_cut
+                columns: helper.columns
+            };
+            fn(value, function (result) { ok = result; }, row, col, fake);
+            return ok;
+        };
+        helper.isValidField = function (field, value, row, col) {
+            var f = String(field || '').toLowerCase();
+            if (f === 'sortnum') return helper.legacyCheck(jspreadsheetDataCheck_Num_Nullable, helper.normalize(value), row, col);
+            return true;
+        };
+
+        helper.buildColumns = function () {
+            var cols = [];
+            for (var i = 0; i < helper.fields.length; i++) {
+                var field = helper.fields[i];
+                var cfg = helper.columns[i] || {};
+                var c = {
+                    title: helper.colHeaders[i] || field,
+                    width: 100,
+                    data: field,
+                    type: 'text',
+                    readOnly: false,
+                    render: (function () {
+                        return function (td, value, x, y) {
+                            helper.renderCell(td, value, x, y);
+                        };
+                    })()
+                };
+                if (field.toLowerCase() === 'id') {
+                    c.type = 'hidden';
+                    c.width = 0;
+                    c.readOnly = true;
+                } else if ((cfg.type || '').toLowerCase() === 'dropdown') {
+                    c.type = 'dropdown';
+                    c.autocomplete = true;
+                    var src = helper.toSource(cfg.source || []);
+                    (helper.rows || []).forEach(function (row) {
+                        var v = helper.normalize(row[i]);
+                        if (v !== '' && src.indexOf(String(v)) < 0) src.push(String(v));
+                    });
+                    c.source = src;
+                }
+                cols.push(c);
+            }
+            return cols;
+        };
+
+        helper.renderCell = function (td, value, x, y) {
+            if (!td) return;
+            x = parseInt(x, 10);
+            y = parseInt(y, 10);
+            td.style.setProperty('color', '#000000', 'important');
+            td.style.whiteSpace = 'nowrap';
+            td.style.overflow = 'hidden';
+            td.style.textOverflow = 'ellipsis';
+            var field = helper.fields[x];
+            var v = helper.normalize(value);
+            var bg = '';
+            if (helper.dropdownFields[String(field || '').toLowerCase()]) {
+                td.classList.add('jss_dropdown');
+            } else {
+                td.classList.remove('jss_dropdown');
+            }
+            if (!helper.isValidField(field, v, y, x)) {
+                bg = '#f09614';
+            }
+            td.style.backgroundColor = bg;
+        };
+
+        helper.applyStyles = function () {
+            if (helper._styleTimer) clearTimeout(helper._styleTimer);
+            helper._styleTimer = setTimeout(function () {
+                if (!helper.sheet) return;
+                var d = helper.getData();
+                var valid = true;
+                for (var r = 0; r < d.length; r++) {
+                    for (var c = 0; c < helper.fields.length; c++) {
+                        var el = helper.sheet.getCell(c, r);
+                        if (!el) continue;
+                        var field = helper.fields[c];
+                        var v = helper.normalize(d[r][c]);
+                        if (!helper.isValidField(field, v, r, c)) valid = false;
+                        helper.renderCell(el, v, c, r);
+                    }
+                }
+                helper.validresult = valid;
+            }, 60);
+        };
+
+        helper.resolveUsableWidth = function () {
+            var container = document.getElementById(helper.divid);
+            if (!container) return 0;
+            var usable = container.clientWidth;
+            if (usable <= 0) return 0;
+            var rowHeadW = 0;
+            try {
+                var rh = helper.sheet.table.querySelector('td.jss_row');
+                if (rh && rh.offsetWidth) rowHeadW = rh.offsetWidth;
+            } catch (e) {}
+            var content = container.querySelector('.jss_content');
+            var els = [container];
+            if (content) els.push(content);
+            for (var i = 0; i < els.length; i++) {
+                var cs = window.getComputedStyle(els[i]);
+                usable -= (parseFloat(cs.paddingLeft) || 0) + (parseFloat(cs.paddingRight) || 0);
+            }
+            if (content && content.offsetWidth > content.clientWidth) {
+                usable -= (content.offsetWidth - content.clientWidth);
+            }
+            return Math.floor(usable - rowHeadW - 2);
+        };
+
+        helper.fitColumns = function () {
+            if (!helper.sheet) return;
+            if (helper._resizeTimer) clearTimeout(helper._resizeTimer);
+            helper._resizeTimer = setTimeout(function () {
+                if (!helper.sheet) return;
+                var cols = helper.sheet.options.columns || [];
+                if (!helper._fitBase) {
+                    helper._fitBase = [];
+                    for (var i = 0; i < cols.length; i++) {
+                        helper._fitBase[i] = (cols[i].type === 'hidden') ? 0 : (parseInt(cols[i].width, 10) || 100);
+                    }
+                }
+                var visible = [], totalBase = 0;
+                for (var j = 0; j < cols.length; j++) {
+                    if (cols[j].type === 'hidden') continue;
+                    visible.push(j);
+                    totalBase += helper._fitBase[j] || 100;
+                }
+                if (visible.length === 0 || totalBase <= 0) return;
+                var avail = helper.resolveUsableWidth();
+                if (avail <= 0) return;
+                var minWidthOf = function (colIndex) {
+                    var title = String(helper.colHeaders[colIndex] || '');
+                    var px = 0;
+                    for (var k = 0; k < title.length; k++) {
+                        px += /[\u2E80-\u9FFF\uFF00-\uFFEF]/.test(title.charAt(k)) ? 14 : 8;
+                    }
+                    var min = Math.max(70, px + 28);
+                    if (cols[colIndex] && cols[colIndex].type === 'dropdown') min = Math.max(min, 100);
+                    return min;
+                };
+                var widths = [], total = 0;
+                for (var n = 0; n < visible.length; n++) {
+                    var idx = visible[n];
+                    var w = Math.floor(avail * ((helper._fitBase[idx] || 100) / totalBase));
+                    var minW = minWidthOf(idx);
+                    if (w < minW) w = minW;
+                    widths.push({ index: idx, width: w });
+                    total += w;
+                }
+                if (total < avail) {
+                    widths[widths.length - 1].width += (avail - total);
+                } else if (total > avail) {
+                    var scale = avail / total, acc = 0;
+                    for (var m = 0; m < widths.length; m++) {
+                        var cw = (m === widths.length - 1) ? Math.max(1, avail - acc)
+                            : Math.max(1, Math.floor(widths[m].width * scale));
+                        acc += cw;
+                        widths[m].width = cw;
+                    }
+                }
+                helper._applyingLayout = true;
+                try {
+                    for (var p = 0; p < widths.length; p++) {
+                        var cur = parseInt(cols[widths[p].index].width, 10) || 0;
+                        if (Math.abs(cur - widths[p].width) >= 1) {
+                            helper.sheet.setWidth(widths[p].index, widths[p].width);
                         }
                     }
-                },
-                cells: function (row, col, prop) {
-                    var cellProperties = {};
-                    var visualRowIndex = this.instance.toVisualRow(row);
-                    var visualColIndex = this.instance.toVisualColumn(col);
-                },
-                afterSelectionEnd: function (row, column, row2, column2, preventScrolling, selectionLayerLevel) {
-                    if (row < 0 && row2 < 0) { //只选中表头
-                        Ext.getCmp("SMSDeviceSelectRow_Id").setValue('');
-                        Ext.getCmp("SMSDeviceSelectEndRow_Id").setValue('');
-                    } else {
-                        if (row < 0) {
-                            row = 0;
-                        }
-                        if (row2 < 0) {
-                            row2 = 0;
-                        }
-                        var startRow = row;
-                        var endRow = row2;
-                        if (row > row2) {
-                            startRow = row2;
-                            endRow = row;
-                        }
-                        Ext.getCmp("SMSDeviceSelectRow_Id").setValue(startRow);
-                        Ext.getCmp("SMSDeviceSelectEndRow_Id").setValue(endRow);
-                    }
-                },
-                afterDestroy: function () {
-                    // 移除事件
-                    //	                    Handsontable.Dom.removeEvent(save, 'click', saveData);
-                    //	                    loadDataTable();
-                },
-                beforeRemoveRow: function (index, amount) {
-                    var ids = [];
-                    //封装id成array传入后台
-                    if (amount != 0) {
-                        for (var i = index; i < amount + index; i++) {
-                            var rowdata = smsDeviceInfoHandsontableHelper.hot.getDataAtRow(i);
-                            ids.push(rowdata[0]);
-                        }
-                        smsDeviceInfoHandsontableHelper.delExpressCount(ids);
-                        smsDeviceInfoHandsontableHelper.screening();
-                    }
-                },
-                afterChange: function (changes, source) {
-                    //params 参数 1.column num , 2,id, 3,oldvalue , 4.newvalue
-                    if (changes != null) {
-                        for (var i = 0; i < changes.length; i++) {
-                            var params = [];
-                            var index = changes[i][0]; //行号码
-                            var rowdata = smsDeviceInfoHandsontableHelper.hot.getDataAtRow(index);
-                            params.push(rowdata[0]);
-                            params.push(changes[i][1]);
-                            params.push(changes[i][2]);
-                            params.push(changes[i][3]);
+                } finally {
+                    helper._applyingLayout = false;
+                }
+            }, 30);
+        };
 
-                            if ("edit" == source && params[1] == "wellName") { //编辑井名单元格
-                                var data = "{\"oldWellName\":\"" + params[2] + "\",\"newWellName\":\"" + params[3] + "\"}";
-                                smsDeviceInfoHandsontableHelper.editWellNameList.push(Ext.JSON.decode(data));
-                            }
-
-                            if (params[1] == "protocolName" && params[3] == "Kafka协议") {
-                                smsDeviceInfoHandsontableHelper.hot.getCell(index, 6).source = ['modbus-tcp', 'modbus-rtu'];
-                            }
-
-                            //仅当单元格发生改变的时候,id!=null,说明是更新
-                            if (params[2] != params[3] && params[0] != null && params[0] > 0) {
-                                var data = "{";
-                                for (var j = 0; j < smsDeviceInfoHandsontableHelper.columns.length; j++) {
-                                    data += smsDeviceInfoHandsontableHelper.columns[j].data + ":'" + rowdata[j] + "'";
-                                    if (j < smsDeviceInfoHandsontableHelper.columns.length - 1) {
-                                        data += ","
-                                    }
-                                }
-                                data += "}"
-                                smsDeviceInfoHandsontableHelper.updateExpressCount(Ext.JSON.decode(data));
-                            }
-                        }
-                    }
+        helper.bindEvents = function (element) {
+            $(element).off('.jspSmsSelect');
+            $(element).on('mousedown.jspSmsSelect', function (e) {
+                var td = $(e.target).closest('td')[0];
+                if (!td) return;
+                var yAttr = td.getAttribute('data-y');
+                if (yAttr === null || yAttr === undefined || yAttr === '') {
+                    Ext.getCmp("SMSDeviceSelectRow_Id").setValue('');
+                    Ext.getCmp("SMSDeviceSelectEndRow_Id").setValue('');
+                    return;
+                }
+                var y = parseInt(yAttr, 10);
+                if (isNaN(y) || y < 0) {
+                    Ext.getCmp("SMSDeviceSelectRow_Id").setValue('');
+                    Ext.getCmp("SMSDeviceSelectEndRow_Id").setValue('');
+                    return;
+                }
+                Ext.getCmp("SMSDeviceSelectRow_Id").setValue(y);
+                Ext.getCmp("SMSDeviceSelectEndRow_Id").setValue(y);
+            });
+            $(element).on('mouseover.jspSmsSelect', 'td[data-y]', function (e) {
+                if (e.buttons !== 1) return;
+                var x = parseInt($(this).attr('data-x'), 10);
+                var y = parseInt($(this).attr('data-y'), 10);
+                if (!isNaN(x) && !isNaN(y) && y >= 0) {
+                    Ext.getCmp("SMSDeviceSelectEndRow_Id").setValue(y);
                 }
             });
-        }
-        //插入的数据的获取
-        smsDeviceInfoHandsontableHelper.insertExpressCount = function () {
-            var idsdata = smsDeviceInfoHandsontableHelper.hot.getDataAtCol(0); //所有的id
+        };
+
+        helper.bindResize = function () {
+            var container = document.getElementById(helper.divid);
+            if (!container || typeof ResizeObserver !== 'function') return;
+            if (helper._observer) {
+                try { helper._observer.disconnect(); } catch (e) {}
+            }
+            helper._observer = new ResizeObserver(function () {
+                helper.fitColumns();
+            });
+            helper._observer.observe(container);
+        };
+
+        helper.loadData = function (data) {
+            helper.createTable(data);
+        };
+
+        helper.createTable = function (data) {
+            helper.destroy();
+            $('#' + helper.divid).empty();
+            var element = document.getElementById(helper.divid);
+            if (!element) return;
+            helper.rebuildFieldMap();
+            helper.rows = helper.to2DArray(data);
+            var columns = helper.buildColumns();
+            helper._fitBase = null;
+            helper._applyingLayout = true;
+            var self = helper;
+            var worksheets = jspreadsheet(element, {
+                tableOverflow: true,
+                tableWidth: '100%',
+                contextMenu: function () { return false; },
+                onload: function () {
+                    if (!self.sheet && worksheets) self.sheet = worksheets[0];
+                    self._applyingLayout = false;
+                    self.applyStyles();
+                    self.fitColumns();
+                    self.bindEvents(element);
+                    self.bindResize();
+                },
+                onbeforechange: function (instance, cell, x, y, value) {
+                    x = parseInt(x, 10);
+                    y = parseInt(y, 10);
+                    var oldValue = instance.getValueFromCoords(x, y);
+                    if (self._programmatic || self._applyingLayout) return value;
+                    var col = (instance.options && instance.options.columns) ? instance.options.columns[x] : null;
+                    if (!col || col.readOnly) return oldValue;
+                    var field = self.fields[x];
+                    if (self.dropdownFields[String(field || '').toLowerCase()]) {
+                        var v = self.normalize(value);
+                        if (v !== '' && (col.source || []).indexOf(String(v)) < 0) return oldValue;
+                    }
+                    return value;
+                },
+                onchange: function (instance, cell, x, y, value, oldValue) {
+                    x = parseInt(x, 10);
+                    y = parseInt(y, 10);
+                    if (self._programmatic || self._applyingLayout) return;
+                    var field = self.fields[x];
+                    var nv = self.normalize(value);
+                    var ov = self.normalize(oldValue);
+                    if (nv === ov) return;
+                    var rowdata = self.getRowData(y);
+                    if (field === 'wellName') {
+                        self.editWellNameList.push({ oldWellName: ov, newWellName: nv });
+                    }
+                    if (field === 'protocolName' && nv === 'Kafka协议') {
+                        var commIdx = self.fieldToIndex['communicationtype'];
+                        if (commIdx === undefined) commIdx = 6;
+                        var commCol = instance.options && instance.options.columns && instance.options.columns[commIdx];
+                        if (commCol) commCol.source = ['modbus-tcp', 'modbus-rtu'];
+                    }
+                    var recordId = rowdata[0];
+                    if (nv !== ov && recordId !== null && recordId !== '' && parseInt(recordId, 10) > 0) {
+                        self.updateExpressCount(self.getRowObject(y));
+                    }
+                    self.applyStyles();
+                },
+                worksheets: [{
+                    data: helper.rows,
+                    columns: columns,
+                    defaultRowHeight: 23,
+                    allowInsertRow: false,
+                    allowInsertColumn: false,
+                    allowDeleteRow: false,
+                    allowDeleteColumn: false,
+                    columnSorting: true,
+                    columnResize: true,
+                    rowResize: true,
+                    columnDrag: false,
+                    rowDrag: false
+                }]
+            });
+            helper.sheet = worksheets[0];
+            helper._applyingLayout = false;
+        };
+
+        helper.destroy = function () {
+            if (helper._resizeTimer) { clearTimeout(helper._resizeTimer); helper._resizeTimer = null; }
+            if (helper._styleTimer) { clearTimeout(helper._styleTimer); helper._styleTimer = null; }
+            if (helper._observer) {
+                try { helper._observer.disconnect(); } catch (e) {}
+                helper._observer = null;
+            }
+            var element = document.getElementById(helper.divid);
+            if (element) $(element).off('.jspSmsSelect');
+            if (helper.sheet) {
+                try { jspreadsheet.destroy(helper.sheet); } catch (e) {}
+                helper.sheet = null;
+            }
+        };
+
+        helper.insertExpressCount = function () {
+            var idsdata = helper.getColumnData(0);
             for (var i = 0; i < idsdata.length; i++) {
-                //id=null时,是插入数据,此时的i正好是行号
-                if (idsdata[i] == null || idsdata[i] < 0) {
-                    //获得id=null时的所有数据封装进data
-                    var rowdata = smsDeviceInfoHandsontableHelper.hot.getDataAtRow(i);
-                    //var collength = hot.countCols();
+                if (idsdata[i] == null || idsdata[i] === '' || idsdata[i] < 0) {
+                    var rowdata = helper.getRowData(i);
                     if (rowdata != null) {
-                        var data = "{";
-                        for (var j = 0; j < smsDeviceInfoHandsontableHelper.columns.length; j++) {
-                            data += smsDeviceInfoHandsontableHelper.columns[j].data + ":'" + rowdata[j] + "'";
-                            if (j < smsDeviceInfoHandsontableHelper.columns.length - 1) {
-                                data += ","
-                            }
-                        }
-                        data += "}"
-                        smsDeviceInfoHandsontableHelper.insertlist.push(Ext.JSON.decode(data));
+                        helper.insertlist.push(helper.getRowObject(i));
                     }
                 }
             }
-            if (smsDeviceInfoHandsontableHelper.insertlist.length != 0) {
-                smsDeviceInfoHandsontableHelper.AllData.insertlist = smsDeviceInfoHandsontableHelper.insertlist;
+            if (helper.insertlist.length != 0) {
+                helper.AllData.insertlist = helper.insertlist;
             }
-        }
-        //保存数据
-        smsDeviceInfoHandsontableHelper.saveData = function () {
-            var leftOrg_Name = Ext.getCmp("leftOrg_Name").getValue();
+        };
+
+        helper.saveData = function () {
+            if (helper._saving && (new Date().getTime() - helper._savingAt) < 30000) return;
+            helper._saving = true;
+            helper._savingAt = new Date().getTime();
             var leftOrg_Id = Ext.getCmp('leftOrg_Id').getValue();
-            //插入的数据的获取
-            smsDeviceInfoHandsontableHelper.insertExpressCount();
-            if (JSON.stringify(smsDeviceInfoHandsontableHelper.AllData) != "{}" && smsDeviceInfoHandsontableHelper.validresult) {
+            helper.insertExpressCount();
+            if (JSON.stringify(helper.AllData) != "{}" && helper.validresult) {
                 Ext.Ajax.request({
                     method: 'POST',
                     url: context + '/wellInformationManagerController/saveWellHandsontableData',
                     success: function (response) {
-                        rdata = Ext.JSON.decode(response.responseText);
+                        var rdata = Ext.JSON.decode(response.responseText);
+                        helper._saving = false;
                         if (rdata.success) {
                             Ext.MessageBox.alert(loginUserLanguageResource.tip, loginUserLanguageResource.savedSuccessfully);
-                            //保存以后重置全局容器
-                            smsDeviceInfoHandsontableHelper.clearContainer();
+                            helper.clearContainer();
                             CreateAndLoadSMSDeviceInfoTable();
                         } else {
                             Ext.MessageBox.alert(loginUserLanguageResource.tip, "<font color=red>"+loginUserLanguageResource.saveFailed+"</font>");
                         }
                     },
                     failure: function () {
+                        helper._saving = false;
                         Ext.MessageBox.alert(loginUserLanguageResource.tip, loginUserLanguageResource.requestFailed);
-                        smsDeviceInfoHandsontableHelper.clearContainer();
+                        helper.clearContainer();
                     },
                     params: {
-                        data: JSON.stringify(smsDeviceInfoHandsontableHelper.AllData),
+                        data: JSON.stringify(helper.AllData),
                         orgId: leftOrg_Id,
                         deviceType: 300
                     }
                 });
             } else {
-                if (!smsDeviceInfoHandsontableHelper.validresult) {
+                helper._saving = false;
+                if (!helper.validresult) {
                     Ext.MessageBox.alert(loginUserLanguageResource.tip, loginUserLanguageResource.invalidDataType);
                 } else {
                     Ext.MessageBox.alert(loginUserLanguageResource.tip, loginUserLanguageResource.noDataChange);
                 }
             }
-        }
+        };
 
-        //修改井名
-        smsDeviceInfoHandsontableHelper.editWellName = function () {
-            //插入的数据的获取
-
-            if (smsDeviceInfoHandsontableHelper.editWellNameList.length > 0 && smsDeviceInfoHandsontableHelper.validresult) {
-                //	            	alert(JSON.stringify(smsDeviceInfoHandsontableHelper.editWellNameList));
+        helper.editWellName = function () {
+            if (helper.editWellNameList.length > 0 && helper.validresult) {
                 Ext.Ajax.request({
                     method: 'POST',
                     url: context + '/wellInformationManagerController/editWellName',
                     success: function (response) {
-                        rdata = Ext.JSON.decode(response.responseText);
+                        var rdata = Ext.JSON.decode(response.responseText);
                         if (rdata.success) {
                             Ext.MessageBox.alert(loginUserLanguageResource.tip, loginUserLanguageResource.savedSuccessfully);
-                            smsDeviceInfoHandsontableHelper.clearContainer();
+                            helper.clearContainer();
                             CreateAndLoadSMSDeviceInfoTable();
                         } else {
                             Ext.MessageBox.alert(loginUserLanguageResource.tip, "<font color=red>"+loginUserLanguageResource.saveFailed+"</font>");
-
                         }
                     },
                     failure: function () {
                         Ext.MessageBox.alert(loginUserLanguageResource.tip, loginUserLanguageResource.requestFailed);
-                        smsDeviceInfoHandsontableHelper.clearContainer();
+                        helper.clearContainer();
                     },
                     params: {
-                        data: JSON.stringify(smsDeviceInfoHandsontableHelper.editWellNameList),
+                        data: JSON.stringify(helper.editWellNameList),
                         deviceType: 300
                     }
                 });
             } else {
-                if (!smsDeviceInfoHandsontableHelper.validresult) {
+                if (!helper.validresult) {
                     Ext.MessageBox.alert(loginUserLanguageResource.tip, loginUserLanguageResource.invalidDataType);
                 } else {
                     Ext.MessageBox.alert(loginUserLanguageResource.tip, loginUserLanguageResource.noDataChange);
                 }
             }
-        }
+        };
 
-
-        //删除的优先级最高
-        smsDeviceInfoHandsontableHelper.delExpressCount = function (ids) {
-            //传入的ids.length不可能为0
+        helper.delExpressCount = function (ids) {
             $.each(ids, function (index, id) {
                 if (id != null) {
-                    smsDeviceInfoHandsontableHelper.delidslist.push(id);
+                    helper.delidslist.push(id);
                 }
             });
-            smsDeviceInfoHandsontableHelper.AllData.delidslist = smsDeviceInfoHandsontableHelper.delidslist;
-        }
+            helper.AllData.delidslist = helper.delidslist;
+        };
 
-        //updatelist数据更新
-        smsDeviceInfoHandsontableHelper.screening = function () {
-            if (smsDeviceInfoHandsontableHelper.updatelist.length != 0 && smsDeviceInfoHandsontableHelper.delidslist.lentgh != 0) {
-                for (var i = 0; i < smsDeviceInfoHandsontableHelper.delidslist.length; i++) {
-                    for (var j = 0; j < smsDeviceInfoHandsontableHelper.updatelist.length; j++) {
-                        if (smsDeviceInfoHandsontableHelper.updatelist[j].id == smsDeviceInfoHandsontableHelper.delidslist[i]) {
-                            //更新updatelist
-                            smsDeviceInfoHandsontableHelper.updatelist.splice(j, 1);
+        helper.screening = function () {
+            if (helper.updatelist.length != 0 && helper.delidslist.length != 0) {
+                for (var i = 0; i < helper.delidslist.length; i++) {
+                    for (var j = 0; j < helper.updatelist.length; j++) {
+                        if (helper.updatelist[j].id == helper.delidslist[i]) {
+                            helper.updatelist.splice(j, 1);
                         }
                     }
                 }
-                //把updatelist封装进AllData
-                smsDeviceInfoHandsontableHelper.AllData.updatelist = smsDeviceInfoHandsontableHelper.updatelist;
+                helper.AllData.updatelist = helper.updatelist;
             }
-        }
+        };
 
-        //更新数据
-        smsDeviceInfoHandsontableHelper.updateExpressCount = function (data) {
+        helper.updateExpressCount = function (data) {
             if (JSON.stringify(data) != "{}") {
                 var flag = true;
-                //判断记录是否存在,更新数据     
-                $.each(smsDeviceInfoHandsontableHelper.updatelist, function (index, node) {
+                $.each(helper.updatelist, function (index, node) {
                     if (node.id == data.id) {
-                        //此记录已经有了
                         flag = false;
-                        //用新得到的记录替换原来的,不用新增
-                        smsDeviceInfoHandsontableHelper.updatelist[index] = data;
+                        helper.updatelist[index] = data;
                     }
                 });
-                flag && smsDeviceInfoHandsontableHelper.updatelist.push(data);
-                //封装
-                smsDeviceInfoHandsontableHelper.AllData.updatelist = smsDeviceInfoHandsontableHelper.updatelist;
+                flag && helper.updatelist.push(data);
+                helper.AllData.updatelist = helper.updatelist;
             }
-        }
+        };
 
-        smsDeviceInfoHandsontableHelper.clearContainer = function () {
-            smsDeviceInfoHandsontableHelper.AllData = {};
-            smsDeviceInfoHandsontableHelper.updatelist = [];
-            smsDeviceInfoHandsontableHelper.delidslist = [];
-            smsDeviceInfoHandsontableHelper.insertlist = [];
-            smsDeviceInfoHandsontableHelper.editWellNameList = [];
-        }
+        helper.clearContainer = function () {
+            helper.AllData = {};
+            helper.updatelist = [];
+            helper.delidslist = [];
+            helper.insertlist = [];
+            helper.editWellNameList = [];
+        };
 
-        return smsDeviceInfoHandsontableHelper;
+        return helper;
     }
 };

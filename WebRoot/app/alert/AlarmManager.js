@@ -7,10 +7,13 @@ Ext.define('AP.alert.AlarmManager', {
     _localAckWarned: false,
     isMuted: false,
 
-    levelStyle: {
-        100: { text: loginUserLanguageResource.level1, color: '#dc2828' },
-        200: { text: loginUserLanguageResource.level2, color: '#f09614' },
-        300: { text: loginUserLanguageResource.level3, color: '#fae600' }
+    // 类定义期不读取语言资源，改为调用时构建，避免类先于全局变量定义加载时报未定义
+    getLevelStyle: function () {
+        return {
+            100: { text: loginUserLanguageResource.level1, color: '#dc2828' },
+            200: { text: loginUserLanguageResource.level2, color: '#f09614' },
+            300: { text: loginUserLanguageResource.level3, color: '#fae600' }
+        };
     },
 
     getAlarmKey: function (alarm) {

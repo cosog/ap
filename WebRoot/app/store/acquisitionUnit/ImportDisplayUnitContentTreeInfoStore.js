@@ -82,7 +82,7 @@ Ext.define('AP.store.acquisitionUnit.ImportDisplayUnitContentTreeInfoStore', {
                     listeners: {
                         select( v, record, index, eOpts ){
                         	if(record.data.classes==0){//选中设备类型deviceType
-                        		clearImportDisplayUnitHandsontable();
+                        		clearImportDisplayUnitJspreadsheet();
                         	}else if(record.data.classes==1){//选中显示单元
                         		CreateImportDisplayUnitAcqItemsInfoTable(record.data.protocol,record.data.protocolDeviceType,record.data.acqUnit,record.data.text,record.data.calculateType);
                         		CreateImportDisplayUnitCtrlItemsInfoTable(record.data.protocol,record.data.protocolDeviceType,record.data.acqUnit,record.data.text,record.data.calculateType);

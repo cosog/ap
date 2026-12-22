@@ -306,7 +306,7 @@ function saveBatchAddCollisionData() {
         },
         failure: function () {
             batchAddCollisionSaving = false;
-            // 原实现这里清的是另一个文件里的 handsontable helper，必然再抛一次错
+            // 原实现这里清的是另一个文件里的表格 helper，必然再抛一次错
             if (batchAddDeviceCollisionDataJspreadsheetHelper != null) {
                 batchAddDeviceCollisionDataJspreadsheetHelper.clearContainer();
             }

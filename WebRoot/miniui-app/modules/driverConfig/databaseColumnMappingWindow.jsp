@@ -837,7 +837,7 @@ String context = path;
 
         // ================================================================
         // 计算字段映射 Helper（Jspreadsheet CE v5 迁移版）
-        // 变量/函数结构沿用原 CalcHandsontableHelper，仅 handsontable 字样改为 jspreadsheet；
+        // 变量/函数结构沿用原表格 helper 命名，统一为 jspreadsheet；
         // 实例字段 hot -> sheet，数据收集按 sheet.getData() 行数组实现（对齐 ExtJS 已迁移版）。
         // ================================================================
         var CalcJspreadsheetHelper = {

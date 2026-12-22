@@ -82,7 +82,7 @@ Ext.define('AP.store.acquisitionUnit.ImportAlarmUnitContentTreeInfoStore', {
                     listeners: {
                         select( v, record, index, eOpts ){
                         	if(record.data.classes!=1){
-                        		clearImportAlarmUnitHandsontable();
+                        		clearImportAlarmUnitJspreadsheet();
                         	}else{
                         		var activeId = Ext.getCmp("importAlarmUnitItemsConfigTabPanel_Id").getActiveTab().id;
                             	if(activeId=="importAlarmUnitNumItemsConfigTableInfoPanel_Id"){

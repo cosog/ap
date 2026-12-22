@@ -1,4 +1,4 @@
-var deviceControlValueHandsontableHelper=null;
+var deviceControlValueJspreadsheetHelper=null;
 Ext.define("AP.view.realTimeMonitoring.DeviceControlCheckPassWindow", {
     extend: 'Ext.window.Window',
     alias: 'widget.deviceControlCheckPassWindow',
@@ -106,23 +106,12 @@ Ext.define("AP.view.realTimeMonitoring.DeviceControlCheckPassWindow", {
         		region: 'center',
         		layout: 'fit',
         		id:'DeviceControlValueTablePanel_Id',
-        		html: '<div id="DeviceControlValueTableDiv_Id" style="width:100%;height:100%;margin:0 0 0 0;"></div>',
+        		html: '<div id="DeviceControlValueTableDiv_Id" style="width:100%;height:100%;margin:0 0 0 0;overflow:auto;box-sizing:border-box;"></div>',
         		listeners: {
         			resize: function (thisPanel, width, height, oldWidth, oldHeight, eOpts) {
-                    	if(deviceControlValueHandsontableHelper!=null
-                    			&& deviceControlValueHandsontableHelper.hot!=null
-                    			&& deviceControlValueHandsontableHelper.hot!=undefined
-                    			&& typeof deviceControlValueHandsontableHelper.hot.updateSettings === 'function'){
-                    		var newWidth=width;
-                    		var newHeight=height;
-                    		var header=thisPanel.getHeader();
-                    		if(header){
-                    			newHeight=newHeight-header.lastBox.height-2;
-                    		}
-                    		deviceControlValueHandsontableHelper.hot.updateSettings({
-                    			width:newWidth,
-                    			height:newHeight
-                    		});
+                    	if(deviceControlValueJspreadsheetHelper!=null
+                    			&& deviceControlValueJspreadsheetHelper.sheet!=null){
+                    		deviceControlValueJspreadsheetHelper.fitColumns();
                     	}else{
                     		var resolutionMode= Ext.getCmp('DeviceControlShowType_Id').getValue();
                     		if(resolutionMode==0){
@@ -138,11 +127,9 @@ Ext.define("AP.view.realTimeMonitoring.DeviceControlCheckPassWindow", {
         	}],
             listeners: {
                 beforeclose: function ( panel, eOpts) {
-                	if(deviceControlValueHandsontableHelper!=null){
-    					if(deviceControlValueHandsontableHelper.hot!=undefined){
-    						deviceControlValueHandsontableHelper.hot.destroy();
-    					}
-    					deviceControlValueHandsontableHelper=null;
+                	if(deviceControlValueJspreadsheetHelper!=null){
+    					deviceControlValueJspreadsheetHelper.destroy();
+    					deviceControlValueJspreadsheetHelper=null;
     				}
                 },
                 // 最大化时，确保窗口处于展开状态，并刷新表格
@@ -364,7 +351,8 @@ function createDeviceControlButtonRenderer(buttonText, clickHandler, bgColor, ho
                      bgColor === '#67c23a' ? '#85ce61' :
                      bgColor === '#e6a23c' ? '#ebb563' : '#909399';
     }
-    return function(instance, td, row, col, prop, value, cellProperties) {
+    return function(td, value, x, y, instance, opts) {
+        if (!td) return;
         td.innerHTML = '';
         const container = document.createElement('div');
         container.style.display = 'flex';
@@ -398,7 +386,7 @@ function createDeviceControlButtonRenderer(buttonText, clickHandler, bgColor, ho
         
         btn.onclick = (e) => {
             e.stopPropagation();
-            clickHandler(instance, td, row, col, prop, value, cellProperties);
+            clickHandler(instance, td, y, x, value);
         };
         
         container.appendChild(btn);
@@ -434,94 +422,62 @@ function CreateDeviceControlValueTable(){
 		url:context + '/realTimeMonitoringController/getDeviceControlValueList',
 		success:function(response) {
 			var result =  Ext.JSON.decode(response.responseText);
-			if(deviceControlValueHandsontableHelper==null || deviceControlValueHandsontableHelper.hot==undefined){
-				deviceControlValueHandsontableHelper = DeviceControlValueHandsontableHelper.createNew("DeviceControlValueTableDiv_Id");
-				
-				var uplinkColumn={
-                        data: 'uplink',
-                        renderer: createDeviceControlButtonRenderer(
-                        		loginUserLanguageResource.uplink,
-                                (instance, td, row, col, prop, value, cellProperties) => 
-                                deviceDataUplinkFunRenderer(),
-                                '#409eff'  // 蓝色
-                            ),
-                        readOnly: true
-                    };
-				var downlinkColumn={
-                        data: 'downlink',
-                        renderer: createDeviceControlButtonRenderer(
-                        		loginUserLanguageResource.downlink,
-                                (instance, td, row, col, prop, value, cellProperties) => 
-                                deviceControlFunRenderer(),
-                                '#67c23a'  // 绿色
-                            ),
-                        readOnly: true
-                    };
-				
-				var colHeaders="['"+loginUserLanguageResource.idx+"','"+loginUserLanguageResource.uplinkValue+"','"+loginUserLanguageResource.uplink+"','"+loginUserLanguageResource.downlinkValue+"','"+loginUserLanguageResource.downlink+"']";
-				
-				var columns=[];
-				columns.push({data:'index'});
-				columns.push({data:'uplinkStatus'});
-				columns.push(uplinkColumn);
-				
-				
-				if(resolutionMode==1 && quantity==1){
-					var itemMeaning=Ext.getCmp('DeviceControlItemMeaning_Id').getValue();
-					itemMeaning=Ext.JSON.decode(itemMeaning);
-					if(isNotVal(itemMeaning) && itemMeaning.length>0){
-						var itemMeaningArr=[];
-						for(var i=0;i<itemMeaning.length;i++){
-							itemMeaningArr.push(itemMeaning[i][1]);
-						}
-						columns.push({data:'value',type:'dropdown',strict:true,allowInvalid:false,source:itemMeaningArr});
-					}else{
-						if(storeDataType.toUpperCase()=='BCD' || storeDataType.toUpperCase()=='STRING'){
-							columns.push({data:'value'});
-						}else{
-							columns.push({
-							    data: 'value',
-							    type: 'text',
-							    allowInvalid: true,
-							    validator: function (val, callback) {
-							        return handsontableDataCheck_Num_Nullable(val, callback, this.row, this.col, deviceControlValueHandsontableHelper);
-							    }
-							});
-						}
-					}
-				}else{
-					if(storeDataType.toUpperCase()=='BCD' || storeDataType.toUpperCase()=='STRING'){
-						columns.push({data:'value'});
-					}else{
-						columns.push({
-						    data: 'value',
-						    type: 'text',
-						    allowInvalid: true,
-						    validator: function (val, callback) {
-						        return handsontableDataCheck_Num_Nullable(val, callback, this.row, this.col, deviceControlValueHandsontableHelper);
-						    }
-						});
-					}
-				}
-				
-				columns.push(downlinkColumn);	
-				
-				var colHeaderList=Ext.JSON.decode(colHeaders);
-				
-				if(result.totalRoot.length==1){//当只有一行时
-					Ext.getCmp("DeviceControlConfirmBtn_Id").hide();
-					Ext.getCmp("DeviceControlDataUplinkBtn_Id").hide();
-					deviceControlValueHandsontableHelper.hiddenColumns=[]
-				}else{
-					deviceControlValueHandsontableHelper.hiddenColumns=[2,4]
-				}
-				deviceControlValueHandsontableHelper.colWidths=[20,50,50,50,50]
-				deviceControlValueHandsontableHelper.colHeaders=colHeaderList;
-				deviceControlValueHandsontableHelper.columns=columns;
-				deviceControlValueHandsontableHelper.createTable(result.totalRoot);
-			}else{
-				deviceControlValueHandsontableHelper.hot.loadData(result.totalRoot);
+			var totalRoot = result.totalRoot || [];
+			if(deviceControlValueJspreadsheetHelper==null || deviceControlValueJspreadsheetHelper.sheet==undefined){
+				deviceControlValueJspreadsheetHelper = DeviceControlValueJspreadsheetHelper.createNew("DeviceControlValueTableDiv_Id");
 			}
+			var helper = deviceControlValueJspreadsheetHelper;
+			
+			var uplinkColumn={
+                    render: createDeviceControlButtonRenderer(
+                    		loginUserLanguageResource.uplink,
+                            function (instance, td, row, col, value) {
+                            	deviceDataUplinkFunRenderer();
+                            },
+                            '#409eff'  // 蓝色
+                        ),
+                    readOnly: true
+                };
+			var downlinkColumn={
+                    render: createDeviceControlButtonRenderer(
+                    		loginUserLanguageResource.downlink,
+                            function (instance, td, row, col, value) {
+                            	deviceControlFunRenderer();
+                            },
+                            '#67c23a'  // 绿色
+                        ),
+                    readOnly: true
+                };
+			
+			var colHeaderList=[loginUserLanguageResource.idx,loginUserLanguageResource.uplinkValue,loginUserLanguageResource.uplink,loginUserLanguageResource.downlinkValue,loginUserLanguageResource.downlink];
+			var dropdownSource=null;
+			if(resolutionMode==1 && quantity==1){
+				var itemMeaning=Ext.getCmp('DeviceControlItemMeaning_Id').getValue();
+				itemMeaning=Ext.JSON.decode(itemMeaning);
+				if(isNotVal(itemMeaning) && itemMeaning.length>0){
+					var itemMeaningArr=[];
+					for(var i=0;i<itemMeaning.length;i++){
+						itemMeaningArr.push(itemMeaning[i][1]);
+					}
+					dropdownSource=itemMeaningArr;
+				}
+			}
+			var upperDataType=String(storeDataType).toUpperCase();
+			var isTextValue=(upperDataType=='BCD' || upperDataType=='STRING');
+			
+			if(totalRoot.length==1){//当只有一行时显示行内按钮
+				Ext.getCmp("DeviceControlConfirmBtn_Id").hide();
+				Ext.getCmp("DeviceControlDataUplinkBtn_Id").hide();
+				helper.hiddenColumns=[];
+			}else{
+				helper.hiddenColumns=[2,4];
+			}
+			helper.colHeaders=colHeaderList;
+			helper.dropdownSource=dropdownSource;
+			helper.validateNumeric=!isTextValue && !dropdownSource;
+			helper.uplinkColumn=uplinkColumn;
+			helper.downlinkColumn=downlinkColumn;
+			helper.createTable(totalRoot);
 		},
 		failure:function(){
 			Ext.MessageBox.alert(loginUserLanguageResource.error,loginUserLanguageResource.ajaxError);
@@ -535,73 +491,367 @@ function CreateDeviceControlValueTable(){
 	});
 };
 
-var DeviceControlValueHandsontableHelper = {
+var DeviceControlValueJspreadsheetHelper = {
 		createNew: function (divid) {
-	        var deviceControlValueHandsontableHelper = {};
-	        deviceControlValueHandsontableHelper.divid = divid;
-	        deviceControlValueHandsontableHelper.validresult=true;//数据校验
-	        deviceControlValueHandsontableHelper.colHeaders=[];
-	        deviceControlValueHandsontableHelper.columns=[];
-	        deviceControlValueHandsontableHelper.colWidths=[];
-	        deviceControlValueHandsontableHelper.hiddenColumns=[];
-	        
-	        deviceControlValueHandsontableHelper.addColBg = function (instance, td, row, col, prop, value, cellProperties) {
-	             Handsontable.renderers.TextRenderer.apply(this, arguments);
-	             td.style.backgroundColor = '#DC2828';   
-	             td.style.color='#FFFFFF';
-	        }
-	        
-	        deviceControlValueHandsontableHelper.addBoldBg = function (instance, td, row, col, prop, value, cellProperties) {
-	            Handsontable.renderers.TextRenderer.apply(this, arguments);
-	            td.style.backgroundColor = 'rgb(245, 245, 245)';
-	        }
-	        
-	        deviceControlValueHandsontableHelper.addSizeBg = function (instance, td, row, col, prop, value, cellProperties) {
-	        	Handsontable.renderers.TextRenderer.apply(this, arguments);
-	        	td.style.fontWeight = 'bold';
-		        td.style.fontSize = '20px';
-//		        td.style.fontFamily = 'SimSun';
-		        td.style.height = '40px';
-	        }
-	        
-	        deviceControlValueHandsontableHelper.createTable = function (data) {
-	        	$('#'+deviceControlValueHandsontableHelper.divid).empty();
-	        	var hotElement = document.querySelector('#'+deviceControlValueHandsontableHelper.divid);
-	        	deviceControlValueHandsontableHelper.hot = new Handsontable(hotElement, {
-	        		licenseKey: '96860-f3be6-b4941-2bd32-fd62b',
-	        		theme: 'ht-theme-classic',
-	        		data: data,
-	        		hiddenColumns: {
-	                    columns: deviceControlValueHandsontableHelper.hiddenColumns,
-	                    indicators: false,
-	                    copyPasteEnabled: false
-	                },
-	                columns:deviceControlValueHandsontableHelper.columns,
-	                stretchH: 'all',//延伸列的宽度, last:延伸最后一列,all:延伸所有列,none默认不延伸
-	                rowHeaders: false,//显示行头
-	                colHeaders: deviceControlValueHandsontableHelper.colHeaders,
-	                colWidths: deviceControlValueHandsontableHelper.colWidths,
-	                columnSorting: true, //允许排序
-	                allowInsertRow:false,
-	                sortIndicator: true,
-	                manualColumnResize: true, //当值为true时，允许拖动，当为false时禁止拖动
-	                manualRowResize: true, //当值为true时，允许拖动，当为false时禁止拖动
-	                filters: true,
-	                renderAllRows: true,
-	                search: true,
-	                cells: function (row, col, prop) {
-	                	var cellProperties = {};
-	                    var visualRowIndex = this.instance.toVisualRow(row);
-	                    var visualColIndex = this.instance.toVisualColumn(col);
-	                    if(prop.toUpperCase()=='index'.toUpperCase() || prop.toUpperCase()=='uplinkStatus'.toUpperCase()){
-	                    	cellProperties.renderer = deviceControlValueHandsontableHelper.addBoldBg;
-	                    	cellProperties.editor = false;
-	                    }
-	                    return cellProperties;
+	        var helper = {};
+	        helper.divid = divid;
+	        helper.sheet = null;
+	        helper.validresult = true;
+	        helper.colHeaders = [];
+	        helper.columns = [];
+	        helper.colWidths = [20, 50, 50, 50, 50];
+	        helper.fields = ['index', 'uplinkStatus', 'uplink', 'value', 'downlink'];
+	        helper.hiddenColumns = [];
+	        helper.dropdownSource = null;
+	        helper.validateNumeric = false;
+	        helper.uplinkColumn = null;
+	        helper.downlinkColumn = null;
+	        helper._fitBase = null;
+	        helper._resizeTimer = null;
+	        helper._observer = null;
+	        helper._loading = false;
+	        helper._applyingLayout = false;
+
+	        helper.normalize = function (v) {
+	            if (v === '\u00A0') return '';
+	            return (v === null || v === undefined) ? '' : String(v);
+	        };
+
+	        helper.to2DArray = function (data) {
+	            var list = data || [];
+	            var rows = [];
+	            for (var i = 0; i < list.length; i++) {
+	                var row = list[i] || {};
+	                if (Array.isArray(row)) {
+	                    rows.push([
+	                        helper.normalize(row[0]),
+	                        helper.normalize(row[1]),
+	                        helper.normalize(row[2]),
+	                        helper.normalize(row[3]),
+	                        helper.normalize(row[4])
+	                    ]);
+	                } else {
+	                    rows.push([
+	                        helper.normalize(row.index),
+	                        helper.normalize(row.uplinkStatus),
+	                        helper.normalize(row.uplink),
+	                        helper.normalize(row.value),
+	                        helper.normalize(row.downlink)
+	                    ]);
 	                }
-	        	});
-	        }
-	        return deviceControlValueHandsontableHelper;
+	            }
+	            return rows;
+	        };
+
+	        helper.fieldToIndex = function (field) {
+	            var key = String(field || '').toLowerCase();
+	            for (var i = 0; i < helper.fields.length; i++) {
+	                if (helper.fields[i].toLowerCase() === key) return i;
+	            }
+	            return -1;
+	        };
+
+	        helper.getColumnData = function (field) {
+	            var idx = helper.fieldToIndex(field);
+	            if (idx < 0 || !helper.sheet) return [];
+	            var rows = helper.sheet.getData() || [];
+	            var out = [];
+	            for (var y = 0; y < rows.length; y++) {
+	                out.push(helper.normalize(helper.sheet.getValueFromCoords(idx, y)));
+	            }
+	            return out;
+	        };
+
+	        helper.setCellValue = function (row, field, value) {
+	            var idx = helper.fieldToIndex(field);
+	            if (idx < 0 || !helper.sheet) return;
+	            helper._programmatic = true;
+	            try {
+	                helper.sheet.setValueFromCoords(idx, parseInt(row, 10), value, true);
+	            } finally {
+	                helper._programmatic = false;
+	            }
+	        };
+
+	        helper.renderCell = function (td, value, x, y) {
+	            if (!td) return;
+	            x = parseInt(x, 10);
+	            y = parseInt(y, 10);
+	            td.style.whiteSpace = 'nowrap';
+	            td.style.overflow = 'hidden';
+	            td.style.textOverflow = 'ellipsis';
+	            td.style.textAlign = 'center';
+	            td.style.color = '#000000';
+	            if (x === 0 || x === 1) {
+	                td.style.backgroundColor = 'rgb(245, 245, 245)';
+	                if (td.classList) td.classList.add('readonly');
+	                td.ondblclick = function (e) {
+	                    e.stopPropagation();
+	                    e.preventDefault();
+	                    return false;
+	                };
+	            } else if (x === 3) {
+	                td.style.backgroundColor = '#FFFFFF';
+	            }
+	        };
+
+	        helper.buildColumns = function () {
+	            var hidden = helper.hiddenColumns || [];
+	            var isHidden = function (i) { return hidden.indexOf(i) >= 0; };
+	            var readOnlyRender = function (td, value, x, y) {
+	                helper.renderCell(td, value, x, y);
+	            };
+	            var valueCol = {
+	                type: isHidden(3) ? 'hidden' : (helper.dropdownSource ? 'dropdown' : 'text'),
+	                title: helper.colHeaders[3] || '',
+	                width: helper.colWidths[3] || 50,
+	                align: 'center',
+	                render: readOnlyRender
+	            };
+	            if (helper.dropdownSource) {
+	                valueCol.source = helper.dropdownSource;
+	            }
+	            var cols = [
+	                {
+	                    type: isHidden(0) ? 'hidden' : 'text',
+	                    title: helper.colHeaders[0] || '',
+	                    width: helper.colWidths[0] || 20,
+	                    align: 'center',
+	                    readOnly: true,
+	                    render: readOnlyRender
+	                },
+	                {
+	                    type: isHidden(1) ? 'hidden' : 'text',
+	                    title: helper.colHeaders[1] || '',
+	                    width: helper.colWidths[1] || 50,
+	                    align: 'center',
+	                    readOnly: true,
+	                    render: readOnlyRender
+	                },
+	                {
+	                    type: isHidden(2) ? 'hidden' : 'text',
+	                    title: helper.colHeaders[2] || '',
+	                    width: helper.colWidths[2] || 50,
+	                    align: 'center',
+	                    readOnly: true,
+	                    render: helper.uplinkColumn ? helper.uplinkColumn.render : null
+	                },
+	                valueCol,
+	                {
+	                    type: isHidden(4) ? 'hidden' : 'text',
+	                    title: helper.colHeaders[4] || '',
+	                    width: helper.colWidths[4] || 50,
+	                    align: 'center',
+	                    readOnly: true,
+	                    render: helper.downlinkColumn ? helper.downlinkColumn.render : null
+	                }
+	            ];
+	            helper.columns = cols;
+	            return cols;
+	        };
+
+	        helper.applyValidation = function () {
+	            if (!helper.sheet) return;
+	            var valueIdx = helper.fieldToIndex('value');
+	            var rows = helper.sheet.getData() || [];
+	            for (var y = 0; y < rows.length; y++) {
+	                var td = helper.sheet.getCell(valueIdx, y);
+	                if (!td) continue;
+	                if (!helper.validateNumeric) {
+	                    td.style.background = '#FFFFFF';
+	                    continue;
+	                }
+	                var v = helper.normalize(helper.sheet.getValueFromCoords(valueIdx, y));
+	                var valid = true;
+	                jspreadsheetDataCheck_Num_Nullable(v, function (result) { valid = result; }, y, valueIdx, helper);
+	                if (!valid) {
+	                    td.style.background = '#f09614';
+	                } else {
+	                    td.style.background = '#FFFFFF';
+	                }
+	            }
+	        };
+
+	        helper.applyLayout = function (instance) {
+	            if (!instance) return;
+	            try {
+	                if (typeof instance.hideIndex === 'function') instance.hideIndex();
+	            } catch (e) {}
+	        };
+
+	        helper.resolveUsableWidth = function () {
+	            var container = document.getElementById(helper.divid);
+	            if (!container) return 0;
+	            var usable = container.clientWidth;
+	            if (usable <= 0) return 0;
+	            var els = [container];
+	            var content = container.querySelector('.jss_content');
+	            if (content) els.push(content);
+	            for (var i = 0; i < els.length; i++) {
+	                var cs = window.getComputedStyle(els[i]);
+	                usable -= (parseFloat(cs.paddingLeft) || 0) + (parseFloat(cs.paddingRight) || 0);
+	            }
+	            if (content && content.offsetWidth > content.clientWidth) {
+	                usable -= (content.offsetWidth - content.clientWidth);
+	            }
+	            usable -= 2;
+	            return Math.floor(usable);
+	        };
+
+	        helper.fitColumns = function () {
+	            if (!helper.sheet) return;
+	            if (helper._resizeTimer) clearTimeout(helper._resizeTimer);
+	            helper._resizeTimer = setTimeout(function () {
+	                if (!helper.sheet) return;
+	                var avail = helper.resolveUsableWidth();
+	                if (avail <= 0) return;
+	                var cols = helper.sheet.options.columns || [];
+	                if (!helper._fitBase) {
+	                    helper._fitBase = [];
+	                    for (var i = 0; i < cols.length; i++) {
+	                        helper._fitBase[i] = (cols[i].type === 'hidden') ? 0
+	                            : (parseInt(cols[i]._baseWidth, 10) || parseInt(cols[i].width, 10) || 50);
+	                    }
+	                }
+	                var visible = [];
+	                var totalBase = 0;
+	                for (var j = 0; j < cols.length; j++) {
+	                    if (cols[j].type === 'hidden') continue;
+	                    visible.push(j);
+	                    totalBase += helper._fitBase[j] || 50;
+	                }
+	                if (visible.length === 0 || totalBase <= 0) return;
+	                var widths = [];
+	                var total = 0;
+	                for (var k = 0; k < visible.length; k++) {
+	                    var idx = visible[k];
+	                    var w = Math.floor(avail * ((helper._fitBase[idx] || 50) / totalBase));
+	                    if (w < 20) w = 20;
+	                    widths.push({ index: idx, width: w });
+	                    total += w;
+	                }
+	                if (total < avail) {
+	                    widths[widths.length - 1].width += (avail - total);
+	                } else if (total > avail) {
+	                    var scale = avail / total;
+	                    var acc = 0;
+	                    for (var m = 0; m < widths.length; m++) {
+	                        var cw = (m === widths.length - 1) ? Math.max(1, avail - acc)
+	                            : Math.max(1, Math.floor(widths[m].width * scale));
+	                        acc += cw;
+	                        widths[m].width = cw;
+	                    }
+	                }
+	                helper._applyingLayout = true;
+	                try {
+	                    for (var n = 0; n < widths.length; n++) {
+	                        var cur = parseInt(cols[widths[n].index].width, 10) || 0;
+	                        if (Math.abs(cur - widths[n].width) >= 1) {
+	                            helper.sheet.setWidth(widths[n].index, widths[n].width);
+	                        }
+	                    }
+	                } finally {
+	                    helper._applyingLayout = false;
+	                }
+	            }, 30);
+	        };
+
+	        helper.bindResize = function () {
+	            var container = document.getElementById(helper.divid);
+	            if (!container || typeof ResizeObserver !== 'function') return;
+	            if (helper._observer) {
+	                try { helper._observer.disconnect(); } catch (e) {}
+	            }
+	            helper._observer = new ResizeObserver(function () {
+	                helper.fitColumns();
+	            });
+	            helper._observer.observe(container);
+	        };
+
+	        helper.createTable = function (data) {
+	            helper.destroy();
+	            $('#' + helper.divid).empty();
+	            var element = document.getElementById(helper.divid);
+	            if (!element) return;
+	            var columns = helper.buildColumns();
+	            var rows = helper.to2DArray(data);
+	            helper._fitBase = null;
+	            helper._loading = true;
+	            var worksheets = jspreadsheet(element, {
+	                tableOverflow: true,
+	                tableWidth: '100%',
+	                contextMenu: function () { return false; },
+	                onload: function () {
+	                    if (!helper.sheet && worksheets) helper.sheet = worksheets[0];
+	                    helper.applyLayout(helper.sheet);
+	                    helper.fitColumns();
+	                    helper.bindResize();
+	                    helper._loading = false;
+	                    helper.applyValidation();
+	                },
+	                onbeforechange: function (instance, cell, x, y, value) {
+	                    x = parseInt(x, 10);
+	                    y = parseInt(y, 10);
+	                    var oldValue = instance.getValueFromCoords(x, y);
+	                    if (helper._programmatic) return value;
+	                    if (helper._applyingLayout || helper._loading) return oldValue;
+	                    if (helper.fieldToIndex('value') !== x) return oldValue;
+	                    if (helper.dropdownSource) {
+	                        var v = helper.normalize(value);
+	                        if (v !== '' && v !== helper.normalize(oldValue)
+	                                && helper.dropdownSource.indexOf(v) < 0) {
+	                            return oldValue;
+	                        }
+	                    }
+	                    return value;
+	                },
+	                onchange: function (instance, cell, x, y, value, oldValue) {
+	                    x = parseInt(x, 10);
+	                    y = parseInt(y, 10);
+	                    if (helper._applyingLayout || helper._loading) return;
+	                    if (helper.fieldToIndex('value') === x) {
+	                        helper.applyValidation();
+	                    }
+	                },
+	                worksheets: [{
+	                    data: rows,
+	                    columns: columns,
+	                    defaultRowHeight: 23,
+	                    minDimensions: [5, 0],
+	                    allowInsertRow: false,
+	                    allowManualInsertRow: false,
+	                    allowInsertColumn: false,
+	                    allowDeleteRow: false,
+	                    allowDeleteColumn: false,
+	                    columnSorting: true,
+	                    columnResize: true,
+	                    rowResize: true,
+	                    columnDrag: false,
+	                    rowDrag: false
+	                }]
+	            });
+	            helper.sheet = worksheets[0];
+	        };
+
+	        helper.loadData = function (data) {
+	            helper.createTable(data);
+	        };
+
+	        helper.destroy = function () {
+	            if (helper._resizeTimer) {
+	                clearTimeout(helper._resizeTimer);
+	                helper._resizeTimer = null;
+	            }
+	            if (helper._observer) {
+	                try { helper._observer.disconnect(); } catch (e) {}
+	                helper._observer = null;
+	            }
+	            if (helper.sheet) {
+	                try { jspreadsheet.destroy(helper.sheet); } catch (e) {}
+	                helper.sheet = null;
+	            }
+	        };
+	        return helper;
 	    }
 };
 
@@ -767,8 +1017,8 @@ function deviceControlFun(){
 	var storeDataType= Ext.getCmp('DeviceControlStoreDataType_Id').getValue();
 	var quantity= Ext.getCmp('DeviceControlQuantity_Id').getValue();
 	var resolutionMode= Ext.getCmp('DeviceControlShowType_Id').getValue();
-	if(deviceControlValueHandsontableHelper!=null && deviceControlValueHandsontableHelper.hot!=null){
-		var controlValueData=deviceControlValueHandsontableHelper.hot.getDataAtProp('value');
+	if(deviceControlValueJspreadsheetHelper!=null && deviceControlValueJspreadsheetHelper.sheet!=null){
+		var controlValueData=deviceControlValueJspreadsheetHelper.getColumnData('value');
 		if(resolutionMode==1 && quantity==1){
 			var itemMeaning=Ext.getCmp('DeviceControlItemMeaning_Id').getValue();
 			itemMeaning=Ext.JSON.decode(itemMeaning);
@@ -900,13 +1150,13 @@ function deviceDataUplinkFun(){
             } else if (result.flag == true && result.error == false) {
                 Ext.Msg.alert(loginUserLanguageResource.tip, "<font color=red>" + result.msg + "</font>");
             }  else if (result.flag == true && result.error == true) {
-            	var uplinkStatusData=deviceControlValueHandsontableHelper.hot.getDataAtProp('uplinkStatus');
+            	var uplinkStatusData=deviceControlValueJspreadsheetHelper.getColumnData('uplinkStatus');
             	
             	var uplinkData=result.data.split(",");;
             	
             	for(var i=0;i<uplinkData.length;i++){
             		if(uplinkStatusData.length>i){
-            			deviceControlValueHandsontableHelper.hot.setDataAtRowProp(i,'uplinkStatus',uplinkData[i]);
+            			deviceControlValueJspreadsheetHelper.setCellValue(i,'uplinkStatus',uplinkData[i]);
             		}
             	}
             } 

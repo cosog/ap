@@ -4883,7 +4883,7 @@ var LowerComputerProgramUpgradeJspreadsheetHelper = {
 	            td.style.textOverflow = 'ellipsis';
 	        };
 
-	        // 普通只读单元格：白底（与原 Handsontable 内容区一致，不要灰底）+ 黑字不换行省略
+	        // 普通只读单元格：白底（与原来内容区一致，不要灰底）+ 黑字不换行省略
 	        helper.renderReadonly = function (td, value, x, y) {
 	            td.style.backgroundColor = '#ffffff';
 	            td.style.color = '#000000';
@@ -4965,11 +4965,11 @@ var LowerComputerProgramUpgradeJspreadsheetHelper = {
 	            return cols;
 	        };
 
-	        // CE v5 nestedHeaders：每个元素为 {title, colspan} 对象（不用 Handsontable 的 label/纯字符串）
+	        // CE v5 nestedHeaders：每个元素为 {title, colspan} 对象（不再使用 label/纯字符串写法）
 	        // 关键差异：CE v5 的 nestedHeaders 每一项都是「额外分组行」，列名行由 columns[x].title 单独生成。
-	        // Handsontable 的 nestedHeaders 最后一行就是列名行，迁移时不能把 colHeaders[1] 也塞进来，
+	        // 原实现里 nestedHeaders 最后一行就是列名行，迁移时不能把 colHeaders[1] 也塞进来，
 	        // 否则会多出一行表头，且隐藏列的列名会在该行被显示出来。这里只放 colHeaders[0] 分组行。
-        // 按给定可见性函数把 Handsontable 的「源列 colspan」折算成 CE v5 的「可见列 colspan」。
+        // 按给定可见性函数把「源列 colspan」折算成 CE v5 的「可见列 colspan」。
         // dataColumn 保留该分组覆盖的全部源列下标，供动态重建 nested header 的 td 使用。
         helper.buildNestedGroups = function (isVisible) {
             var h = helper.colHeaders || [];
@@ -4982,7 +4982,7 @@ var LowerComputerProgramUpgradeJspreadsheetHelper = {
                 var title = isObj ? (item.title || item.label || '') : (typeof item === 'string' ? item : '');
                 var span = isObj ? (item.colspan || 1) : 1;
                 // CE v5 的 nestedHeaders colspan 统计「可见列」：createNestedHeader 会自动吞掉
-                // type:'hidden' 的列并让循环多走一格（jspreadsheet.js:175147）。原 Handsontable
+                // type:'hidden' 的列并让循环多走一格（jspreadsheet.js:175147）。原实现
                 // 的 colspan 按全部源列计算，直接照搬会让每个分组右移该组隐藏列的数量。
                 var dataCols = [];
                 var visible = 0;
@@ -5129,7 +5129,7 @@ var LowerComputerProgramUpgradeJspreadsheetHelper = {
 
 	        helper.applyLayout = function () {
 	            if (!helper.sheet) return;
-	            // 隐藏库自带行号列（原 Handsontable rowHeaders:false）。源码 hideIndex() 给 table 加 jss_hidden_index，
+	            // 隐藏库自带行号列。源码 hideIndex() 给 table 加 jss_hidden_index，
 	            // CSS 隐藏每行的第一列，data-x 仍从 0 起，不影响按列索引读写。
 	            try { helper.sheet.hideIndex(); } catch (e) {}
 	            // 恢复隐藏列初始状态（每次加载都回到初始隐藏，与原 destroy 重建行为一致）
@@ -5188,7 +5188,7 @@ var LowerComputerProgramUpgradeJspreadsheetHelper = {
 	                    if (instance && !helper.sheet) helper.sheet = instance;
 	                    helper.applyLayout();
 	                    helper.bindTooltip();
-	                    // 初次加载铺满容器（原 Handsontable stretchH:'all'），此前只有 resize 才调用
+	                    // 初次加载铺满容器，此前只有 resize 才调用
 	                    helper.fitColumns();
 	                },
 	                worksheets: [{
@@ -5196,7 +5196,7 @@ var LowerComputerProgramUpgradeJspreadsheetHelper = {
 	                    columns: columnsCfg,
 	                    nestedHeaders: helper.buildNestedHeaders(),
 	                    minDimensions: [columnsCfg.length, Math.max(sheetData.length, 1)],
-	                    // 原 Handsontable columnSorting:true。CE v5 的配置项是 columnSorting，
+	                    // 开启列排序。CE v5 的配置项是 columnSorting，
 	                    // 源码按 options.columnSorting 判断，columnSort 是无效残留。
 	                    columnSorting: true,
 	                    columnResize: true,

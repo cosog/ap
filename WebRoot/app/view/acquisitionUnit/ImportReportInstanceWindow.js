@@ -329,12 +329,7 @@ Ext.define("AP.view.acquisitionUnit.ImportReportInstanceWindow", {
     }
 });
 
-function clearImportReportInstanceHandsontable(){
-	
-}
-
 function submitImportedReportInstanceFile() {
-	clearImportReportInstanceHandsontable();
 	var form = Ext.getCmp("ReportInstanceImportForm_Id");
     if(form.isValid()) {
         form.submit({

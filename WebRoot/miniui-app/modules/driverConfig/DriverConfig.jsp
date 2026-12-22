@@ -12,7 +12,7 @@ if(otherStaticResourceTimestamp == null) otherStaticResourceTimestamp = "";
     <meta charset="UTF-8">
     <title>驱动配置</title>
     <jsp:include page="../../layout/tags-miniui.jsp" flush="true" />
-    <script src="js/common/handsontableHelpers.js?timestamp=<%=otherStaticResourceTimestamp%>"></script>
+    <script src="js/common/jspreadsheetHelpers.js?timestamp=<%=otherStaticResourceTimestamp%>"></script>
     <script src="js/modules/protocolConfig.js?timestamp=<%=otherStaticResourceTimestamp%>"></script>
     <script src="js/modules/acqUnitConfig.js?timestamp=<%=otherStaticResourceTimestamp%>"></script>
     <script src="js/modules/displayUnitConfig.js?timestamp=<%=otherStaticResourceTimestamp%>"></script>

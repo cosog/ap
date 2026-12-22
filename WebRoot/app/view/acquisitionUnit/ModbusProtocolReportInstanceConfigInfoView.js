@@ -1,4 +1,3 @@
-//var protocolReportInstancePropertiesHandsontableHelper=null;
 var protocolReportInstancePropertiesJspreadsheetHelper=null;
 Ext.define('AP.view.acquisitionUnit.ModbusProtocolReportInstanceConfigInfoView', {
     extend: 'Ext.panel.Panel',
@@ -343,7 +342,7 @@ var ProtocolReportInstancePropertiesJspreadsheetHelper = {
 	                        }
 	                        return { readOnly: true };
 	                    },
-	                    //替代原 Handsontable 的 validator
+	                    //替代原表格的 validator
 	                    onbeforechange: function(instance, cell, x, y, value) {
 	                        if (x === 2) {
 	                            // 多语言名称非空校验

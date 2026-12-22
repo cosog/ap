@@ -1,4 +1,3 @@
-//var protocolDisplayInstancePropertiesHandsontableHelper=null;
 var protocolDisplayInstancePropertiesJspreadsheetHelper =null;
 Ext.define('AP.view.acquisitionUnit.ModbusProtocolDisplayInstanceConfigInfoView', {
     extend: 'Ext.panel.Panel',

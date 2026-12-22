@@ -1,11 +1,11 @@
-var batchAddAuxiliaryDeviceHandsontableHelper=null;
+var batchAddAuxiliaryDeviceJspreadsheetHelper=null;
 var batchAddAuxiliaryDeviceLoadSeq=0;
 
 function destroyBatchAddAuxiliaryDeviceJspHelper(){
 	batchAddAuxiliaryDeviceLoadSeq++;
-	if(batchAddAuxiliaryDeviceHandsontableHelper!=null){
-		batchAddAuxiliaryDeviceHandsontableHelper.destroy();
-		batchAddAuxiliaryDeviceHandsontableHelper=null;
+	if(batchAddAuxiliaryDeviceJspreadsheetHelper!=null){
+		batchAddAuxiliaryDeviceJspreadsheetHelper.destroy();
+		batchAddAuxiliaryDeviceJspreadsheetHelper=null;
 	}
 }
 
@@ -51,8 +51,8 @@ Ext.define("AP.view.well.BatchAddAuxiliaryDeviceWindow", {
                 text: loginUserLanguageResource.save,
                 iconCls: 'save',
                 handler: function (v, o) {
-                    if(batchAddAuxiliaryDeviceHandsontableHelper!=null){
-                        batchAddAuxiliaryDeviceHandsontableHelper.saveData();
+                    if(batchAddAuxiliaryDeviceJspreadsheetHelper!=null){
+                        batchAddAuxiliaryDeviceJspreadsheetHelper.saveData();
                     }else{
                         Ext.MessageBox.alert(loginUserLanguageResource.tip, loginUserLanguageResource.noDataChange);
                     }
@@ -64,8 +64,8 @@ Ext.define("AP.view.well.BatchAddAuxiliaryDeviceWindow", {
             	html: '<div id="BatchAddAuxiliaryDeviceTableDiv_Id" style="width:100%;height:100%;"></div>',
             	listeners: {
             		resize: function (abstractcomponent, adjWidth, adjHeight, options) {
-                    	if(batchAddAuxiliaryDeviceHandsontableHelper!=null&&batchAddAuxiliaryDeviceHandsontableHelper.sheet!=null){
-                    		batchAddAuxiliaryDeviceHandsontableHelper.fitColumns(adjWidth);
+                    	if(batchAddAuxiliaryDeviceJspreadsheetHelper!=null&&batchAddAuxiliaryDeviceJspreadsheetHelper.sheet!=null){
+                    		batchAddAuxiliaryDeviceJspreadsheetHelper.fitColumns(adjWidth);
                     	}else{
                     		CreateAndLoadBatchAddAuxiliaryDeviceTable();
                     	}
@@ -108,16 +108,16 @@ function CreateAndLoadBatchAddAuxiliaryDeviceTable(isNew) {
             }
             var rows = result.totalRoot || [];
             var columns = result.columns || [];
-            if (batchAddAuxiliaryDeviceHandsontableHelper == null || batchAddAuxiliaryDeviceHandsontableHelper.sheet == null) {
-                if (batchAddAuxiliaryDeviceHandsontableHelper != null) {
-                    batchAddAuxiliaryDeviceHandsontableHelper.destroy();
-                    batchAddAuxiliaryDeviceHandsontableHelper = null;
+            if (batchAddAuxiliaryDeviceJspreadsheetHelper == null || batchAddAuxiliaryDeviceJspreadsheetHelper.sheet == null) {
+                if (batchAddAuxiliaryDeviceJspreadsheetHelper != null) {
+                    batchAddAuxiliaryDeviceJspreadsheetHelper.destroy();
+                    batchAddAuxiliaryDeviceJspreadsheetHelper = null;
                 }
-                batchAddAuxiliaryDeviceHandsontableHelper = BatchAddAuxiliaryDeviceHandsontableHelper.createNew("BatchAddAuxiliaryDeviceTableDiv_Id");
-                batchAddAuxiliaryDeviceHandsontableHelper.setColumns(columns);
-                batchAddAuxiliaryDeviceHandsontableHelper.loadData(rows);
+                batchAddAuxiliaryDeviceJspreadsheetHelper = BatchAddAuxiliaryDeviceJspreadsheetHelper.createNew("BatchAddAuxiliaryDeviceTableDiv_Id");
+                batchAddAuxiliaryDeviceJspreadsheetHelper.setColumns(columns);
+                batchAddAuxiliaryDeviceJspreadsheetHelper.loadData(rows);
             } else {
-            	batchAddAuxiliaryDeviceHandsontableHelper.loadData(rows);
+            	batchAddAuxiliaryDeviceJspreadsheetHelper.loadData(rows);
             }
         },
         failure: function () {
@@ -130,7 +130,7 @@ function CreateAndLoadBatchAddAuxiliaryDeviceTable(isNew) {
     });
 };
 
-var BatchAddAuxiliaryDeviceHandsontableHelper = {
+var BatchAddAuxiliaryDeviceJspreadsheetHelper = {
     createNew: function (divid) {
         var helper = {};
         helper.divid = divid;

@@ -1443,7 +1443,7 @@ var AuxiliaryDeviceInfoJspreadsheetHelper = {
         helper.insertExpressCount = function () {
             var idsdata = helper.getColumnData(0);
             for (var i = 0; i < idsdata.length; i++) {
-                // jspreadsheet 空单元格为 ''（Handsontable 为 null），统一按未保存的新行处理
+                // jspreadsheet 空单元格为 ''（不同于 null），统一按未保存的新行处理
                 if (idsdata[i] == null || idsdata[i] === '' || idsdata[i] < 0) {
                     var rowdata = helper.getRowData(i);
                     if (rowdata != null) {

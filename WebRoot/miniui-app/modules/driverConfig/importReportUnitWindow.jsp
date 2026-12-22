@@ -455,6 +455,10 @@ String context = path;
                             var el = helper.sheet.getCell(c, r);
                             if (!el) continue;
                             el.style.setProperty('color', '#000000', 'important');
+                            // 内容超出列宽时自动换行，行高随内容自适应
+                            el.style.whiteSpace = 'pre-wrap';
+                            el.style.wordBreak = 'break-word';
+                            el.style.lineHeight = '1.3';
                             if (r > 0) el.style.setProperty('background-color', 'rgb(245, 245, 245)', 'important');
                             else el.style.backgroundColor = '';
                             if (templateData.header && templateData.header[r]) {
@@ -492,6 +496,7 @@ String context = path;
                                 }
                             });
                         }
+                        try { if (helper.sheet && typeof helper.sheet.resetSelection === 'function') helper.sheet.resetSelection(); } catch (e) {}
                         helper.applyReadOnlyStyles();
                         jspFitColumns(helper, helper.sheet, { noShrink: true, padding: 2 });
                     },

@@ -2331,15 +2331,15 @@ var DeviceInfoJspreadsheetHelper = {
             	    
             	    if (videoInfoJspreadsheetHelper != null && videoInfoJspreadsheetHelper.sheet != undefined) {
             	        // 获取 Jspreadsheet 的数据
-            	        var videoInfoHandsontableData = videoInfoJspreadsheetHelper.getData();
+            	        var videoInfoJspreadsheetData = videoInfoJspreadsheetHelper.getData();
             	        
-            	        if (videoInfoHandsontableData.length > 0) {
-            	            videoUrl1 = videoInfoHandsontableData[0][2];
-            	            videoKeyName1 = videoInfoHandsontableData[0][3];
+            	        if (videoInfoJspreadsheetData.length > 0) {
+            	            videoUrl1 = videoInfoJspreadsheetData[0][2];
+            	            videoKeyName1 = videoInfoJspreadsheetData[0][3];
             	        }
-            	        if (videoInfoHandsontableData.length > 1) {
-            	            videoUrl2 = videoInfoHandsontableData[1][2];
-            	            videoKeyName2 = videoInfoHandsontableData[1][3];
+            	        if (videoInfoJspreadsheetData.length > 1) {
+            	            videoUrl2 = videoInfoJspreadsheetData[1][2];
+            	            videoKeyName2 = videoInfoJspreadsheetData[1][3];
             	        }
             	    }
             	    var videoInfoList = [];
@@ -2356,238 +2356,238 @@ var DeviceInfoJspreadsheetHelper = {
                         var manualInterventionResultName=loginUserLanguageResource.noIntervention;
                         var FESDiagramSrcName='';
                         if(productionJspreadsheetHelper!=null && productionJspreadsheetHelper.sheet!=undefined){
-                    		var productionHandsontableData=productionJspreadsheetHelper.sheet.getData();
+                    		var productionJspreadsheetData=productionJspreadsheetHelper.sheet.getData();
                     		deviceProductionData.FluidPVT={};
-                    		if(applicationScenarios==1 && isNumber(parseFloat(productionHandsontableData[0][2]))){
-                    			deviceProductionData.FluidPVT.CrudeOilDensity=parseFloat(productionHandsontableData[0][2]);
+                    		if(applicationScenarios==1 && isNumber(parseFloat(productionJspreadsheetData[0][2]))){
+                    			deviceProductionData.FluidPVT.CrudeOilDensity=parseFloat(productionJspreadsheetData[0][2]);
                     		}
-                    		if(isNumber(parseFloat(productionHandsontableData[1][2]))){
-                    			deviceProductionData.FluidPVT.WaterDensity=parseFloat(productionHandsontableData[1][2]);
+                    		if(isNumber(parseFloat(productionJspreadsheetData[1][2]))){
+                    			deviceProductionData.FluidPVT.WaterDensity=parseFloat(productionJspreadsheetData[1][2]);
                     		}
-                    		if(isNumber(parseFloat(productionHandsontableData[2][2]))){
-                    			deviceProductionData.FluidPVT.NaturalGasRelativeDensity=parseFloat(productionHandsontableData[2][2]);
+                    		if(isNumber(parseFloat(productionJspreadsheetData[2][2]))){
+                    			deviceProductionData.FluidPVT.NaturalGasRelativeDensity=parseFloat(productionJspreadsheetData[2][2]);
                     		}
-                    		if(applicationScenarios==1 && isNumber(parseFloat(productionHandsontableData[3][2]))){
-                    			deviceProductionData.FluidPVT.SaturationPressure=parseFloat(productionHandsontableData[3][2]);
+                    		if(applicationScenarios==1 && isNumber(parseFloat(productionJspreadsheetData[3][2]))){
+                    			deviceProductionData.FluidPVT.SaturationPressure=parseFloat(productionJspreadsheetData[3][2]);
                     		}
                     		
                     		deviceProductionData.Reservoir={};
-                    		if(isNumber(parseFloat(productionHandsontableData[4][2]))){
-                    			deviceProductionData.Reservoir.Depth=parseFloat(productionHandsontableData[4][2]);
+                    		if(isNumber(parseFloat(productionJspreadsheetData[4][2]))){
+                    			deviceProductionData.Reservoir.Depth=parseFloat(productionJspreadsheetData[4][2]);
                     		}
-                    		if(isNumber(parseFloat(productionHandsontableData[5][2]))){
-                    			deviceProductionData.Reservoir.Temperature=parseFloat(productionHandsontableData[5][2]);
+                    		if(isNumber(parseFloat(productionJspreadsheetData[5][2]))){
+                    			deviceProductionData.Reservoir.Temperature=parseFloat(productionJspreadsheetData[5][2]);
                     		}
                     		
                     		deviceProductionData.Production={};
-                    		if(isNumber(parseFloat(productionHandsontableData[6][2]))){
-                    			deviceProductionData.Production.TubingPressure=parseFloat(productionHandsontableData[6][2]);
+                    		if(isNumber(parseFloat(productionJspreadsheetData[6][2]))){
+                    			deviceProductionData.Production.TubingPressure=parseFloat(productionJspreadsheetData[6][2]);
                     		}
-                    		if(isNumber(parseFloat(productionHandsontableData[7][2]))){
-                    			deviceProductionData.Production.CasingPressure=parseFloat(productionHandsontableData[7][2]);
+                    		if(isNumber(parseFloat(productionJspreadsheetData[7][2]))){
+                    			deviceProductionData.Production.CasingPressure=parseFloat(productionJspreadsheetData[7][2]);
                     		}
-                    		if(isNumber(parseFloat(productionHandsontableData[8][2]))){
-                    			deviceProductionData.Production.WellHeadTemperature=parseFloat(productionHandsontableData[8][2]);
+                    		if(isNumber(parseFloat(productionJspreadsheetData[8][2]))){
+                    			deviceProductionData.Production.WellHeadTemperature=parseFloat(productionJspreadsheetData[8][2]);
                     		}
                     		
                     		if(applicationScenarios==0){
                     			deviceProductionData.Production.WaterCut=100;
-                    		}else if(applicationScenarios==1 && isNumber(parseFloat(productionHandsontableData[9][2]))){
-                    			deviceProductionData.Production.WaterCut=parseFloat(productionHandsontableData[9][2]);
-                    		}else if(applicationScenarios==2 && isNumber(parseFloat(productionHandsontableData[9][2]))){
-                    			deviceProductionData.Production.WaterCut=parseFloat(productionHandsontableData[9][2]);
+                    		}else if(applicationScenarios==1 && isNumber(parseFloat(productionJspreadsheetData[9][2]))){
+                    			deviceProductionData.Production.WaterCut=parseFloat(productionJspreadsheetData[9][2]);
+                    		}else if(applicationScenarios==2 && isNumber(parseFloat(productionJspreadsheetData[9][2]))){
+                    			deviceProductionData.Production.WaterCut=parseFloat(productionJspreadsheetData[9][2]);
                     		}
                     		
-                    		if(isNumber(parseFloat(productionHandsontableData[10][2]))){
-                    			deviceProductionData.Production.ProductionGasOilRatio=parseFloat(productionHandsontableData[10][2]);
+                    		if(isNumber(parseFloat(productionJspreadsheetData[10][2]))){
+                    			deviceProductionData.Production.ProductionGasOilRatio=parseFloat(productionJspreadsheetData[10][2]);
                     		}
-                    		if(isNumber(parseFloat(productionHandsontableData[11][2]))){
-                    			deviceProductionData.Production.ProducingfluidLevel=parseFloat(productionHandsontableData[11][2]);
+                    		if(isNumber(parseFloat(productionJspreadsheetData[11][2]))){
+                    			deviceProductionData.Production.ProducingfluidLevel=parseFloat(productionJspreadsheetData[11][2]);
                     		}
-                    		if(isNumber(parseFloat(productionHandsontableData[12][2]))){
-                    			deviceProductionData.Production.PumpSettingDepth=parseFloat(productionHandsontableData[12][2]);
+                    		if(isNumber(parseFloat(productionJspreadsheetData[12][2]))){
+                    			deviceProductionData.Production.PumpSettingDepth=parseFloat(productionJspreadsheetData[12][2]);
                     		}
                     		
                     		deviceProductionData.Pump={};
                     		deviceProductionData.Pump.PumpType='T';
                     		
-                    		var BarrelType=productionHandsontableData[13][2];
-                    		if(productionHandsontableData[13][2]==loginUserLanguageResource.barrelType_L){
+                    		var BarrelType=productionJspreadsheetData[13][2];
+                    		if(productionJspreadsheetData[13][2]==loginUserLanguageResource.barrelType_L){
                     			BarrelType='L';
-                    		}else if(productionHandsontableData[13][2]==loginUserLanguageResource.barrelType_H){
+                    		}else if(productionJspreadsheetData[13][2]==loginUserLanguageResource.barrelType_H){
                     			BarrelType='H';
                     		}
                     		if(isNotVal(BarrelType)){
                     			deviceProductionData.Pump.BarrelType=BarrelType;
                     		}
-                    		if(isNumber(parseInt(productionHandsontableData[14][2]))){
-                    			deviceProductionData.Pump.PumpGrade=parseInt(productionHandsontableData[14][2]);
+                    		if(isNumber(parseInt(productionJspreadsheetData[14][2]))){
+                    			deviceProductionData.Pump.PumpGrade=parseInt(productionJspreadsheetData[14][2]);
                     		}
-                    		if(isNumber(parseFloat(productionHandsontableData[15][2]))){
-                    			deviceProductionData.Pump.PumpBoreDiameter=parseFloat(productionHandsontableData[15][2])*0.001;
+                    		if(isNumber(parseFloat(productionJspreadsheetData[15][2]))){
+                    			deviceProductionData.Pump.PumpBoreDiameter=parseFloat(productionJspreadsheetData[15][2])*0.001;
                     		}
-                    		if(isNumber(parseFloat(productionHandsontableData[16][2]))){
-                    			deviceProductionData.Pump.PumpBoreDiameter2=parseFloat(productionHandsontableData[16][2])*0.001;
+                    		if(isNumber(parseFloat(productionJspreadsheetData[16][2]))){
+                    			deviceProductionData.Pump.PumpBoreDiameter2=parseFloat(productionJspreadsheetData[16][2])*0.001;
                     		}
-                    		if(isNumber(parseFloat(productionHandsontableData[17][2]))){
-                    			deviceProductionData.Pump.PlungerLength=parseFloat(productionHandsontableData[17][2]);
+                    		if(isNumber(parseFloat(productionJspreadsheetData[17][2]))){
+                    			deviceProductionData.Pump.PlungerLength=parseFloat(productionJspreadsheetData[17][2]);
                     		}
                     		
                     		deviceProductionData.TubingString={};
                     		deviceProductionData.TubingString.EveryTubing=[];
                     		var EveryTubing={};
-                    		if(isNumber(parseFloat(productionHandsontableData[18][2]))){
-                    			EveryTubing.InsideDiameter=parseFloat(productionHandsontableData[18][2])*0.001;
+                    		if(isNumber(parseFloat(productionJspreadsheetData[18][2]))){
+                    			EveryTubing.InsideDiameter=parseFloat(productionJspreadsheetData[18][2])*0.001;
                     		}
                     		deviceProductionData.TubingString.EveryTubing.push(EveryTubing);
                     		
                     		deviceProductionData.CasingString={};
                     		deviceProductionData.CasingString.EveryCasing=[];
                     		var EveryCasing={};
-                    		if(isNumber(parseFloat(productionHandsontableData[19][2]))){
-                    			EveryCasing.InsideDiameter=parseFloat(productionHandsontableData[19][2])*0.001;
+                    		if(isNumber(parseFloat(productionJspreadsheetData[19][2]))){
+                    			EveryCasing.InsideDiameter=parseFloat(productionJspreadsheetData[19][2])*0.001;
                     		}
                     		deviceProductionData.CasingString.EveryCasing.push(EveryCasing);
                     		
                     		deviceProductionData.RodString={};
                     		deviceProductionData.RodString.EveryRod=[];
                     		
-                    		if(isNotVal(productionHandsontableData[20][2]) 
-                    				&& isNotVal(productionHandsontableData[21][2]) 
-                    				&& isNumber(parseFloat(productionHandsontableData[22][2])) 
-                    				&& (productionHandsontableData[23][2]=='' || isNumber(parseFloat(productionHandsontableData[23][2])) )
-                    				&& isNumber(parseFloat(productionHandsontableData[24][2]))){
+                    		if(isNotVal(productionJspreadsheetData[20][2]) 
+                    				&& isNotVal(productionJspreadsheetData[21][2]) 
+                    				&& isNumber(parseFloat(productionJspreadsheetData[22][2])) 
+                    				&& (productionJspreadsheetData[23][2]=='' || isNumber(parseFloat(productionJspreadsheetData[23][2])) )
+                    				&& isNumber(parseFloat(productionJspreadsheetData[24][2]))){
                     			var Rod1={};
-                    			if(isNotVal(productionHandsontableData[20][2])){
-                        			if(productionHandsontableData[20][2]==loginUserLanguageResource.rodStringTypeValue1){
+                    			if(isNotVal(productionJspreadsheetData[20][2])){
+                        			if(productionJspreadsheetData[20][2]==loginUserLanguageResource.rodStringTypeValue1){
                         				Rod1.Type=1;
-                        			}else if(productionHandsontableData[20][2]==loginUserLanguageResource.rodStringTypeValue2){
+                        			}else if(productionJspreadsheetData[20][2]==loginUserLanguageResource.rodStringTypeValue2){
                         				Rod1.Type=2;
-                        			}else if(productionHandsontableData[20][2]==loginUserLanguageResource.rodStringTypeValue3){
+                        			}else if(productionJspreadsheetData[20][2]==loginUserLanguageResource.rodStringTypeValue3){
                         				Rod1.Type=3;
                         			}
                         		}
-                        		if(isNotVal(productionHandsontableData[21][2])){
-                        			Rod1.Grade=productionHandsontableData[21][2];
+                        		if(isNotVal(productionJspreadsheetData[21][2])){
+                        			Rod1.Grade=productionJspreadsheetData[21][2];
                         		}
-                        		if(isNumber(parseFloat(productionHandsontableData[22][2]))){
-                        			Rod1.OutsideDiameter=parseFloat(productionHandsontableData[22][2])*0.001;
+                        		if(isNumber(parseFloat(productionJspreadsheetData[22][2]))){
+                        			Rod1.OutsideDiameter=parseFloat(productionJspreadsheetData[22][2])*0.001;
                         		}
-                        		if(isNumber(parseFloat(productionHandsontableData[23][2]))){
-                        			Rod1.InsideDiameter=parseFloat(productionHandsontableData[23][2])*0.001;
+                        		if(isNumber(parseFloat(productionJspreadsheetData[23][2]))){
+                        			Rod1.InsideDiameter=parseFloat(productionJspreadsheetData[23][2])*0.001;
                         		}
-                        		if(isNumber(parseFloat(productionHandsontableData[24][2]))){
-                        			Rod1.Length=parseFloat(productionHandsontableData[24][2]);
+                        		if(isNumber(parseFloat(productionJspreadsheetData[24][2]))){
+                        			Rod1.Length=parseFloat(productionJspreadsheetData[24][2]);
                         		}
                         		deviceProductionData.RodString.EveryRod.push(Rod1);
                     		}
                     		
-                    		if(isNotVal(productionHandsontableData[25][2]) 
-                    				&& isNotVal(productionHandsontableData[26][2]) 
-                    				&& isNumber(parseFloat(productionHandsontableData[27][2])) 
-                    				&& (productionHandsontableData[28][2]=='' || isNumber(parseFloat(productionHandsontableData[28][2])) )
-                    				&& isNumber(parseFloat(productionHandsontableData[29][2]))){
+                    		if(isNotVal(productionJspreadsheetData[25][2]) 
+                    				&& isNotVal(productionJspreadsheetData[26][2]) 
+                    				&& isNumber(parseFloat(productionJspreadsheetData[27][2])) 
+                    				&& (productionJspreadsheetData[28][2]=='' || isNumber(parseFloat(productionJspreadsheetData[28][2])) )
+                    				&& isNumber(parseFloat(productionJspreadsheetData[29][2]))){
                     			var Rod2={};
-                    			if(isNotVal(productionHandsontableData[25][2])){
-                    				if(productionHandsontableData[25][2]==loginUserLanguageResource.rodStringTypeValue1){
+                    			if(isNotVal(productionJspreadsheetData[25][2])){
+                    				if(productionJspreadsheetData[25][2]==loginUserLanguageResource.rodStringTypeValue1){
                     					Rod2.Type=1;
-                        			}else if(productionHandsontableData[25][2]==loginUserLanguageResource.rodStringTypeValue2){
+                        			}else if(productionJspreadsheetData[25][2]==loginUserLanguageResource.rodStringTypeValue2){
                         				Rod2.Type=2;
-                        			}else if(productionHandsontableData[25][2]==loginUserLanguageResource.rodStringTypeValue3){
+                        			}else if(productionJspreadsheetData[25][2]==loginUserLanguageResource.rodStringTypeValue3){
                         				Rod2.Type=3;
                         			}
                         		}
-                        		if(isNotVal(productionHandsontableData[26][2])){
-                        			Rod2.Grade=productionHandsontableData[26][2];
+                        		if(isNotVal(productionJspreadsheetData[26][2])){
+                        			Rod2.Grade=productionJspreadsheetData[26][2];
                         		}
-                        		if(isNumber(parseFloat(productionHandsontableData[27][2]))){
-                        			Rod2.OutsideDiameter=parseFloat(productionHandsontableData[27][2])*0.001;
+                        		if(isNumber(parseFloat(productionJspreadsheetData[27][2]))){
+                        			Rod2.OutsideDiameter=parseFloat(productionJspreadsheetData[27][2])*0.001;
                         		}
-                        		if(isNumber(parseFloat(productionHandsontableData[28][2]))){
-                        			Rod2.InsideDiameter=parseFloat(productionHandsontableData[28][2])*0.001;
+                        		if(isNumber(parseFloat(productionJspreadsheetData[28][2]))){
+                        			Rod2.InsideDiameter=parseFloat(productionJspreadsheetData[28][2])*0.001;
                         		}
-                        		if(isNumber(parseFloat(productionHandsontableData[29][2]))){
-                        			Rod2.Length=parseFloat(productionHandsontableData[29][2]);
+                        		if(isNumber(parseFloat(productionJspreadsheetData[29][2]))){
+                        			Rod2.Length=parseFloat(productionJspreadsheetData[29][2]);
                         		}
                         		deviceProductionData.RodString.EveryRod.push(Rod2);
                     		}
                     		
-                    		if(isNotVal(productionHandsontableData[30][2]) 
-                    				&& isNotVal(productionHandsontableData[31][2]) 
-                    				&& isNumber(parseFloat(productionHandsontableData[32][2])) 
-                    				&& (productionHandsontableData[33][2]=='' || isNumber(parseFloat(productionHandsontableData[33][2])) )
-                    				&& isNumber(parseFloat(productionHandsontableData[34][2]))){
+                    		if(isNotVal(productionJspreadsheetData[30][2]) 
+                    				&& isNotVal(productionJspreadsheetData[31][2]) 
+                    				&& isNumber(parseFloat(productionJspreadsheetData[32][2])) 
+                    				&& (productionJspreadsheetData[33][2]=='' || isNumber(parseFloat(productionJspreadsheetData[33][2])) )
+                    				&& isNumber(parseFloat(productionJspreadsheetData[34][2]))){
                     			var Rod3={};
-                        		if(isNotVal(productionHandsontableData[30][2])){
-                        			if(productionHandsontableData[30][2]==loginUserLanguageResource.rodStringTypeValue1){
+                        		if(isNotVal(productionJspreadsheetData[30][2])){
+                        			if(productionJspreadsheetData[30][2]==loginUserLanguageResource.rodStringTypeValue1){
                         				Rod3.Type=1;
-                        			}else if(productionHandsontableData[30][2]==loginUserLanguageResource.rodStringTypeValue2){
+                        			}else if(productionJspreadsheetData[30][2]==loginUserLanguageResource.rodStringTypeValue2){
                         				Rod3.Type=2;
-                        			}else if(productionHandsontableData[30][2]==loginUserLanguageResource.rodStringTypeValue3){
+                        			}else if(productionJspreadsheetData[30][2]==loginUserLanguageResource.rodStringTypeValue3){
                         				Rod3.Type=3;
                         			}
                         		}
-                        		if(isNotVal(productionHandsontableData[31][2])){
-                        			Rod3.Grade=productionHandsontableData[31][2];
+                        		if(isNotVal(productionJspreadsheetData[31][2])){
+                        			Rod3.Grade=productionJspreadsheetData[31][2];
                         		}
-                        		if(isNumber(parseFloat(productionHandsontableData[32][2]))){
-                        			Rod3.OutsideDiameter=parseFloat(productionHandsontableData[32][2])*0.001;
+                        		if(isNumber(parseFloat(productionJspreadsheetData[32][2]))){
+                        			Rod3.OutsideDiameter=parseFloat(productionJspreadsheetData[32][2])*0.001;
                         		}
-                        		if(isNumber(parseFloat(productionHandsontableData[33][2]))){
-                        			Rod3.InsideDiameter=parseFloat(productionHandsontableData[33][2])*0.001;
+                        		if(isNumber(parseFloat(productionJspreadsheetData[33][2]))){
+                        			Rod3.InsideDiameter=parseFloat(productionJspreadsheetData[33][2])*0.001;
                         		}
-                        		if(isNumber(parseFloat(productionHandsontableData[34][2]))){
-                        			Rod3.Length=parseFloat(productionHandsontableData[34][2]);
+                        		if(isNumber(parseFloat(productionJspreadsheetData[34][2]))){
+                        			Rod3.Length=parseFloat(productionJspreadsheetData[34][2]);
                         		}
                         		deviceProductionData.RodString.EveryRod.push(Rod3);
                     		}
                     		
-                    		if(isNotVal(productionHandsontableData[35][2]) 
-                    				&& isNotVal(productionHandsontableData[36][2]) 
-                    				&& isNumber(parseFloat(productionHandsontableData[37][2])) 
-                    				&& (productionHandsontableData[38][2]=='' || isNumber(parseFloat(productionHandsontableData[38][2])) )
-                    				&& isNumber(parseFloat(productionHandsontableData[39][2]))){
+                    		if(isNotVal(productionJspreadsheetData[35][2]) 
+                    				&& isNotVal(productionJspreadsheetData[36][2]) 
+                    				&& isNumber(parseFloat(productionJspreadsheetData[37][2])) 
+                    				&& (productionJspreadsheetData[38][2]=='' || isNumber(parseFloat(productionJspreadsheetData[38][2])) )
+                    				&& isNumber(parseFloat(productionJspreadsheetData[39][2]))){
                     			var Rod4={};
-                        		if(isNotVal(productionHandsontableData[35][2])){
-                        			if(productionHandsontableData[35][2]==loginUserLanguageResource.rodStringTypeValue1){
+                        		if(isNotVal(productionJspreadsheetData[35][2])){
+                        			if(productionJspreadsheetData[35][2]==loginUserLanguageResource.rodStringTypeValue1){
                         				Rod4.Type=1;
-                        			}else if(productionHandsontableData[35][2]==loginUserLanguageResource.rodStringTypeValue2){
+                        			}else if(productionJspreadsheetData[35][2]==loginUserLanguageResource.rodStringTypeValue2){
                         				Rod4.Type=2;
-                        			}else if(productionHandsontableData[35][2]==loginUserLanguageResource.rodStringTypeValue3){
+                        			}else if(productionJspreadsheetData[35][2]==loginUserLanguageResource.rodStringTypeValue3){
                         				Rod4.Type=3;
                         			}
                         		}
-                        		if(isNotVal(productionHandsontableData[36][2])){
-                        			Rod4.Grade=productionHandsontableData[36][2];
+                        		if(isNotVal(productionJspreadsheetData[36][2])){
+                        			Rod4.Grade=productionJspreadsheetData[36][2];
                         		}
-                        		if(isNumber(parseFloat(productionHandsontableData[37][2]))){
-                        			Rod4.OutsideDiameter=parseFloat(productionHandsontableData[37][2])*0.001;
+                        		if(isNumber(parseFloat(productionJspreadsheetData[37][2]))){
+                        			Rod4.OutsideDiameter=parseFloat(productionJspreadsheetData[37][2])*0.001;
                         		}
-                        		if(isNumber(parseFloat(productionHandsontableData[38][2]))){
-                        			Rod4.InsideDiameter=parseFloat(productionHandsontableData[38][2])*0.001;
+                        		if(isNumber(parseFloat(productionJspreadsheetData[38][2]))){
+                        			Rod4.InsideDiameter=parseFloat(productionJspreadsheetData[38][2])*0.001;
                         		}
-                        		if(isNumber(parseFloat(productionHandsontableData[39][2]))){
-                        			Rod4.Length=parseFloat(productionHandsontableData[39][2]);
+                        		if(isNumber(parseFloat(productionJspreadsheetData[39][2]))){
+                        			Rod4.Length=parseFloat(productionJspreadsheetData[39][2]);
                         		}
                         		deviceProductionData.RodString.EveryRod.push(Rod4);
                     		}
                     		
                     		
                     		deviceProductionData.ManualIntervention={};
-                    		manualInterventionResultName=isNotVal(productionHandsontableData[40][2])?productionHandsontableData[40][2]:'';
-                    		if(isNumber(parseFloat(productionHandsontableData[41][2]))){
-                    			deviceProductionData.ManualIntervention.NetGrossRatio=parseFloat(productionHandsontableData[41][2]);
+                    		manualInterventionResultName=isNotVal(productionJspreadsheetData[40][2])?productionJspreadsheetData[40][2]:'';
+                    		if(isNumber(parseFloat(productionJspreadsheetData[41][2]))){
+                    			deviceProductionData.ManualIntervention.NetGrossRatio=parseFloat(productionJspreadsheetData[41][2]);
                     		}
-                    		if(isNumber(parseFloat(productionHandsontableData[42][2]))){
-                    			deviceProductionData.ManualIntervention.NetGrossValue=parseFloat(productionHandsontableData[42][2]);
+                    		if(isNumber(parseFloat(productionJspreadsheetData[42][2]))){
+                    			deviceProductionData.ManualIntervention.NetGrossValue=parseFloat(productionJspreadsheetData[42][2]);
                     		}
-                    		if(isNumber(parseFloat(productionHandsontableData[43][2]))){
-                    			deviceProductionData.ManualIntervention.LevelCorrectValue=parseFloat(productionHandsontableData[43][2]);
+                    		if(isNumber(parseFloat(productionJspreadsheetData[43][2]))){
+                    			deviceProductionData.ManualIntervention.LevelCorrectValue=parseFloat(productionJspreadsheetData[43][2]);
                     		}
                     		
                     		deviceProductionData.FESDiagram={};
                     		deviceProductionData.FESDiagram.Src=0;
-                    		FESDiagramSrcName=isNotVal(productionHandsontableData[44][2])?productionHandsontableData[44][2]:'';
+                    		FESDiagramSrcName=isNotVal(productionJspreadsheetData[44][2])?productionJspreadsheetData[44][2]:'';
                     	}
                         
                         
@@ -2602,68 +2602,68 @@ var DeviceInfoJspreadsheetHelper = {
             		}else if(deviceCalculateDataType==2){//指定为转速计产
             			var deviceProductionData={};
                         if(productionJspreadsheetHelper!=null && productionJspreadsheetHelper.sheet!=undefined){
-                    		var productionHandsontableData=productionJspreadsheetHelper.sheet.getData();
+                    		var productionJspreadsheetData=productionJspreadsheetHelper.sheet.getData();
                     		deviceProductionData.FluidPVT={};
-                    		if(applicationScenarios==1 && isNumber(parseFloat(productionHandsontableData[0][2]))){
-                    			deviceProductionData.FluidPVT.CrudeOilDensity=parseFloat(productionHandsontableData[0][2]);
+                    		if(applicationScenarios==1 && isNumber(parseFloat(productionJspreadsheetData[0][2]))){
+                    			deviceProductionData.FluidPVT.CrudeOilDensity=parseFloat(productionJspreadsheetData[0][2]);
                     		}
-                    		if(isNumber(parseFloat(productionHandsontableData[1][2]))){
-                    			deviceProductionData.FluidPVT.WaterDensity=parseFloat(productionHandsontableData[1][2]);
+                    		if(isNumber(parseFloat(productionJspreadsheetData[1][2]))){
+                    			deviceProductionData.FluidPVT.WaterDensity=parseFloat(productionJspreadsheetData[1][2]);
                     		}
-                    		if(isNumber(parseFloat(productionHandsontableData[2][2]))){
-                    			deviceProductionData.FluidPVT.NaturalGasRelativeDensity=parseFloat(productionHandsontableData[2][2]);
+                    		if(isNumber(parseFloat(productionJspreadsheetData[2][2]))){
+                    			deviceProductionData.FluidPVT.NaturalGasRelativeDensity=parseFloat(productionJspreadsheetData[2][2]);
                     		}
-                    		if(applicationScenarios==1 && isNumber(parseFloat(productionHandsontableData[3][2]))){
-                    			deviceProductionData.FluidPVT.SaturationPressure=parseFloat(productionHandsontableData[3][2]);
+                    		if(applicationScenarios==1 && isNumber(parseFloat(productionJspreadsheetData[3][2]))){
+                    			deviceProductionData.FluidPVT.SaturationPressure=parseFloat(productionJspreadsheetData[3][2]);
                     		}
                     		
                     		deviceProductionData.Reservoir={};
-                    		if(isNumber(parseFloat(productionHandsontableData[4][2]))){
-                    			deviceProductionData.Reservoir.Depth=parseFloat(productionHandsontableData[4][2]);
+                    		if(isNumber(parseFloat(productionJspreadsheetData[4][2]))){
+                    			deviceProductionData.Reservoir.Depth=parseFloat(productionJspreadsheetData[4][2]);
                     		}
-                    		if(isNumber(parseFloat(productionHandsontableData[5][2]))){
-                    			deviceProductionData.Reservoir.Temperature=parseFloat(productionHandsontableData[5][2]);
+                    		if(isNumber(parseFloat(productionJspreadsheetData[5][2]))){
+                    			deviceProductionData.Reservoir.Temperature=parseFloat(productionJspreadsheetData[5][2]);
                     		}
                     		
                     		deviceProductionData.Production={};
-                    		if(isNumber(parseFloat(productionHandsontableData[6][2]))){
-                    			deviceProductionData.Production.TubingPressure=parseFloat(productionHandsontableData[6][2]);
+                    		if(isNumber(parseFloat(productionJspreadsheetData[6][2]))){
+                    			deviceProductionData.Production.TubingPressure=parseFloat(productionJspreadsheetData[6][2]);
                     		}
-                    		if(isNumber(parseFloat(productionHandsontableData[7][2]))){
-                    			deviceProductionData.Production.CasingPressure=parseFloat(productionHandsontableData[7][2]);
+                    		if(isNumber(parseFloat(productionJspreadsheetData[7][2]))){
+                    			deviceProductionData.Production.CasingPressure=parseFloat(productionJspreadsheetData[7][2]);
                     		}
-                    		if(isNumber(parseFloat(productionHandsontableData[8][2]))){
-                    			deviceProductionData.Production.WellHeadTemperature=parseFloat(productionHandsontableData[8][2]);
+                    		if(isNumber(parseFloat(productionJspreadsheetData[8][2]))){
+                    			deviceProductionData.Production.WellHeadTemperature=parseFloat(productionJspreadsheetData[8][2]);
                     		}
                     		if(applicationScenarios==0){
                     			deviceProductionData.Production.WaterCut=100;
-                    		}else if(applicationScenarios==1 && isNumber(parseFloat(productionHandsontableData[9][2]))){
-                    			deviceProductionData.Production.WaterCut=parseFloat(productionHandsontableData[9][2]);
-                    		}else if(applicationScenarios==2 && isNumber(parseFloat(productionHandsontableData[9][2]))){
-                    			deviceProductionData.Production.WaterCut=parseFloat(productionHandsontableData[9][2]);
+                    		}else if(applicationScenarios==1 && isNumber(parseFloat(productionJspreadsheetData[9][2]))){
+                    			deviceProductionData.Production.WaterCut=parseFloat(productionJspreadsheetData[9][2]);
+                    		}else if(applicationScenarios==2 && isNumber(parseFloat(productionJspreadsheetData[9][2]))){
+                    			deviceProductionData.Production.WaterCut=parseFloat(productionJspreadsheetData[9][2]);
                     		}
-                    		if(applicationScenarios==1 && isNumber(parseFloat(productionHandsontableData[10][2]))){
-                    			deviceProductionData.Production.ProductionGasOilRatio=parseFloat(productionHandsontableData[10][2]);
+                    		if(applicationScenarios==1 && isNumber(parseFloat(productionJspreadsheetData[10][2]))){
+                    			deviceProductionData.Production.ProductionGasOilRatio=parseFloat(productionJspreadsheetData[10][2]);
                     		}
-                    		if(isNumber(parseFloat(productionHandsontableData[11][2]))){
-                    			deviceProductionData.Production.ProducingfluidLevel=parseFloat(productionHandsontableData[11][2]);
+                    		if(isNumber(parseFloat(productionJspreadsheetData[11][2]))){
+                    			deviceProductionData.Production.ProducingfluidLevel=parseFloat(productionJspreadsheetData[11][2]);
                     		}
-                    		if(isNumber(parseFloat(productionHandsontableData[12][2]))){
-                    			deviceProductionData.Production.PumpSettingDepth=parseFloat(productionHandsontableData[12][2]);
+                    		if(isNumber(parseFloat(productionJspreadsheetData[12][2]))){
+                    			deviceProductionData.Production.PumpSettingDepth=parseFloat(productionJspreadsheetData[12][2]);
                     		}
                     		
                     		deviceProductionData.Pump={};
-                    		if(isNumber(parseFloat(productionHandsontableData[13][2]))){
-                    			deviceProductionData.Pump.BarrelLength=parseFloat(productionHandsontableData[13][2]);
+                    		if(isNumber(parseFloat(productionJspreadsheetData[13][2]))){
+                    			deviceProductionData.Pump.BarrelLength=parseFloat(productionJspreadsheetData[13][2]);
                     		}
-                    		if(isNumber(parseFloat(productionHandsontableData[14][2]))){
-                    			deviceProductionData.Pump.BarrelSeries=parseFloat(productionHandsontableData[14][2]);
+                    		if(isNumber(parseFloat(productionJspreadsheetData[14][2]))){
+                    			deviceProductionData.Pump.BarrelSeries=parseFloat(productionJspreadsheetData[14][2]);
                     		}
-                    		if(isNumber(parseFloat(productionHandsontableData[15][2]))){
-                    			deviceProductionData.Pump.RotorDiameter=parseFloat(productionHandsontableData[15][2])*0.001;
+                    		if(isNumber(parseFloat(productionJspreadsheetData[15][2]))){
+                    			deviceProductionData.Pump.RotorDiameter=parseFloat(productionJspreadsheetData[15][2])*0.001;
                     		}
-                    		if(isNumber(parseFloat(productionHandsontableData[16][2]))){
-                    			deviceProductionData.Pump.QPR=parseFloat(productionHandsontableData[16][2])*0.001*0.001;
+                    		if(isNumber(parseFloat(productionJspreadsheetData[16][2]))){
+                    			deviceProductionData.Pump.QPR=parseFloat(productionJspreadsheetData[16][2])*0.001*0.001;
                     		}
                     		
                     		
@@ -2671,147 +2671,147 @@ var DeviceInfoJspreadsheetHelper = {
                     		deviceProductionData.TubingString={};
                     		deviceProductionData.TubingString.EveryTubing=[];
                     		var EveryTubing={};
-                    		if(isNumber(parseFloat(productionHandsontableData[17][2]))){
-                    			EveryTubing.InsideDiameter=parseFloat(productionHandsontableData[17][2])*0.001;
+                    		if(isNumber(parseFloat(productionJspreadsheetData[17][2]))){
+                    			EveryTubing.InsideDiameter=parseFloat(productionJspreadsheetData[17][2])*0.001;
                     		}
                     		deviceProductionData.TubingString.EveryTubing.push(EveryTubing);
                     		
                     		deviceProductionData.CasingString={};
                     		deviceProductionData.CasingString.EveryCasing=[];
                     		var EveryCasing={};
-                    		if(isNumber(parseFloat(productionHandsontableData[18][2]))){
-                    			EveryCasing.InsideDiameter=parseFloat(productionHandsontableData[18][2])*0.001;
+                    		if(isNumber(parseFloat(productionJspreadsheetData[18][2]))){
+                    			EveryCasing.InsideDiameter=parseFloat(productionJspreadsheetData[18][2])*0.001;
                     		}
                     		deviceProductionData.CasingString.EveryCasing.push(EveryCasing);
                     		
                     		deviceProductionData.RodString={};
                     		deviceProductionData.RodString.EveryRod=[];
                     		
-                    		if(isNotVal(productionHandsontableData[19][2]) 
-                    				&& isNotVal(productionHandsontableData[20][2]) 
-                    				&& isNumber(parseFloat(productionHandsontableData[21][2])) 
-                    				&& (productionHandsontableData[22][2]=='' || isNumber(parseFloat(productionHandsontableData[22][2])) )
-                    				&& isNumber(parseFloat(productionHandsontableData[23][2]))){
+                    		if(isNotVal(productionJspreadsheetData[19][2]) 
+                    				&& isNotVal(productionJspreadsheetData[20][2]) 
+                    				&& isNumber(parseFloat(productionJspreadsheetData[21][2])) 
+                    				&& (productionJspreadsheetData[22][2]=='' || isNumber(parseFloat(productionJspreadsheetData[22][2])) )
+                    				&& isNumber(parseFloat(productionJspreadsheetData[23][2]))){
                     			var Rod1={};
-                    			if(isNotVal(productionHandsontableData[19][2])){
-                        			if(productionHandsontableData[19][2]==loginUserLanguageResource.rodStringTypeValue1){
+                    			if(isNotVal(productionJspreadsheetData[19][2])){
+                        			if(productionJspreadsheetData[19][2]==loginUserLanguageResource.rodStringTypeValue1){
                         				Rod1.Type=1;
-                        			}else if(productionHandsontableData[19][2]==loginUserLanguageResource.rodStringTypeValue2){
+                        			}else if(productionJspreadsheetData[19][2]==loginUserLanguageResource.rodStringTypeValue2){
                         				Rod1.Type=2;
-                        			}else if(productionHandsontableData[19][2]==loginUserLanguageResource.rodStringTypeValue3){
+                        			}else if(productionJspreadsheetData[19][2]==loginUserLanguageResource.rodStringTypeValue3){
                         				Rod1.Type=3;
                         			}
                         		}
-                        		if(isNotVal(productionHandsontableData[20][2])){
-                        			Rod1.Grade=productionHandsontableData[20][2];
+                        		if(isNotVal(productionJspreadsheetData[20][2])){
+                        			Rod1.Grade=productionJspreadsheetData[20][2];
                         		}
-                        		if(isNumber(parseFloat(productionHandsontableData[21][2]))){
-                        			Rod1.OutsideDiameter=parseFloat(productionHandsontableData[21][2])*0.001;
+                        		if(isNumber(parseFloat(productionJspreadsheetData[21][2]))){
+                        			Rod1.OutsideDiameter=parseFloat(productionJspreadsheetData[21][2])*0.001;
                         		}
-                        		if(isNumber(parseFloat(productionHandsontableData[22][2]))){
-                        			Rod1.InsideDiameter=parseFloat(productionHandsontableData[22][2])*0.001;
+                        		if(isNumber(parseFloat(productionJspreadsheetData[22][2]))){
+                        			Rod1.InsideDiameter=parseFloat(productionJspreadsheetData[22][2])*0.001;
                         		}
-                        		if(isNumber(parseFloat(productionHandsontableData[23][2]))){
-                        			Rod1.Length=parseFloat(productionHandsontableData[23][2]);
+                        		if(isNumber(parseFloat(productionJspreadsheetData[23][2]))){
+                        			Rod1.Length=parseFloat(productionJspreadsheetData[23][2]);
                         		}
                         		deviceProductionData.RodString.EveryRod.push(Rod1);
                     		}
                     		
-                    		if(isNotVal(productionHandsontableData[24][2]) 
-                    				&& isNotVal(productionHandsontableData[25][2]) 
-                    				&& isNumber(parseFloat(productionHandsontableData[26][2])) 
-                    				&& (productionHandsontableData[27][2]=='' || isNumber(parseFloat(productionHandsontableData[27][2])) )
-                    				&& isNumber(parseFloat(productionHandsontableData[28][2]))){
+                    		if(isNotVal(productionJspreadsheetData[24][2]) 
+                    				&& isNotVal(productionJspreadsheetData[25][2]) 
+                    				&& isNumber(parseFloat(productionJspreadsheetData[26][2])) 
+                    				&& (productionJspreadsheetData[27][2]=='' || isNumber(parseFloat(productionJspreadsheetData[27][2])) )
+                    				&& isNumber(parseFloat(productionJspreadsheetData[28][2]))){
                     			var Rod2={};
-                    			if(isNotVal(productionHandsontableData[24][2])){
-                    				if(productionHandsontableData[24][2]==loginUserLanguageResource.rodStringTypeValue1){
+                    			if(isNotVal(productionJspreadsheetData[24][2])){
+                    				if(productionJspreadsheetData[24][2]==loginUserLanguageResource.rodStringTypeValue1){
                     					Rod2.Type=1;
-                        			}else if(productionHandsontableData[24][2]==loginUserLanguageResource.rodStringTypeValue2){
+                        			}else if(productionJspreadsheetData[24][2]==loginUserLanguageResource.rodStringTypeValue2){
                         				Rod2.Type=2;
-                        			}else if(productionHandsontableData[24][2]==loginUserLanguageResource.rodStringTypeValue3){
+                        			}else if(productionJspreadsheetData[24][2]==loginUserLanguageResource.rodStringTypeValue3){
                         				Rod2.Type=3;
                         			}
                         		}
-                        		if(isNotVal(productionHandsontableData[25][2])){
-                        			Rod2.Grade=productionHandsontableData[25][2];
+                        		if(isNotVal(productionJspreadsheetData[25][2])){
+                        			Rod2.Grade=productionJspreadsheetData[25][2];
                         		}
-                        		if(isNumber(parseFloat(productionHandsontableData[26][2]))){
-                        			Rod2.OutsideDiameter=parseFloat(productionHandsontableData[26][2])*0.001;
+                        		if(isNumber(parseFloat(productionJspreadsheetData[26][2]))){
+                        			Rod2.OutsideDiameter=parseFloat(productionJspreadsheetData[26][2])*0.001;
                         		}
-                        		if(isNumber(parseFloat(productionHandsontableData[27][2]))){
-                        			Rod2.InsideDiameter=parseFloat(productionHandsontableData[27][2])*0.001;
+                        		if(isNumber(parseFloat(productionJspreadsheetData[27][2]))){
+                        			Rod2.InsideDiameter=parseFloat(productionJspreadsheetData[27][2])*0.001;
                         		}
-                        		if(isNumber(parseFloat(productionHandsontableData[28][2]))){
-                        			Rod2.Length=parseFloat(productionHandsontableData[28][2]);
+                        		if(isNumber(parseFloat(productionJspreadsheetData[28][2]))){
+                        			Rod2.Length=parseFloat(productionJspreadsheetData[28][2]);
                         		}
                         		deviceProductionData.RodString.EveryRod.push(Rod2);
                     		}
                     		
-                    		if(isNotVal(productionHandsontableData[29][2]) 
-                    				&& isNotVal(productionHandsontableData[30][2]) 
-                    				&& isNumber(parseFloat(productionHandsontableData[31][2])) 
-                    				&& (productionHandsontableData[32][2]=='' || isNumber(parseFloat(productionHandsontableData[32][2])) )
-                    				&& isNumber(parseFloat(productionHandsontableData[33][2]))){
+                    		if(isNotVal(productionJspreadsheetData[29][2]) 
+                    				&& isNotVal(productionJspreadsheetData[30][2]) 
+                    				&& isNumber(parseFloat(productionJspreadsheetData[31][2])) 
+                    				&& (productionJspreadsheetData[32][2]=='' || isNumber(parseFloat(productionJspreadsheetData[32][2])) )
+                    				&& isNumber(parseFloat(productionJspreadsheetData[33][2]))){
                     			var Rod3={};
-                        		if(isNotVal(productionHandsontableData[29][2])){
-                        			if(productionHandsontableData[29][2]==loginUserLanguageResource.rodStringTypeValue1){
+                        		if(isNotVal(productionJspreadsheetData[29][2])){
+                        			if(productionJspreadsheetData[29][2]==loginUserLanguageResource.rodStringTypeValue1){
                         				Rod3.Type=1;
-                        			}else if(productionHandsontableData[29][2]==loginUserLanguageResource.rodStringTypeValue2){
+                        			}else if(productionJspreadsheetData[29][2]==loginUserLanguageResource.rodStringTypeValue2){
                         				Rod3.Type=2;
-                        			}else if(productionHandsontableData[29][2]==loginUserLanguageResource.rodStringTypeValue3){
+                        			}else if(productionJspreadsheetData[29][2]==loginUserLanguageResource.rodStringTypeValue3){
                         				Rod3.Type=3;
                         			}
                         		}
-                        		if(isNotVal(productionHandsontableData[30][2])){
-                        			Rod3.Grade=productionHandsontableData[30][2];
+                        		if(isNotVal(productionJspreadsheetData[30][2])){
+                        			Rod3.Grade=productionJspreadsheetData[30][2];
                         		}
-                        		if(isNumber(parseFloat(productionHandsontableData[31][2]))){
-                        			Rod3.OutsideDiameter=parseFloat(productionHandsontableData[31][2])*0.001;
+                        		if(isNumber(parseFloat(productionJspreadsheetData[31][2]))){
+                        			Rod3.OutsideDiameter=parseFloat(productionJspreadsheetData[31][2])*0.001;
                         		}
-                        		if(isNumber(parseFloat(productionHandsontableData[32][2]))){
-                        			Rod3.InsideDiameter=parseFloat(productionHandsontableData[32][2])*0.001;
+                        		if(isNumber(parseFloat(productionJspreadsheetData[32][2]))){
+                        			Rod3.InsideDiameter=parseFloat(productionJspreadsheetData[32][2])*0.001;
                         		}
-                        		if(isNumber(parseFloat(productionHandsontableData[33][2]))){
-                        			Rod3.Length=parseFloat(productionHandsontableData[33][2]);
+                        		if(isNumber(parseFloat(productionJspreadsheetData[33][2]))){
+                        			Rod3.Length=parseFloat(productionJspreadsheetData[33][2]);
                         		}
                         		deviceProductionData.RodString.EveryRod.push(Rod3);
                     		}
                     		
-                    		if(isNotVal(productionHandsontableData[34][2]) 
-                    				&& isNotVal(productionHandsontableData[35][2]) 
-                    				&& isNumber(parseFloat(productionHandsontableData[36][2])) 
-                    				&& (productionHandsontableData[37][2]=='' || isNumber(parseFloat(productionHandsontableData[37][2])) )
-                    				&& isNumber(parseFloat(productionHandsontableData[38][2]))){
+                    		if(isNotVal(productionJspreadsheetData[34][2]) 
+                    				&& isNotVal(productionJspreadsheetData[35][2]) 
+                    				&& isNumber(parseFloat(productionJspreadsheetData[36][2])) 
+                    				&& (productionJspreadsheetData[37][2]=='' || isNumber(parseFloat(productionJspreadsheetData[37][2])) )
+                    				&& isNumber(parseFloat(productionJspreadsheetData[38][2]))){
                     			var Rod4={};
-                        		if(isNotVal(productionHandsontableData[34][2])){
-                        			if(productionHandsontableData[34][2]==loginUserLanguageResource.rodStringTypeValue1){
+                        		if(isNotVal(productionJspreadsheetData[34][2])){
+                        			if(productionJspreadsheetData[34][2]==loginUserLanguageResource.rodStringTypeValue1){
                         				Rod4.Type=1;
-                        			}else if(productionHandsontableData[34][2]==loginUserLanguageResource.rodStringTypeValue2){
+                        			}else if(productionJspreadsheetData[34][2]==loginUserLanguageResource.rodStringTypeValue2){
                         				Rod4.Type=2;
-                        			}else if(productionHandsontableData[34][2]==loginUserLanguageResource.rodStringTypeValue3){
+                        			}else if(productionJspreadsheetData[34][2]==loginUserLanguageResource.rodStringTypeValue3){
                         				Rod4.Type=3;
                         			}
                         		}
-                        		if(isNotVal(productionHandsontableData[35][2])){
-                        			Rod4.Grade=productionHandsontableData[35][2];
+                        		if(isNotVal(productionJspreadsheetData[35][2])){
+                        			Rod4.Grade=productionJspreadsheetData[35][2];
                         		}
-                        		if(isNumber(parseFloat(productionHandsontableData[36][2]))){
-                        			Rod4.OutsideDiameter=parseFloat(productionHandsontableData[36][2])*0.001;
+                        		if(isNumber(parseFloat(productionJspreadsheetData[36][2]))){
+                        			Rod4.OutsideDiameter=parseFloat(productionJspreadsheetData[36][2])*0.001;
                         		}
-                        		if(isNumber(parseFloat(productionHandsontableData[37][2]))){
-                        			Rod4.InsideDiameter=parseFloat(productionHandsontableData[37][2])*0.001;
+                        		if(isNumber(parseFloat(productionJspreadsheetData[37][2]))){
+                        			Rod4.InsideDiameter=parseFloat(productionJspreadsheetData[37][2])*0.001;
                         		}
-                        		if(isNumber(parseFloat(productionHandsontableData[38][2]))){
-                        			Rod4.Length=parseFloat(productionHandsontableData[38][2]);
+                        		if(isNumber(parseFloat(productionJspreadsheetData[38][2]))){
+                        			Rod4.Length=parseFloat(productionJspreadsheetData[38][2]);
                         		}
                         		deviceProductionData.RodString.EveryRod.push(Rod4);
                     		}
                     		deviceProductionData.ManualIntervention={};
-                    		if(isNumber(parseFloat(productionHandsontableData[39][2]))){
-                    			deviceProductionData.ManualIntervention.NetGrossRatio=parseFloat(productionHandsontableData[39][2]);
+                    		if(isNumber(parseFloat(productionJspreadsheetData[39][2]))){
+                    			deviceProductionData.ManualIntervention.NetGrossRatio=parseFloat(productionJspreadsheetData[39][2]);
                     		}
-                    		if(isNumber(parseFloat(productionHandsontableData[40][2]))){
-                    			deviceProductionData.ManualIntervention.NetGrossValue=parseFloat(productionHandsontableData[40][2]);
+                    		if(isNumber(parseFloat(productionJspreadsheetData[40][2]))){
+                    			deviceProductionData.ManualIntervention.NetGrossValue=parseFloat(productionJspreadsheetData[40][2]);
                     		}
                     	}
                         var productionInfoList=[];
@@ -2836,18 +2836,18 @@ var DeviceInfoJspreadsheetHelper = {
                     	manufacturer = pumpingInfoJspreadsheetHelper.getValueByCode('manufacturer');
                         model = pumpingInfoJspreadsheetHelper.getValueByCode('model');
                         stroke = pumpingInfoJspreadsheetHelper.getValueByCode('stroke');
-                    	var pumpingInfoHandsontableData=pumpingInfoJspreadsheetHelper.getData();
+                    	var pumpingInfoJspreadsheetData=pumpingInfoJspreadsheetHelper.getData();
                     	
                     	
                     	balanceInfo.EveryBalance=[];
-                    	for(var i=6;i<pumpingInfoHandsontableData.length;i++){
-                    		if( (isNotVal(pumpingInfoHandsontableData[i][1]) && isNumber(pumpingInfoHandsontableData[i][1])) || (isNotVal(pumpingInfoHandsontableData[i][2])  && isNumber(pumpingInfoHandsontableData[i][2]))){
+                    	for(var i=6;i<pumpingInfoJspreadsheetData.length;i++){
+                    		if( (isNotVal(pumpingInfoJspreadsheetData[i][1]) && isNumber(pumpingInfoJspreadsheetData[i][1])) || (isNotVal(pumpingInfoJspreadsheetData[i][2])  && isNumber(pumpingInfoJspreadsheetData[i][2]))){
                         		var EveryBalance={};
-                        		if(isNotVal(pumpingInfoHandsontableData[i][1]) && isNumber(pumpingInfoHandsontableData[i][1])){
-                        			EveryBalance.Position=pumpingInfoHandsontableData[i][1];
+                        		if(isNotVal(pumpingInfoJspreadsheetData[i][1]) && isNumber(pumpingInfoJspreadsheetData[i][1])){
+                        			EveryBalance.Position=pumpingInfoJspreadsheetData[i][1];
                         		}
-                        		if(isNotVal(pumpingInfoHandsontableData[i][2])  && isNumber(pumpingInfoHandsontableData[i][2])){
-                        			EveryBalance.Weight=pumpingInfoHandsontableData[i][2];
+                        		if(isNotVal(pumpingInfoJspreadsheetData[i][2])  && isNumber(pumpingInfoJspreadsheetData[i][2])){
+                        			EveryBalance.Weight=pumpingInfoJspreadsheetData[i][2];
                         		}
                         		balanceInfo.EveryBalance.push(EveryBalance);
                         	}
@@ -2938,122 +2938,122 @@ var DeviceInfoJspreadsheetHelper = {
             		var frequencyConversionData={};
             		if (deviceIntelligentFrequencyConversionJspreadsheetHelper != null && deviceIntelligentFrequencyConversionJspreadsheetHelper.sheet != undefined) {
             	        //直接从 Jspreadsheet 获取数据
-            	        var frequencyConversionHandsontableData = deviceIntelligentFrequencyConversionJspreadsheetHelper.getData();
+            	        var frequencyConversionJspreadsheetData = deviceIntelligentFrequencyConversionJspreadsheetHelper.getData();
                     	
                     	frequencyConversionData.FullnessCoefficientModel={};
-                    	frequencyConversionData.FullnessCoefficientModel.Enable=frequencyConversionHandsontableData[0][4]?1:0;
+                    	frequencyConversionData.FullnessCoefficientModel.Enable=frequencyConversionJspreadsheetData[0][4]?1:0;
                     	
                     	frequencyConversionData.FullnessCoefficientModel.FrequencyUpscaling={};
-                    	if(isNumber(parseFloat(frequencyConversionHandsontableData[1][4]))){
-                    		frequencyConversionData.FullnessCoefficientModel.FrequencyUpscaling.FullnessCoefficientLimit=parseFloat(frequencyConversionHandsontableData[1][4]);
+                    	if(isNumber(parseFloat(frequencyConversionJspreadsheetData[1][4]))){
+                    		frequencyConversionData.FullnessCoefficientModel.FrequencyUpscaling.FullnessCoefficientLimit=parseFloat(frequencyConversionJspreadsheetData[1][4]);
                 		}
-                    	if(isNumber(parseFloat(frequencyConversionHandsontableData[2][4]))){
-                    		frequencyConversionData.FullnessCoefficientModel.FrequencyUpscaling.FrequencyUpperLimit=parseFloat(frequencyConversionHandsontableData[2][4]);
+                    	if(isNumber(parseFloat(frequencyConversionJspreadsheetData[2][4]))){
+                    		frequencyConversionData.FullnessCoefficientModel.FrequencyUpscaling.FrequencyUpperLimit=parseFloat(frequencyConversionJspreadsheetData[2][4]);
                 		}
-                    	if(isNumber(parseFloat(frequencyConversionHandsontableData[3][4]))){
-                    		frequencyConversionData.FullnessCoefficientModel.FrequencyUpscaling.StepSize=parseFloat(frequencyConversionHandsontableData[3][4]);
+                    	if(isNumber(parseFloat(frequencyConversionJspreadsheetData[3][4]))){
+                    		frequencyConversionData.FullnessCoefficientModel.FrequencyUpscaling.StepSize=parseFloat(frequencyConversionJspreadsheetData[3][4]);
                 		}
-                    	if(isNumber(parseFloat(frequencyConversionHandsontableData[4][4]))){
-                    		frequencyConversionData.FullnessCoefficientModel.FrequencyUpscaling.StabilityDuration=parseFloat(frequencyConversionHandsontableData[4][4]);
+                    	if(isNumber(parseFloat(frequencyConversionJspreadsheetData[4][4]))){
+                    		frequencyConversionData.FullnessCoefficientModel.FrequencyUpscaling.StabilityDuration=parseFloat(frequencyConversionJspreadsheetData[4][4]);
                 		}
                     	
                     	frequencyConversionData.FullnessCoefficientModel.FrequencyReduction={};
-                    	if(isNumber(parseFloat(frequencyConversionHandsontableData[5][4]))){
-                    		frequencyConversionData.FullnessCoefficientModel.FrequencyReduction.FullnessCoefficientLimit=parseFloat(frequencyConversionHandsontableData[5][4]);
+                    	if(isNumber(parseFloat(frequencyConversionJspreadsheetData[5][4]))){
+                    		frequencyConversionData.FullnessCoefficientModel.FrequencyReduction.FullnessCoefficientLimit=parseFloat(frequencyConversionJspreadsheetData[5][4]);
                 		}
-                    	if(isNumber(parseFloat(frequencyConversionHandsontableData[6][4]))){
-                    		frequencyConversionData.FullnessCoefficientModel.FrequencyReduction.FrequencyLowerLimit=parseFloat(frequencyConversionHandsontableData[6][4]);
+                    	if(isNumber(parseFloat(frequencyConversionJspreadsheetData[6][4]))){
+                    		frequencyConversionData.FullnessCoefficientModel.FrequencyReduction.FrequencyLowerLimit=parseFloat(frequencyConversionJspreadsheetData[6][4]);
                 		}
-                    	if(isNumber(parseFloat(frequencyConversionHandsontableData[7][4]))){
-                    		frequencyConversionData.FullnessCoefficientModel.FrequencyReduction.StepSize=parseFloat(frequencyConversionHandsontableData[7][4]);
+                    	if(isNumber(parseFloat(frequencyConversionJspreadsheetData[7][4]))){
+                    		frequencyConversionData.FullnessCoefficientModel.FrequencyReduction.StepSize=parseFloat(frequencyConversionJspreadsheetData[7][4]);
                 		}
-                    	if(isNumber(parseFloat(frequencyConversionHandsontableData[8][4]))){
-                    		frequencyConversionData.FullnessCoefficientModel.FrequencyReduction.StabilityDuration=parseFloat(frequencyConversionHandsontableData[8][4]);
+                    	if(isNumber(parseFloat(frequencyConversionJspreadsheetData[8][4]))){
+                    		frequencyConversionData.FullnessCoefficientModel.FrequencyReduction.StabilityDuration=parseFloat(frequencyConversionJspreadsheetData[8][4]);
                 		}
                     	
                     	frequencyConversionData.RodStressModel={};
-                    	frequencyConversionData.RodStressModel.Enable=frequencyConversionHandsontableData[9][4]?1:0;
-                    	if(isNumber(parseFloat(frequencyConversionHandsontableData[10][4]))){
-                    		frequencyConversionData.RodStressModel.MaxRodStressRatio=parseFloat(frequencyConversionHandsontableData[10][4]);
+                    	frequencyConversionData.RodStressModel.Enable=frequencyConversionJspreadsheetData[9][4]?1:0;
+                    	if(isNumber(parseFloat(frequencyConversionJspreadsheetData[10][4]))){
+                    		frequencyConversionData.RodStressModel.MaxRodStressRatio=parseFloat(frequencyConversionJspreadsheetData[10][4]);
                 		}
-                    	if(isNumber(parseFloat(frequencyConversionHandsontableData[11][4]))){
-                    		frequencyConversionData.RodStressModel.RodStressRangeRatio=parseFloat(frequencyConversionHandsontableData[11][4]);
+                    	if(isNumber(parseFloat(frequencyConversionJspreadsheetData[11][4]))){
+                    		frequencyConversionData.RodStressModel.RodStressRangeRatio=parseFloat(frequencyConversionJspreadsheetData[11][4]);
                 		}
-                    	if(isNumber(parseFloat(frequencyConversionHandsontableData[12][4]))){
-                    		frequencyConversionData.RodStressModel.FrequencyLowerLimit=parseFloat(frequencyConversionHandsontableData[12][4]);
+                    	if(isNumber(parseFloat(frequencyConversionJspreadsheetData[12][4]))){
+                    		frequencyConversionData.RodStressModel.FrequencyLowerLimit=parseFloat(frequencyConversionJspreadsheetData[12][4]);
                 		}
-                    	if(isNumber(parseFloat(frequencyConversionHandsontableData[13][4]))){
-                    		frequencyConversionData.RodStressModel.StepSize=parseFloat(frequencyConversionHandsontableData[13][4]);
+                    	if(isNumber(parseFloat(frequencyConversionJspreadsheetData[13][4]))){
+                    		frequencyConversionData.RodStressModel.StepSize=parseFloat(frequencyConversionJspreadsheetData[13][4]);
                 		}
                     	
                     	frequencyConversionData.FSDiagramWorkTypeEnable={};
-                    	frequencyConversionData.FSDiagramWorkTypeEnable.FSDiagramWorkType1201=frequencyConversionHandsontableData[14][4]?1:0;
-                    	frequencyConversionData.FSDiagramWorkTypeEnable.FSDiagramWorkType1202=frequencyConversionHandsontableData[15][4]?1:0;
-                    	frequencyConversionData.FSDiagramWorkTypeEnable.FSDiagramWorkType1203=frequencyConversionHandsontableData[16][4]?1:0;
-                    	frequencyConversionData.FSDiagramWorkTypeEnable.FSDiagramWorkType1204=frequencyConversionHandsontableData[17][4]?1:0;
-                    	frequencyConversionData.FSDiagramWorkTypeEnable.FSDiagramWorkType1205=frequencyConversionHandsontableData[18][4]?1:0;
-                    	frequencyConversionData.FSDiagramWorkTypeEnable.FSDiagramWorkType1206=frequencyConversionHandsontableData[19][4]?1:0;
-                    	frequencyConversionData.FSDiagramWorkTypeEnable.FSDiagramWorkType1207=frequencyConversionHandsontableData[20][4]?1:0;
-                    	frequencyConversionData.FSDiagramWorkTypeEnable.FSDiagramWorkType1208=frequencyConversionHandsontableData[21][4]?1:0;
-                    	frequencyConversionData.FSDiagramWorkTypeEnable.FSDiagramWorkType1209=frequencyConversionHandsontableData[22][4]?1:0;
-                    	frequencyConversionData.FSDiagramWorkTypeEnable.FSDiagramWorkType1210=frequencyConversionHandsontableData[23][4]?1:0;
+                    	frequencyConversionData.FSDiagramWorkTypeEnable.FSDiagramWorkType1201=frequencyConversionJspreadsheetData[14][4]?1:0;
+                    	frequencyConversionData.FSDiagramWorkTypeEnable.FSDiagramWorkType1202=frequencyConversionJspreadsheetData[15][4]?1:0;
+                    	frequencyConversionData.FSDiagramWorkTypeEnable.FSDiagramWorkType1203=frequencyConversionJspreadsheetData[16][4]?1:0;
+                    	frequencyConversionData.FSDiagramWorkTypeEnable.FSDiagramWorkType1204=frequencyConversionJspreadsheetData[17][4]?1:0;
+                    	frequencyConversionData.FSDiagramWorkTypeEnable.FSDiagramWorkType1205=frequencyConversionJspreadsheetData[18][4]?1:0;
+                    	frequencyConversionData.FSDiagramWorkTypeEnable.FSDiagramWorkType1206=frequencyConversionJspreadsheetData[19][4]?1:0;
+                    	frequencyConversionData.FSDiagramWorkTypeEnable.FSDiagramWorkType1207=frequencyConversionJspreadsheetData[20][4]?1:0;
+                    	frequencyConversionData.FSDiagramWorkTypeEnable.FSDiagramWorkType1208=frequencyConversionJspreadsheetData[21][4]?1:0;
+                    	frequencyConversionData.FSDiagramWorkTypeEnable.FSDiagramWorkType1209=frequencyConversionJspreadsheetData[22][4]?1:0;
+                    	frequencyConversionData.FSDiagramWorkTypeEnable.FSDiagramWorkType1210=frequencyConversionJspreadsheetData[23][4]?1:0;
                     	
-                    	frequencyConversionData.FSDiagramWorkTypeEnable.FSDiagramWorkType1212=frequencyConversionHandsontableData[24][4]?1:0;
-                    	frequencyConversionData.FSDiagramWorkTypeEnable.FSDiagramWorkType1213=frequencyConversionHandsontableData[25][4]?1:0;
-                    	frequencyConversionData.FSDiagramWorkTypeEnable.FSDiagramWorkType1214=frequencyConversionHandsontableData[26][4]?1:0;
-                    	frequencyConversionData.FSDiagramWorkTypeEnable.FSDiagramWorkType1215=frequencyConversionHandsontableData[27][4]?1:0;
-                    	frequencyConversionData.FSDiagramWorkTypeEnable.FSDiagramWorkType1216=frequencyConversionHandsontableData[28][4]?1:0;
-                    	frequencyConversionData.FSDiagramWorkTypeEnable.FSDiagramWorkType1217=frequencyConversionHandsontableData[29][4]?1:0;
-                    	frequencyConversionData.FSDiagramWorkTypeEnable.FSDiagramWorkType1218=frequencyConversionHandsontableData[30][4]?1:0;
-                    	frequencyConversionData.FSDiagramWorkTypeEnable.FSDiagramWorkType1219=frequencyConversionHandsontableData[31][4]?1:0;
-                    	frequencyConversionData.FSDiagramWorkTypeEnable.FSDiagramWorkType1220=frequencyConversionHandsontableData[32][4]?1:0;
-                    	frequencyConversionData.FSDiagramWorkTypeEnable.FSDiagramWorkType1221=frequencyConversionHandsontableData[33][4]?1:0;
-                    	frequencyConversionData.FSDiagramWorkTypeEnable.FSDiagramWorkType1222=frequencyConversionHandsontableData[34][4]?1:0;
-                    	frequencyConversionData.FSDiagramWorkTypeEnable.FSDiagramWorkType1223=frequencyConversionHandsontableData[35][4]?1:0;
-                    	frequencyConversionData.FSDiagramWorkTypeEnable.FSDiagramWorkType1224=frequencyConversionHandsontableData[36][4]?1:0;
-                    	frequencyConversionData.FSDiagramWorkTypeEnable.FSDiagramWorkType1225=frequencyConversionHandsontableData[37][4]?1:0;
-                    	frequencyConversionData.FSDiagramWorkTypeEnable.FSDiagramWorkType1226=frequencyConversionHandsontableData[38][4]?1:0;
-                    	frequencyConversionData.FSDiagramWorkTypeEnable.FSDiagramWorkType1227=frequencyConversionHandsontableData[39][4]?1:0;
-                    	frequencyConversionData.FSDiagramWorkTypeEnable.FSDiagramWorkType1230=frequencyConversionHandsontableData[40][4]?1:0;
-                    	frequencyConversionData.FSDiagramWorkTypeEnable.FSDiagramWorkType1232=frequencyConversionHandsontableData[41][4]?1:0;
+                    	frequencyConversionData.FSDiagramWorkTypeEnable.FSDiagramWorkType1212=frequencyConversionJspreadsheetData[24][4]?1:0;
+                    	frequencyConversionData.FSDiagramWorkTypeEnable.FSDiagramWorkType1213=frequencyConversionJspreadsheetData[25][4]?1:0;
+                    	frequencyConversionData.FSDiagramWorkTypeEnable.FSDiagramWorkType1214=frequencyConversionJspreadsheetData[26][4]?1:0;
+                    	frequencyConversionData.FSDiagramWorkTypeEnable.FSDiagramWorkType1215=frequencyConversionJspreadsheetData[27][4]?1:0;
+                    	frequencyConversionData.FSDiagramWorkTypeEnable.FSDiagramWorkType1216=frequencyConversionJspreadsheetData[28][4]?1:0;
+                    	frequencyConversionData.FSDiagramWorkTypeEnable.FSDiagramWorkType1217=frequencyConversionJspreadsheetData[29][4]?1:0;
+                    	frequencyConversionData.FSDiagramWorkTypeEnable.FSDiagramWorkType1218=frequencyConversionJspreadsheetData[30][4]?1:0;
+                    	frequencyConversionData.FSDiagramWorkTypeEnable.FSDiagramWorkType1219=frequencyConversionJspreadsheetData[31][4]?1:0;
+                    	frequencyConversionData.FSDiagramWorkTypeEnable.FSDiagramWorkType1220=frequencyConversionJspreadsheetData[32][4]?1:0;
+                    	frequencyConversionData.FSDiagramWorkTypeEnable.FSDiagramWorkType1221=frequencyConversionJspreadsheetData[33][4]?1:0;
+                    	frequencyConversionData.FSDiagramWorkTypeEnable.FSDiagramWorkType1222=frequencyConversionJspreadsheetData[34][4]?1:0;
+                    	frequencyConversionData.FSDiagramWorkTypeEnable.FSDiagramWorkType1223=frequencyConversionJspreadsheetData[35][4]?1:0;
+                    	frequencyConversionData.FSDiagramWorkTypeEnable.FSDiagramWorkType1224=frequencyConversionJspreadsheetData[36][4]?1:0;
+                    	frequencyConversionData.FSDiagramWorkTypeEnable.FSDiagramWorkType1225=frequencyConversionJspreadsheetData[37][4]?1:0;
+                    	frequencyConversionData.FSDiagramWorkTypeEnable.FSDiagramWorkType1226=frequencyConversionJspreadsheetData[38][4]?1:0;
+                    	frequencyConversionData.FSDiagramWorkTypeEnable.FSDiagramWorkType1227=frequencyConversionJspreadsheetData[39][4]?1:0;
+                    	frequencyConversionData.FSDiagramWorkTypeEnable.FSDiagramWorkType1230=frequencyConversionJspreadsheetData[40][4]?1:0;
+                    	frequencyConversionData.FSDiagramWorkTypeEnable.FSDiagramWorkType1232=frequencyConversionJspreadsheetData[41][4]?1:0;
             		}
             		deviceAdditionalInformationData.data=JSON.stringify(frequencyConversionData);
             	}else if(additionalInformationType==8){
             		var interlockProtectionData={};
             		if(deviceInterlockProtectionJspreadsheetHelper != null && deviceInterlockProtectionJspreadsheetHelper.sheet != undefined){
-            			var interlockProtectionHandsontableData = deviceInterlockProtectionJspreadsheetHelper.getData();
-                    	interlockProtectionData.Enable=interlockProtectionHandsontableData[0][3]?1:0;
+            			var interlockProtectionJspreadsheetData = deviceInterlockProtectionJspreadsheetHelper.getData();
+                    	interlockProtectionData.Enable=interlockProtectionJspreadsheetData[0][3]?1:0;
                     	
                     	interlockProtectionData.FSDiagramWorkTypeEnable={};
-                    	interlockProtectionData.FSDiagramWorkTypeEnable.FSDiagramWorkType1201=interlockProtectionHandsontableData[1][3]?1:0;
-                    	interlockProtectionData.FSDiagramWorkTypeEnable.FSDiagramWorkType1202=interlockProtectionHandsontableData[2][3]?1:0;
-                    	interlockProtectionData.FSDiagramWorkTypeEnable.FSDiagramWorkType1203=interlockProtectionHandsontableData[3][3]?1:0;
-                    	interlockProtectionData.FSDiagramWorkTypeEnable.FSDiagramWorkType1204=interlockProtectionHandsontableData[4][3]?1:0;
-                    	interlockProtectionData.FSDiagramWorkTypeEnable.FSDiagramWorkType1205=interlockProtectionHandsontableData[5][3]?1:0;
-                    	interlockProtectionData.FSDiagramWorkTypeEnable.FSDiagramWorkType1206=interlockProtectionHandsontableData[6][3]?1:0;
-                    	interlockProtectionData.FSDiagramWorkTypeEnable.FSDiagramWorkType1207=interlockProtectionHandsontableData[7][3]?1:0;
-                    	interlockProtectionData.FSDiagramWorkTypeEnable.FSDiagramWorkType1208=interlockProtectionHandsontableData[8][3]?1:0;
-                    	interlockProtectionData.FSDiagramWorkTypeEnable.FSDiagramWorkType1209=interlockProtectionHandsontableData[9][3]?1:0;
-                    	interlockProtectionData.FSDiagramWorkTypeEnable.FSDiagramWorkType1210=interlockProtectionHandsontableData[10][3]?1:0;
+                    	interlockProtectionData.FSDiagramWorkTypeEnable.FSDiagramWorkType1201=interlockProtectionJspreadsheetData[1][3]?1:0;
+                    	interlockProtectionData.FSDiagramWorkTypeEnable.FSDiagramWorkType1202=interlockProtectionJspreadsheetData[2][3]?1:0;
+                    	interlockProtectionData.FSDiagramWorkTypeEnable.FSDiagramWorkType1203=interlockProtectionJspreadsheetData[3][3]?1:0;
+                    	interlockProtectionData.FSDiagramWorkTypeEnable.FSDiagramWorkType1204=interlockProtectionJspreadsheetData[4][3]?1:0;
+                    	interlockProtectionData.FSDiagramWorkTypeEnable.FSDiagramWorkType1205=interlockProtectionJspreadsheetData[5][3]?1:0;
+                    	interlockProtectionData.FSDiagramWorkTypeEnable.FSDiagramWorkType1206=interlockProtectionJspreadsheetData[6][3]?1:0;
+                    	interlockProtectionData.FSDiagramWorkTypeEnable.FSDiagramWorkType1207=interlockProtectionJspreadsheetData[7][3]?1:0;
+                    	interlockProtectionData.FSDiagramWorkTypeEnable.FSDiagramWorkType1208=interlockProtectionJspreadsheetData[8][3]?1:0;
+                    	interlockProtectionData.FSDiagramWorkTypeEnable.FSDiagramWorkType1209=interlockProtectionJspreadsheetData[9][3]?1:0;
+                    	interlockProtectionData.FSDiagramWorkTypeEnable.FSDiagramWorkType1210=interlockProtectionJspreadsheetData[10][3]?1:0;
                     	
-                    	interlockProtectionData.FSDiagramWorkTypeEnable.FSDiagramWorkType1212=interlockProtectionHandsontableData[11][3]?1:0;
-                    	interlockProtectionData.FSDiagramWorkTypeEnable.FSDiagramWorkType1213=interlockProtectionHandsontableData[12][3]?1:0;
-                    	interlockProtectionData.FSDiagramWorkTypeEnable.FSDiagramWorkType1214=interlockProtectionHandsontableData[13][3]?1:0;
-                    	interlockProtectionData.FSDiagramWorkTypeEnable.FSDiagramWorkType1215=interlockProtectionHandsontableData[14][3]?1:0;
-                    	interlockProtectionData.FSDiagramWorkTypeEnable.FSDiagramWorkType1216=interlockProtectionHandsontableData[15][3]?1:0;
-                    	interlockProtectionData.FSDiagramWorkTypeEnable.FSDiagramWorkType1217=interlockProtectionHandsontableData[16][3]?1:0;
-                    	interlockProtectionData.FSDiagramWorkTypeEnable.FSDiagramWorkType1218=interlockProtectionHandsontableData[17][3]?1:0;
-                    	interlockProtectionData.FSDiagramWorkTypeEnable.FSDiagramWorkType1219=interlockProtectionHandsontableData[18][3]?1:0;
-                    	interlockProtectionData.FSDiagramWorkTypeEnable.FSDiagramWorkType1220=interlockProtectionHandsontableData[19][3]?1:0;
-                    	interlockProtectionData.FSDiagramWorkTypeEnable.FSDiagramWorkType1221=interlockProtectionHandsontableData[20][3]?1:0;
-                    	interlockProtectionData.FSDiagramWorkTypeEnable.FSDiagramWorkType1222=interlockProtectionHandsontableData[21][3]?1:0;
-                    	interlockProtectionData.FSDiagramWorkTypeEnable.FSDiagramWorkType1223=interlockProtectionHandsontableData[22][3]?1:0;
-                    	interlockProtectionData.FSDiagramWorkTypeEnable.FSDiagramWorkType1224=interlockProtectionHandsontableData[23][3]?1:0;
-                    	interlockProtectionData.FSDiagramWorkTypeEnable.FSDiagramWorkType1225=interlockProtectionHandsontableData[24][3]?1:0;
-                    	interlockProtectionData.FSDiagramWorkTypeEnable.FSDiagramWorkType1226=interlockProtectionHandsontableData[25][3]?1:0;
-                    	interlockProtectionData.FSDiagramWorkTypeEnable.FSDiagramWorkType1227=interlockProtectionHandsontableData[26][3]?1:0;
-                    	interlockProtectionData.FSDiagramWorkTypeEnable.FSDiagramWorkType1230=interlockProtectionHandsontableData[27][3]?1:0;
-                    	interlockProtectionData.FSDiagramWorkTypeEnable.FSDiagramWorkType1232=interlockProtectionHandsontableData[28][3]?1:0;
+                    	interlockProtectionData.FSDiagramWorkTypeEnable.FSDiagramWorkType1212=interlockProtectionJspreadsheetData[11][3]?1:0;
+                    	interlockProtectionData.FSDiagramWorkTypeEnable.FSDiagramWorkType1213=interlockProtectionJspreadsheetData[12][3]?1:0;
+                    	interlockProtectionData.FSDiagramWorkTypeEnable.FSDiagramWorkType1214=interlockProtectionJspreadsheetData[13][3]?1:0;
+                    	interlockProtectionData.FSDiagramWorkTypeEnable.FSDiagramWorkType1215=interlockProtectionJspreadsheetData[14][3]?1:0;
+                    	interlockProtectionData.FSDiagramWorkTypeEnable.FSDiagramWorkType1216=interlockProtectionJspreadsheetData[15][3]?1:0;
+                    	interlockProtectionData.FSDiagramWorkTypeEnable.FSDiagramWorkType1217=interlockProtectionJspreadsheetData[16][3]?1:0;
+                    	interlockProtectionData.FSDiagramWorkTypeEnable.FSDiagramWorkType1218=interlockProtectionJspreadsheetData[17][3]?1:0;
+                    	interlockProtectionData.FSDiagramWorkTypeEnable.FSDiagramWorkType1219=interlockProtectionJspreadsheetData[18][3]?1:0;
+                    	interlockProtectionData.FSDiagramWorkTypeEnable.FSDiagramWorkType1220=interlockProtectionJspreadsheetData[19][3]?1:0;
+                    	interlockProtectionData.FSDiagramWorkTypeEnable.FSDiagramWorkType1221=interlockProtectionJspreadsheetData[20][3]?1:0;
+                    	interlockProtectionData.FSDiagramWorkTypeEnable.FSDiagramWorkType1222=interlockProtectionJspreadsheetData[21][3]?1:0;
+                    	interlockProtectionData.FSDiagramWorkTypeEnable.FSDiagramWorkType1223=interlockProtectionJspreadsheetData[22][3]?1:0;
+                    	interlockProtectionData.FSDiagramWorkTypeEnable.FSDiagramWorkType1224=interlockProtectionJspreadsheetData[23][3]?1:0;
+                    	interlockProtectionData.FSDiagramWorkTypeEnable.FSDiagramWorkType1225=interlockProtectionJspreadsheetData[24][3]?1:0;
+                    	interlockProtectionData.FSDiagramWorkTypeEnable.FSDiagramWorkType1226=interlockProtectionJspreadsheetData[25][3]?1:0;
+                    	interlockProtectionData.FSDiagramWorkTypeEnable.FSDiagramWorkType1227=interlockProtectionJspreadsheetData[26][3]?1:0;
+                    	interlockProtectionData.FSDiagramWorkTypeEnable.FSDiagramWorkType1230=interlockProtectionJspreadsheetData[27][3]?1:0;
+                    	interlockProtectionData.FSDiagramWorkTypeEnable.FSDiagramWorkType1232=interlockProtectionJspreadsheetData[28][3]?1:0;
             		}
             		deviceAdditionalInformationData.data=JSON.stringify(interlockProtectionData);
             	}else if (additionalInformationType == 9) {
@@ -3325,7 +3325,7 @@ function CreateAndLoadProductionDataTable(deviceId,deviceName,applicationScenari
  * 数据契约（totalRoot，最多 45 行，行号 y 从 0 开始）：
  *   6 列二维数组：col0=id(hidden) / col1=itemName / col2=itemValue(值/下拉)
  *                col3=itemCode(hidden) / col4=downlinkStatus(hidden) / col5=uplinkStatus(hidden)
- *   存盘代码读取 data[i][2]，列布局与原 Handsontable 完全一致，存盘取值零改动。
+ *   存盘代码读取 data[i][2]，列布局与原实现完全一致，存盘取值零改动。
  *
  * col2 混合两类单元格：
  *   - 下拉行：type=1 时 y=13/14/20/21/25/26/30/31/35/36/40/44；
@@ -3740,7 +3740,7 @@ var ProductionJspreadsheetHelper = {
 };
 
 function CreateAndLoadPumpingInfoTable(deviceId,deviceName,applicationScenarios,isNew){
-	// 抽油机信息表：Handsontable -> Jspreadsheet CE v5
+	// 抽油机信息表：Jspreadsheet CE v5
 	if(pumpingInfoJspreadsheetHelper!=null){
 		pumpingInfoJspreadsheetHelper.destroy();
 		pumpingInfoJspreadsheetHelper=null;
@@ -5024,250 +5024,250 @@ function deviceProductionDataDownlink(){
 		if(deviceCalculateDataType==1){
             manualInterventionResultName=loginUserLanguageResource.noIntervention;
             if(productionJspreadsheetHelper!=null && productionJspreadsheetHelper.sheet!=undefined){
-var productionHandsontableData=productionJspreadsheetHelper.sheet.getData();
+var productionJspreadsheetData=productionJspreadsheetHelper.sheet.getData();
         		deviceProductionData.FluidPVT={};
-        		if(applicationScenarios==1 && isNumber(parseFloat(productionHandsontableData[0][2]))){
-        			deviceProductionData.FluidPVT.CrudeOilDensity=parseFloat(productionHandsontableData[0][2]);
+        		if(applicationScenarios==1 && isNumber(parseFloat(productionJspreadsheetData[0][2]))){
+        			deviceProductionData.FluidPVT.CrudeOilDensity=parseFloat(productionJspreadsheetData[0][2]);
         		}
-        		if(isNumber(parseFloat(productionHandsontableData[1][2]))){
-        			deviceProductionData.FluidPVT.WaterDensity=parseFloat(productionHandsontableData[1][2]);
+        		if(isNumber(parseFloat(productionJspreadsheetData[1][2]))){
+        			deviceProductionData.FluidPVT.WaterDensity=parseFloat(productionJspreadsheetData[1][2]);
         		}
-        		if(isNumber(parseFloat(productionHandsontableData[2][2]))){
-        			deviceProductionData.FluidPVT.NaturalGasRelativeDensity=parseFloat(productionHandsontableData[2][2]);
+        		if(isNumber(parseFloat(productionJspreadsheetData[2][2]))){
+        			deviceProductionData.FluidPVT.NaturalGasRelativeDensity=parseFloat(productionJspreadsheetData[2][2]);
         		}
-        		if(applicationScenarios==1 && isNumber(parseFloat(productionHandsontableData[3][2]))){
-        			deviceProductionData.FluidPVT.SaturationPressure=parseFloat(productionHandsontableData[3][2]);
+        		if(applicationScenarios==1 && isNumber(parseFloat(productionJspreadsheetData[3][2]))){
+        			deviceProductionData.FluidPVT.SaturationPressure=parseFloat(productionJspreadsheetData[3][2]);
         		}
         		
         		deviceProductionData.Reservoir={};
-        		if(isNumber(parseFloat(productionHandsontableData[4][2]))){
-        			deviceProductionData.Reservoir.Depth=parseFloat(productionHandsontableData[4][2]);
+        		if(isNumber(parseFloat(productionJspreadsheetData[4][2]))){
+        			deviceProductionData.Reservoir.Depth=parseFloat(productionJspreadsheetData[4][2]);
         		}
-        		if(isNumber(parseFloat(productionHandsontableData[5][2]))){
-        			deviceProductionData.Reservoir.Temperature=parseFloat(productionHandsontableData[5][2]);
+        		if(isNumber(parseFloat(productionJspreadsheetData[5][2]))){
+        			deviceProductionData.Reservoir.Temperature=parseFloat(productionJspreadsheetData[5][2]);
         		}
         		
         		deviceProductionData.Production={};
-        		if(isNumber(parseFloat(productionHandsontableData[6][2]))){
-        			deviceProductionData.Production.TubingPressure=parseFloat(productionHandsontableData[6][2]);
+        		if(isNumber(parseFloat(productionJspreadsheetData[6][2]))){
+        			deviceProductionData.Production.TubingPressure=parseFloat(productionJspreadsheetData[6][2]);
         		}
-        		if(isNumber(parseFloat(productionHandsontableData[7][2]))){
-        			deviceProductionData.Production.CasingPressure=parseFloat(productionHandsontableData[7][2]);
+        		if(isNumber(parseFloat(productionJspreadsheetData[7][2]))){
+        			deviceProductionData.Production.CasingPressure=parseFloat(productionJspreadsheetData[7][2]);
         		}
-        		if(isNumber(parseFloat(productionHandsontableData[8][2]))){
-        			deviceProductionData.Production.WellHeadTemperature=parseFloat(productionHandsontableData[8][2]);
+        		if(isNumber(parseFloat(productionJspreadsheetData[8][2]))){
+        			deviceProductionData.Production.WellHeadTemperature=parseFloat(productionJspreadsheetData[8][2]);
         		}
         		
         		if(applicationScenarios==0){
         			deviceProductionData.Production.WaterCut=100;
-        		}else if(applicationScenarios==1 && isNumber(parseFloat(productionHandsontableData[9][2]))){
-        			deviceProductionData.Production.WaterCut=parseFloat(productionHandsontableData[9][2]);
-        		}else if(applicationScenarios==2 && isNumber(parseFloat(productionHandsontableData[9][2]))){
-        			deviceProductionData.Production.WaterCut=parseFloat(productionHandsontableData[9][2]);
+        		}else if(applicationScenarios==1 && isNumber(parseFloat(productionJspreadsheetData[9][2]))){
+        			deviceProductionData.Production.WaterCut=parseFloat(productionJspreadsheetData[9][2]);
+        		}else if(applicationScenarios==2 && isNumber(parseFloat(productionJspreadsheetData[9][2]))){
+        			deviceProductionData.Production.WaterCut=parseFloat(productionJspreadsheetData[9][2]);
         		}
         		
-        		if(isNumber(parseFloat(productionHandsontableData[10][2]))){
-        			deviceProductionData.Production.ProductionGasOilRatio=parseFloat(productionHandsontableData[10][2]);
+        		if(isNumber(parseFloat(productionJspreadsheetData[10][2]))){
+        			deviceProductionData.Production.ProductionGasOilRatio=parseFloat(productionJspreadsheetData[10][2]);
         		}
-        		if(isNumber(parseFloat(productionHandsontableData[11][2]))){
-        			deviceProductionData.Production.ProducingfluidLevel=parseFloat(productionHandsontableData[11][2]);
+        		if(isNumber(parseFloat(productionJspreadsheetData[11][2]))){
+        			deviceProductionData.Production.ProducingfluidLevel=parseFloat(productionJspreadsheetData[11][2]);
         		}
-        		if(isNumber(parseFloat(productionHandsontableData[12][2]))){
-        			deviceProductionData.Production.PumpSettingDepth=parseFloat(productionHandsontableData[12][2]);
+        		if(isNumber(parseFloat(productionJspreadsheetData[12][2]))){
+        			deviceProductionData.Production.PumpSettingDepth=parseFloat(productionJspreadsheetData[12][2]);
         		}
         		
         		deviceProductionData.Pump={};
         		deviceProductionData.Pump.PumpType='T';
         		
-        		var BarrelType=productionHandsontableData[13][2];
-        		if(productionHandsontableData[13][2]==loginUserLanguageResource.barrelType_L){
+        		var BarrelType=productionJspreadsheetData[13][2];
+        		if(productionJspreadsheetData[13][2]==loginUserLanguageResource.barrelType_L){
         			BarrelType='L';
-        		}else if(productionHandsontableData[13][2]==loginUserLanguageResource.barrelType_H){
+        		}else if(productionJspreadsheetData[13][2]==loginUserLanguageResource.barrelType_H){
         			BarrelType='H';
         		}
         		if(isNotVal(BarrelType)){
         			deviceProductionData.Pump.BarrelType=BarrelType;
         		}
-        		if(isNumber(parseInt(productionHandsontableData[14][2]))){
-        			deviceProductionData.Pump.PumpGrade=parseInt(productionHandsontableData[14][2]);
+        		if(isNumber(parseInt(productionJspreadsheetData[14][2]))){
+        			deviceProductionData.Pump.PumpGrade=parseInt(productionJspreadsheetData[14][2]);
         		}
-        		if(isNumber(parseFloat(productionHandsontableData[15][2]))){
-        			deviceProductionData.Pump.PumpBoreDiameter=parseFloat(productionHandsontableData[15][2])*0.001;
+        		if(isNumber(parseFloat(productionJspreadsheetData[15][2]))){
+        			deviceProductionData.Pump.PumpBoreDiameter=parseFloat(productionJspreadsheetData[15][2])*0.001;
         		}
-        		if(isNumber(parseFloat(productionHandsontableData[16][2]))){
-        			deviceProductionData.Pump.PumpBoreDiameter2=parseFloat(productionHandsontableData[16][2])*0.001;
+        		if(isNumber(parseFloat(productionJspreadsheetData[16][2]))){
+        			deviceProductionData.Pump.PumpBoreDiameter2=parseFloat(productionJspreadsheetData[16][2])*0.001;
         		}
-        		if(isNumber(parseFloat(productionHandsontableData[17][2]))){
-        			deviceProductionData.Pump.PlungerLength=parseFloat(productionHandsontableData[17][2]);
+        		if(isNumber(parseFloat(productionJspreadsheetData[17][2]))){
+        			deviceProductionData.Pump.PlungerLength=parseFloat(productionJspreadsheetData[17][2]);
         		}
         		
         		deviceProductionData.TubingString={};
         		deviceProductionData.TubingString.EveryTubing=[];
         		var EveryTubing={};
-        		if(isNumber(parseFloat(productionHandsontableData[18][2]))){
-        			EveryTubing.InsideDiameter=parseFloat(productionHandsontableData[18][2])*0.001;
+        		if(isNumber(parseFloat(productionJspreadsheetData[18][2]))){
+        			EveryTubing.InsideDiameter=parseFloat(productionJspreadsheetData[18][2])*0.001;
         		}
         		deviceProductionData.TubingString.EveryTubing.push(EveryTubing);
         		
         		deviceProductionData.CasingString={};
         		deviceProductionData.CasingString.EveryCasing=[];
         		var EveryCasing={};
-        		if(isNumber(parseFloat(productionHandsontableData[19][2]))){
-        			EveryCasing.InsideDiameter=parseFloat(productionHandsontableData[19][2])*0.001;
+        		if(isNumber(parseFloat(productionJspreadsheetData[19][2]))){
+        			EveryCasing.InsideDiameter=parseFloat(productionJspreadsheetData[19][2])*0.001;
         		}
         		deviceProductionData.CasingString.EveryCasing.push(EveryCasing);
         		
         		deviceProductionData.RodString={};
         		deviceProductionData.RodString.EveryRod=[];
         		
-        		if(isNotVal(productionHandsontableData[20][2]) 
-        				&& isNotVal(productionHandsontableData[21][2]) 
-        				&& isNumber(parseFloat(productionHandsontableData[22][2])) 
-        				&& (productionHandsontableData[23][2]=='' || isNumber(parseFloat(productionHandsontableData[23][2])) )
-        				&& isNumber(parseFloat(productionHandsontableData[24][2]))){
+        		if(isNotVal(productionJspreadsheetData[20][2]) 
+        				&& isNotVal(productionJspreadsheetData[21][2]) 
+        				&& isNumber(parseFloat(productionJspreadsheetData[22][2])) 
+        				&& (productionJspreadsheetData[23][2]=='' || isNumber(parseFloat(productionJspreadsheetData[23][2])) )
+        				&& isNumber(parseFloat(productionJspreadsheetData[24][2]))){
         			var Rod1={};
-        			if(isNotVal(productionHandsontableData[20][2])){
-            			if(productionHandsontableData[20][2]==loginUserLanguageResource.rodStringTypeValue1){
+        			if(isNotVal(productionJspreadsheetData[20][2])){
+            			if(productionJspreadsheetData[20][2]==loginUserLanguageResource.rodStringTypeValue1){
             				Rod1.Type=1;
-            			}else if(productionHandsontableData[20][2]==loginUserLanguageResource.rodStringTypeValue2){
+            			}else if(productionJspreadsheetData[20][2]==loginUserLanguageResource.rodStringTypeValue2){
             				Rod1.Type=2;
-            			}else if(productionHandsontableData[20][2]==loginUserLanguageResource.rodStringTypeValue3){
+            			}else if(productionJspreadsheetData[20][2]==loginUserLanguageResource.rodStringTypeValue3){
             				Rod1.Type=3;
             			}
             		}
-            		if(isNotVal(productionHandsontableData[21][2])){
-            			Rod1.Grade=productionHandsontableData[21][2];
+            		if(isNotVal(productionJspreadsheetData[21][2])){
+            			Rod1.Grade=productionJspreadsheetData[21][2];
             		}
-            		if(isNumber(parseFloat(productionHandsontableData[22][2]))){
-            			Rod1.OutsideDiameter=parseFloat(productionHandsontableData[22][2])*0.001;
+            		if(isNumber(parseFloat(productionJspreadsheetData[22][2]))){
+            			Rod1.OutsideDiameter=parseFloat(productionJspreadsheetData[22][2])*0.001;
             		}
-            		if(isNumber(parseFloat(productionHandsontableData[23][2]))){
-            			Rod1.InsideDiameter=parseFloat(productionHandsontableData[23][2])*0.001;
+            		if(isNumber(parseFloat(productionJspreadsheetData[23][2]))){
+            			Rod1.InsideDiameter=parseFloat(productionJspreadsheetData[23][2])*0.001;
             		}
-            		if(isNumber(parseFloat(productionHandsontableData[24][2]))){
-            			Rod1.Length=parseFloat(productionHandsontableData[24][2]);
+            		if(isNumber(parseFloat(productionJspreadsheetData[24][2]))){
+            			Rod1.Length=parseFloat(productionJspreadsheetData[24][2]);
             		}
             		deviceProductionData.RodString.EveryRod.push(Rod1);
         		}
         		
-        		if(isNotVal(productionHandsontableData[25][2]) 
-        				&& isNotVal(productionHandsontableData[26][2]) 
-        				&& isNumber(parseFloat(productionHandsontableData[27][2])) 
-        				&& (productionHandsontableData[28][2]=='' || isNumber(parseFloat(productionHandsontableData[28][2])) )
-        				&& isNumber(parseFloat(productionHandsontableData[29][2]))){
+        		if(isNotVal(productionJspreadsheetData[25][2]) 
+        				&& isNotVal(productionJspreadsheetData[26][2]) 
+        				&& isNumber(parseFloat(productionJspreadsheetData[27][2])) 
+        				&& (productionJspreadsheetData[28][2]=='' || isNumber(parseFloat(productionJspreadsheetData[28][2])) )
+        				&& isNumber(parseFloat(productionJspreadsheetData[29][2]))){
         			var Rod2={};
-        			if(isNotVal(productionHandsontableData[25][2])){
-        				if(productionHandsontableData[25][2]==loginUserLanguageResource.rodStringTypeValue1){
+        			if(isNotVal(productionJspreadsheetData[25][2])){
+        				if(productionJspreadsheetData[25][2]==loginUserLanguageResource.rodStringTypeValue1){
         					Rod2.Type=1;
-            			}else if(productionHandsontableData[25][2]==loginUserLanguageResource.rodStringTypeValue2){
+            			}else if(productionJspreadsheetData[25][2]==loginUserLanguageResource.rodStringTypeValue2){
             				Rod2.Type=2;
-            			}else if(productionHandsontableData[25][2]==loginUserLanguageResource.rodStringTypeValue3){
+            			}else if(productionJspreadsheetData[25][2]==loginUserLanguageResource.rodStringTypeValue3){
             				Rod2.Type=3;
             			}
             		}
-            		if(isNotVal(productionHandsontableData[26][2])){
-            			Rod2.Grade=productionHandsontableData[26][2];
+            		if(isNotVal(productionJspreadsheetData[26][2])){
+            			Rod2.Grade=productionJspreadsheetData[26][2];
             		}
-            		if(isNumber(parseFloat(productionHandsontableData[27][2]))){
-            			Rod2.OutsideDiameter=parseFloat(productionHandsontableData[27][2])*0.001;
+            		if(isNumber(parseFloat(productionJspreadsheetData[27][2]))){
+            			Rod2.OutsideDiameter=parseFloat(productionJspreadsheetData[27][2])*0.001;
             		}
-            		if(isNumber(parseFloat(productionHandsontableData[28][2]))){
-            			Rod2.InsideDiameter=parseFloat(productionHandsontableData[28][2])*0.001;
+            		if(isNumber(parseFloat(productionJspreadsheetData[28][2]))){
+            			Rod2.InsideDiameter=parseFloat(productionJspreadsheetData[28][2])*0.001;
             		}
-            		if(isNumber(parseFloat(productionHandsontableData[29][2]))){
-            			Rod2.Length=parseFloat(productionHandsontableData[29][2]);
+            		if(isNumber(parseFloat(productionJspreadsheetData[29][2]))){
+            			Rod2.Length=parseFloat(productionJspreadsheetData[29][2]);
             		}
             		deviceProductionData.RodString.EveryRod.push(Rod2);
         		}
         		
-        		if(isNotVal(productionHandsontableData[30][2]) 
-        				&& isNotVal(productionHandsontableData[31][2]) 
-        				&& isNumber(parseFloat(productionHandsontableData[32][2])) 
-        				&& (productionHandsontableData[33][2]=='' || isNumber(parseFloat(productionHandsontableData[33][2])) )
-        				&& isNumber(parseFloat(productionHandsontableData[34][2]))){
+        		if(isNotVal(productionJspreadsheetData[30][2]) 
+        				&& isNotVal(productionJspreadsheetData[31][2]) 
+        				&& isNumber(parseFloat(productionJspreadsheetData[32][2])) 
+        				&& (productionJspreadsheetData[33][2]=='' || isNumber(parseFloat(productionJspreadsheetData[33][2])) )
+        				&& isNumber(parseFloat(productionJspreadsheetData[34][2]))){
         			var Rod3={};
-            		if(isNotVal(productionHandsontableData[30][2])){
-            			if(productionHandsontableData[30][2]==loginUserLanguageResource.rodStringTypeValue1){
+            		if(isNotVal(productionJspreadsheetData[30][2])){
+            			if(productionJspreadsheetData[30][2]==loginUserLanguageResource.rodStringTypeValue1){
             				Rod3.Type=1;
-            			}else if(productionHandsontableData[30][2]==loginUserLanguageResource.rodStringTypeValue2){
+            			}else if(productionJspreadsheetData[30][2]==loginUserLanguageResource.rodStringTypeValue2){
             				Rod3.Type=2;
-            			}else if(productionHandsontableData[30][2]==loginUserLanguageResource.rodStringTypeValue3){
+            			}else if(productionJspreadsheetData[30][2]==loginUserLanguageResource.rodStringTypeValue3){
             				Rod3.Type=3;
             			}
             		}
-            		if(isNotVal(productionHandsontableData[31][2])){
-            			Rod3.Grade=productionHandsontableData[31][2];
+            		if(isNotVal(productionJspreadsheetData[31][2])){
+            			Rod3.Grade=productionJspreadsheetData[31][2];
             		}
-            		if(isNumber(parseFloat(productionHandsontableData[32][2]))){
-            			Rod3.OutsideDiameter=parseFloat(productionHandsontableData[32][2])*0.001;
+            		if(isNumber(parseFloat(productionJspreadsheetData[32][2]))){
+            			Rod3.OutsideDiameter=parseFloat(productionJspreadsheetData[32][2])*0.001;
             		}
-            		if(isNumber(parseFloat(productionHandsontableData[33][2]))){
-            			Rod3.InsideDiameter=parseFloat(productionHandsontableData[33][2])*0.001;
+            		if(isNumber(parseFloat(productionJspreadsheetData[33][2]))){
+            			Rod3.InsideDiameter=parseFloat(productionJspreadsheetData[33][2])*0.001;
             		}
-            		if(isNumber(parseFloat(productionHandsontableData[34][2]))){
-            			Rod3.Length=parseFloat(productionHandsontableData[34][2]);
+            		if(isNumber(parseFloat(productionJspreadsheetData[34][2]))){
+            			Rod3.Length=parseFloat(productionJspreadsheetData[34][2]);
             		}
             		deviceProductionData.RodString.EveryRod.push(Rod3);
         		}
         		
-        		if(isNotVal(productionHandsontableData[35][2]) 
-        				&& isNotVal(productionHandsontableData[36][2]) 
-        				&& isNumber(parseFloat(productionHandsontableData[37][2])) 
-        				&& (productionHandsontableData[38][2]=='' || isNumber(parseFloat(productionHandsontableData[38][2])) )
-        				&& isNumber(parseFloat(productionHandsontableData[39][2]))){
+        		if(isNotVal(productionJspreadsheetData[35][2]) 
+        				&& isNotVal(productionJspreadsheetData[36][2]) 
+        				&& isNumber(parseFloat(productionJspreadsheetData[37][2])) 
+        				&& (productionJspreadsheetData[38][2]=='' || isNumber(parseFloat(productionJspreadsheetData[38][2])) )
+        				&& isNumber(parseFloat(productionJspreadsheetData[39][2]))){
         			var Rod4={};
-            		if(isNotVal(productionHandsontableData[35][2])){
-            			if(productionHandsontableData[35][2]==loginUserLanguageResource.rodStringTypeValue1){
+            		if(isNotVal(productionJspreadsheetData[35][2])){
+            			if(productionJspreadsheetData[35][2]==loginUserLanguageResource.rodStringTypeValue1){
             				Rod4.Type=1;
-            			}else if(productionHandsontableData[35][2]==loginUserLanguageResource.rodStringTypeValue2){
+            			}else if(productionJspreadsheetData[35][2]==loginUserLanguageResource.rodStringTypeValue2){
             				Rod4.Type=2;
-            			}else if(productionHandsontableData[35][2]==loginUserLanguageResource.rodStringTypeValue3){
+            			}else if(productionJspreadsheetData[35][2]==loginUserLanguageResource.rodStringTypeValue3){
             				Rod4.Type=3;
             			}
             		}
-            		if(isNotVal(productionHandsontableData[36][2])){
-            			Rod4.Grade=productionHandsontableData[36][2];
+            		if(isNotVal(productionJspreadsheetData[36][2])){
+            			Rod4.Grade=productionJspreadsheetData[36][2];
             		}
-            		if(isNumber(parseFloat(productionHandsontableData[37][2]))){
-            			Rod4.OutsideDiameter=parseFloat(productionHandsontableData[37][2])*0.001;
+            		if(isNumber(parseFloat(productionJspreadsheetData[37][2]))){
+            			Rod4.OutsideDiameter=parseFloat(productionJspreadsheetData[37][2])*0.001;
             		}
-            		if(isNumber(parseFloat(productionHandsontableData[38][2]))){
-            			Rod4.InsideDiameter=parseFloat(productionHandsontableData[38][2])*0.001;
+            		if(isNumber(parseFloat(productionJspreadsheetData[38][2]))){
+            			Rod4.InsideDiameter=parseFloat(productionJspreadsheetData[38][2])*0.001;
             		}
-            		if(isNumber(parseFloat(productionHandsontableData[39][2]))){
-            			Rod4.Length=parseFloat(productionHandsontableData[39][2]);
+            		if(isNumber(parseFloat(productionJspreadsheetData[39][2]))){
+            			Rod4.Length=parseFloat(productionJspreadsheetData[39][2]);
             		}
             		deviceProductionData.RodString.EveryRod.push(Rod4);
         		}
         		
         		deviceProductionData.ManualIntervention={};
-        		manualInterventionResultName=isNotVal(productionHandsontableData[40][2])?productionHandsontableData[40][2]:'';
-        		if(isNumber(parseFloat(productionHandsontableData[41][2]))){
-        			deviceProductionData.ManualIntervention.NetGrossRatio=parseFloat(productionHandsontableData[41][2]);
+        		manualInterventionResultName=isNotVal(productionJspreadsheetData[40][2])?productionJspreadsheetData[40][2]:'';
+        		if(isNumber(parseFloat(productionJspreadsheetData[41][2]))){
+        			deviceProductionData.ManualIntervention.NetGrossRatio=parseFloat(productionJspreadsheetData[41][2]);
         		}
-        		if(isNumber(parseFloat(productionHandsontableData[42][2]))){
-        			deviceProductionData.ManualIntervention.NetGrossValue=parseFloat(productionHandsontableData[42][2]);
+        		if(isNumber(parseFloat(productionJspreadsheetData[42][2]))){
+        			deviceProductionData.ManualIntervention.NetGrossValue=parseFloat(productionJspreadsheetData[42][2]);
         		}
-        		if(isNumber(parseFloat(productionHandsontableData[43][2]))){
-        			deviceProductionData.ManualIntervention.LevelCorrectValue=parseFloat(productionHandsontableData[43][2]);
+        		if(isNumber(parseFloat(productionJspreadsheetData[43][2]))){
+        			deviceProductionData.ManualIntervention.LevelCorrectValue=parseFloat(productionJspreadsheetData[43][2]);
         		}
         		
         		deviceProductionData.FESDiagram={};
         		deviceProductionData.FESDiagram.Src=0;
-        		FESDiagramSrcName=isNotVal(productionHandsontableData[44][2])?productionHandsontableData[44][2]:'';
+        		FESDiagramSrcName=isNotVal(productionJspreadsheetData[44][2])?productionJspreadsheetData[44][2]:'';
             }
             
             pumpingUnitInfo.Balance={};
             pumpingUnitInfo.Stroke="";
             if(pumpingInfoJspreadsheetHelper!=null && pumpingInfoJspreadsheetHelper.sheet!=null){
-            	var pumpingInfoHandsontableData=pumpingInfoJspreadsheetHelper.getData();
-            	pumpingUnitInfo.Stroke=pumpingInfoHandsontableData[3][2];
+            	var pumpingInfoJspreadsheetData=pumpingInfoJspreadsheetHelper.getData();
+            	pumpingUnitInfo.Stroke=pumpingInfoJspreadsheetData[3][2];
             	pumpingUnitInfo.Balance.EveryBalance=[];
-            	for(var i=6;i<pumpingInfoHandsontableData.length;i++){
-            		if(isNotVal(pumpingInfoHandsontableData[i][1]) || isNotVal(pumpingInfoHandsontableData[i][2])){
+            	for(var i=6;i<pumpingInfoJspreadsheetData.length;i++){
+            		if(isNotVal(pumpingInfoJspreadsheetData[i][1]) || isNotVal(pumpingInfoJspreadsheetData[i][2])){
                 		var EveryBalance={};
-                		EveryBalance.Position=pumpingInfoHandsontableData[i][1];
-                		EveryBalance.Weight=pumpingInfoHandsontableData[i][2];
+                		EveryBalance.Position=pumpingInfoJspreadsheetData[i][1];
+                		EveryBalance.Weight=pumpingInfoJspreadsheetData[i][2];
                 		pumpingUnitInfo.Balance.EveryBalance.push(EveryBalance);
                 	}
             	}
@@ -5275,69 +5275,69 @@ var productionHandsontableData=productionJspreadsheetHelper.sheet.getData();
 		}else if(deviceCalculateDataType==2){
 			var deviceProductionData={};
             if(productionJspreadsheetHelper!=null && productionJspreadsheetHelper.sheet!=undefined){
-        		var productionHandsontableData=productionJspreadsheetHelper.sheet.getData();
+        		var productionJspreadsheetData=productionJspreadsheetHelper.sheet.getData();
         		deviceProductionData.FluidPVT={};
-        		if(applicationScenarios==1 && isNumber(parseFloat(productionHandsontableData[0][2]))){
-        			deviceProductionData.FluidPVT.CrudeOilDensity=parseFloat(productionHandsontableData[0][2]);
+        		if(applicationScenarios==1 && isNumber(parseFloat(productionJspreadsheetData[0][2]))){
+        			deviceProductionData.FluidPVT.CrudeOilDensity=parseFloat(productionJspreadsheetData[0][2]);
         		}
-        		if(isNumber(parseFloat(productionHandsontableData[1][2]))){
-        			deviceProductionData.FluidPVT.WaterDensity=parseFloat(productionHandsontableData[1][2]);
+        		if(isNumber(parseFloat(productionJspreadsheetData[1][2]))){
+        			deviceProductionData.FluidPVT.WaterDensity=parseFloat(productionJspreadsheetData[1][2]);
         		}
-        		if(isNumber(parseFloat(productionHandsontableData[2][2]))){
-        			deviceProductionData.FluidPVT.NaturalGasRelativeDensity=parseFloat(productionHandsontableData[2][2]);
+        		if(isNumber(parseFloat(productionJspreadsheetData[2][2]))){
+        			deviceProductionData.FluidPVT.NaturalGasRelativeDensity=parseFloat(productionJspreadsheetData[2][2]);
         		}
-        		if(applicationScenarios==1 && isNumber(parseFloat(productionHandsontableData[3][2]))){
-        			deviceProductionData.FluidPVT.SaturationPressure=parseFloat(productionHandsontableData[3][2]);
+        		if(applicationScenarios==1 && isNumber(parseFloat(productionJspreadsheetData[3][2]))){
+        			deviceProductionData.FluidPVT.SaturationPressure=parseFloat(productionJspreadsheetData[3][2]);
         		}
         		
         		deviceProductionData.Reservoir={};
-        		if(isNumber(parseFloat(productionHandsontableData[4][2]))){
-        			deviceProductionData.Reservoir.Depth=parseFloat(productionHandsontableData[4][2]);
+        		if(isNumber(parseFloat(productionJspreadsheetData[4][2]))){
+        			deviceProductionData.Reservoir.Depth=parseFloat(productionJspreadsheetData[4][2]);
         		}
-        		if(isNumber(parseFloat(productionHandsontableData[5][2]))){
-        			deviceProductionData.Reservoir.Temperature=parseFloat(productionHandsontableData[5][2]);
+        		if(isNumber(parseFloat(productionJspreadsheetData[5][2]))){
+        			deviceProductionData.Reservoir.Temperature=parseFloat(productionJspreadsheetData[5][2]);
         		}
         		
         		deviceProductionData.Production={};
-        		if(isNumber(parseFloat(productionHandsontableData[6][2]))){
-        			deviceProductionData.Production.TubingPressure=parseFloat(productionHandsontableData[6][2]);
+        		if(isNumber(parseFloat(productionJspreadsheetData[6][2]))){
+        			deviceProductionData.Production.TubingPressure=parseFloat(productionJspreadsheetData[6][2]);
         		}
-        		if(isNumber(parseFloat(productionHandsontableData[7][2]))){
-        			deviceProductionData.Production.CasingPressure=parseFloat(productionHandsontableData[7][2]);
+        		if(isNumber(parseFloat(productionJspreadsheetData[7][2]))){
+        			deviceProductionData.Production.CasingPressure=parseFloat(productionJspreadsheetData[7][2]);
         		}
-        		if(isNumber(parseFloat(productionHandsontableData[8][2]))){
-        			deviceProductionData.Production.WellHeadTemperature=parseFloat(productionHandsontableData[8][2]);
+        		if(isNumber(parseFloat(productionJspreadsheetData[8][2]))){
+        			deviceProductionData.Production.WellHeadTemperature=parseFloat(productionJspreadsheetData[8][2]);
         		}
         		if(applicationScenarios==0){
         			deviceProductionData.Production.WaterCut=100;
-        		}else if(applicationScenarios==1 && isNumber(parseFloat(productionHandsontableData[9][2]))){
-        			deviceProductionData.Production.WaterCut=parseFloat(productionHandsontableData[9][2]);
-        		}else if(applicationScenarios==2 && isNumber(parseFloat(productionHandsontableData[9][2]))){
+        		}else if(applicationScenarios==1 && isNumber(parseFloat(productionJspreadsheetData[9][2]))){
+        			deviceProductionData.Production.WaterCut=parseFloat(productionJspreadsheetData[9][2]);
+        		}else if(applicationScenarios==2 && isNumber(parseFloat(productionJspreadsheetData[9][2]))){
         			deviceProductionData.Production.WaterCut=100;
         		}
         		
-        		if(applicationScenarios==1 && isNumber(parseFloat(productionHandsontableData[10][2]))){
-        			deviceProductionData.Production.ProductionGasOilRatio=parseFloat(productionHandsontableData[10][2]);
+        		if(applicationScenarios==1 && isNumber(parseFloat(productionJspreadsheetData[10][2]))){
+        			deviceProductionData.Production.ProductionGasOilRatio=parseFloat(productionJspreadsheetData[10][2]);
         		}
-        		if(isNumber(parseFloat(productionHandsontableData[11][2]))){
-        			deviceProductionData.Production.ProducingfluidLevel=parseFloat(productionHandsontableData[11][2]);
+        		if(isNumber(parseFloat(productionJspreadsheetData[11][2]))){
+        			deviceProductionData.Production.ProducingfluidLevel=parseFloat(productionJspreadsheetData[11][2]);
         		}
-        		if(isNumber(parseFloat(productionHandsontableData[12][2]))){
-        			deviceProductionData.Production.PumpSettingDepth=parseFloat(productionHandsontableData[12][2]);
+        		if(isNumber(parseFloat(productionJspreadsheetData[12][2]))){
+        			deviceProductionData.Production.PumpSettingDepth=parseFloat(productionJspreadsheetData[12][2]);
         		}
         		
         		deviceProductionData.Pump={};
-        		if(isNumber(parseFloat(productionHandsontableData[13][2]))){
-        			deviceProductionData.Pump.BarrelLength=parseFloat(productionHandsontableData[13][2]);
+        		if(isNumber(parseFloat(productionJspreadsheetData[13][2]))){
+        			deviceProductionData.Pump.BarrelLength=parseFloat(productionJspreadsheetData[13][2]);
         		}
-        		if(isNumber(parseFloat(productionHandsontableData[14][2]))){
-        			deviceProductionData.Pump.BarrelSeries=parseFloat(productionHandsontableData[14][2]);
+        		if(isNumber(parseFloat(productionJspreadsheetData[14][2]))){
+        			deviceProductionData.Pump.BarrelSeries=parseFloat(productionJspreadsheetData[14][2]);
         		}
-        		if(isNumber(parseFloat(productionHandsontableData[15][2]))){
-        			deviceProductionData.Pump.RotorDiameter=parseFloat(productionHandsontableData[15][2])*0.001;
+        		if(isNumber(parseFloat(productionJspreadsheetData[15][2]))){
+        			deviceProductionData.Pump.RotorDiameter=parseFloat(productionJspreadsheetData[15][2])*0.001;
         		}
-        		if(isNumber(parseFloat(productionHandsontableData[16][2]))){
-        			deviceProductionData.Pump.QPR=parseFloat(productionHandsontableData[16][2]);
+        		if(isNumber(parseFloat(productionJspreadsheetData[16][2]))){
+        			deviceProductionData.Pump.QPR=parseFloat(productionJspreadsheetData[16][2]);
         		}
         		
         		
@@ -5345,147 +5345,147 @@ var productionHandsontableData=productionJspreadsheetHelper.sheet.getData();
         		deviceProductionData.TubingString={};
         		deviceProductionData.TubingString.EveryTubing=[];
         		var EveryTubing={};
-        		if(isNumber(parseFloat(productionHandsontableData[17][2]))){
-        			EveryTubing.InsideDiameter=parseFloat(productionHandsontableData[17][2])*0.001;
+        		if(isNumber(parseFloat(productionJspreadsheetData[17][2]))){
+        			EveryTubing.InsideDiameter=parseFloat(productionJspreadsheetData[17][2])*0.001;
         		}
         		deviceProductionData.TubingString.EveryTubing.push(EveryTubing);
         		
         		deviceProductionData.CasingString={};
         		deviceProductionData.CasingString.EveryCasing=[];
         		var EveryCasing={};
-        		if(isNumber(parseFloat(productionHandsontableData[18][2]))){
-        			EveryCasing.InsideDiameter=parseFloat(productionHandsontableData[18][2])*0.001;
+        		if(isNumber(parseFloat(productionJspreadsheetData[18][2]))){
+        			EveryCasing.InsideDiameter=parseFloat(productionJspreadsheetData[18][2])*0.001;
         		}
         		deviceProductionData.CasingString.EveryCasing.push(EveryCasing);
         		
         		deviceProductionData.RodString={};
         		deviceProductionData.RodString.EveryRod=[];
         		
-        		if(isNotVal(productionHandsontableData[19][2]) 
-        				&& isNotVal(productionHandsontableData[20][2]) 
-        				&& isNumber(parseFloat(productionHandsontableData[21][2])) 
-        				&& (productionHandsontableData[22][2]=='' || isNumber(parseFloat(productionHandsontableData[22][2])) )
-        				&& isNumber(parseFloat(productionHandsontableData[23][2]))){
+        		if(isNotVal(productionJspreadsheetData[19][2]) 
+        				&& isNotVal(productionJspreadsheetData[20][2]) 
+        				&& isNumber(parseFloat(productionJspreadsheetData[21][2])) 
+        				&& (productionJspreadsheetData[22][2]=='' || isNumber(parseFloat(productionJspreadsheetData[22][2])) )
+        				&& isNumber(parseFloat(productionJspreadsheetData[23][2]))){
         			var Rod1={};
-        			if(isNotVal(productionHandsontableData[19][2])){
-            			if(productionHandsontableData[19][2]==loginUserLanguageResource.rodStringTypeValue1){
+        			if(isNotVal(productionJspreadsheetData[19][2])){
+            			if(productionJspreadsheetData[19][2]==loginUserLanguageResource.rodStringTypeValue1){
             				Rod1.Type=1;
-            			}else if(productionHandsontableData[19][2]==loginUserLanguageResource.rodStringTypeValue2){
+            			}else if(productionJspreadsheetData[19][2]==loginUserLanguageResource.rodStringTypeValue2){
             				Rod1.Type=2;
-            			}else if(productionHandsontableData[19][2]==loginUserLanguageResource.rodStringTypeValue3){
+            			}else if(productionJspreadsheetData[19][2]==loginUserLanguageResource.rodStringTypeValue3){
             				Rod1.Type=3;
             			}
             		}
-            		if(isNotVal(productionHandsontableData[20][2])){
-            			Rod1.Grade=productionHandsontableData[20][2];
+            		if(isNotVal(productionJspreadsheetData[20][2])){
+            			Rod1.Grade=productionJspreadsheetData[20][2];
             		}
-            		if(isNumber(parseFloat(productionHandsontableData[21][2]))){
-            			Rod1.OutsideDiameter=parseFloat(productionHandsontableData[21][2])*0.001;
+            		if(isNumber(parseFloat(productionJspreadsheetData[21][2]))){
+            			Rod1.OutsideDiameter=parseFloat(productionJspreadsheetData[21][2])*0.001;
             		}
-            		if(isNumber(parseFloat(productionHandsontableData[22][2]))){
-            			Rod1.InsideDiameter=parseFloat(productionHandsontableData[22][2])*0.001;
+            		if(isNumber(parseFloat(productionJspreadsheetData[22][2]))){
+            			Rod1.InsideDiameter=parseFloat(productionJspreadsheetData[22][2])*0.001;
             		}
-            		if(isNumber(parseFloat(productionHandsontableData[23][2]))){
-            			Rod1.Length=parseFloat(productionHandsontableData[23][2]);
+            		if(isNumber(parseFloat(productionJspreadsheetData[23][2]))){
+            			Rod1.Length=parseFloat(productionJspreadsheetData[23][2]);
             		}
             		deviceProductionData.RodString.EveryRod.push(Rod1);
         		}
         		
-        		if(isNotVal(productionHandsontableData[24][2]) 
-        				&& isNotVal(productionHandsontableData[25][2]) 
-        				&& isNumber(parseFloat(productionHandsontableData[26][2])) 
-        				&& (productionHandsontableData[27][2]=='' || isNumber(parseFloat(productionHandsontableData[27][2])) )
-        				&& isNumber(parseFloat(productionHandsontableData[28][2]))){
+        		if(isNotVal(productionJspreadsheetData[24][2]) 
+        				&& isNotVal(productionJspreadsheetData[25][2]) 
+        				&& isNumber(parseFloat(productionJspreadsheetData[26][2])) 
+        				&& (productionJspreadsheetData[27][2]=='' || isNumber(parseFloat(productionJspreadsheetData[27][2])) )
+        				&& isNumber(parseFloat(productionJspreadsheetData[28][2]))){
         			var Rod2={};
-        			if(isNotVal(productionHandsontableData[24][2])){
-        				if(productionHandsontableData[24][2]==loginUserLanguageResource.rodStringTypeValue1){
+        			if(isNotVal(productionJspreadsheetData[24][2])){
+        				if(productionJspreadsheetData[24][2]==loginUserLanguageResource.rodStringTypeValue1){
         					Rod2.Type=1;
-            			}else if(productionHandsontableData[24][2]==loginUserLanguageResource.rodStringTypeValue2){
+            			}else if(productionJspreadsheetData[24][2]==loginUserLanguageResource.rodStringTypeValue2){
             				Rod2.Type=2;
-            			}else if(productionHandsontableData[24][2]==loginUserLanguageResource.rodStringTypeValue3){
+            			}else if(productionJspreadsheetData[24][2]==loginUserLanguageResource.rodStringTypeValue3){
             				Rod2.Type=3;
             			}
             		}
-            		if(isNotVal(productionHandsontableData[25][2])){
-            			Rod2.Grade=productionHandsontableData[25][2];
+            		if(isNotVal(productionJspreadsheetData[25][2])){
+            			Rod2.Grade=productionJspreadsheetData[25][2];
             		}
-            		if(isNumber(parseFloat(productionHandsontableData[26][2]))){
-            			Rod2.OutsideDiameter=parseFloat(productionHandsontableData[26][2])*0.001;
+            		if(isNumber(parseFloat(productionJspreadsheetData[26][2]))){
+            			Rod2.OutsideDiameter=parseFloat(productionJspreadsheetData[26][2])*0.001;
             		}
-            		if(isNumber(parseFloat(productionHandsontableData[27][2]))){
-            			Rod2.InsideDiameter=parseFloat(productionHandsontableData[27][2])*0.001;
+            		if(isNumber(parseFloat(productionJspreadsheetData[27][2]))){
+            			Rod2.InsideDiameter=parseFloat(productionJspreadsheetData[27][2])*0.001;
             		}
-            		if(isNumber(parseFloat(productionHandsontableData[28][2]))){
-            			Rod2.Length=parseFloat(productionHandsontableData[28][2]);
+            		if(isNumber(parseFloat(productionJspreadsheetData[28][2]))){
+            			Rod2.Length=parseFloat(productionJspreadsheetData[28][2]);
             		}
             		deviceProductionData.RodString.EveryRod.push(Rod2);
         		}
         		
-        		if(isNotVal(productionHandsontableData[29][2]) 
-        				&& isNotVal(productionHandsontableData[30][2]) 
-        				&& isNumber(parseFloat(productionHandsontableData[31][2])) 
-        				&& (productionHandsontableData[32][2]=='' || isNumber(parseFloat(productionHandsontableData[32][2])) )
-        				&& isNumber(parseFloat(productionHandsontableData[33][2]))){
+        		if(isNotVal(productionJspreadsheetData[29][2]) 
+        				&& isNotVal(productionJspreadsheetData[30][2]) 
+        				&& isNumber(parseFloat(productionJspreadsheetData[31][2])) 
+        				&& (productionJspreadsheetData[32][2]=='' || isNumber(parseFloat(productionJspreadsheetData[32][2])) )
+        				&& isNumber(parseFloat(productionJspreadsheetData[33][2]))){
         			var Rod3={};
-            		if(isNotVal(productionHandsontableData[29][2])){
-            			if(productionHandsontableData[29][2]==loginUserLanguageResource.rodStringTypeValue1){
+            		if(isNotVal(productionJspreadsheetData[29][2])){
+            			if(productionJspreadsheetData[29][2]==loginUserLanguageResource.rodStringTypeValue1){
             				Rod3.Type=1;
-            			}else if(productionHandsontableData[29][2]==loginUserLanguageResource.rodStringTypeValue2){
+            			}else if(productionJspreadsheetData[29][2]==loginUserLanguageResource.rodStringTypeValue2){
             				Rod3.Type=2;
-            			}else if(productionHandsontableData[29][2]==loginUserLanguageResource.rodStringTypeValue3){
+            			}else if(productionJspreadsheetData[29][2]==loginUserLanguageResource.rodStringTypeValue3){
             				Rod3.Type=3;
             			}
             		}
-            		if(isNotVal(productionHandsontableData[30][2])){
-            			Rod3.Grade=productionHandsontableData[30][2];
+            		if(isNotVal(productionJspreadsheetData[30][2])){
+            			Rod3.Grade=productionJspreadsheetData[30][2];
             		}
-            		if(isNumber(parseFloat(productionHandsontableData[31][2]))){
-            			Rod3.OutsideDiameter=parseFloat(productionHandsontableData[31][2])*0.001;
+            		if(isNumber(parseFloat(productionJspreadsheetData[31][2]))){
+            			Rod3.OutsideDiameter=parseFloat(productionJspreadsheetData[31][2])*0.001;
             		}
-            		if(isNumber(parseFloat(productionHandsontableData[32][2]))){
-            			Rod3.InsideDiameter=parseFloat(productionHandsontableData[32][2])*0.001;
+            		if(isNumber(parseFloat(productionJspreadsheetData[32][2]))){
+            			Rod3.InsideDiameter=parseFloat(productionJspreadsheetData[32][2])*0.001;
             		}
-            		if(isNumber(parseFloat(productionHandsontableData[33][2]))){
-            			Rod3.Length=parseFloat(productionHandsontableData[33][2]);
+            		if(isNumber(parseFloat(productionJspreadsheetData[33][2]))){
+            			Rod3.Length=parseFloat(productionJspreadsheetData[33][2]);
             		}
             		deviceProductionData.RodString.EveryRod.push(Rod3);
         		}
         		
-        		if(isNotVal(productionHandsontableData[34][2]) 
-        				&& isNotVal(productionHandsontableData[35][2]) 
-        				&& isNumber(parseFloat(productionHandsontableData[36][2])) 
-        				&& (productionHandsontableData[37][2]=='' || isNumber(parseFloat(productionHandsontableData[37][2])) )
-        				&& isNumber(parseFloat(productionHandsontableData[38][2]))){
+        		if(isNotVal(productionJspreadsheetData[34][2]) 
+        				&& isNotVal(productionJspreadsheetData[35][2]) 
+        				&& isNumber(parseFloat(productionJspreadsheetData[36][2])) 
+        				&& (productionJspreadsheetData[37][2]=='' || isNumber(parseFloat(productionJspreadsheetData[37][2])) )
+        				&& isNumber(parseFloat(productionJspreadsheetData[38][2]))){
         			var Rod4={};
-            		if(isNotVal(productionHandsontableData[34][2])){
-            			if(productionHandsontableData[34][2]==loginUserLanguageResource.rodStringTypeValue1){
+            		if(isNotVal(productionJspreadsheetData[34][2])){
+            			if(productionJspreadsheetData[34][2]==loginUserLanguageResource.rodStringTypeValue1){
             				Rod4.Type=1;
-            			}else if(productionHandsontableData[34][2]==loginUserLanguageResource.rodStringTypeValue2){
+            			}else if(productionJspreadsheetData[34][2]==loginUserLanguageResource.rodStringTypeValue2){
             				Rod4.Type=2;
-            			}else if(productionHandsontableData[34][2]==loginUserLanguageResource.rodStringTypeValue3){
+            			}else if(productionJspreadsheetData[34][2]==loginUserLanguageResource.rodStringTypeValue3){
             				Rod4.Type=3;
             			}
             		}
-            		if(isNotVal(productionHandsontableData[35][2])){
-            			Rod4.Grade=productionHandsontableData[35][2];
+            		if(isNotVal(productionJspreadsheetData[35][2])){
+            			Rod4.Grade=productionJspreadsheetData[35][2];
             		}
-            		if(isNumber(parseFloat(productionHandsontableData[36][2]))){
-            			Rod4.OutsideDiameter=parseFloat(productionHandsontableData[36][2])*0.001;
+            		if(isNumber(parseFloat(productionJspreadsheetData[36][2]))){
+            			Rod4.OutsideDiameter=parseFloat(productionJspreadsheetData[36][2])*0.001;
             		}
-            		if(isNumber(parseFloat(productionHandsontableData[37][2]))){
-            			Rod4.InsideDiameter=parseFloat(productionHandsontableData[37][2])*0.001;
+            		if(isNumber(parseFloat(productionJspreadsheetData[37][2]))){
+            			Rod4.InsideDiameter=parseFloat(productionJspreadsheetData[37][2])*0.001;
             		}
-            		if(isNumber(parseFloat(productionHandsontableData[38][2]))){
-            			Rod4.Length=parseFloat(productionHandsontableData[38][2]);
+            		if(isNumber(parseFloat(productionJspreadsheetData[38][2]))){
+            			Rod4.Length=parseFloat(productionJspreadsheetData[38][2]);
             		}
             		deviceProductionData.RodString.EveryRod.push(Rod4);
         		}
         		deviceProductionData.ManualIntervention={};
-        		if(isNumber(parseFloat(productionHandsontableData[39][2]))){
-        			deviceProductionData.ManualIntervention.NetGrossRatio=parseFloat(productionHandsontableData[39][2]);
+        		if(isNumber(parseFloat(productionJspreadsheetData[39][2]))){
+        			deviceProductionData.ManualIntervention.NetGrossRatio=parseFloat(productionJspreadsheetData[39][2]);
         		}
-        		if(isNumber(parseFloat(isNumber(parseFloat(productionHandsontableData[40][2]))))){
-        			deviceProductionData.ManualIntervention.NetGrossValue=parseFloat(productionHandsontableData[40][2]);
+        		if(isNumber(parseFloat(isNumber(parseFloat(productionJspreadsheetData[40][2]))))){
+        			deviceProductionData.ManualIntervention.NetGrossValue=parseFloat(productionJspreadsheetData[40][2]);
         		}
         	}
 		}
@@ -5586,13 +5586,13 @@ function devicePumpingUnitDataDownlink(){
         	manufacturer = pumpingInfoJspreadsheetHelper.getValueByCode('manufacturer');
             model = pumpingInfoJspreadsheetHelper.getValueByCode('model');
             stroke = pumpingInfoJspreadsheetHelper.getValueByCode('stroke');
-        	var pumpingInfoHandsontableData=pumpingInfoJspreadsheetHelper.getData();
+        	var pumpingInfoJspreadsheetData=pumpingInfoJspreadsheetHelper.getData();
         	balanceInfo.EveryBalance=[];
-        	for(var i=6;i<pumpingInfoHandsontableData.length;i++){
-        		if(isNotVal(pumpingInfoHandsontableData[i][1]) || isNotVal(pumpingInfoHandsontableData[i][2])){
+        	for(var i=6;i<pumpingInfoJspreadsheetData.length;i++){
+        		if(isNotVal(pumpingInfoJspreadsheetData[i][1]) || isNotVal(pumpingInfoJspreadsheetData[i][2])){
             		var EveryBalance={};
-            		EveryBalance.Position=pumpingInfoHandsontableData[i][1];
-            		EveryBalance.Weight=pumpingInfoHandsontableData[i][2];
+            		EveryBalance.Position=pumpingInfoJspreadsheetData[i][1];
+            		EveryBalance.Weight=pumpingInfoJspreadsheetData[i][2];
             		balanceInfo.EveryBalance.push(EveryBalance);
             	}
         	}
@@ -6608,7 +6608,7 @@ var FSDiagramConstructionJspreadsheetHelper = {
 	        helper.sheet = null;
 	        helper._resizeTimer = null;
 
-	        // 对应原 Handsontable 的 6 列
+	        // 对应原实现的 6 列
 	        helper.to2DArray = function (data) {
 	            return data.map(function (row) {
 	                return [
@@ -6918,7 +6918,7 @@ var DeviceDiagramFilteringJspreadsheetHelper = {
 	        helper.sheet = null;
 	        helper._resizeTimer = null;
 
-	        // 对应原 Handsontable 的 6 列
+	        // 对应原实现的 6 列
 	        helper.to2DArray = function (data) {
 	            return data.map(function (row) {
 	                return [
@@ -8627,7 +8627,7 @@ var DeviceCBMParametersInfoJspreadsheetHelper = {
 	        helper.sheet = null;
 	        helper._resizeTimer = null;
 
-	        // 按照原 Handsontable 的字段映射转换为二维数组
+	        // 按照原实现的字段映射转换为二维数组
 	        // 0: id, 1: itemName, 2: itemValue, 3: itemCode
 	        helper.to2DArray = function (data) {
 	            return data.map(function (row) {
@@ -8811,83 +8811,83 @@ function deviceIntelligentFrequencyConversionDataDownlink(){
 		var frequencyConversionData={};
 		if (deviceIntelligentFrequencyConversionJspreadsheetHelper != null && deviceIntelligentFrequencyConversionJspreadsheetHelper.sheet != undefined) {
 	        //直接从 Jspreadsheet 获取数据
-	        var frequencyConversionHandsontableData = deviceIntelligentFrequencyConversionJspreadsheetHelper.getData();
+	        var frequencyConversionJspreadsheetData = deviceIntelligentFrequencyConversionJspreadsheetHelper.getData();
         	frequencyConversionData.FullnessCoefficientModel={};
-        	frequencyConversionData.FullnessCoefficientModel.Enable=frequencyConversionHandsontableData[0][4]?1:0;
+        	frequencyConversionData.FullnessCoefficientModel.Enable=frequencyConversionJspreadsheetData[0][4]?1:0;
         	
         	frequencyConversionData.FullnessCoefficientModel.FrequencyUpscaling={};
-        	if(isNumber(parseFloat(frequencyConversionHandsontableData[1][4]))){
-        		frequencyConversionData.FullnessCoefficientModel.FrequencyUpscaling.FullnessCoefficientLimit=parseFloat(frequencyConversionHandsontableData[1][4]);
+        	if(isNumber(parseFloat(frequencyConversionJspreadsheetData[1][4]))){
+        		frequencyConversionData.FullnessCoefficientModel.FrequencyUpscaling.FullnessCoefficientLimit=parseFloat(frequencyConversionJspreadsheetData[1][4]);
     		}
-        	if(isNumber(parseFloat(frequencyConversionHandsontableData[2][4]))){
-        		frequencyConversionData.FullnessCoefficientModel.FrequencyUpscaling.FrequencyUpperLimit=parseFloat(frequencyConversionHandsontableData[2][4]);
+        	if(isNumber(parseFloat(frequencyConversionJspreadsheetData[2][4]))){
+        		frequencyConversionData.FullnessCoefficientModel.FrequencyUpscaling.FrequencyUpperLimit=parseFloat(frequencyConversionJspreadsheetData[2][4]);
     		}
-        	if(isNumber(parseFloat(frequencyConversionHandsontableData[3][4]))){
-        		frequencyConversionData.FullnessCoefficientModel.FrequencyUpscaling.StepSize=parseFloat(frequencyConversionHandsontableData[3][4]);
+        	if(isNumber(parseFloat(frequencyConversionJspreadsheetData[3][4]))){
+        		frequencyConversionData.FullnessCoefficientModel.FrequencyUpscaling.StepSize=parseFloat(frequencyConversionJspreadsheetData[3][4]);
     		}
-        	if(isNumber(parseFloat(frequencyConversionHandsontableData[4][4]))){
-        		frequencyConversionData.FullnessCoefficientModel.FrequencyUpscaling.StabilityDuration=parseFloat(frequencyConversionHandsontableData[4][4]);
+        	if(isNumber(parseFloat(frequencyConversionJspreadsheetData[4][4]))){
+        		frequencyConversionData.FullnessCoefficientModel.FrequencyUpscaling.StabilityDuration=parseFloat(frequencyConversionJspreadsheetData[4][4]);
     		}
         	
         	frequencyConversionData.FullnessCoefficientModel.FrequencyReduction={};
-        	if(isNumber(parseFloat(frequencyConversionHandsontableData[5][4]))){
-        		frequencyConversionData.FullnessCoefficientModel.FrequencyReduction.FullnessCoefficientLimit=parseFloat(frequencyConversionHandsontableData[5][4]);
+        	if(isNumber(parseFloat(frequencyConversionJspreadsheetData[5][4]))){
+        		frequencyConversionData.FullnessCoefficientModel.FrequencyReduction.FullnessCoefficientLimit=parseFloat(frequencyConversionJspreadsheetData[5][4]);
     		}
-        	if(isNumber(parseFloat(frequencyConversionHandsontableData[6][4]))){
-        		frequencyConversionData.FullnessCoefficientModel.FrequencyReduction.FrequencyLowerLimit=parseFloat(frequencyConversionHandsontableData[6][4]);
+        	if(isNumber(parseFloat(frequencyConversionJspreadsheetData[6][4]))){
+        		frequencyConversionData.FullnessCoefficientModel.FrequencyReduction.FrequencyLowerLimit=parseFloat(frequencyConversionJspreadsheetData[6][4]);
     		}
-        	if(isNumber(parseFloat(frequencyConversionHandsontableData[7][4]))){
-        		frequencyConversionData.FullnessCoefficientModel.FrequencyReduction.StepSize=parseFloat(frequencyConversionHandsontableData[7][4]);
+        	if(isNumber(parseFloat(frequencyConversionJspreadsheetData[7][4]))){
+        		frequencyConversionData.FullnessCoefficientModel.FrequencyReduction.StepSize=parseFloat(frequencyConversionJspreadsheetData[7][4]);
     		}
-        	if(isNumber(parseFloat(frequencyConversionHandsontableData[8][4]))){
-        		frequencyConversionData.FullnessCoefficientModel.FrequencyReduction.StabilityDuration=parseFloat(frequencyConversionHandsontableData[8][4]);
+        	if(isNumber(parseFloat(frequencyConversionJspreadsheetData[8][4]))){
+        		frequencyConversionData.FullnessCoefficientModel.FrequencyReduction.StabilityDuration=parseFloat(frequencyConversionJspreadsheetData[8][4]);
     		}
         	
         	frequencyConversionData.RodStressModel={};
-        	frequencyConversionData.RodStressModel.Enable=frequencyConversionHandsontableData[9][4]?1:0;
-        	if(isNumber(parseFloat(frequencyConversionHandsontableData[10][4]))){
-        		frequencyConversionData.RodStressModel.MaxRodStressRatio=parseFloat(frequencyConversionHandsontableData[10][4]);
+        	frequencyConversionData.RodStressModel.Enable=frequencyConversionJspreadsheetData[9][4]?1:0;
+        	if(isNumber(parseFloat(frequencyConversionJspreadsheetData[10][4]))){
+        		frequencyConversionData.RodStressModel.MaxRodStressRatio=parseFloat(frequencyConversionJspreadsheetData[10][4]);
     		}
-        	if(isNumber(parseFloat(frequencyConversionHandsontableData[11][4]))){
-        		frequencyConversionData.RodStressModel.RodStressRangeRatio=parseFloat(frequencyConversionHandsontableData[11][4]);
+        	if(isNumber(parseFloat(frequencyConversionJspreadsheetData[11][4]))){
+        		frequencyConversionData.RodStressModel.RodStressRangeRatio=parseFloat(frequencyConversionJspreadsheetData[11][4]);
     		}
-        	if(isNumber(parseFloat(frequencyConversionHandsontableData[12][4]))){
-        		frequencyConversionData.RodStressModel.FrequencyLowerLimit=parseFloat(frequencyConversionHandsontableData[12][4]);
+        	if(isNumber(parseFloat(frequencyConversionJspreadsheetData[12][4]))){
+        		frequencyConversionData.RodStressModel.FrequencyLowerLimit=parseFloat(frequencyConversionJspreadsheetData[12][4]);
     		}
-        	if(isNumber(parseFloat(frequencyConversionHandsontableData[13][4]))){
-        		frequencyConversionData.RodStressModel.StepSize=parseFloat(frequencyConversionHandsontableData[13][4]);
+        	if(isNumber(parseFloat(frequencyConversionJspreadsheetData[13][4]))){
+        		frequencyConversionData.RodStressModel.StepSize=parseFloat(frequencyConversionJspreadsheetData[13][4]);
     		}
         	
         	frequencyConversionData.FSDiagramWorkTypeEnable={};
-        	frequencyConversionData.FSDiagramWorkTypeEnable.FSDiagramWorkType1201=frequencyConversionHandsontableData[14][4]?1:0;
-        	frequencyConversionData.FSDiagramWorkTypeEnable.FSDiagramWorkType1202=frequencyConversionHandsontableData[15][4]?1:0;
-        	frequencyConversionData.FSDiagramWorkTypeEnable.FSDiagramWorkType1203=frequencyConversionHandsontableData[16][4]?1:0;
-        	frequencyConversionData.FSDiagramWorkTypeEnable.FSDiagramWorkType1204=frequencyConversionHandsontableData[17][4]?1:0;
-        	frequencyConversionData.FSDiagramWorkTypeEnable.FSDiagramWorkType1205=frequencyConversionHandsontableData[18][4]?1:0;
-        	frequencyConversionData.FSDiagramWorkTypeEnable.FSDiagramWorkType1206=frequencyConversionHandsontableData[19][4]?1:0;
-        	frequencyConversionData.FSDiagramWorkTypeEnable.FSDiagramWorkType1207=frequencyConversionHandsontableData[20][4]?1:0;
-        	frequencyConversionData.FSDiagramWorkTypeEnable.FSDiagramWorkType1208=frequencyConversionHandsontableData[21][4]?1:0;
-        	frequencyConversionData.FSDiagramWorkTypeEnable.FSDiagramWorkType1209=frequencyConversionHandsontableData[22][4]?1:0;
-        	frequencyConversionData.FSDiagramWorkTypeEnable.FSDiagramWorkType1210=frequencyConversionHandsontableData[23][4]?1:0;
+        	frequencyConversionData.FSDiagramWorkTypeEnable.FSDiagramWorkType1201=frequencyConversionJspreadsheetData[14][4]?1:0;
+        	frequencyConversionData.FSDiagramWorkTypeEnable.FSDiagramWorkType1202=frequencyConversionJspreadsheetData[15][4]?1:0;
+        	frequencyConversionData.FSDiagramWorkTypeEnable.FSDiagramWorkType1203=frequencyConversionJspreadsheetData[16][4]?1:0;
+        	frequencyConversionData.FSDiagramWorkTypeEnable.FSDiagramWorkType1204=frequencyConversionJspreadsheetData[17][4]?1:0;
+        	frequencyConversionData.FSDiagramWorkTypeEnable.FSDiagramWorkType1205=frequencyConversionJspreadsheetData[18][4]?1:0;
+        	frequencyConversionData.FSDiagramWorkTypeEnable.FSDiagramWorkType1206=frequencyConversionJspreadsheetData[19][4]?1:0;
+        	frequencyConversionData.FSDiagramWorkTypeEnable.FSDiagramWorkType1207=frequencyConversionJspreadsheetData[20][4]?1:0;
+        	frequencyConversionData.FSDiagramWorkTypeEnable.FSDiagramWorkType1208=frequencyConversionJspreadsheetData[21][4]?1:0;
+        	frequencyConversionData.FSDiagramWorkTypeEnable.FSDiagramWorkType1209=frequencyConversionJspreadsheetData[22][4]?1:0;
+        	frequencyConversionData.FSDiagramWorkTypeEnable.FSDiagramWorkType1210=frequencyConversionJspreadsheetData[23][4]?1:0;
         	
-        	frequencyConversionData.FSDiagramWorkTypeEnable.FSDiagramWorkType1212=frequencyConversionHandsontableData[24][4]?1:0;
-        	frequencyConversionData.FSDiagramWorkTypeEnable.FSDiagramWorkType1213=frequencyConversionHandsontableData[25][4]?1:0;
-        	frequencyConversionData.FSDiagramWorkTypeEnable.FSDiagramWorkType1214=frequencyConversionHandsontableData[26][4]?1:0;
-        	frequencyConversionData.FSDiagramWorkTypeEnable.FSDiagramWorkType1215=frequencyConversionHandsontableData[27][4]?1:0;
-        	frequencyConversionData.FSDiagramWorkTypeEnable.FSDiagramWorkType1216=frequencyConversionHandsontableData[28][4]?1:0;
-        	frequencyConversionData.FSDiagramWorkTypeEnable.FSDiagramWorkType1217=frequencyConversionHandsontableData[29][4]?1:0;
-        	frequencyConversionData.FSDiagramWorkTypeEnable.FSDiagramWorkType1218=frequencyConversionHandsontableData[30][4]?1:0;
-        	frequencyConversionData.FSDiagramWorkTypeEnable.FSDiagramWorkType1219=frequencyConversionHandsontableData[31][4]?1:0;
-        	frequencyConversionData.FSDiagramWorkTypeEnable.FSDiagramWorkType1220=frequencyConversionHandsontableData[32][4]?1:0;
-        	frequencyConversionData.FSDiagramWorkTypeEnable.FSDiagramWorkType1221=frequencyConversionHandsontableData[33][4]?1:0;
-        	frequencyConversionData.FSDiagramWorkTypeEnable.FSDiagramWorkType1222=frequencyConversionHandsontableData[34][4]?1:0;
-        	frequencyConversionData.FSDiagramWorkTypeEnable.FSDiagramWorkType1223=frequencyConversionHandsontableData[35][4]?1:0;
-        	frequencyConversionData.FSDiagramWorkTypeEnable.FSDiagramWorkType1224=frequencyConversionHandsontableData[36][4]?1:0;
-        	frequencyConversionData.FSDiagramWorkTypeEnable.FSDiagramWorkType1225=frequencyConversionHandsontableData[37][4]?1:0;
-        	frequencyConversionData.FSDiagramWorkTypeEnable.FSDiagramWorkType1226=frequencyConversionHandsontableData[38][4]?1:0;
-        	frequencyConversionData.FSDiagramWorkTypeEnable.FSDiagramWorkType1227=frequencyConversionHandsontableData[39][4]?1:0;
-        	frequencyConversionData.FSDiagramWorkTypeEnable.FSDiagramWorkType1230=frequencyConversionHandsontableData[40][4]?1:0;
-        	frequencyConversionData.FSDiagramWorkTypeEnable.FSDiagramWorkType1232=frequencyConversionHandsontableData[41][4]?1:0;
+        	frequencyConversionData.FSDiagramWorkTypeEnable.FSDiagramWorkType1212=frequencyConversionJspreadsheetData[24][4]?1:0;
+        	frequencyConversionData.FSDiagramWorkTypeEnable.FSDiagramWorkType1213=frequencyConversionJspreadsheetData[25][4]?1:0;
+        	frequencyConversionData.FSDiagramWorkTypeEnable.FSDiagramWorkType1214=frequencyConversionJspreadsheetData[26][4]?1:0;
+        	frequencyConversionData.FSDiagramWorkTypeEnable.FSDiagramWorkType1215=frequencyConversionJspreadsheetData[27][4]?1:0;
+        	frequencyConversionData.FSDiagramWorkTypeEnable.FSDiagramWorkType1216=frequencyConversionJspreadsheetData[28][4]?1:0;
+        	frequencyConversionData.FSDiagramWorkTypeEnable.FSDiagramWorkType1217=frequencyConversionJspreadsheetData[29][4]?1:0;
+        	frequencyConversionData.FSDiagramWorkTypeEnable.FSDiagramWorkType1218=frequencyConversionJspreadsheetData[30][4]?1:0;
+        	frequencyConversionData.FSDiagramWorkTypeEnable.FSDiagramWorkType1219=frequencyConversionJspreadsheetData[31][4]?1:0;
+        	frequencyConversionData.FSDiagramWorkTypeEnable.FSDiagramWorkType1220=frequencyConversionJspreadsheetData[32][4]?1:0;
+        	frequencyConversionData.FSDiagramWorkTypeEnable.FSDiagramWorkType1221=frequencyConversionJspreadsheetData[33][4]?1:0;
+        	frequencyConversionData.FSDiagramWorkTypeEnable.FSDiagramWorkType1222=frequencyConversionJspreadsheetData[34][4]?1:0;
+        	frequencyConversionData.FSDiagramWorkTypeEnable.FSDiagramWorkType1223=frequencyConversionJspreadsheetData[35][4]?1:0;
+        	frequencyConversionData.FSDiagramWorkTypeEnable.FSDiagramWorkType1224=frequencyConversionJspreadsheetData[36][4]?1:0;
+        	frequencyConversionData.FSDiagramWorkTypeEnable.FSDiagramWorkType1225=frequencyConversionJspreadsheetData[37][4]?1:0;
+        	frequencyConversionData.FSDiagramWorkTypeEnable.FSDiagramWorkType1226=frequencyConversionJspreadsheetData[38][4]?1:0;
+        	frequencyConversionData.FSDiagramWorkTypeEnable.FSDiagramWorkType1227=frequencyConversionJspreadsheetData[39][4]?1:0;
+        	frequencyConversionData.FSDiagramWorkTypeEnable.FSDiagramWorkType1230=frequencyConversionJspreadsheetData[40][4]?1:0;
+        	frequencyConversionData.FSDiagramWorkTypeEnable.FSDiagramWorkType1232=frequencyConversionJspreadsheetData[41][4]?1:0;
         	
         	var confirmInfo = loginUserLanguageResource.intelligentFrequencyConversion+'</br>'
 				+loginUserLanguageResource.deviceName+":<font color=red>"+deviceName+"</font></br>"
@@ -8982,39 +8982,39 @@ function deviceInterlockProtectionDataDownlink(){
 		
 		var interlockProtectionData={};
 		if(deviceInterlockProtectionJspreadsheetHelper != null && deviceInterlockProtectionJspreadsheetHelper.sheet != undefined){
-			var interlockProtectionHandsontableData = deviceInterlockProtectionJspreadsheetHelper.getData();
-        	interlockProtectionData.Enable=interlockProtectionHandsontableData[0][3]?1:0;
+			var interlockProtectionJspreadsheetData = deviceInterlockProtectionJspreadsheetHelper.getData();
+        	interlockProtectionData.Enable=interlockProtectionJspreadsheetData[0][3]?1:0;
         	
         	interlockProtectionData.FSDiagramWorkTypeEnable={};
-        	interlockProtectionData.FSDiagramWorkTypeEnable.FSDiagramWorkType1201=interlockProtectionHandsontableData[1][3]?1:0;
-        	interlockProtectionData.FSDiagramWorkTypeEnable.FSDiagramWorkType1202=interlockProtectionHandsontableData[2][3]?1:0;
-        	interlockProtectionData.FSDiagramWorkTypeEnable.FSDiagramWorkType1203=interlockProtectionHandsontableData[3][3]?1:0;
-        	interlockProtectionData.FSDiagramWorkTypeEnable.FSDiagramWorkType1204=interlockProtectionHandsontableData[4][3]?1:0;
-        	interlockProtectionData.FSDiagramWorkTypeEnable.FSDiagramWorkType1205=interlockProtectionHandsontableData[5][3]?1:0;
-        	interlockProtectionData.FSDiagramWorkTypeEnable.FSDiagramWorkType1206=interlockProtectionHandsontableData[6][3]?1:0;
-        	interlockProtectionData.FSDiagramWorkTypeEnable.FSDiagramWorkType1207=interlockProtectionHandsontableData[7][3]?1:0;
-        	interlockProtectionData.FSDiagramWorkTypeEnable.FSDiagramWorkType1208=interlockProtectionHandsontableData[8][3]?1:0;
-        	interlockProtectionData.FSDiagramWorkTypeEnable.FSDiagramWorkType1209=interlockProtectionHandsontableData[9][3]?1:0;
-        	interlockProtectionData.FSDiagramWorkTypeEnable.FSDiagramWorkType1210=interlockProtectionHandsontableData[10][3]?1:0;
+        	interlockProtectionData.FSDiagramWorkTypeEnable.FSDiagramWorkType1201=interlockProtectionJspreadsheetData[1][3]?1:0;
+        	interlockProtectionData.FSDiagramWorkTypeEnable.FSDiagramWorkType1202=interlockProtectionJspreadsheetData[2][3]?1:0;
+        	interlockProtectionData.FSDiagramWorkTypeEnable.FSDiagramWorkType1203=interlockProtectionJspreadsheetData[3][3]?1:0;
+        	interlockProtectionData.FSDiagramWorkTypeEnable.FSDiagramWorkType1204=interlockProtectionJspreadsheetData[4][3]?1:0;
+        	interlockProtectionData.FSDiagramWorkTypeEnable.FSDiagramWorkType1205=interlockProtectionJspreadsheetData[5][3]?1:0;
+        	interlockProtectionData.FSDiagramWorkTypeEnable.FSDiagramWorkType1206=interlockProtectionJspreadsheetData[6][3]?1:0;
+        	interlockProtectionData.FSDiagramWorkTypeEnable.FSDiagramWorkType1207=interlockProtectionJspreadsheetData[7][3]?1:0;
+        	interlockProtectionData.FSDiagramWorkTypeEnable.FSDiagramWorkType1208=interlockProtectionJspreadsheetData[8][3]?1:0;
+        	interlockProtectionData.FSDiagramWorkTypeEnable.FSDiagramWorkType1209=interlockProtectionJspreadsheetData[9][3]?1:0;
+        	interlockProtectionData.FSDiagramWorkTypeEnable.FSDiagramWorkType1210=interlockProtectionJspreadsheetData[10][3]?1:0;
         	
-        	interlockProtectionData.FSDiagramWorkTypeEnable.FSDiagramWorkType1212=interlockProtectionHandsontableData[11][3]?1:0;
-        	interlockProtectionData.FSDiagramWorkTypeEnable.FSDiagramWorkType1213=interlockProtectionHandsontableData[12][3]?1:0;
-        	interlockProtectionData.FSDiagramWorkTypeEnable.FSDiagramWorkType1214=interlockProtectionHandsontableData[13][3]?1:0;
-        	interlockProtectionData.FSDiagramWorkTypeEnable.FSDiagramWorkType1215=interlockProtectionHandsontableData[14][3]?1:0;
-        	interlockProtectionData.FSDiagramWorkTypeEnable.FSDiagramWorkType1216=interlockProtectionHandsontableData[15][3]?1:0;
-        	interlockProtectionData.FSDiagramWorkTypeEnable.FSDiagramWorkType1217=interlockProtectionHandsontableData[16][3]?1:0;
-        	interlockProtectionData.FSDiagramWorkTypeEnable.FSDiagramWorkType1218=interlockProtectionHandsontableData[17][3]?1:0;
-        	interlockProtectionData.FSDiagramWorkTypeEnable.FSDiagramWorkType1219=interlockProtectionHandsontableData[18][3]?1:0;
-        	interlockProtectionData.FSDiagramWorkTypeEnable.FSDiagramWorkType1220=interlockProtectionHandsontableData[19][3]?1:0;
-        	interlockProtectionData.FSDiagramWorkTypeEnable.FSDiagramWorkType1221=interlockProtectionHandsontableData[20][3]?1:0;
-        	interlockProtectionData.FSDiagramWorkTypeEnable.FSDiagramWorkType1222=interlockProtectionHandsontableData[21][3]?1:0;
-        	interlockProtectionData.FSDiagramWorkTypeEnable.FSDiagramWorkType1223=interlockProtectionHandsontableData[22][3]?1:0;
-        	interlockProtectionData.FSDiagramWorkTypeEnable.FSDiagramWorkType1224=interlockProtectionHandsontableData[23][3]?1:0;
-        	interlockProtectionData.FSDiagramWorkTypeEnable.FSDiagramWorkType1225=interlockProtectionHandsontableData[24][3]?1:0;
-        	interlockProtectionData.FSDiagramWorkTypeEnable.FSDiagramWorkType1226=interlockProtectionHandsontableData[25][3]?1:0;
-        	interlockProtectionData.FSDiagramWorkTypeEnable.FSDiagramWorkType1227=interlockProtectionHandsontableData[26][3]?1:0;
-        	interlockProtectionData.FSDiagramWorkTypeEnable.FSDiagramWorkType1230=interlockProtectionHandsontableData[27][3]?1:0;
-        	interlockProtectionData.FSDiagramWorkTypeEnable.FSDiagramWorkType1232=interlockProtectionHandsontableData[28][3]?1:0;
+        	interlockProtectionData.FSDiagramWorkTypeEnable.FSDiagramWorkType1212=interlockProtectionJspreadsheetData[11][3]?1:0;
+        	interlockProtectionData.FSDiagramWorkTypeEnable.FSDiagramWorkType1213=interlockProtectionJspreadsheetData[12][3]?1:0;
+        	interlockProtectionData.FSDiagramWorkTypeEnable.FSDiagramWorkType1214=interlockProtectionJspreadsheetData[13][3]?1:0;
+        	interlockProtectionData.FSDiagramWorkTypeEnable.FSDiagramWorkType1215=interlockProtectionJspreadsheetData[14][3]?1:0;
+        	interlockProtectionData.FSDiagramWorkTypeEnable.FSDiagramWorkType1216=interlockProtectionJspreadsheetData[15][3]?1:0;
+        	interlockProtectionData.FSDiagramWorkTypeEnable.FSDiagramWorkType1217=interlockProtectionJspreadsheetData[16][3]?1:0;
+        	interlockProtectionData.FSDiagramWorkTypeEnable.FSDiagramWorkType1218=interlockProtectionJspreadsheetData[17][3]?1:0;
+        	interlockProtectionData.FSDiagramWorkTypeEnable.FSDiagramWorkType1219=interlockProtectionJspreadsheetData[18][3]?1:0;
+        	interlockProtectionData.FSDiagramWorkTypeEnable.FSDiagramWorkType1220=interlockProtectionJspreadsheetData[19][3]?1:0;
+        	interlockProtectionData.FSDiagramWorkTypeEnable.FSDiagramWorkType1221=interlockProtectionJspreadsheetData[20][3]?1:0;
+        	interlockProtectionData.FSDiagramWorkTypeEnable.FSDiagramWorkType1222=interlockProtectionJspreadsheetData[21][3]?1:0;
+        	interlockProtectionData.FSDiagramWorkTypeEnable.FSDiagramWorkType1223=interlockProtectionJspreadsheetData[22][3]?1:0;
+        	interlockProtectionData.FSDiagramWorkTypeEnable.FSDiagramWorkType1224=interlockProtectionJspreadsheetData[23][3]?1:0;
+        	interlockProtectionData.FSDiagramWorkTypeEnable.FSDiagramWorkType1225=interlockProtectionJspreadsheetData[24][3]?1:0;
+        	interlockProtectionData.FSDiagramWorkTypeEnable.FSDiagramWorkType1226=interlockProtectionJspreadsheetData[25][3]?1:0;
+        	interlockProtectionData.FSDiagramWorkTypeEnable.FSDiagramWorkType1227=interlockProtectionJspreadsheetData[26][3]?1:0;
+        	interlockProtectionData.FSDiagramWorkTypeEnable.FSDiagramWorkType1230=interlockProtectionJspreadsheetData[27][3]?1:0;
+        	interlockProtectionData.FSDiagramWorkTypeEnable.FSDiagramWorkType1232=interlockProtectionJspreadsheetData[28][3]?1:0;
         	
         	var confirmInfo = loginUserLanguageResource.interlockProtection+'</br>'
 				+loginUserLanguageResource.deviceName+":<font color=red>"+deviceName+"</font></br>"

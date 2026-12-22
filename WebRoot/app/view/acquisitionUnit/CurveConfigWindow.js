@@ -170,23 +170,7 @@ Ext.define("AP.view.acquisitionUnit.CurveConfigWindow", {
                 	var col=Ext.getCmp('curveConfigSelectedCol_Id').getValue();
                 	var tableType=Ext.getCmp('curveConfigSelectedTableType_Id').getValue();
                 	if(parseInt(row)>=0 && parseInt(col)>=0){
-                		if(tableType==0){
-                			var showValue=loginUserLanguageResource.curveGroup+':'+(isNotVal(group)?group:loginUserLanguageResource.nothing)+";"+
-                				sort+";"+(yAxisOpposite?loginUserLanguageResource.right:loginUserLanguageResource.left)+';'+color;
-                			protocolDisplayUnitAcqItemsConfigHandsontableHelper.hot.setDataAtCell(parseInt(row),parseInt(col),showValue);
-                			var curveConfig={};
-                			curveConfig.group=group;
-                			curveConfig.sort=sort;
-                			curveConfig.lineWidth=lineWidth;
-                			curveConfig.dashStyle=dashStyle;
-                			curveConfig.yAxisOpposite=yAxisOpposite;
-                			curveConfig.color=color;
-                			if(parseInt(col)==12){
-                				protocolDisplayUnitAcqItemsConfigHandsontableHelper.hot.setDataAtCell(parseInt(row),21,curveConfig);
-                			}else if(parseInt(col)==19){
-                				protocolDisplayUnitAcqItemsConfigHandsontableHelper.hot.setDataAtCell(parseInt(row),22,curveConfig);
-                			}
-                		} else if (tableType == 21 || tableType == 22 || tableType == 23) {
+                		if (tableType == 21 || tableType == 22 || tableType == 23) {
                 			// 报表内容配置的曲线
                 		    reportUnitContentConfigJspreadsheetHelper.sheet.setValueFromCoords(
                 		        parseInt(col), parseInt(row), 

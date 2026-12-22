@@ -109,6 +109,8 @@ if(otherStaticResourceTimestamp == null) otherStaticResourceTimestamp = "";
         .report-content { flex: 1; overflow: hidden; background: #fff; }
         .empty-msg { color: #999; font-size: 13px; text-align: center; padding: 20px; }
         .hot-container { width: 100%; height: 100%; }
+        /* CE v5：不设 tableHeight，表格自然撑开，由数据容器提供滚动条（对齐 ExtJS autoScroll+scrollable） */
+        .driver-jsp-content { width:100%; height:100%; overflow:auto; box-sizing:border-box; }
         .toolbar-lbl { font-size: 12px; color: #333; margin-left: 6px; }
         .toolbar-count { margin-left: 12px; font-size: 12px; color: #333; }
     </style>
@@ -247,7 +249,7 @@ if(otherStaticResourceTimestamp == null) otherStaticResourceTimestamp = "";
                                                             </tr>
                                                         </table>
                                                     </div>
-                                                    <div id="swHourlyDataDiv" class="hot-container"></div>
+                                                    <div id="swHourlyDataDiv" class="hot-container driver-jsp-content"></div>
                                                 </div>
                                             </div>
                                         </div>
@@ -286,7 +288,7 @@ if(otherStaticResourceTimestamp == null) otherStaticResourceTimestamp = "";
                                                             </tr>
                                                         </table>
                                                     </div>
-                                                    <div id="swRangeDataDiv" class="hot-container"></div>
+                                                    <div id="swRangeDataDiv" class="hot-container driver-jsp-content"></div>
                                                 </div>
                                             </div>
                                         </div>
@@ -406,7 +408,7 @@ if(otherStaticResourceTimestamp == null) otherStaticResourceTimestamp = "";
                                                             </tr>
                                                         </table>
                                                     </div>
-                                                    <div id="pdDataDiv" class="hot-container"></div>
+                                                    <div id="pdDataDiv" class="hot-container driver-jsp-content"></div>
                                                 </div>
                                             </div>
                                         </div>

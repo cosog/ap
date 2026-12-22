@@ -29,7 +29,7 @@ var productionReportTemplateClasses2JspreadsheetHelper              = null;
 var productionReportTemplateClasses2ContentJspreadsheetHelper       = null;
 
 function clearAllReportUnitData() {
-    safeDestroyHotHelpers([
+    safeDestroyJspreadsheetHelpers([
         'reportUnitPropertiesJspreadsheetHelper',
         'singleWellRangeReportTemplateJspreadsheetHelper',
         'singleWellRangeReportTemplateContentJspreadsheetHelper',
@@ -968,6 +968,10 @@ function _createReportTemplateJspreadsheetHelper(divid, templateData) {
                     var el = helper.sheet.getCell(c, r);
                     if (!el) continue;
                     el.style.setProperty('color', '#000000', 'important');
+                    // 内容超出列宽时自动换行，行高随内容自适应
+                    el.style.whiteSpace = 'pre-wrap';
+                    el.style.wordBreak = 'break-word';
+                    el.style.lineHeight = '1.3';
                     if (templateData.header && templateData.header[r]) {
                         var st = templateData.header[r].tdStyle;
                         if (st) {
@@ -1006,6 +1010,7 @@ function _createReportTemplateJspreadsheetHelper(divid, templateData) {
                         }
                     });
                 }
+                try { if (helper.sheet && typeof helper.sheet.resetSelection === 'function') helper.sheet.resetSelection(); } catch (e) {}
                 helper.applyReadOnlyStyles();
                 jspFitColumns(helper, helper.sheet, { noShrink: true, padding: 2 });
             },

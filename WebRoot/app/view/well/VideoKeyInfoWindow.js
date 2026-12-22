@@ -151,7 +151,7 @@ Ext.define("AP.view.well.VideoKeyInfoWindow", {
             id:'VideoKeyPanel_Id',
         	html: '<div id="VideoKeyDiv_Id" style="width:100%;height:100%;"></div>',
             listeners: {
-                // 表格宽高都是 100%，由容器自适应，不需要像 Handsontable 那样 updateSettings
+                // 表格宽高都是 100%，由容器自适应，不需要额外调用 updateSettings
                 resize: function (thisPanel, width, height, oldWidth, oldHeight, eOpts) {
                 	if (videoKeyDataJspreadsheetHelper == null) {
                 		CreateDeviceKeyDataTable();
@@ -384,7 +384,7 @@ var VideoKeyDataJspreadsheetHelper = {
 
         // 列头点击的识别：库点列头会把整列选中（y 从 0 到末行），
         // 若当成正常选行，删除按钮会把整列数据全删掉。
-        // 用 mousedown 的落点是否在 thead 里判断，按下即清空行选择（与原 Handsontable 行为一致），
+        // 用 mousedown 的落点是否在 thead 里判断，按下即清空行选择（与原行为一致），
         // 不等 onselection：即使库对列头不触发选区回调，也不会残留上一次的选中行
         helper.bindHeaderGuard = function (element) {
             if (element._videoKeyHeaderBound) return;
@@ -437,7 +437,7 @@ var VideoKeyDataJspreadsheetHelper = {
             var endCmp = Ext.getCmp("VideoKeySelectEndRow_Id");
             if (!startCmp || !endCmp) return;
 
-            // 只点了列头：等价原 Handsontable 的“只选中表头”分支，清空行选择
+            // 只点了列头：等价原实现的“只选中表头”分支，清空行选择
             if (helper._headerMouseDown) {
                 helper.resetSelectionInfo();
                 return;

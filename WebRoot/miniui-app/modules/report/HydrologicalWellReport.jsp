@@ -37,6 +37,8 @@ if(otherStaticResourceTimestamp == null) otherStaticResourceTimestamp = "";
         .mini-splitter-handler { background:transparent !important; border:1px solid #e8e8e8 !important; }
         .empty-msg { color:#999; font-size:13px; text-align:center; padding:20px; }
         .hot-container { width:100%; height:100%; }
+        /* CE v5：不设 tableHeight，表格自然撑开，由数据容器提供滚动条（对齐 ExtJS autoScroll+scrollable） */
+        .driver-jsp-content { width:100%; height:100%; overflow:auto; box-sizing:border-box; }
         .toolbar-lbl { font-size:12px; color:#333; margin-left:6px; }
         .toolbar-count { margin-left:12px; font-size:12px; color:#333; }
     </style>
@@ -156,7 +158,7 @@ if(otherStaticResourceTimestamp == null) otherStaticResourceTimestamp = "";
                                             </tr>
                                         </table>
                                     </div>
-                                    <div id="hywrDataDiv1" class="hot-container"></div>
+                                    <div id="hywrDataDiv1" class="hot-container driver-jsp-content"></div>
                                 </div>
                             </div>
                             <div showCollapseButton="false">
@@ -207,7 +209,7 @@ if(otherStaticResourceTimestamp == null) otherStaticResourceTimestamp = "";
                                             </tr>
                                         </table>
                                     </div>
-                                    <div id="hywrDataDiv2" class="hot-container"></div>
+                                    <div id="hywrDataDiv2" class="hot-container driver-jsp-content"></div>
                                 </div>
                             </div>
                             <div showCollapseButton="false">
@@ -245,7 +247,7 @@ if(otherStaticResourceTimestamp == null) otherStaticResourceTimestamp = "";
                                             </tr>
                                         </table>
                                     </div>
-                                    <div id="hywrDataDiv3" class="hot-container"></div>
+                                    <div id="hywrDataDiv3" class="hot-container driver-jsp-content"></div>
                                 </div>
                             </div>
                             <div showCollapseButton="false">
@@ -283,7 +285,7 @@ if(otherStaticResourceTimestamp == null) otherStaticResourceTimestamp = "";
                                             </tr>
                                         </table>
                                     </div>
-                                    <div id="hywrDataDiv4" class="hot-container"></div>
+                                    <div id="hywrDataDiv4" class="hot-container driver-jsp-content"></div>
                                 </div>
                             </div>
                             <div showCollapseButton="false">
@@ -321,7 +323,7 @@ if(otherStaticResourceTimestamp == null) otherStaticResourceTimestamp = "";
                                             </tr>
                                         </table>
                                     </div>
-                                    <div id="hywrDataDiv5" class="hot-container"></div>
+                                    <div id="hywrDataDiv5" class="hot-container driver-jsp-content"></div>
                                 </div>
                             </div>
                             <div showCollapseButton="false">

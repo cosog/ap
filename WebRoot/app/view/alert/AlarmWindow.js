@@ -7,7 +7,6 @@ Ext.define('AP.view.alert.AlarmWindow', {
     alias: 'widget.alarmWindow',
     id: 'AlarmWindow_Id',
 
-    title: loginUserLanguageResource.alarmTitle,
     width: 900,
     height: 540,
     layout: 'fit',
@@ -32,6 +31,9 @@ Ext.define('AP.view.alert.AlarmWindow', {
 
     initComponent: function () {
         var self = this;
+
+        // 延迟到实例化时再取标题，避免类定义阶段访问未初始化的语言资源
+        this.title = loginUserLanguageResource.alarmTitle;
 
         var makeStore = function () {
             return Ext.create('Ext.data.TreeStore', {
@@ -260,7 +262,7 @@ Ext.define('AP.view.alert.AlarmWindow', {
             minWidth: 200,
             renderer: function (v, meta, rec) {
                 if (rec.isLeaf() && rec.get('status') === 'NEW') {
-                    var s = AP.alert.AlarmManager.levelStyle[rec.get('alarmLevel')];
+                    var s = AP.alert.AlarmManager.getLevelStyle()[rec.get('alarmLevel')];
                     if (s) return '<span style="color:' + s.color + ';font-weight:bold;">' + v + '</span>';
                 }
                 return v;
@@ -269,7 +271,7 @@ Ext.define('AP.view.alert.AlarmWindow', {
             text: loginUserLanguageResource.level, dataIndex: 'alarmLevel', flex: 1, minWidth: 60,
             renderer: function (v, meta, rec) {
                 if (!rec.isLeaf()) return '';
-                var s = AP.alert.AlarmManager.levelStyle[v];
+                var s = AP.alert.AlarmManager.getLevelStyle()[v];
                 return s ? '<span style="color:' + s.color + ';">' + s.text + '</span>' : '';
             }
         }, {
@@ -823,7 +825,7 @@ Ext.define('AP.view.alert.AlarmWindow', {
             { text: loginUserLanguageResource.level, dataIndex: 'alarmLevel', flex: 1, minWidth: 60,
                 renderer: function (v, meta, rec) {
                     if (!rec.isLeaf()) return '';
-                    var s = AP.alert.AlarmManager.levelStyle[v];
+                    var s = AP.alert.AlarmManager.getLevelStyle()[v];
                     return s ? '<span style="color:' + s.color + ';">' + s.text + '</span>' : '';
                 }
             },

@@ -3981,7 +3981,7 @@ var LowerComputerProgramUpgradeJspreadsheetHelper = {
             return cols;
         };
 
-        // 把 Handsontable 的「源列 colspan」折算成 CE v5 的「可见列 colspan」
+        // 把「源列 colspan」折算成 CE v5 的「可见列 colspan」
         helper.buildNestedGroups = function (isVisible) {
             var h = helper.colHeaders || [];
             var raw = h[0] || [];

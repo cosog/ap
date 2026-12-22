@@ -87,6 +87,12 @@ if(otherStaticResourceTimestamp == null) otherStaticResourceTimestamp = "";
             box-sizing: border-box;
         }
         .hot-container { width: 100%; height: 100%; }
+        /* 表格容器：CE v5 去掉 tableHeight 后表格自然撑开，由本容器提供滚动条 */
+        .driver-jsp-content {
+            width: 100%; height: 100%;
+            overflow: auto;
+            box-sizing: border-box;
+        }
         /* Panel 去边框 */
         .mini-panel { border: 0 !important; }
         .mini-panel-border { border: 0 !important; }
@@ -178,7 +184,7 @@ if(otherStaticResourceTimestamp == null) otherStaticResourceTimestamp = "";
 
                     <!-- 左侧：设备列表 -->
                     <div size="50%" id="DeviceTablePanel_id" showCollapseButton="false" minSize="300">
-                        <div id="DeviceTableDiv_id" class="hot-container"></div>
+                        <div id="DeviceTableDiv_id" class="hot-container driver-jsp-content"></div>
                     </div>
 
                     <!-- 右侧：附加信息 -->
@@ -186,11 +192,11 @@ if(otherStaticResourceTimestamp == null) otherStaticResourceTimestamp = "";
                         <div id="deviceAdditionalTabs" class="mini-tabs" style="width:100%;height:100%;" tabPosition="top" onactivechanged="onDmAdditionalTabChanged">
 
                             <div id="additionalInfoTab" title="" name="additionalInfo" visible="false">
-                                <div id="DeviceAdditionalInfoTableDiv_id" class="hot-container"></div>
+                                <div id="DeviceAdditionalInfoTableDiv_id" class="hot-container driver-jsp-content"></div>
                             </div>
 
                             <div id="auxiliaryDeviceTab" title="" name="auxiliaryDevice" visible="false">
-                                <div id="DeviceAuxiliaryDeviceTableDiv_id" class="hot-container"></div>
+                                <div id="DeviceAuxiliaryDeviceTableDiv_id" class="hot-container driver-jsp-content"></div>
                             </div>
 
                             <div id="calculateDataTab" title="" name="calculateData" visible="false">
@@ -210,7 +216,7 @@ if(otherStaticResourceTimestamp == null) otherStaticResourceTimestamp = "";
                                                     </div>
                                                 </div>
                                             </div>
-                                            <div id="DeviceProductionDataTableDiv_id" class="hot-container"></div>
+                                            <div id="DeviceProductionDataTableDiv_id" class="hot-container driver-jsp-content"></div>
                                         </div>
                                     </div>
 
@@ -237,7 +243,7 @@ if(otherStaticResourceTimestamp == null) otherStaticResourceTimestamp = "";
                                                                  style="width:100%;height:100%;"
                                                                  showHeader="true" showToolbar="false" showCloseButton="false"
                                                                  bodyStyle="padding:0;">
-                                                                <div id="PumpingInfoTableDiv_id" class="hot-container"></div>
+                                                                <div id="PumpingInfoTableDiv_id" class="hot-container driver-jsp-content"></div>
                                                             </div>
                                                         </div>
                                                         <div size="50%" showCollapseButton="true" collapseDirection="right" minSize="200">
@@ -245,7 +251,7 @@ if(otherStaticResourceTimestamp == null) otherStaticResourceTimestamp = "";
                                                                  style="width:100%;height:100%;"
                                                                  showHeader="true" showToolbar="false" showCloseButton="false"
                                                                  bodyStyle="padding:0;">
-                                                                <div id="DevicePumpingUnitDetailedInformationTableDiv_id" class="hot-container"></div>
+                                                                <div id="DevicePumpingUnitDetailedInformationTableDiv_id" class="hot-container driver-jsp-content"></div>
                                                             </div>
                                                         </div>
                                                     </div>
@@ -255,7 +261,7 @@ if(otherStaticResourceTimestamp == null) otherStaticResourceTimestamp = "";
                                                          style="width:100%;height:100%;"
                                                          showHeader="true" showToolbar="false" showCloseButton="false"
                                                          bodyStyle="padding:0;">
-                                                        <div id="DevicePumpingUnitPRTFTableDiv_id" class="hot-container"></div>
+                                                        <div id="DevicePumpingUnitPRTFTableDiv_id" class="hot-container driver-jsp-content"></div>
                                                     </div>
                                                 </div>
                                             </div>
@@ -277,7 +283,7 @@ if(otherStaticResourceTimestamp == null) otherStaticResourceTimestamp = "";
                                             </div>
                                         </div>
                                     </div>
-                                    <div id="VideoInfoTableDiv_id" class="hot-container"></div>
+                                    <div id="VideoInfoTableDiv_id" class="hot-container driver-jsp-content"></div>
                                 </div>
                             </div>
 
@@ -295,7 +301,7 @@ if(otherStaticResourceTimestamp == null) otherStaticResourceTimestamp = "";
                                             </div>
                                         </div>
                                     </div>
-                                    <div id="DeviceFSDiagramConstructionInfoTableDiv_id" class="hot-container"></div>
+                                    <div id="DeviceFSDiagramConstructionInfoTableDiv_id" class="hot-container driver-jsp-content"></div>
                                 </div>
                             </div>
 
@@ -313,7 +319,7 @@ if(otherStaticResourceTimestamp == null) otherStaticResourceTimestamp = "";
                                             </div>
                                         </div>
                                     </div>
-                                    <div id="DeviceSystemParameterConfigurationInfoTableDiv_id" class="hot-container"></div>
+                                    <div id="DeviceSystemParameterConfigurationInfoTableDiv_id" class="hot-container driver-jsp-content"></div>
                                 </div>
                             </div>
 
@@ -331,7 +337,7 @@ if(otherStaticResourceTimestamp == null) otherStaticResourceTimestamp = "";
                                             </div>
                                         </div>
                                     </div>
-                                    <div id="DeviceIntelligentFrequencyConversionInfoTableDiv_id" class="hot-container"></div>
+                                    <div id="DeviceIntelligentFrequencyConversionInfoTableDiv_id" class="hot-container driver-jsp-content"></div>
                                 </div>
                             </div>
 
@@ -349,19 +355,23 @@ if(otherStaticResourceTimestamp == null) otherStaticResourceTimestamp = "";
                                             </div>
                                         </div>
                                     </div>
-                                    <div id="DeviceInterlockProtectionInfoTableDiv_id" class="hot-container"></div>
+                                    <div id="DeviceInterlockProtectionInfoTableDiv_id" class="hot-container driver-jsp-content"></div>
                                 </div>
                             </div>
 							<div id="diagramFilteringTab" title="" name="diagramFiltering" visible="false">
 							    <div id="diagramFilteringPanel" class="mini-panel" style="width:100%;height:100%;"
 							         showHeader="false" showToolbar="false" showCloseButton="false"
 							         bodyStyle="padding:0;">
-							        <div id="DeviceDiagramFilteringInfoTableDiv_id" class="hot-container"></div>
+							        <div id="DeviceDiagramFilteringInfoTableDiv_id" class="hot-container driver-jsp-content"></div>
 							    </div>
 							</div>
 							<!-- 场景模型 -->
 							<div id="sceneModelTab" title="" name="sceneModel" visible="false">
-							    <div id="DeviceSceneModelTableDiv_id" class="hot-container"></div>
+							    <div id="DeviceSceneModelTableDiv_id" class="hot-container driver-jsp-content"></div>
+							</div>
+							<!-- CBM参数 -->
+							<div id="cbmParametersTab" title="" name="cbmParameters" visible="false">
+							    <div id="DeviceCBMParametersInfoTableDiv_id" class="hot-container driver-jsp-content"></div>
 							</div>
                         </div>
                     </div>

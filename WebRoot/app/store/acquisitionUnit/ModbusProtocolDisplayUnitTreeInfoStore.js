@@ -87,24 +87,18 @@ Ext.define('AP.store.acquisitionUnit.ModbusProtocolDisplayUnitTreeInfoStore', {
                         		Ext.getCmp("DisplayUnitConfigInformationLabel_Id").setHtml('');
                         	    Ext.getCmp("DisplayUnitConfigInformationLabel_Id").hide();
                         		
-                        		if(protocolDisplayUnitPropertiesHandsontableHelper!=null){
-                					if(protocolDisplayUnitPropertiesHandsontableHelper.hot!=undefined){
-                						protocolDisplayUnitPropertiesHandsontableHelper.hot.destroy();
-                					}
-                					protocolDisplayUnitPropertiesHandsontableHelper=null;
+                        		if(protocolDisplayUnitPropertiesJspreadsheetHelper!=null){
+                					protocolDisplayUnitPropertiesJspreadsheetHelper.destroy();
+                					protocolDisplayUnitPropertiesJspreadsheetHelper=null;
                 				}
                         		
-                        		if(protocolDisplayUnitAcqItemsConfigHandsontableHelper!=null){
-                					if(protocolDisplayUnitAcqItemsConfigHandsontableHelper.hot!=undefined){
-                						protocolDisplayUnitAcqItemsConfigHandsontableHelper.hot.destroy();
-                					}
-                					protocolDisplayUnitAcqItemsConfigHandsontableHelper=null;
+                        		if(protocolDisplayUnitAcqItemsConfigJspreadsheetHelper!=null){
+                					protocolDisplayUnitAcqItemsConfigJspreadsheetHelper.destroy();
+                					protocolDisplayUnitAcqItemsConfigJspreadsheetHelper=null;
                 				}
-                				if(protocolDisplayUnitCtrlItemsConfigHandsontableHelper!=null){
-                					if(protocolDisplayUnitCtrlItemsConfigHandsontableHelper.hot!=undefined){
-                						protocolDisplayUnitCtrlItemsConfigHandsontableHelper.hot.destroy();
-                					}
-                					protocolDisplayUnitCtrlItemsConfigHandsontableHelper=null;
+                				if(protocolDisplayUnitCtrlItemsConfigJspreadsheetHelper!=null){
+                					protocolDisplayUnitCtrlItemsConfigJspreadsheetHelper.destroy();
+                					protocolDisplayUnitCtrlItemsConfigJspreadsheetHelper=null;
                 				}
                         		
                         		

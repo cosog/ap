@@ -243,18 +243,6 @@ Ext.define("AP.view.acquisitionUnit.CurveGroupAndPropertiesConfigWindow", {
                 			    if (!protocolDisplayUnitAcqItemsConfigJspreadsheetHelper.extraData[row]) protocolDisplayUnitAcqItemsConfigJspreadsheetHelper.extraData[row] = {};
                 				protocolDisplayUnitAcqItemsConfigJspreadsheetHelper.extraData[row].historyCurveConf = curveConfig;
                 			}
-                		}else if(tableType==21){ // 以下其他模块保持 Handsontable 不变
-                			reportUnitContentConfigHandsontableHelper.hot.setDataAtCell(row,col,sort+';'+(yAxisOpposite?loginUserLanguageResource.right:loginUserLanguageResource.left)+';'+color);
-                			var curveConfig={ groupId:groupId, groupName:groupName, sort:sort, lineWidth:lineWidth, dashStyle:dashStyle, yAxisOpposite:yAxisOpposite, color:color };
-                			if(col==8){ reportUnitContentConfigHandsontableHelper.hot.setDataAtCell(row,9,curveConfig); }
-                		}else if(tableType==22){
-                			reportUnitContentConfigHandsontableHelper.hot.setDataAtCell(row,col,sort+';'+(yAxisOpposite?loginUserLanguageResource.right:loginUserLanguageResource.left)+';'+color);
-                			var curveConfig={ groupId:groupId, groupName:groupName, sort:sort, lineWidth:lineWidth, dashStyle:dashStyle, yAxisOpposite:yAxisOpposite, color:color };
-                			if(col==10){ reportUnitContentConfigHandsontableHelper.hot.setDataAtCell(row,12,curveConfig); }
-                		}else if(tableType==23){
-                			reportUnitContentConfigHandsontableHelper.hot.setDataAtCell(row,col,sort+';'+(yAxisOpposite?loginUserLanguageResource.right:loginUserLanguageResource.left)+';'+color);
-                			var curveConfig={ groupId:groupId, groupName:groupName, sort:sort, lineWidth:lineWidth, dashStyle:dashStyle, yAxisOpposite:yAxisOpposite, color:color };
-                			if(col==8){ reportUnitContentConfigHandsontableHelper.hot.setDataAtCell(row,9,curveConfig); }
                 		}
                 	}
                 	Ext.getCmp("curveGroupAndPropertiesConfigWindow_Id").close();

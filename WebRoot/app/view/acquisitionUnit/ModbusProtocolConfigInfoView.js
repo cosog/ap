@@ -1,11 +1,3 @@
-//var protocolItemsConfigHandsontableHelper=null;
-//var protocolPropertiesHandsontableHelper=null;
-//var protocolItemsMeaningConfigHandsontableHelper=null;
-//var protocolSwitchingValueBitStatusConfigHandsontableHelper=null;
-// ===== 表格引擎开关 =====
-// true  → 使用 jSpreadsheet CE v5
-// false → 使用 Handsontable
-var USE_JSPREADSHEET_FOR_PROTOCOL_ITEMS = true;
 var protocolItemsConfigJspreadsheetHelper = null;
 var protocolPropertiesJspreadsheetHelper = null;
 var protocolItemsMeaningConfigJspreadsheetHelper = null;
@@ -431,34 +423,26 @@ Ext.define('AP.view.acquisitionUnit.ModbusProtocolConfigInfoView', {
                         	}else if(newCard.id=="ProtocolExtendedFieldConfigRightTabPanel_Id"){
                         		if(Ext.getCmp("ProtocolExtendedFieldConfigRightTabPanel_Id").getActiveTab().id == 'ProtocolExtendedFieldConfigSecondaryCalculationPanel_Id') {
                         			if(record.data.classes==0){
-                                		if(protocolExtendedFieldConfigHandsontableHelper!=null){
-                        					if(protocolExtendedFieldConfigHandsontableHelper.hot!=undefined){
-                        						protocolExtendedFieldConfigHandsontableHelper.hot.destroy();
-                        					}
-                        					protocolExtendedFieldConfigHandsontableHelper=null;
+                                		if(protocolExtendedFieldConfigJspreadsheetHelper!=null){
+                        					protocolExtendedFieldConfigJspreadsheetHelper.destroy();
+                        					protocolExtendedFieldConfigJspreadsheetHelper=null;
                         				}
                                 	}else if(record.data.classes==1){
                                 		CreateProtocolExtendedFieldConfigInfoTable(record.data.text,record.data.classes,record.data.code);
                                 	}
                         		}else if (Ext.getCmp("ProtocolExtendedFieldConfigRightTabPanel_Id").getActiveTab().id == 'ProtocolExtendedFieldConfigHighLowBytePanel_Id') {
                         			if(record.data.classes==0){
-                        				if(protocolExtendedFieldHighLowByteConfigHandsontableHelper!=null){
-                        					if(protocolExtendedFieldHighLowByteConfigHandsontableHelper.hot!=undefined){
-                        						protocolExtendedFieldHighLowByteConfigHandsontableHelper.hot.destroy();
-                        					}
-                        					protocolExtendedFieldHighLowByteConfigHandsontableHelper=null;
+                        				if(protocolExtendedFieldHighLowByteConfigJspreadsheetHelper!=null){
+                        					protocolExtendedFieldHighLowByteConfigJspreadsheetHelper.destroy();
+                        					protocolExtendedFieldHighLowByteConfigJspreadsheetHelper=null;
                         				}
-                        				if(protocolExtendedFieldMeaningConfigHandsontableHelper!=null){
-                        					if(protocolExtendedFieldMeaningConfigHandsontableHelper.hot!=undefined){
-                        						protocolExtendedFieldMeaningConfigHandsontableHelper.hot.destroy();
-                        					}
-                        					protocolExtendedFieldMeaningConfigHandsontableHelper=null;
+                        				if(protocolExtendedFieldMeaningConfigJspreadsheetHelper!=null){
+                        					protocolExtendedFieldMeaningConfigJspreadsheetHelper.destroy();
+                        					protocolExtendedFieldMeaningConfigJspreadsheetHelper=null;
                         				}
-                        				if(protocolExtendedFieldSwitchingValueBitStatusConfigHandsontableHelper!=null){
-                        					if(protocolExtendedFieldSwitchingValueBitStatusConfigHandsontableHelper.hot!=undefined){
-                        						protocolExtendedFieldSwitchingValueBitStatusConfigHandsontableHelper.hot.destroy();
-                        					}
-                        					protocolExtendedFieldSwitchingValueBitStatusConfigHandsontableHelper=null;
+                        				if(protocolExtendedFieldSwitchingValueBitStatusConfigJspreadsheetHelper!=null){
+                        					protocolExtendedFieldSwitchingValueBitStatusConfigJspreadsheetHelper.destroy();
+                        					protocolExtendedFieldSwitchingValueBitStatusConfigJspreadsheetHelper=null;
                         				}
                                 	}else if(record.data.classes==1){
                                 		CreateProtocolExtendedFieldHighLowByteConfigInfoTable(record.data.text,record.data.classes,record.data.code);
@@ -1332,9 +1316,10 @@ var ProtocolPropertiesJspreadsheetHelper = {
 	            helper.sheet = worksheets[0];
 	            if (helper.sheet && typeof helper.sheet.hideIndex === 'function') helper.sheet.hideIndex();
 	            
-	            // 3. 第三层防御：阻断双击弹窗 + 上色
-	            setTimeout(function() {
-	                var d = helper.sheet.getData();
+            // 3. 第三层防御：阻断双击弹窗 + 上色
+            setTimeout(function() {
+                if (!helper.sheet) return;
+                var d = helper.sheet.getData();
 	                for(var r=0; r<d.length; r++) {
 	                    for(var c=0; c<3; c++) {
 	                        var cell = helper.sheet.getCell(c, r);
@@ -1364,13 +1349,24 @@ var ProtocolPropertiesJspreadsheetHelper = {
 	                }
 	            }, 50);
 
-	            // 首次渲染自动铺满
-	            helper.resizeColumnsToFit(helper.sheet, element.clientWidth);
-	        };
+            // 首次渲染自动铺满
+            helper.resizeColumnsToFit(helper.sheet, element.clientWidth);
+        };
 
-	        return helper;
-	    }
-	};
+        helper.destroy = function () {
+            if (helper._resizeTimer) {
+                clearTimeout(helper._resizeTimer);
+                helper._resizeTimer = null;
+            }
+            if (helper.sheet) {
+                jspreadsheet.destroy(helper.sheet);
+                helper.sheet = null;
+            }
+        };
+
+        return helper;
+    }
+};
 
 function getItemsRowProp(rowIndex, prop) {
 	var d = protocolItemsConfigJspreadsheetHelper.sheet.getData();

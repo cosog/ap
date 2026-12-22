@@ -360,168 +360,8 @@ function getStringLength(str) {
     return realLength;
 }
 
-function handsontableDataCheck_Org(val, callback, row, col, handsontableHelper) {
-    var leftOrgNameCmp = window.parent && window.parent.mini ? window.parent.mini.get('leftOrg_Name') : null;
-    var leftOrg_Name = leftOrgNameCmp ? leftOrgNameCmp.getValue() : '';
-    var orgArr = leftOrg_Name.split(',');
-    var orgCount = isExist(orgArr, val) ? 1 : 0;
-    if (orgCount !== 1) {
-        var cell = handsontableHelper.hot.getCell(row, col);
-        if (cell) cell.style.background = "#f09614";
-        return callback(false);
-    } else {
-        return callback(true);
-    }
-}
-
-function handsontableDataCheck_Num(val, callback, row, col, handsontableHelper) {
-    if (val !== undefined && val !== null && val !== '' && !isNaN(val)) {
-        return callback(true);
-    } else {
-        var cell = handsontableHelper.hot.getCell(row, col);
-        if (cell) cell.style.background = "#f09614";
-        return callback(false);
-    }
-}
-
-function handsontableDataCheck_Num_Nullable(val, callback, row, col, handsontableHelper) {
-    if (val === '' || val === null || !isNaN(val)) {
-        return callback(true);
-    } else {
-        var cell = handsontableHelper.hot.getCell(row, col);
-        if (cell) cell.style.background = "#f09614";
-        return callback(false);
-    }
-}
-
-function handsontableDataCheck_NotNull(val, callback, row, col, handsontableHelper) {
-    if (val !== undefined && val !== null && val !== '') {
-        return callback(true);
-    } else {
-        var cell = handsontableHelper.hot.getCell(row, col);
-        if (cell) cell.style.background = "#f09614";
-        return callback(false);
-    }
-}
-
-function handsontableDataCheck_PumpGrade(val, callback, row, col, handsontableHelper) {
-    var num = Number(val);
-    if (num >= 1 && num <= 5) {
-        return callback(true);
-    } else {
-        var cell = handsontableHelper.hot.getCell(row, col);
-        if (cell) cell.style.background = "#f09614";
-        return callback(false);
-    }
-}
-
-function handsontableDataCheck_RodType(val, callback, row, col, handsontableHelper) {
-    var upper = val ? val.toUpperCase() : '';
-    if (upper === '' || upper === '钢杆' || upper === '玻璃钢杆' || upper === '空心抽油杆') {
-        return callback(true);
-    } else {
-        var cell = handsontableHelper.hot.getCell(row, col);
-        if (cell) cell.style.background = "#f09614";
-        return callback(false);
-    }
-}
-
-function handsontableDataCheck_RodGrade(val, callback, row, col, handsontableHelper) {
-    var upper = val ? val.toUpperCase() : '';
-    var valid = ['', 'A', 'B', 'C', 'D', 'K', 'KD', 'HL', 'HY'];
-    if (valid.indexOf(upper) !== -1) {
-        return callback(true);
-    } else {
-        var cell = handsontableHelper.hot.getCell(row, col);
-        if (cell) cell.style.background = "#f09614";
-        return callback(false);
-    }
-}
-
-function handsontableDataCheck_IpPort_Nullable(val, callback, row, col, handsontableHelper) {
-    if (val === '' || val === null) {
-        return callback(true);
-    }
-    var ipPattern = /^(\d|[1-9]\d|1\d{2}|2[0-4]\d|25[0-5])\.(\d|[1-9]\d|1\d{2}|2[0-4]\d|25[0-5])\.(\d|[1-9]\d|1\d{2}|2[0-4]\d|25[0-5])\.(\d|[1-9]\d|1\d{2}|2[0-4]\d|25[0-5])\:([0-9]|[1-9]\d{1,3}|[1-5]\d{4}|6[0-4]\d{4}|65[0-4]\d{2}|655[0-2]\d|6553[0-5])$/;
-    var ipv6Pattern = /^\s*((([0-9A-Fa-f]{1,4}:){7}([0-9A-Fa-f]{1,4}|:))|(([0-9A-Fa-f]{1,4}:){6}(:[0-9A-Fa-f]{1,4}|((25[0-5]|2[0-4]\d|1\d\d|[1-9]?\d)(\.(25[0-5]|2[0-4]\d|1\d\d|[1-9]?\d)){3})|:))|(([0-9A-Fa-f]{1,4}:){5}(((:[0-9A-Fa-f]{1,4}){1,2})|:((25[0-5]|2[0-4]\d|1\d\d|[1-9]?\d)(\.(25[0-5]|2[0-4]\d|1\d\d|[1-9]?\d)){3})|:))|(([0-9A-Fa-f]{1,4}:){4}(((:[0-9A-Fa-f]{1,4}){1,3})|((:[0-9A-Fa-f]{1,4})?:((25[0-5]|2[0-4]\d|1\d\d|[1-9]?\d)(\.(25[0-5]|2[0-4]\d|1\d\d|[1-9]?\d)){3}))|:))|(([0-9A-Fa-f]{1,4}:){3}(((:[0-9A-Fa-f]{1,4}){1,4})|((:[0-9A-Fa-f]{1,4}){0,2}:((25[0-5]|2[0-4]\d|1\d\d|[1-9]?\d)(\.(25[0-5]|2[0-4]\d|1\d\d|[1-9]?\d)){3}))|:))|(([0-9A-Fa-f]{1,4}:){2}(((:[0-9A-Fa-f]{1,4}){1,5})|((:[0-9A-Fa-f]{1,4}){0,3}:((25[0-5]|2[0-4]\d|1\d\d|[1-9]?\d)(\.(25[0-5]|2[0-4]\d|1\d\d|[1-9]?\d)){3}))|:))|(([0-9A-Fa-f]{1,4}:){1}(((:[0-9A-Fa-f]{1,4}){1,6})|((:[0-9A-Fa-f]{1,4}){0,4}:((25[0-5]|2[0-4]\d|1\d\d|[1-9]?\d)(\.(25[0-5]|2[0-4]\d|1\d\d|[1-9]?\d)){3}))|:))|(:(((:[0-9A-Fa-f]{1,4}){1,7})|((:[0-9A-Fa-f]{1,4}){0,5}:((25[0-5]|2[0-4]\d|1\d\d|[1-9]?\d)(\.(25[0-5]|2[0-4]\d|1\d\d|[1-9]?\d)){3}))|:)))(%.+)?\s*\:([0-9]|[1-9]\d{1,3}|[1-5]\d{4}|6[0-4]\d{4}|65[0-4]\d{2}|655[0-2]\d|6553[0-5])$/;
-    if (ipPattern.test(val) || ipv6Pattern.test(val)) {
-        return callback(true);
-    } else {
-        var cell = handsontableHelper.hot.getCell(row, col);
-        if (cell) cell.style.background = "#f09614";
-        return callback(false);
-    }
-}
-
-function handsontableDataCheck_HexStr_Nullable(val, callback, row, col, handsontableHelper) {
-    if (val === '' || val === null) {
-        return callback(true);
-    }
-    var pattern = /^(0x|0X)?[a-fA-F0-9]+$/;
-    if (pattern.test(val)) {
-        return callback(true);
-    } else {
-        var cell = handsontableHelper.hot.getCell(row, col);
-        if (cell) cell.style.background = "#f09614";
-        return callback(false);
-    }
-}
-
-function handsontableDataCheck_Cancel(val, callback, row, col, handsontableHelper) {
-    return callback(true);
-}
-
-function handsontableDataCheck_IdAndIpPort(val, callback, row, col, handsontableHelper) {
-    if (val === '' || val === null) {
-        return callback(true);
-    }
-    var columns = handsontableHelper.columns;
-    var tcpTypeColIndex = -1;
-    for (var i = 0; i < columns.length; i++) {
-        if (columns[i].data && columns[i].data.toUpperCase() === "tcpType".toUpperCase()) {
-            tcpTypeColIndex = i;
-            break;
-        }
-    }
-    if (tcpTypeColIndex < 0) {
-        return callback(true);
-    }
-    var tcpType = handsontableHelper.hot.getDataAtCell(row, tcpTypeColIndex);
-    var cell = handsontableHelper.hot.getCell(row, col);
-    var prop = columns[col] ? columns[col].data : '';
-    if (tcpType === '' || tcpType === null) {
-        return callback(true);
-    } else {
-        if (prop.toUpperCase() === "signInId".toUpperCase()) {
-            if (tcpType.toUpperCase() === "TCP Client".toUpperCase() || tcpType.toUpperCase() === "TCPClient".toUpperCase()) {
-                return callback(true);
-            } else {
-                if (cell) cell.style.background = "#f5f5f5";
-                return callback(false);
-            }
-        } else if (prop.toUpperCase() === "ipPort".toUpperCase()) {
-            if (tcpType.toUpperCase() === "TCP Server".toUpperCase() || tcpType.toUpperCase() === "TCPServer".toUpperCase()) {
-                var ipPortPattern = /^(\d|[1-9]\d|1\d{2}|2[0-4]\d|25[0-5])\.(\d|[1-9]\d|1\d{2}|2[0-4]\d|25[0-5])\.(\d|[1-9]\d|1\d{2}|2[0-4]\d|25[0-5])\.(\d|[1-9]\d|1\d{2}|2[0-4]\d|25[0-5])\:([0-9]|[1-9]\d{1,3}|[1-5]\d{4}|6[0-4]\d{4}|65[0-4]\d{2}|655[0-2]\d|6553[0-5])$/;
-                var ipv6PortPattern = /^\s*((([0-9A-Fa-f]{1,4}:){7}([0-9A-Fa-f]{1,4}|:))|(([0-9A-Fa-f]{1,4}:){6}(:[0-9A-Fa-f]{1,4}|((25[0-5]|2[0-4]\d|1\d\d|[1-9]?\d)(\.(25[0-5]|2[0-4]\d|1\d\d|[1-9]?\d)){3})|:))|(([0-9A-Fa-f]{1,4}:){5}(((:[0-9A-Fa-f]{1,4}){1,2})|:((25[0-5]|2[0-4]\d|1\d\d|[1-9]?\d)(\.(25[0-5]|2[0-4]\d|1\d\d|[1-9]?\d)){3})|:))|(([0-9A-Fa-f]{1,4}:){4}(((:[0-9A-Fa-f]{1,4}){1,3})|((:[0-9A-Fa-f]{1,4})?:((25[0-5]|2[0-4]\d|1\d\d|[1-9]?\d)(\.(25[0-5]|2[0-4]\d|1\d\d|[1-9]?\d)){3}))|:))|(([0-9A-Fa-f]{1,4}:){3}(((:[0-9A-Fa-f]{1,4}){1,4})|((:[0-9A-Fa-f]{1,4}){0,2}:((25[0-5]|2[0-4]\d|1\d\d|[1-9]?\d)(\.(25[0-5]|2[0-4]\d|1\d\d|[1-9]?\d)){3}))|:))|(([0-9A-Fa-f]{1,4}:){2}(((:[0-9A-Fa-f]{1,4}){1,5})|((:[0-9A-Fa-f]{1,4}){0,3}:((25[0-5]|2[0-4]\d|1\d\d|[1-9]?\d)(\.(25[0-5]|2[0-4]\d|1\d\d|[1-9]?\d)){3}))|:))|(([0-9A-Fa-f]{1,4}:){1}(((:[0-9A-Fa-f]{1,4}){1,6})|((:[0-9A-Fa-f]{1,4}){0,4}:((25[0-5]|2[0-4]\d|1\d\d|[1-9]?\d)(\.(25[0-5]|2[0-4]\d|1\d\d|[1-9]?\d)){3}))|:))|(:(((:[0-9A-Fa-f]{1,4}){1,7})|((:[0-9A-Fa-f]{1,4}){0,5}:((25[0-5]|2[0-4]\d|1\d\d|[1-9]?\d)(\.(25[0-5]|2[0-4]\d|1\d\d|[1-9]?\d)){3}))|:)))(%.+)?\s*\:([0-9]|[1-9]\d{1,3}|[1-5]\d{4}|6[0-4]\d{4}|65[0-4]\d{2}|655[0-2]\d|6553[0-5])$/;
-                if (ipPortPattern.test(val) || ipv6PortPattern.test(val)) {
-                    return callback(true);
-                } else {
-                    if (cell) cell.style.background = "#f09614";
-                    return callback(false);
-                }
-            } else {
-                if (cell) cell.style.background = "#f5f5f5";
-                return callback(false);
-            }
-        } else if (prop.toUpperCase() === "tcpType".toUpperCase()) {
-            return callback(true);
-        }
-    }
-    return callback(true);
-}
-
 // ================================================================
-// Jspreadsheet 数据校验函数（全局公用，独立实现，不依赖旧 Handsontable 校验函数）
+// Jspreadsheet 数据校验函数（全局公用，独立实现）
 // 用法：jspreadsheetDataCheck_Xxx(val, callback, row, col, jspreadsheetHelper)
 //   jspreadsheetHelper 需有 sheet（Jspreadsheet 实例），兼容带 getCellAt(row,col) 的适配对象
 // ================================================================
@@ -5027,49 +4867,6 @@ function extractPieData(result, tabKey, alarmShowStyle) {
     return data.length > 0 ? data : [{ name: _loginUserLanguageResource.emptyMsg, y: 1 }];
 }
 
-function _handsontableMakeReadOnlyBg(helper) {
-    return function(instance, td, row, col, prop, value, cellProperties) {
-        if (cellProperties.type === 'checkbox') {
-            Handsontable.renderers.CheckboxRenderer.apply(this, arguments);
-            td.style.backgroundColor = 'rgb(245, 245, 245)';
-        } else if (cellProperties.type === 'dropdown') {
-            Handsontable.renderers.DropdownRenderer.apply(this, arguments);
-            td.style.backgroundColor = 'rgb(245, 245, 245)';
-            td.style.whiteSpace = 'nowrap';
-            td.style.overflow = 'hidden';
-            td.style.textOverflow = 'ellipsis';
-        } else {
-            Handsontable.renderers.TextRenderer.apply(this, arguments);
-            td.style.backgroundColor = 'rgb(245, 245, 245)';
-            td.style.whiteSpace = 'nowrap';
-            td.style.overflow = 'hidden';
-            td.style.textOverflow = 'ellipsis';
-        }
-    };
-}
-
-function _handsontableMakeCellStyle() {
-    return function(instance, td, row, col, prop, value, cellProperties) {
-        Handsontable.renderers.TextRenderer.apply(this, arguments);
-        td.style.whiteSpace = 'nowrap';
-        td.style.overflow = 'hidden';
-        td.style.textOverflow = 'ellipsis';
-    };
-}
-
-function _handsontableMakeMouseOver(helper) {
-    return function(event, coords, TD) {
-        if (coords.col >= 0 && coords.row >= 0 
-        		&& ( helper.columns==undefined || (helper.columns && helper.columns[coords.col] && helper.columns[coords.col].type !== 'checkbox') )
-        		&& helper.hot && helper.hot.getDataAtCell) {
-            var rawValue = helper.hot.getDataAtCell(coords.row, coords.col);
-            if (rawValue && rawValue.length > 0) {
-                TD.title = rawValue;
-            }
-        }
-    };
-}
-
 function isTrueVal(v) {
 	return v === true || v === 1 || v === '1' || v === 'true';
 }
@@ -5215,29 +5012,6 @@ function restoreDeviceSelection(grid, restoreState, suppressSave, onRestored) {
 }
 
 /**
- * 安全销毁单个 Handsontable helper（helper 需有 .hot 属性）
- * @param {Object} helper
- */
-function safeDestroyHotHelper(helper) {
-    if (helper && helper.hot) {
-        try { helper.hot.destroy(); } catch (e) { /* ignore */ }
-    }
-}
-
-/**
- * 批量销毁全局 Handsontable helper（按全局变量名）
- * 每个 name 对应的全局变量在销毁后置为 null
- * @param {string[]} names
- */
-function safeDestroyHotHelpers(names) {
-    if (!names) return;
-    for (var i = 0; i < names.length; i++) {
-        safeDestroyHotHelper(window[names[i]]);
-        window[names[i]] = null;
-    }
-}
-
-/**
  * 安全销毁一组 Jspreadsheet helper（按全局变量名，调用 destroy 后置为 null）
  * @param {string[]} names
  */
@@ -5274,7 +5048,7 @@ function clearContainers(ids) {
 //   3. hidden 列不占宽、fixed 列固定宽度并从可用宽度中扣除，其余可见列按基准宽度等比缩放；
 //   4. 默认允许等比缩小、容器太窄时列宽保底 minWidth，超出宽度由容器横向滚动条承接；
 //      传 noShrink:true 时只放不缩：可用宽度小于列基准总宽则保持基准列宽、由横向滚动条承接
-//      （对齐 Handsontable stretchH:'all' / ExtJS 协议项表行为，适合列多的表）；
+//      （默认只放不缩，适合列多的表）；
 //   5. 自动绑定 ResizeObserver(容器) + window resize，窗口缩放/分栏拖动/标签显隐都会重算；
 //      只关心容器宽度变化，避免纵横滚动条互相触发抖动；基准宽度只记一次，不累积误差；
 //   6. destroy/重建时调用 jspUnbindResize(helper) 释放监听。
@@ -5498,7 +5272,6 @@ function jspUnbindResize(target) {
 
 // ================================================================
 // Jspreadsheet 联动防打断 + 剪贴板固定本表（全局公用函数，所有 MiniUI 模块通用）
-// 来源：原 driverConfig/js/common/handsontableHelpers.js 顶部实现，抽到全局避免各模块重复内嵌。
 // 特点：
 //   1. onselection 在 mousedown 阶段同步重建联动表会抢走 jspreadsheet.current，
 //      导致第一次复制/粘贴/多选失效。统一模式：mousedown 标记、onselection 只记 _pendingRow、

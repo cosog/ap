@@ -24,8 +24,8 @@ import org.springframework.web.bind.annotation.RequestMapping;
 
 import com.cosog.controller.base.BaseController;
 import com.cosog.model.User;
-import com.cosog.model.gridmodel.CalculateManagerHandsontableChangedData;
-import com.cosog.model.gridmodel.ElecInverCalculateManagerHandsontableChangedData;
+import com.cosog.model.gridmodel.CalculateManagerChangedData;
+import com.cosog.model.gridmodel.ElecInverCalculateManagerChangedData;
 import com.cosog.service.base.CommonDataService;
 import com.cosog.service.calculateManager.CalculateManagerService;
 import com.cosog.task.MemoryDataManagerTask;
@@ -361,12 +361,12 @@ public class CalculateManagerController extends BaseController {
 		Gson gson = new Gson();
 		String json ="{\"success\":true}";
 		if("1".equals(calculateType) || "2".equals(calculateType)){
-			java.lang.reflect.Type type = new TypeToken<CalculateManagerHandsontableChangedData>() {}.getType();
-			CalculateManagerHandsontableChangedData calculateManagerHandsontableChangedData=gson.fromJson(data, type);
+			java.lang.reflect.Type type = new TypeToken<CalculateManagerChangedData>() {}.getType();
+			CalculateManagerChangedData calculateManagerTableChangedData=gson.fromJson(data, type);
 			if("1".equals(calculateType)){
-				this.calculateManagerService.saveReCalculateData(calculateManagerHandsontableChangedData,StringManagerUtils.stringToInteger(applicationScenarios),language);
+				this.calculateManagerService.saveReCalculateData(calculateManagerTableChangedData,StringManagerUtils.stringToInteger(applicationScenarios),language);
 			}else if("2".equals(calculateType)){
-				this.calculateManagerService.saveRPMReCalculateData(calculateManagerHandsontableChangedData,StringManagerUtils.stringToInteger(applicationScenarios),language);
+				this.calculateManagerService.saveRPMReCalculateData(calculateManagerTableChangedData,StringManagerUtils.stringToInteger(applicationScenarios),language);
 			}
 			json ="{\"success\":true}";
 		}else if("5".equals(calculateType)){

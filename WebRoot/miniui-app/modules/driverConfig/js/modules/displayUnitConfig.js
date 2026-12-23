@@ -1152,7 +1152,7 @@ function saveDisplayUnitTreeData(displayUnitSaveData, protocol, deviceType) {
 
     $.ajax({
         type: 'POST',
-        url: context + '/acquisitionUnitManagerController/saveDisplayUnitHandsontableData',
+        url: context + '/acquisitionUnitManagerController/saveDisplayUnitTableData',
         data: {
             data: JSON.stringify(displayUnitSaveData),
             protocol: protocol,

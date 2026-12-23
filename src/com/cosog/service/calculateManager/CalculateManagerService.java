@@ -42,9 +42,9 @@ import com.cosog.model.calculate.SRPCalculateRequestData.EveryRod;
 import com.cosog.model.calculate.SRPCalculateRequestData.EveryTubing;
 import com.cosog.model.data.DataDictionary;
 import com.cosog.model.drive.ModbusProtocolConfig;
-import com.cosog.model.gridmodel.CalculateManagerHandsontableChangedData;
-import com.cosog.model.gridmodel.ElecInverCalculateManagerHandsontableChangedData;
-import com.cosog.model.gridmodel.WellHandsontableChangedData;
+import com.cosog.model.gridmodel.CalculateManagerChangedData;
+import com.cosog.model.gridmodel.ElecInverCalculateManagerChangedData;
+import com.cosog.model.gridmodel.WellChangedData;
 import com.cosog.service.base.BaseService;
 import com.cosog.service.base.CommonDataService;
 import com.cosog.service.data.DataitemsInfoService;
@@ -665,16 +665,16 @@ public class CalculateManagerService<T> extends BaseService<T> {
 		return json;
 	}
 	
-	public void saveReCalculateData(CalculateManagerHandsontableChangedData calculateManagerHandsontableChangedData,int applicationScenarios,String language) throws Exception {
+	public void saveReCalculateData(CalculateManagerChangedData calculateManagerTableChangedData,int applicationScenarios,String language) throws Exception {
 		Gson gson = new Gson();
 		java.lang.reflect.Type type=null;
 		Map<String,String> languageResourceMap=MemoryDataManagerTask.getLanguageResource(language);
-		if(calculateManagerHandsontableChangedData.getUpdatelist()!=null){
+		if(calculateManagerTableChangedData.getUpdatelist()!=null){
 			try{
-				for(int i=0;i<calculateManagerHandsontableChangedData.getUpdatelist().size();i++){
+				for(int i=0;i<calculateManagerTableChangedData.getUpdatelist().size();i++){
 					StringBuffer productionDataBuff = new StringBuffer();
 					
-					String productionSql="select t.productiondata from tbl_srpacqdata_hist t where t.id="+calculateManagerHandsontableChangedData.getUpdatelist().get(i).getRecordId();
+					String productionSql="select t.productiondata from tbl_srpacqdata_hist t where t.id="+calculateManagerTableChangedData.getUpdatelist().get(i).getRecordId();
 					List<?> list = this.findCallSql(productionSql);
 					String productionData="";
 					if(list.size()>0){
@@ -708,31 +708,31 @@ public class CalculateManagerService<T> extends BaseService<T> {
 					SRPCalculateRequestData.ManualIntervention manualIntervention=new SRPCalculateRequestData.ManualIntervention();
 					
 					if(applicationScenarios!=0){
-						fluidPVT.setCrudeOilDensity(StringManagerUtils.stringToFloat(calculateManagerHandsontableChangedData.getUpdatelist().get(i).getCrudeoilDensity()));
-						fluidPVT.setSaturationPressure(StringManagerUtils.stringToFloat(calculateManagerHandsontableChangedData.getUpdatelist().get(i).getSaturationPressure()));
+						fluidPVT.setCrudeOilDensity(StringManagerUtils.stringToFloat(calculateManagerTableChangedData.getUpdatelist().get(i).getCrudeoilDensity()));
+						fluidPVT.setSaturationPressure(StringManagerUtils.stringToFloat(calculateManagerTableChangedData.getUpdatelist().get(i).getSaturationPressure()));
 					}
-					fluidPVT.setWaterDensity(StringManagerUtils.stringToFloat(calculateManagerHandsontableChangedData.getUpdatelist().get(i).getWaterDensity()));
-					fluidPVT.setNaturalGasRelativeDensity(StringManagerUtils.stringToFloat(calculateManagerHandsontableChangedData.getUpdatelist().get(i).getNaturalGasRelativeDensity()));
+					fluidPVT.setWaterDensity(StringManagerUtils.stringToFloat(calculateManagerTableChangedData.getUpdatelist().get(i).getWaterDensity()));
+					fluidPVT.setNaturalGasRelativeDensity(StringManagerUtils.stringToFloat(calculateManagerTableChangedData.getUpdatelist().get(i).getNaturalGasRelativeDensity()));
 					
 					
-					reservoir.setDepth(StringManagerUtils.stringToFloat(calculateManagerHandsontableChangedData.getUpdatelist().get(i).getReservoirDepth()));
-					reservoir.setTemperature(StringManagerUtils.stringToFloat(calculateManagerHandsontableChangedData.getUpdatelist().get(i).getReservoirTemperature()));
+					reservoir.setDepth(StringManagerUtils.stringToFloat(calculateManagerTableChangedData.getUpdatelist().get(i).getReservoirDepth()));
+					reservoir.setTemperature(StringManagerUtils.stringToFloat(calculateManagerTableChangedData.getUpdatelist().get(i).getReservoirTemperature()));
 					
-					tubingString.getEveryTubing().get(0).setInsideDiameter((float) (StringManagerUtils.stringToFloat(calculateManagerHandsontableChangedData.getUpdatelist().get(i).getTubingStringInsideDiameter())*0.001));
-					casingString.getEveryCasing().get(0).setInsideDiameter((float) (StringManagerUtils.stringToFloat(calculateManagerHandsontableChangedData.getUpdatelist().get(i).getCasingStringInsideDiameter())*0.001));
+					tubingString.getEveryTubing().get(0).setInsideDiameter((float) (StringManagerUtils.stringToFloat(calculateManagerTableChangedData.getUpdatelist().get(i).getTubingStringInsideDiameter())*0.001));
+					casingString.getEveryCasing().get(0).setInsideDiameter((float) (StringManagerUtils.stringToFloat(calculateManagerTableChangedData.getUpdatelist().get(i).getCasingStringInsideDiameter())*0.001));
 					
-					production.setTubingPressure(StringManagerUtils.stringToFloat(calculateManagerHandsontableChangedData.getUpdatelist().get(i).getTubingPressure()));
-					production.setCasingPressure(StringManagerUtils.stringToFloat(calculateManagerHandsontableChangedData.getUpdatelist().get(i).getCasingPressure()));
-					production.setWellHeadTemperature(StringManagerUtils.stringToFloat(calculateManagerHandsontableChangedData.getUpdatelist().get(i).getWellHeadFluidTemperature()));
+					production.setTubingPressure(StringManagerUtils.stringToFloat(calculateManagerTableChangedData.getUpdatelist().get(i).getTubingPressure()));
+					production.setCasingPressure(StringManagerUtils.stringToFloat(calculateManagerTableChangedData.getUpdatelist().get(i).getCasingPressure()));
+					production.setWellHeadTemperature(StringManagerUtils.stringToFloat(calculateManagerTableChangedData.getUpdatelist().get(i).getWellHeadFluidTemperature()));
 					if(applicationScenarios!=0){
-						production.setWaterCut(StringManagerUtils.stringToFloat(calculateManagerHandsontableChangedData.getUpdatelist().get(i).getWeightWaterCut()));
-						production.setProductionGasOilRatio(StringManagerUtils.stringToFloat(calculateManagerHandsontableChangedData.getUpdatelist().get(i).getProductionGasOilRatio()));
+						production.setWaterCut(StringManagerUtils.stringToFloat(calculateManagerTableChangedData.getUpdatelist().get(i).getWeightWaterCut()));
+						production.setProductionGasOilRatio(StringManagerUtils.stringToFloat(calculateManagerTableChangedData.getUpdatelist().get(i).getProductionGasOilRatio()));
 					}else{
 						production.setWaterCut(100);
 					}
 					
-					production.setProducingfluidLevel(StringManagerUtils.stringToFloat(calculateManagerHandsontableChangedData.getUpdatelist().get(i).getProducingFluidLevel()));
-					production.setPumpSettingDepth(StringManagerUtils.stringToFloat(calculateManagerHandsontableChangedData.getUpdatelist().get(i).getPumpSettingDepth()));
+					production.setProducingfluidLevel(StringManagerUtils.stringToFloat(calculateManagerTableChangedData.getUpdatelist().get(i).getProducingFluidLevel()));
+					production.setPumpSettingDepth(StringManagerUtils.stringToFloat(calculateManagerTableChangedData.getUpdatelist().get(i).getPumpSettingDepth()));
 					
 					if(applicationScenarios!=0){
 						float weightWaterCut=CalculateUtils.volumeWaterCutToWeightWaterCut(production.getWaterCut(), fluidPVT.getCrudeOilDensity(), fluidPVT.getWaterDensity());
@@ -743,92 +743,92 @@ public class CalculateManagerService<T> extends BaseService<T> {
 					
 					
 					String barrelType="";
-					if(languageResourceMap.get("barrelType_L").equalsIgnoreCase(calculateManagerHandsontableChangedData.getUpdatelist().get(i).getBarrelTypeName())){
+					if(languageResourceMap.get("barrelType_L").equalsIgnoreCase(calculateManagerTableChangedData.getUpdatelist().get(i).getBarrelTypeName())){
 						barrelType="L";
-					}else if(languageResourceMap.get("barrelType_H").equalsIgnoreCase(calculateManagerHandsontableChangedData.getUpdatelist().get(i).getBarrelTypeName())){
+					}else if(languageResourceMap.get("barrelType_H").equalsIgnoreCase(calculateManagerTableChangedData.getUpdatelist().get(i).getBarrelTypeName())){
 						barrelType="H";
 					}
 					
 					pump.setBarrelType(barrelType);
-					pump.setPumpGrade(StringManagerUtils.stringToInteger(calculateManagerHandsontableChangedData.getUpdatelist().get(i).getPumpGrade()));
-					pump.setPumpBoreDiameter((float) (StringManagerUtils.stringToFloat(calculateManagerHandsontableChangedData.getUpdatelist().get(i).getPumpboreDiameter())*0.001));
-					pump.setPumpBoreDiameter2((float) (StringManagerUtils.stringToFloat(calculateManagerHandsontableChangedData.getUpdatelist().get(i).getPumpboreDiameter2())*0.001));
-					pump.setPlungerLength(StringManagerUtils.stringToFloat(calculateManagerHandsontableChangedData.getUpdatelist().get(i).getPlungerLength()));
+					pump.setPumpGrade(StringManagerUtils.stringToInteger(calculateManagerTableChangedData.getUpdatelist().get(i).getPumpGrade()));
+					pump.setPumpBoreDiameter((float) (StringManagerUtils.stringToFloat(calculateManagerTableChangedData.getUpdatelist().get(i).getPumpboreDiameter())*0.001));
+					pump.setPumpBoreDiameter2((float) (StringManagerUtils.stringToFloat(calculateManagerTableChangedData.getUpdatelist().get(i).getPumpboreDiameter2())*0.001));
+					pump.setPlungerLength(StringManagerUtils.stringToFloat(calculateManagerTableChangedData.getUpdatelist().get(i).getPlungerLength()));
 					
 					
-					if(StringManagerUtils.stringToFloat(calculateManagerHandsontableChangedData.getUpdatelist().get(i).getRodLength1())>0){
+					if(StringManagerUtils.stringToFloat(calculateManagerTableChangedData.getUpdatelist().get(i).getRodLength1())>0){
 						SRPCalculateRequestData.EveryRod everyRod=new SRPCalculateRequestData.EveryRod();
 						int rodType=0;
-						if(languageResourceMap.get("rodStringTypeValue1").equalsIgnoreCase(calculateManagerHandsontableChangedData.getUpdatelist().get(i).getRodTypeName1())){
+						if(languageResourceMap.get("rodStringTypeValue1").equalsIgnoreCase(calculateManagerTableChangedData.getUpdatelist().get(i).getRodTypeName1())){
 							rodType=1;
-						}else if(languageResourceMap.get("rodStringTypeValue2").equalsIgnoreCase(calculateManagerHandsontableChangedData.getUpdatelist().get(i).getRodTypeName1())){
+						}else if(languageResourceMap.get("rodStringTypeValue2").equalsIgnoreCase(calculateManagerTableChangedData.getUpdatelist().get(i).getRodTypeName1())){
 							rodType=2;
-						}else if(languageResourceMap.get("rodStringTypeValue3").equalsIgnoreCase(calculateManagerHandsontableChangedData.getUpdatelist().get(i).getRodTypeName1())){
+						}else if(languageResourceMap.get("rodStringTypeValue3").equalsIgnoreCase(calculateManagerTableChangedData.getUpdatelist().get(i).getRodTypeName1())){
 							rodType=3;
 						}
 						everyRod.setType(rodType);
-						everyRod.setGrade(calculateManagerHandsontableChangedData.getUpdatelist().get(i).getRodGrade1());
-						everyRod.setInsideDiameter((float) (StringManagerUtils.stringToFloat(calculateManagerHandsontableChangedData.getUpdatelist().get(i).getRodInsideDiameter1())*0.001));
-						everyRod.setOutsideDiameter((float) (StringManagerUtils.stringToFloat(calculateManagerHandsontableChangedData.getUpdatelist().get(i).getRodOutsideDiameter1())*0.001));
-						everyRod.setLength(StringManagerUtils.stringToFloat(calculateManagerHandsontableChangedData.getUpdatelist().get(i).getRodLength1()));
+						everyRod.setGrade(calculateManagerTableChangedData.getUpdatelist().get(i).getRodGrade1());
+						everyRod.setInsideDiameter((float) (StringManagerUtils.stringToFloat(calculateManagerTableChangedData.getUpdatelist().get(i).getRodInsideDiameter1())*0.001));
+						everyRod.setOutsideDiameter((float) (StringManagerUtils.stringToFloat(calculateManagerTableChangedData.getUpdatelist().get(i).getRodOutsideDiameter1())*0.001));
+						everyRod.setLength(StringManagerUtils.stringToFloat(calculateManagerTableChangedData.getUpdatelist().get(i).getRodLength1()));
 						rodString.getEveryRod().add(everyRod);
 					}
 					
-					if(StringManagerUtils.stringToFloat(calculateManagerHandsontableChangedData.getUpdatelist().get(i).getRodLength2())>0){
+					if(StringManagerUtils.stringToFloat(calculateManagerTableChangedData.getUpdatelist().get(i).getRodLength2())>0){
 						SRPCalculateRequestData.EveryRod everyRod=new SRPCalculateRequestData.EveryRod();
 						int rodType=0;
-						if(languageResourceMap.get("rodStringTypeValue1").equalsIgnoreCase(calculateManagerHandsontableChangedData.getUpdatelist().get(i).getRodTypeName2())){
+						if(languageResourceMap.get("rodStringTypeValue1").equalsIgnoreCase(calculateManagerTableChangedData.getUpdatelist().get(i).getRodTypeName2())){
 							rodType=1;
-						}else if(languageResourceMap.get("rodStringTypeValue2").equalsIgnoreCase(calculateManagerHandsontableChangedData.getUpdatelist().get(i).getRodTypeName2())){
+						}else if(languageResourceMap.get("rodStringTypeValue2").equalsIgnoreCase(calculateManagerTableChangedData.getUpdatelist().get(i).getRodTypeName2())){
 							rodType=2;
-						}else if(languageResourceMap.get("rodStringTypeValue3").equalsIgnoreCase(calculateManagerHandsontableChangedData.getUpdatelist().get(i).getRodTypeName2())){
+						}else if(languageResourceMap.get("rodStringTypeValue3").equalsIgnoreCase(calculateManagerTableChangedData.getUpdatelist().get(i).getRodTypeName2())){
 							rodType=3;
 						}
 						everyRod.setType(rodType);
-						everyRod.setGrade(calculateManagerHandsontableChangedData.getUpdatelist().get(i).getRodGrade2());
-						everyRod.setInsideDiameter((float) (StringManagerUtils.stringToFloat(calculateManagerHandsontableChangedData.getUpdatelist().get(i).getRodInsideDiameter2())*0.001));
-						everyRod.setOutsideDiameter((float) (StringManagerUtils.stringToFloat(calculateManagerHandsontableChangedData.getUpdatelist().get(i).getRodOutsideDiameter2())*0.001));
-						everyRod.setLength(StringManagerUtils.stringToFloat(calculateManagerHandsontableChangedData.getUpdatelist().get(i).getRodLength2()));
+						everyRod.setGrade(calculateManagerTableChangedData.getUpdatelist().get(i).getRodGrade2());
+						everyRod.setInsideDiameter((float) (StringManagerUtils.stringToFloat(calculateManagerTableChangedData.getUpdatelist().get(i).getRodInsideDiameter2())*0.001));
+						everyRod.setOutsideDiameter((float) (StringManagerUtils.stringToFloat(calculateManagerTableChangedData.getUpdatelist().get(i).getRodOutsideDiameter2())*0.001));
+						everyRod.setLength(StringManagerUtils.stringToFloat(calculateManagerTableChangedData.getUpdatelist().get(i).getRodLength2()));
 						rodString.getEveryRod().add(everyRod);
 					}
 					
-					if(StringManagerUtils.stringToFloat(calculateManagerHandsontableChangedData.getUpdatelist().get(i).getRodLength3())>0){
+					if(StringManagerUtils.stringToFloat(calculateManagerTableChangedData.getUpdatelist().get(i).getRodLength3())>0){
 						SRPCalculateRequestData.EveryRod everyRod=new SRPCalculateRequestData.EveryRod();
 						int rodType=0;
-						if(languageResourceMap.get("rodStringTypeValue1").equalsIgnoreCase(calculateManagerHandsontableChangedData.getUpdatelist().get(i).getRodTypeName3())){
+						if(languageResourceMap.get("rodStringTypeValue1").equalsIgnoreCase(calculateManagerTableChangedData.getUpdatelist().get(i).getRodTypeName3())){
 							rodType=1;
-						}else if(languageResourceMap.get("rodStringTypeValue2").equalsIgnoreCase(calculateManagerHandsontableChangedData.getUpdatelist().get(i).getRodTypeName3())){
+						}else if(languageResourceMap.get("rodStringTypeValue2").equalsIgnoreCase(calculateManagerTableChangedData.getUpdatelist().get(i).getRodTypeName3())){
 							rodType=2;
-						}else if(languageResourceMap.get("rodStringTypeValue3").equalsIgnoreCase(calculateManagerHandsontableChangedData.getUpdatelist().get(i).getRodTypeName3())){
+						}else if(languageResourceMap.get("rodStringTypeValue3").equalsIgnoreCase(calculateManagerTableChangedData.getUpdatelist().get(i).getRodTypeName3())){
 							rodType=3;
 						}
 						everyRod.setType(rodType);
-						everyRod.setGrade(calculateManagerHandsontableChangedData.getUpdatelist().get(i).getRodGrade3());
-						everyRod.setInsideDiameter((float) (StringManagerUtils.stringToFloat(calculateManagerHandsontableChangedData.getUpdatelist().get(i).getRodInsideDiameter3())*0.001));
-						everyRod.setOutsideDiameter((float) (StringManagerUtils.stringToFloat(calculateManagerHandsontableChangedData.getUpdatelist().get(i).getRodOutsideDiameter3())*0.001));
-						everyRod.setLength(StringManagerUtils.stringToFloat(calculateManagerHandsontableChangedData.getUpdatelist().get(i).getRodLength3()));
+						everyRod.setGrade(calculateManagerTableChangedData.getUpdatelist().get(i).getRodGrade3());
+						everyRod.setInsideDiameter((float) (StringManagerUtils.stringToFloat(calculateManagerTableChangedData.getUpdatelist().get(i).getRodInsideDiameter3())*0.001));
+						everyRod.setOutsideDiameter((float) (StringManagerUtils.stringToFloat(calculateManagerTableChangedData.getUpdatelist().get(i).getRodOutsideDiameter3())*0.001));
+						everyRod.setLength(StringManagerUtils.stringToFloat(calculateManagerTableChangedData.getUpdatelist().get(i).getRodLength3()));
 						rodString.getEveryRod().add(everyRod);
 					}
 					
-					if(StringManagerUtils.stringToFloat(calculateManagerHandsontableChangedData.getUpdatelist().get(i).getRodLength4())>0){
+					if(StringManagerUtils.stringToFloat(calculateManagerTableChangedData.getUpdatelist().get(i).getRodLength4())>0){
 						SRPCalculateRequestData.EveryRod everyRod=new SRPCalculateRequestData.EveryRod();
 						int rodType=0;
-						if(languageResourceMap.get("rodStringTypeValue1").equalsIgnoreCase(calculateManagerHandsontableChangedData.getUpdatelist().get(i).getRodTypeName4())){
+						if(languageResourceMap.get("rodStringTypeValue1").equalsIgnoreCase(calculateManagerTableChangedData.getUpdatelist().get(i).getRodTypeName4())){
 							rodType=1;
-						}else if(languageResourceMap.get("rodStringTypeValue2").equalsIgnoreCase(calculateManagerHandsontableChangedData.getUpdatelist().get(i).getRodTypeName4())){
+						}else if(languageResourceMap.get("rodStringTypeValue2").equalsIgnoreCase(calculateManagerTableChangedData.getUpdatelist().get(i).getRodTypeName4())){
 							rodType=2;
-						}else if(languageResourceMap.get("rodStringTypeValue3").equalsIgnoreCase(calculateManagerHandsontableChangedData.getUpdatelist().get(i).getRodTypeName4())){
+						}else if(languageResourceMap.get("rodStringTypeValue3").equalsIgnoreCase(calculateManagerTableChangedData.getUpdatelist().get(i).getRodTypeName4())){
 							rodType=3;
 						}
 						everyRod.setType(rodType);
-						everyRod.setGrade(calculateManagerHandsontableChangedData.getUpdatelist().get(i).getRodGrade4());
-						everyRod.setInsideDiameter((float) (StringManagerUtils.stringToFloat(calculateManagerHandsontableChangedData.getUpdatelist().get(i).getRodInsideDiameter4())*0.001));
-						everyRod.setOutsideDiameter((float) (StringManagerUtils.stringToFloat(calculateManagerHandsontableChangedData.getUpdatelist().get(i).getRodOutsideDiameter4())*0.001));
-						everyRod.setLength(StringManagerUtils.stringToFloat(calculateManagerHandsontableChangedData.getUpdatelist().get(i).getRodLength4()));
+						everyRod.setGrade(calculateManagerTableChangedData.getUpdatelist().get(i).getRodGrade4());
+						everyRod.setInsideDiameter((float) (StringManagerUtils.stringToFloat(calculateManagerTableChangedData.getUpdatelist().get(i).getRodInsideDiameter4())*0.001));
+						everyRod.setOutsideDiameter((float) (StringManagerUtils.stringToFloat(calculateManagerTableChangedData.getUpdatelist().get(i).getRodOutsideDiameter4())*0.001));
+						everyRod.setLength(StringManagerUtils.stringToFloat(calculateManagerTableChangedData.getUpdatelist().get(i).getRodLength4()));
 						rodString.getEveryRod().add(everyRod);
 					}
 					
-					String manualInterventionResultName=calculateManagerHandsontableChangedData.getUpdatelist().get(i).getManualInterventionResult();
+					String manualInterventionResultName=calculateManagerTableChangedData.getUpdatelist().get(i).getManualInterventionResult();
 					int manualInterventionResultCode=0;
 					if(!languageResourceMap.get("noIntervention").equalsIgnoreCase(manualInterventionResultName)){
 						WorkType workType=MemoryDataManagerTask.getWorkTypeByName(manualInterventionResultName,language);
@@ -838,9 +838,9 @@ public class CalculateManagerService<T> extends BaseService<T> {
 					}
 					manualIntervention.setCode(manualInterventionResultCode);
 					
-					manualIntervention.setNetGrossRatio(StringManagerUtils.stringToFloat(calculateManagerHandsontableChangedData.getUpdatelist().get(i).getNetGrossRatio()));
-					manualIntervention.setNetGrossValue(StringManagerUtils.stringToFloat(calculateManagerHandsontableChangedData.getUpdatelist().get(i).getNetGrossValue()));
-					manualIntervention.setLevelCorrectValue(StringManagerUtils.stringToFloat(calculateManagerHandsontableChangedData.getUpdatelist().get(i).getLevelCorrectValue()));
+					manualIntervention.setNetGrossRatio(StringManagerUtils.stringToFloat(calculateManagerTableChangedData.getUpdatelist().get(i).getNetGrossRatio()));
+					manualIntervention.setNetGrossValue(StringManagerUtils.stringToFloat(calculateManagerTableChangedData.getUpdatelist().get(i).getNetGrossValue()));
+					manualIntervention.setLevelCorrectValue(StringManagerUtils.stringToFloat(calculateManagerTableChangedData.getUpdatelist().get(i).getLevelCorrectValue()));
 					
 					
 					productionDataBuff.append("{");
@@ -855,7 +855,7 @@ public class CalculateManagerService<T> extends BaseService<T> {
 					productionDataBuff.append("\"ManualIntervention\":"+(manualIntervention!=null?gson.toJson(manualIntervention):"{}"));
 					productionDataBuff.append("}");
 					
-					String updateSql="update tbl_srpacqdata_hist t set t.resultstatus=2,t.productiondata='"+productionDataBuff.toString()+"' where t.id="+calculateManagerHandsontableChangedData.getUpdatelist().get(i).getRecordId();
+					String updateSql="update tbl_srpacqdata_hist t set t.resultstatus=2,t.productiondata='"+productionDataBuff.toString()+"' where t.id="+calculateManagerTableChangedData.getUpdatelist().get(i).getRecordId();
 					
 					this.getBaseDao().updateOrDeleteBySql(updateSql);
 				}
@@ -867,12 +867,12 @@ public class CalculateManagerService<T> extends BaseService<T> {
 		}
 	}
 	
-	public void saveRPMReCalculateData(CalculateManagerHandsontableChangedData calculateManagerHandsontableChangedData,int applicationScenarios,String language) throws Exception {
+	public void saveRPMReCalculateData(CalculateManagerChangedData calculateManagerTableChangedData,int applicationScenarios,String language) throws Exception {
 		Gson gson = new Gson();
 		java.lang.reflect.Type type=null;
 		Map<String,String> languageResourceMap=MemoryDataManagerTask.getLanguageResource(language);
-		if(calculateManagerHandsontableChangedData.getUpdatelist()!=null){
-			for(int i=0;i<calculateManagerHandsontableChangedData.getUpdatelist().size();i++){
+		if(calculateManagerTableChangedData.getUpdatelist()!=null){
+			for(int i=0;i<calculateManagerTableChangedData.getUpdatelist().size();i++){
 				StringBuffer productionDataBuff = new StringBuffer();
 				
 				PCPCalculateRequestData.FluidPVT fluidPVT=new PCPCalculateRequestData.FluidPVT();
@@ -896,31 +896,31 @@ public class CalculateManagerService<T> extends BaseService<T> {
 				PCPCalculateRequestData.ManualIntervention manualIntervention=new PCPCalculateRequestData.ManualIntervention();
 				
 				if(applicationScenarios!=0){
-					fluidPVT.setCrudeOilDensity(StringManagerUtils.stringToFloat(calculateManagerHandsontableChangedData.getUpdatelist().get(i).getCrudeoilDensity()));
-					fluidPVT.setSaturationPressure(StringManagerUtils.stringToFloat(calculateManagerHandsontableChangedData.getUpdatelist().get(i).getSaturationPressure()));
+					fluidPVT.setCrudeOilDensity(StringManagerUtils.stringToFloat(calculateManagerTableChangedData.getUpdatelist().get(i).getCrudeoilDensity()));
+					fluidPVT.setSaturationPressure(StringManagerUtils.stringToFloat(calculateManagerTableChangedData.getUpdatelist().get(i).getSaturationPressure()));
 				}
-				fluidPVT.setWaterDensity(StringManagerUtils.stringToFloat(calculateManagerHandsontableChangedData.getUpdatelist().get(i).getWaterDensity()));
-				fluidPVT.setNaturalGasRelativeDensity(StringManagerUtils.stringToFloat(calculateManagerHandsontableChangedData.getUpdatelist().get(i).getNaturalGasRelativeDensity()));
+				fluidPVT.setWaterDensity(StringManagerUtils.stringToFloat(calculateManagerTableChangedData.getUpdatelist().get(i).getWaterDensity()));
+				fluidPVT.setNaturalGasRelativeDensity(StringManagerUtils.stringToFloat(calculateManagerTableChangedData.getUpdatelist().get(i).getNaturalGasRelativeDensity()));
 				
 				
-				reservoir.setDepth(StringManagerUtils.stringToFloat(calculateManagerHandsontableChangedData.getUpdatelist().get(i).getReservoirDepth()));
-				reservoir.setTemperature(StringManagerUtils.stringToFloat(calculateManagerHandsontableChangedData.getUpdatelist().get(i).getReservoirTemperature()));
+				reservoir.setDepth(StringManagerUtils.stringToFloat(calculateManagerTableChangedData.getUpdatelist().get(i).getReservoirDepth()));
+				reservoir.setTemperature(StringManagerUtils.stringToFloat(calculateManagerTableChangedData.getUpdatelist().get(i).getReservoirTemperature()));
 				
-				tubingString.getEveryTubing().get(0).setInsideDiameter((float) (StringManagerUtils.stringToFloat(calculateManagerHandsontableChangedData.getUpdatelist().get(i).getTubingStringInsideDiameter())*0.001));
-				casingString.getEveryCasing().get(0).setInsideDiameter((float) (StringManagerUtils.stringToFloat(calculateManagerHandsontableChangedData.getUpdatelist().get(i).getCasingStringInsideDiameter())*0.001));
+				tubingString.getEveryTubing().get(0).setInsideDiameter((float) (StringManagerUtils.stringToFloat(calculateManagerTableChangedData.getUpdatelist().get(i).getTubingStringInsideDiameter())*0.001));
+				casingString.getEveryCasing().get(0).setInsideDiameter((float) (StringManagerUtils.stringToFloat(calculateManagerTableChangedData.getUpdatelist().get(i).getCasingStringInsideDiameter())*0.001));
 				
-				production.setTubingPressure(StringManagerUtils.stringToFloat(calculateManagerHandsontableChangedData.getUpdatelist().get(i).getTubingPressure()));
-				production.setCasingPressure(StringManagerUtils.stringToFloat(calculateManagerHandsontableChangedData.getUpdatelist().get(i).getCasingPressure()));
-				production.setWellHeadTemperature(StringManagerUtils.stringToFloat(calculateManagerHandsontableChangedData.getUpdatelist().get(i).getWellHeadFluidTemperature()));
+				production.setTubingPressure(StringManagerUtils.stringToFloat(calculateManagerTableChangedData.getUpdatelist().get(i).getTubingPressure()));
+				production.setCasingPressure(StringManagerUtils.stringToFloat(calculateManagerTableChangedData.getUpdatelist().get(i).getCasingPressure()));
+				production.setWellHeadTemperature(StringManagerUtils.stringToFloat(calculateManagerTableChangedData.getUpdatelist().get(i).getWellHeadFluidTemperature()));
 				if(applicationScenarios!=0){
-					production.setWaterCut(StringManagerUtils.stringToFloat(calculateManagerHandsontableChangedData.getUpdatelist().get(i).getWeightWaterCut()));
-					production.setProductionGasOilRatio(StringManagerUtils.stringToFloat(calculateManagerHandsontableChangedData.getUpdatelist().get(i).getProductionGasOilRatio()));
+					production.setWaterCut(StringManagerUtils.stringToFloat(calculateManagerTableChangedData.getUpdatelist().get(i).getWeightWaterCut()));
+					production.setProductionGasOilRatio(StringManagerUtils.stringToFloat(calculateManagerTableChangedData.getUpdatelist().get(i).getProductionGasOilRatio()));
 				}else{
 					production.setWaterCut(100);
 				}
 				
-				production.setProducingfluidLevel(StringManagerUtils.stringToFloat(calculateManagerHandsontableChangedData.getUpdatelist().get(i).getProducingFluidLevel()));
-				production.setPumpSettingDepth(StringManagerUtils.stringToFloat(calculateManagerHandsontableChangedData.getUpdatelist().get(i).getPumpSettingDepth()));
+				production.setProducingfluidLevel(StringManagerUtils.stringToFloat(calculateManagerTableChangedData.getUpdatelist().get(i).getProducingFluidLevel()));
+				production.setPumpSettingDepth(StringManagerUtils.stringToFloat(calculateManagerTableChangedData.getUpdatelist().get(i).getPumpSettingDepth()));
 				
 				if(applicationScenarios!=0){
 					float weightWaterCut=CalculateUtils.volumeWaterCutToWeightWaterCut(production.getWaterCut(), fluidPVT.getCrudeOilDensity(), fluidPVT.getWaterDensity());
@@ -929,84 +929,84 @@ public class CalculateManagerService<T> extends BaseService<T> {
 					production.setWeightWaterCut(100);
 				}
 				
-				pump.setBarrelLength(StringManagerUtils.stringToFloat(calculateManagerHandsontableChangedData.getUpdatelist().get(i).getBarrelLength()));
-				pump.setBarrelSeries(StringManagerUtils.stringToInteger(calculateManagerHandsontableChangedData.getUpdatelist().get(i).getBarrelSeries()));
-				pump.setRotorDiameter((float) (StringManagerUtils.stringToFloat(calculateManagerHandsontableChangedData.getUpdatelist().get(i).getRotorDiameter())*0.001));
-				pump.setQPR((float)(StringManagerUtils.stringToFloat(calculateManagerHandsontableChangedData.getUpdatelist().get(i).getQPR())*0.001*0.001));
+				pump.setBarrelLength(StringManagerUtils.stringToFloat(calculateManagerTableChangedData.getUpdatelist().get(i).getBarrelLength()));
+				pump.setBarrelSeries(StringManagerUtils.stringToInteger(calculateManagerTableChangedData.getUpdatelist().get(i).getBarrelSeries()));
+				pump.setRotorDiameter((float) (StringManagerUtils.stringToFloat(calculateManagerTableChangedData.getUpdatelist().get(i).getRotorDiameter())*0.001));
+				pump.setQPR((float)(StringManagerUtils.stringToFloat(calculateManagerTableChangedData.getUpdatelist().get(i).getQPR())*0.001*0.001));
 				
-				if(StringManagerUtils.stringToFloat(calculateManagerHandsontableChangedData.getUpdatelist().get(i).getRodLength1())>0){
+				if(StringManagerUtils.stringToFloat(calculateManagerTableChangedData.getUpdatelist().get(i).getRodLength1())>0){
 					PCPCalculateRequestData.EveryRod everyRod=new PCPCalculateRequestData.EveryRod();
 					int rodType=0;
-					if(languageResourceMap.get("rodStringTypeValue1").equalsIgnoreCase(calculateManagerHandsontableChangedData.getUpdatelist().get(i).getRodTypeName1())){
+					if(languageResourceMap.get("rodStringTypeValue1").equalsIgnoreCase(calculateManagerTableChangedData.getUpdatelist().get(i).getRodTypeName1())){
 						rodType=1;
-					}else if(languageResourceMap.get("rodStringTypeValue2").equalsIgnoreCase(calculateManagerHandsontableChangedData.getUpdatelist().get(i).getRodTypeName1())){
+					}else if(languageResourceMap.get("rodStringTypeValue2").equalsIgnoreCase(calculateManagerTableChangedData.getUpdatelist().get(i).getRodTypeName1())){
 						rodType=2;
-					}else if(languageResourceMap.get("rodStringTypeValue3").equalsIgnoreCase(calculateManagerHandsontableChangedData.getUpdatelist().get(i).getRodTypeName1())){
+					}else if(languageResourceMap.get("rodStringTypeValue3").equalsIgnoreCase(calculateManagerTableChangedData.getUpdatelist().get(i).getRodTypeName1())){
 						rodType=3;
 					}
 					everyRod.setType(rodType);
-					everyRod.setGrade(calculateManagerHandsontableChangedData.getUpdatelist().get(i).getRodGrade1());
-					everyRod.setInsideDiameter((float) (StringManagerUtils.stringToFloat(calculateManagerHandsontableChangedData.getUpdatelist().get(i).getRodInsideDiameter1())*0.001));
-					everyRod.setOutsideDiameter((float) (StringManagerUtils.stringToFloat(calculateManagerHandsontableChangedData.getUpdatelist().get(i).getRodOutsideDiameter1())*0.001));
-					everyRod.setLength(StringManagerUtils.stringToFloat(calculateManagerHandsontableChangedData.getUpdatelist().get(i).getRodLength1()));
+					everyRod.setGrade(calculateManagerTableChangedData.getUpdatelist().get(i).getRodGrade1());
+					everyRod.setInsideDiameter((float) (StringManagerUtils.stringToFloat(calculateManagerTableChangedData.getUpdatelist().get(i).getRodInsideDiameter1())*0.001));
+					everyRod.setOutsideDiameter((float) (StringManagerUtils.stringToFloat(calculateManagerTableChangedData.getUpdatelist().get(i).getRodOutsideDiameter1())*0.001));
+					everyRod.setLength(StringManagerUtils.stringToFloat(calculateManagerTableChangedData.getUpdatelist().get(i).getRodLength1()));
 					rodString.getEveryRod().add(everyRod);
 				}
 				
-				if(StringManagerUtils.stringToFloat(calculateManagerHandsontableChangedData.getUpdatelist().get(i).getRodLength2())>0){
+				if(StringManagerUtils.stringToFloat(calculateManagerTableChangedData.getUpdatelist().get(i).getRodLength2())>0){
 					PCPCalculateRequestData.EveryRod everyRod=new PCPCalculateRequestData.EveryRod();
 					int rodType=0;
-					if(languageResourceMap.get("rodStringTypeValue1").equalsIgnoreCase(calculateManagerHandsontableChangedData.getUpdatelist().get(i).getRodTypeName2())){
+					if(languageResourceMap.get("rodStringTypeValue1").equalsIgnoreCase(calculateManagerTableChangedData.getUpdatelist().get(i).getRodTypeName2())){
 						rodType=1;
-					}else if(languageResourceMap.get("rodStringTypeValue2").equalsIgnoreCase(calculateManagerHandsontableChangedData.getUpdatelist().get(i).getRodTypeName2())){
+					}else if(languageResourceMap.get("rodStringTypeValue2").equalsIgnoreCase(calculateManagerTableChangedData.getUpdatelist().get(i).getRodTypeName2())){
 						rodType=2;
-					}else if(languageResourceMap.get("rodStringTypeValue3").equalsIgnoreCase(calculateManagerHandsontableChangedData.getUpdatelist().get(i).getRodTypeName2())){
+					}else if(languageResourceMap.get("rodStringTypeValue3").equalsIgnoreCase(calculateManagerTableChangedData.getUpdatelist().get(i).getRodTypeName2())){
 						rodType=3;
 					}
 					everyRod.setType(rodType);
-					everyRod.setGrade(calculateManagerHandsontableChangedData.getUpdatelist().get(i).getRodGrade2());
-					everyRod.setInsideDiameter((float) (StringManagerUtils.stringToFloat(calculateManagerHandsontableChangedData.getUpdatelist().get(i).getRodInsideDiameter2())*0.001));
-					everyRod.setOutsideDiameter((float) (StringManagerUtils.stringToFloat(calculateManagerHandsontableChangedData.getUpdatelist().get(i).getRodOutsideDiameter2())*0.001));
-					everyRod.setLength(StringManagerUtils.stringToFloat(calculateManagerHandsontableChangedData.getUpdatelist().get(i).getRodLength2()));
+					everyRod.setGrade(calculateManagerTableChangedData.getUpdatelist().get(i).getRodGrade2());
+					everyRod.setInsideDiameter((float) (StringManagerUtils.stringToFloat(calculateManagerTableChangedData.getUpdatelist().get(i).getRodInsideDiameter2())*0.001));
+					everyRod.setOutsideDiameter((float) (StringManagerUtils.stringToFloat(calculateManagerTableChangedData.getUpdatelist().get(i).getRodOutsideDiameter2())*0.001));
+					everyRod.setLength(StringManagerUtils.stringToFloat(calculateManagerTableChangedData.getUpdatelist().get(i).getRodLength2()));
 					rodString.getEveryRod().add(everyRod);
 				}
 				
-				if(StringManagerUtils.stringToFloat(calculateManagerHandsontableChangedData.getUpdatelist().get(i).getRodLength3())>0){
+				if(StringManagerUtils.stringToFloat(calculateManagerTableChangedData.getUpdatelist().get(i).getRodLength3())>0){
 					PCPCalculateRequestData.EveryRod everyRod=new PCPCalculateRequestData.EveryRod();
 					int rodType=0;
-					if(languageResourceMap.get("rodStringTypeValue1").equalsIgnoreCase(calculateManagerHandsontableChangedData.getUpdatelist().get(i).getRodTypeName3())){
+					if(languageResourceMap.get("rodStringTypeValue1").equalsIgnoreCase(calculateManagerTableChangedData.getUpdatelist().get(i).getRodTypeName3())){
 						rodType=1;
-					}else if(languageResourceMap.get("rodStringTypeValue2").equalsIgnoreCase(calculateManagerHandsontableChangedData.getUpdatelist().get(i).getRodTypeName3())){
+					}else if(languageResourceMap.get("rodStringTypeValue2").equalsIgnoreCase(calculateManagerTableChangedData.getUpdatelist().get(i).getRodTypeName3())){
 						rodType=2;
-					}else if(languageResourceMap.get("rodStringTypeValue3").equalsIgnoreCase(calculateManagerHandsontableChangedData.getUpdatelist().get(i).getRodTypeName3())){
+					}else if(languageResourceMap.get("rodStringTypeValue3").equalsIgnoreCase(calculateManagerTableChangedData.getUpdatelist().get(i).getRodTypeName3())){
 						rodType=3;
 					}
 					everyRod.setType(rodType);
-					everyRod.setGrade(calculateManagerHandsontableChangedData.getUpdatelist().get(i).getRodGrade3());
-					everyRod.setInsideDiameter((float) (StringManagerUtils.stringToFloat(calculateManagerHandsontableChangedData.getUpdatelist().get(i).getRodInsideDiameter3())*0.001));
-					everyRod.setOutsideDiameter((float) (StringManagerUtils.stringToFloat(calculateManagerHandsontableChangedData.getUpdatelist().get(i).getRodOutsideDiameter3())*0.001));
-					everyRod.setLength(StringManagerUtils.stringToFloat(calculateManagerHandsontableChangedData.getUpdatelist().get(i).getRodLength3()));
+					everyRod.setGrade(calculateManagerTableChangedData.getUpdatelist().get(i).getRodGrade3());
+					everyRod.setInsideDiameter((float) (StringManagerUtils.stringToFloat(calculateManagerTableChangedData.getUpdatelist().get(i).getRodInsideDiameter3())*0.001));
+					everyRod.setOutsideDiameter((float) (StringManagerUtils.stringToFloat(calculateManagerTableChangedData.getUpdatelist().get(i).getRodOutsideDiameter3())*0.001));
+					everyRod.setLength(StringManagerUtils.stringToFloat(calculateManagerTableChangedData.getUpdatelist().get(i).getRodLength3()));
 					rodString.getEveryRod().add(everyRod);
 				}
 				
-				if(StringManagerUtils.stringToFloat(calculateManagerHandsontableChangedData.getUpdatelist().get(i).getRodLength4())>0){
+				if(StringManagerUtils.stringToFloat(calculateManagerTableChangedData.getUpdatelist().get(i).getRodLength4())>0){
 					PCPCalculateRequestData.EveryRod everyRod=new PCPCalculateRequestData.EveryRod();
 					int rodType=0;
-					if(languageResourceMap.get("rodStringTypeValue1").equalsIgnoreCase(calculateManagerHandsontableChangedData.getUpdatelist().get(i).getRodTypeName4())){
+					if(languageResourceMap.get("rodStringTypeValue1").equalsIgnoreCase(calculateManagerTableChangedData.getUpdatelist().get(i).getRodTypeName4())){
 						rodType=1;
-					}else if(languageResourceMap.get("rodStringTypeValue2").equalsIgnoreCase(calculateManagerHandsontableChangedData.getUpdatelist().get(i).getRodTypeName4())){
+					}else if(languageResourceMap.get("rodStringTypeValue2").equalsIgnoreCase(calculateManagerTableChangedData.getUpdatelist().get(i).getRodTypeName4())){
 						rodType=2;
-					}else if(languageResourceMap.get("rodStringTypeValue3").equalsIgnoreCase(calculateManagerHandsontableChangedData.getUpdatelist().get(i).getRodTypeName4())){
+					}else if(languageResourceMap.get("rodStringTypeValue3").equalsIgnoreCase(calculateManagerTableChangedData.getUpdatelist().get(i).getRodTypeName4())){
 						rodType=3;
 					}
 					everyRod.setType(rodType);
-					everyRod.setGrade(calculateManagerHandsontableChangedData.getUpdatelist().get(i).getRodGrade4());
-					everyRod.setInsideDiameter((float) (StringManagerUtils.stringToFloat(calculateManagerHandsontableChangedData.getUpdatelist().get(i).getRodInsideDiameter4())*0.001));
-					everyRod.setOutsideDiameter((float) (StringManagerUtils.stringToFloat(calculateManagerHandsontableChangedData.getUpdatelist().get(i).getRodOutsideDiameter4())*0.001));
-					everyRod.setLength(StringManagerUtils.stringToFloat(calculateManagerHandsontableChangedData.getUpdatelist().get(i).getRodLength4()));
+					everyRod.setGrade(calculateManagerTableChangedData.getUpdatelist().get(i).getRodGrade4());
+					everyRod.setInsideDiameter((float) (StringManagerUtils.stringToFloat(calculateManagerTableChangedData.getUpdatelist().get(i).getRodInsideDiameter4())*0.001));
+					everyRod.setOutsideDiameter((float) (StringManagerUtils.stringToFloat(calculateManagerTableChangedData.getUpdatelist().get(i).getRodOutsideDiameter4())*0.001));
+					everyRod.setLength(StringManagerUtils.stringToFloat(calculateManagerTableChangedData.getUpdatelist().get(i).getRodLength4()));
 					rodString.getEveryRod().add(everyRod);
 				}
 				
-				manualIntervention.setNetGrossRatio(StringManagerUtils.stringToFloat(calculateManagerHandsontableChangedData.getUpdatelist().get(i).getNetGrossRatio()));
+				manualIntervention.setNetGrossRatio(StringManagerUtils.stringToFloat(calculateManagerTableChangedData.getUpdatelist().get(i).getNetGrossRatio()));
 				
 				productionDataBuff.append("{");
 				productionDataBuff.append("\"FluidPVT\":"+(fluidPVT!=null?gson.toJson(fluidPVT):"{}")+",");
@@ -1019,7 +1019,7 @@ public class CalculateManagerService<T> extends BaseService<T> {
 				productionDataBuff.append("\"ManualIntervention\":"+(manualIntervention!=null?gson.toJson(manualIntervention):"{}"));
 				productionDataBuff.append("}");
 				
-				String updateSql="update tbl_pcpacqdata_hist t set t.resultstatus=2,t.productiondata='"+productionDataBuff.toString()+"' where t.id="+calculateManagerHandsontableChangedData.getUpdatelist().get(i).getRecordId();
+				String updateSql="update tbl_pcpacqdata_hist t set t.resultstatus=2,t.productiondata='"+productionDataBuff.toString()+"' where t.id="+calculateManagerTableChangedData.getUpdatelist().get(i).getRecordId();
 				
 				this.getBaseDao().updateOrDeleteBySql(updateSql);
 			}

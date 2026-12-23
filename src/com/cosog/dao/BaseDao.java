@@ -81,16 +81,15 @@ import com.cosog.model.calculate.SRPCalculateRequestData.EveryBalance;
 import com.cosog.model.drive.AcquisitionGroupResolutionData;
 import com.cosog.model.drive.AcquisitionItemInfo;
 import com.cosog.model.drive.ModbusProtocolConfig;
-import com.cosog.model.gridmodel.PumpingModelHandsontableChangedData;
-import com.cosog.model.gridmodel.AuxiliaryDeviceHandsontableChangedData;
-import com.cosog.model.gridmodel.CalculateManagerHandsontableChangedData;
-import com.cosog.model.gridmodel.ElecInverCalculateManagerHandsontableChangedData;
-import com.cosog.model.gridmodel.InverOptimizeHandsontableChangedData;
+import com.cosog.model.gridmodel.PumpingModelChangedData;
+import com.cosog.model.gridmodel.AuxiliaryDeviceChangedData;
+import com.cosog.model.gridmodel.CalculateManagerChangedData;
+import com.cosog.model.gridmodel.ElecInverCalculateManagerChangedData;
+import com.cosog.model.gridmodel.InverOptimizeChangedData;
 import com.cosog.model.gridmodel.ProductionOutGridPanelData;
-import com.cosog.model.gridmodel.ResProHandsontableChangedData;
 import com.cosog.model.gridmodel.ReservoirPropertyGridPanelData;
-import com.cosog.model.gridmodel.WellHandsontableChangedData;
-import com.cosog.model.gridmodel.WellProHandsontableChangedData;
+import com.cosog.model.gridmodel.WellChangedData;
+import com.cosog.model.gridmodel.WellProChangedData;
 import com.cosog.model.gridmodel.WellringGridPanelData;
 import com.cosog.service.back.WellInformationManagerService;
 import com.cosog.task.EquipmentDriverServerTask;
@@ -1052,9 +1051,9 @@ public class BaseDao extends HibernateDaoSupport {
 	}
 	
 	@SuppressWarnings("resource")
-	public List<WellHandsontableChangedData.Updatelist> saveDeviceData(
+	public List<WellChangedData.Updatelist> saveDeviceData(
 			WellInformationManagerService<?> wellInformationManagerService,
-			WellHandsontableChangedData wellHandsontableChangedData,
+			WellChangedData wellTableChangedData,
 			String orgId,String deviceType,User user,int isCheckout) throws SQLException {
 		Connection conn=SessionFactoryUtils.getDataSource(getSessionFactory()).getConnection();
 		Map<String,String> languageResourceMap=MemoryDataManagerTask.getLanguageResource(user.getLanguageName());
@@ -1065,52 +1064,52 @@ public class BaseDao extends HibernateDaoSupport {
 		List<String> deleteWellList=new ArrayList<String>();
 		List<String> deleteWellNameList=new ArrayList<String>();
 		List<String> disableWellIdList=new ArrayList<String>();
-		List<WellHandsontableChangedData.Updatelist> collisionList=new ArrayList<WellHandsontableChangedData.Updatelist>();
+		List<WellChangedData.Updatelist> collisionList=new ArrayList<WellChangedData.Updatelist>();
 		
 		License license=LicenseMap.getMapObject().get(LicenseMap.SN);
 		
 		try {
 			cs = conn.prepareCall("{call prd_update_device(?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)}");
 			
-			Map<Integer,WellHandsontableChangedData.Updatelist> updateDeviceMap=new HashMap<>();
-			if(wellHandsontableChangedData.getUpdatelist()!=null){
-				for(int i=0;i<wellHandsontableChangedData.getUpdatelist().size();i++){
-					if(StringManagerUtils.isNotNull(wellHandsontableChangedData.getUpdatelist().get(i).getDeviceName())){
-						updateDeviceMap.put(StringManagerUtils.stringToInteger(wellHandsontableChangedData.getUpdatelist().get(i).getId()), wellHandsontableChangedData.getUpdatelist().get(i));
+			Map<Integer,WellChangedData.Updatelist> updateDeviceMap=new HashMap<>();
+			if(wellTableChangedData.getUpdatelist()!=null){
+				for(int i=0;i<wellTableChangedData.getUpdatelist().size();i++){
+					if(StringManagerUtils.isNotNull(wellTableChangedData.getUpdatelist().get(i).getDeviceName())){
+						updateDeviceMap.put(StringManagerUtils.stringToInteger(wellTableChangedData.getUpdatelist().get(i).getId()), wellTableChangedData.getUpdatelist().get(i));
 					}
 				}
 				
-				for(int i=0;i<wellHandsontableChangedData.getUpdatelist().size();i++){
+				for(int i=0;i<wellTableChangedData.getUpdatelist().size();i++){
 					try{
-						if(StringManagerUtils.isNotNull(wellHandsontableChangedData.getUpdatelist().get(i).getDeviceName())){
-							DeviceInfo deviceInfo=MemoryDataManagerTask.getDeviceInfo(wellHandsontableChangedData.getUpdatelist().get(i).getId());
+						if(StringManagerUtils.isNotNull(wellTableChangedData.getUpdatelist().get(i).getDeviceName())){
+							DeviceInfo deviceInfo=MemoryDataManagerTask.getDeviceInfo(wellTableChangedData.getUpdatelist().get(i).getId());
 							
 							int status=1;
-							if(languageResourceMap.get("disable").equalsIgnoreCase(wellHandsontableChangedData.getUpdatelist().get(i).getStatusName())){
+							if(languageResourceMap.get("disable").equalsIgnoreCase(wellTableChangedData.getUpdatelist().get(i).getStatusName())){
 								status=0;
-								disableWellIdList.add(wellHandsontableChangedData.getUpdatelist().get(i).getId());
+								disableWellIdList.add(wellTableChangedData.getUpdatelist().get(i).getId());
 							}
-							cs.setString(1, wellHandsontableChangedData.getUpdatelist().get(i).getId());
-							cs.setString(2, wellHandsontableChangedData.getUpdatelist().get(i).getDeviceName());
+							cs.setString(1, wellTableChangedData.getUpdatelist().get(i).getId());
+							cs.setString(2, wellTableChangedData.getUpdatelist().get(i).getDeviceName());
 							
-							String applicationScenariosValueStr=MemoryDataManagerTask.getCodeValue("APPLICATIONSCENARIOS", wellHandsontableChangedData.getUpdatelist().get(i).getApplicationScenariosName(), user.getLanguageName());
+							String applicationScenariosValueStr=MemoryDataManagerTask.getCodeValue("APPLICATIONSCENARIOS", wellTableChangedData.getUpdatelist().get(i).getApplicationScenariosName(), user.getLanguageName());
 							cs.setInt(3, StringManagerUtils.stringToInteger(applicationScenariosValueStr));
 							
-							cs.setString(4, wellHandsontableChangedData.getUpdatelist().get(i).getDeviceTabInstance());
+							cs.setString(4, wellTableChangedData.getUpdatelist().get(i).getDeviceTabInstance());
 							
-							cs.setString(5, wellHandsontableChangedData.getUpdatelist().get(i).getInstanceName());
-							cs.setString(6, wellHandsontableChangedData.getUpdatelist().get(i).getDisplayInstanceName());
-							cs.setString(7, wellHandsontableChangedData.getUpdatelist().get(i).getReportInstanceName());
-							cs.setString(8, wellHandsontableChangedData.getUpdatelist().get(i).getAlarmInstanceName());
-							cs.setString(9, wellHandsontableChangedData.getUpdatelist().get(i).getTcpType().toLowerCase().replaceAll("tcpserver", "TCP Server").replaceAll("tcpclient", "TCP Client"));
-							cs.setString(10, wellHandsontableChangedData.getUpdatelist().get(i).getSignInId());
-							cs.setString(11, wellHandsontableChangedData.getUpdatelist().get(i).getIpPort().replaceAll("：", ":"));
-							cs.setString(12, wellHandsontableChangedData.getUpdatelist().get(i).getSlave());
-							cs.setString(13, StringManagerUtils.isNum(wellHandsontableChangedData.getUpdatelist().get(i).getPeakDelay())?wellHandsontableChangedData.getUpdatelist().get(i).getPeakDelay():"");
+							cs.setString(5, wellTableChangedData.getUpdatelist().get(i).getInstanceName());
+							cs.setString(6, wellTableChangedData.getUpdatelist().get(i).getDisplayInstanceName());
+							cs.setString(7, wellTableChangedData.getUpdatelist().get(i).getReportInstanceName());
+							cs.setString(8, wellTableChangedData.getUpdatelist().get(i).getAlarmInstanceName());
+							cs.setString(9, wellTableChangedData.getUpdatelist().get(i).getTcpType().toLowerCase().replaceAll("tcpserver", "TCP Server").replaceAll("tcpclient", "TCP Client"));
+							cs.setString(10, wellTableChangedData.getUpdatelist().get(i).getSignInId());
+							cs.setString(11, wellTableChangedData.getUpdatelist().get(i).getIpPort().replaceAll("：", ":"));
+							cs.setString(12, wellTableChangedData.getUpdatelist().get(i).getSlave());
+							cs.setString(13, StringManagerUtils.isNum(wellTableChangedData.getUpdatelist().get(i).getPeakDelay())?wellTableChangedData.getUpdatelist().get(i).getPeakDelay():"");
 							
 							cs.setInt(14, status);
-							cs.setString(15, wellHandsontableChangedData.getUpdatelist().get(i).getCommissioningDate().replaceAll("null", ""));
-							cs.setString(16, wellHandsontableChangedData.getUpdatelist().get(i).getSortNum());
+							cs.setString(15, wellTableChangedData.getUpdatelist().get(i).getCommissioningDate().replaceAll("null", ""));
+							cs.setString(16, wellTableChangedData.getUpdatelist().get(i).getSortNum());
 							cs.setString(17, user.getLanguageName());
 							
 							cs.registerOutParameter(18, Types.INTEGER);
@@ -1122,23 +1121,23 @@ public class BaseDao extends HibernateDaoSupport {
 							int saveSign=cs.getInt(18);
 							String saveResultStr=cs.getString(19);
 							int collisionDeviceId=cs.getInt(20);
-							wellHandsontableChangedData.getUpdatelist().get(i).setSaveSign(saveSign);
-							wellHandsontableChangedData.getUpdatelist().get(i).setSaveStr(saveResultStr);
-							wellHandsontableChangedData.getUpdatelist().get(i).setCollisionDeviceId(collisionDeviceId);
+							wellTableChangedData.getUpdatelist().get(i).setSaveSign(saveSign);
+							wellTableChangedData.getUpdatelist().get(i).setSaveStr(saveResultStr);
+							wellTableChangedData.getUpdatelist().get(i).setCollisionDeviceId(collisionDeviceId);
 							
 							if(saveSign==0||saveSign==1){//保存成功
 								if(saveSign==0){//添加
-									this.saveDeviceOperationLog(wellHandsontableChangedData.getUpdatelist().get(i).getDeviceName(),0,user,deviceInfo!=null?deviceInfo.getDeviceType():0,"",currentTiem);
+									this.saveDeviceOperationLog(wellTableChangedData.getUpdatelist().get(i).getDeviceName(),0,user,deviceInfo!=null?deviceInfo.getDeviceType():0,"",currentTiem);
 								}else if(saveSign==1){//更新
-									this.saveDeviceOperationLog(wellHandsontableChangedData.getUpdatelist().get(i).getDeviceName(),1,user,deviceInfo!=null?deviceInfo.getDeviceType():0,"",currentTiem);
+									this.saveDeviceOperationLog(wellTableChangedData.getUpdatelist().get(i).getDeviceName(),1,user,deviceInfo!=null?deviceInfo.getDeviceType():0,"",currentTiem);
 								}
-								initWellList.add(wellHandsontableChangedData.getUpdatelist().get(i).getDeviceName());
+								initWellList.add(wellTableChangedData.getUpdatelist().get(i).getDeviceName());
 							}else if(saveSign==-33){
-								wellHandsontableChangedData.getUpdatelist().get(i).setSaveStr(wellHandsontableChangedData.getUpdatelist().get(i).getDeviceName()+":"+languageResourceMap.get("collisionInfo3"));
+								wellTableChangedData.getUpdatelist().get(i).setSaveStr(wellTableChangedData.getUpdatelist().get(i).getDeviceName()+":"+languageResourceMap.get("collisionInfo3"));
 							}else if(saveSign==-22){
-								wellHandsontableChangedData.getUpdatelist().get(i).setSaveStr(wellHandsontableChangedData.getUpdatelist().get(i).getDeviceName()+":"+languageResourceMap.get("collisionInfo1")+","+saveResultStr);
+								wellTableChangedData.getUpdatelist().get(i).setSaveStr(wellTableChangedData.getUpdatelist().get(i).getDeviceName()+":"+languageResourceMap.get("collisionInfo1")+","+saveResultStr);
 							}
-							collisionList.add(wellHandsontableChangedData.getUpdatelist().get(i));
+							collisionList.add(wellTableChangedData.getUpdatelist().get(i));
 						}
 					}catch(Exception e){
 						e.printStackTrace();
@@ -1147,44 +1146,44 @@ public class BaseDao extends HibernateDaoSupport {
 				}
 			}
 			
-			if(wellHandsontableChangedData.getInsertlist()!=null){
-				for(int i=0;i<wellHandsontableChangedData.getInsertlist().size();i++){
-					if(StringManagerUtils.isNotNull(wellHandsontableChangedData.getInsertlist().get(i).getDeviceName())){
-						updateDeviceMap.put(StringManagerUtils.stringToInteger(wellHandsontableChangedData.getInsertlist().get(i).getId()), wellHandsontableChangedData.getInsertlist().get(i));
+			if(wellTableChangedData.getInsertlist()!=null){
+				for(int i=0;i<wellTableChangedData.getInsertlist().size();i++){
+					if(StringManagerUtils.isNotNull(wellTableChangedData.getInsertlist().get(i).getDeviceName())){
+						updateDeviceMap.put(StringManagerUtils.stringToInteger(wellTableChangedData.getInsertlist().get(i).getId()), wellTableChangedData.getInsertlist().get(i));
 					}
 				}
 				
-				for(int i=0;i<wellHandsontableChangedData.getInsertlist().size();i++){
+				for(int i=0;i<wellTableChangedData.getInsertlist().size();i++){
 					try{
-						if(StringManagerUtils.isNotNull(wellHandsontableChangedData.getInsertlist().get(i).getDeviceName())){
-							DeviceInfo deviceInfo=MemoryDataManagerTask.getDeviceInfo(wellHandsontableChangedData.getInsertlist().get(i).getId());
+						if(StringManagerUtils.isNotNull(wellTableChangedData.getInsertlist().get(i).getDeviceName())){
+							DeviceInfo deviceInfo=MemoryDataManagerTask.getDeviceInfo(wellTableChangedData.getInsertlist().get(i).getId());
 							
 							int status=1;
-							if(languageResourceMap.get("disable").equalsIgnoreCase(wellHandsontableChangedData.getInsertlist().get(i).getStatusName())){
+							if(languageResourceMap.get("disable").equalsIgnoreCase(wellTableChangedData.getInsertlist().get(i).getStatusName())){
 								status=0;
-								disableWellIdList.add(wellHandsontableChangedData.getInsertlist().get(i).getId());
+								disableWellIdList.add(wellTableChangedData.getInsertlist().get(i).getId());
 							}
-							cs.setString(1, wellHandsontableChangedData.getInsertlist().get(i).getId());
-							cs.setString(2, wellHandsontableChangedData.getInsertlist().get(i).getDeviceName());
+							cs.setString(1, wellTableChangedData.getInsertlist().get(i).getId());
+							cs.setString(2, wellTableChangedData.getInsertlist().get(i).getDeviceName());
 							
-							String applicationScenariosValueStr=MemoryDataManagerTask.getCodeValue("APPLICATIONSCENARIOS", wellHandsontableChangedData.getInsertlist().get(i).getApplicationScenariosName(), user.getLanguageName());
+							String applicationScenariosValueStr=MemoryDataManagerTask.getCodeValue("APPLICATIONSCENARIOS", wellTableChangedData.getInsertlist().get(i).getApplicationScenariosName(), user.getLanguageName());
 							cs.setInt(3, StringManagerUtils.stringToInteger(applicationScenariosValueStr));
 							
-							cs.setString(4, wellHandsontableChangedData.getInsertlist().get(i).getDeviceTabInstance());
+							cs.setString(4, wellTableChangedData.getInsertlist().get(i).getDeviceTabInstance());
 							
-							cs.setString(5, wellHandsontableChangedData.getInsertlist().get(i).getInstanceName());
-							cs.setString(6, wellHandsontableChangedData.getInsertlist().get(i).getDisplayInstanceName());
-							cs.setString(7, wellHandsontableChangedData.getInsertlist().get(i).getReportInstanceName());
-							cs.setString(8, wellHandsontableChangedData.getInsertlist().get(i).getAlarmInstanceName());
-							cs.setString(9, wellHandsontableChangedData.getInsertlist().get(i).getTcpType().toLowerCase().replaceAll("tcpserver", "TCP Server").replaceAll("tcpclient", "TCP Client"));
-							cs.setString(10, wellHandsontableChangedData.getInsertlist().get(i).getSignInId());
-							cs.setString(11, wellHandsontableChangedData.getInsertlist().get(i).getIpPort().replaceAll("：", ":"));
-							cs.setString(12, wellHandsontableChangedData.getInsertlist().get(i).getSlave());
-							cs.setString(13, StringManagerUtils.isNum(wellHandsontableChangedData.getInsertlist().get(i).getPeakDelay())?wellHandsontableChangedData.getInsertlist().get(i).getPeakDelay():"");
+							cs.setString(5, wellTableChangedData.getInsertlist().get(i).getInstanceName());
+							cs.setString(6, wellTableChangedData.getInsertlist().get(i).getDisplayInstanceName());
+							cs.setString(7, wellTableChangedData.getInsertlist().get(i).getReportInstanceName());
+							cs.setString(8, wellTableChangedData.getInsertlist().get(i).getAlarmInstanceName());
+							cs.setString(9, wellTableChangedData.getInsertlist().get(i).getTcpType().toLowerCase().replaceAll("tcpserver", "TCP Server").replaceAll("tcpclient", "TCP Client"));
+							cs.setString(10, wellTableChangedData.getInsertlist().get(i).getSignInId());
+							cs.setString(11, wellTableChangedData.getInsertlist().get(i).getIpPort().replaceAll("：", ":"));
+							cs.setString(12, wellTableChangedData.getInsertlist().get(i).getSlave());
+							cs.setString(13, StringManagerUtils.isNum(wellTableChangedData.getInsertlist().get(i).getPeakDelay())?wellTableChangedData.getInsertlist().get(i).getPeakDelay():"");
 							
 							cs.setInt(14, status);
-							cs.setString(15, wellHandsontableChangedData.getInsertlist().get(i).getCommissioningDate().replaceAll("null", ""));
-							cs.setString(16, wellHandsontableChangedData.getInsertlist().get(i).getSortNum());
+							cs.setString(15, wellTableChangedData.getInsertlist().get(i).getCommissioningDate().replaceAll("null", ""));
+							cs.setString(16, wellTableChangedData.getInsertlist().get(i).getSortNum());
 							cs.setString(17, user.getLanguageName());
 							cs.registerOutParameter(18, Types.INTEGER);
 							cs.registerOutParameter(19,Types.VARCHAR);
@@ -1195,23 +1194,23 @@ public class BaseDao extends HibernateDaoSupport {
 							int saveSign=cs.getInt(18);
 							String saveResultStr=cs.getString(19);
 							int collisionDeviceId=cs.getInt(20);
-							wellHandsontableChangedData.getInsertlist().get(i).setSaveSign(saveSign);
-							wellHandsontableChangedData.getInsertlist().get(i).setSaveStr(saveResultStr);
-							wellHandsontableChangedData.getInsertlist().get(i).setCollisionDeviceId(collisionDeviceId);
+							wellTableChangedData.getInsertlist().get(i).setSaveSign(saveSign);
+							wellTableChangedData.getInsertlist().get(i).setSaveStr(saveResultStr);
+							wellTableChangedData.getInsertlist().get(i).setCollisionDeviceId(collisionDeviceId);
 							
 							if(saveSign==0||saveSign==1){//保存成功
 								if(saveSign==0){//添加
-									this.saveDeviceOperationLog(wellHandsontableChangedData.getInsertlist().get(i).getDeviceName(),0,user,deviceInfo!=null?deviceInfo.getDeviceType():0,"",currentTiem);
+									this.saveDeviceOperationLog(wellTableChangedData.getInsertlist().get(i).getDeviceName(),0,user,deviceInfo!=null?deviceInfo.getDeviceType():0,"",currentTiem);
 								}else if(saveSign==1){//更新
-									this.saveDeviceOperationLog(wellHandsontableChangedData.getInsertlist().get(i).getDeviceName(),1,user,deviceInfo!=null?deviceInfo.getDeviceType():0,"",currentTiem);
+									this.saveDeviceOperationLog(wellTableChangedData.getInsertlist().get(i).getDeviceName(),1,user,deviceInfo!=null?deviceInfo.getDeviceType():0,"",currentTiem);
 								}
-								initWellList.add(wellHandsontableChangedData.getInsertlist().get(i).getDeviceName());
+								initWellList.add(wellTableChangedData.getInsertlist().get(i).getDeviceName());
 							}else if(saveSign==-33){
-								wellHandsontableChangedData.getInsertlist().get(i).setSaveStr(wellHandsontableChangedData.getInsertlist().get(i).getDeviceName()+":"+languageResourceMap.get("collisionInfo3"));
+								wellTableChangedData.getInsertlist().get(i).setSaveStr(wellTableChangedData.getInsertlist().get(i).getDeviceName()+":"+languageResourceMap.get("collisionInfo3"));
 							}else if(saveSign==-22){
-								wellHandsontableChangedData.getInsertlist().get(i).setSaveStr(wellHandsontableChangedData.getInsertlist().get(i).getDeviceName()+":"+languageResourceMap.get("collisionInfo1")+","+saveResultStr);
+								wellTableChangedData.getInsertlist().get(i).setSaveStr(wellTableChangedData.getInsertlist().get(i).getDeviceName()+":"+languageResourceMap.get("collisionInfo1")+","+saveResultStr);
 							}
-							collisionList.add(wellHandsontableChangedData.getInsertlist().get(i));
+							collisionList.add(wellTableChangedData.getInsertlist().get(i));
 						}
 					}catch(Exception e){
 						e.printStackTrace();
@@ -1220,12 +1219,12 @@ public class BaseDao extends HibernateDaoSupport {
 				}
 			}
 			
-			List<WellHandsontableChangedData.Updatelist> noCheckoutSaveList=new ArrayList<WellHandsontableChangedData.Updatelist>();
-			for(WellHandsontableChangedData.Updatelist updateDeviceInfo:collisionList){
+			List<WellChangedData.Updatelist> noCheckoutSaveList=new ArrayList<WellChangedData.Updatelist>();
+			for(WellChangedData.Updatelist updateDeviceInfo:collisionList){
 				if(updateDeviceInfo.getSaveSign()==-22){
 					int collisionDeviceId=updateDeviceInfo.getCollisionDeviceId();
 					if(updateDeviceMap.containsKey(collisionDeviceId)){
-						WellHandsontableChangedData.Updatelist collisionDevice=updateDeviceMap.get(collisionDeviceId);
+						WellChangedData.Updatelist collisionDevice=updateDeviceMap.get(collisionDeviceId);
 						if(! (collisionDevice.getSignInId().equals(updateDeviceInfo.getSignInId())
 								&& collisionDevice.getSlave().equals(updateDeviceInfo.getSlave())
 								&& collisionDevice.getIpPort().equals(updateDeviceInfo.getIpPort())
@@ -1286,26 +1285,26 @@ public class BaseDao extends HibernateDaoSupport {
 				}
 			}
 			
-			for(WellHandsontableChangedData.Updatelist updateDeviceInfo:noCheckoutSaveList){
+			for(WellChangedData.Updatelist updateDeviceInfo:noCheckoutSaveList){
 				deleteWellList.add(updateDeviceInfo.getId());
 				deleteWellNameList.add(updateDeviceInfo.getDeviceName());
 			}
 			
-			if(wellHandsontableChangedData.getDelidslist()!=null&&wellHandsontableChangedData.getDelidslist().size()>0){
+			if(wellTableChangedData.getDelidslist()!=null&&wellTableChangedData.getDelidslist().size()>0){
 				String delIds="";
 				String delSql="";
 				String queryDeleteWellSql="";
-				for(int i=0;i<wellHandsontableChangedData.getDelidslist().size();i++){
-					delIds+=wellHandsontableChangedData.getDelidslist().get(i);
-					if(i<wellHandsontableChangedData.getDelidslist().size()-1){
+				for(int i=0;i<wellTableChangedData.getDelidslist().size();i++){
+					delIds+=wellTableChangedData.getDelidslist().get(i);
+					if(i<wellTableChangedData.getDelidslist().size()-1){
 						delIds+=",";
 					}
 				}
 				queryDeleteWellSql="select id,t.devicename,t.devicetype,t.orgid from tbl_device t "
-						+ " where t.id in ("+StringUtils.join(wellHandsontableChangedData.getDelidslist(), ",")+")"
+						+ " where t.id in ("+StringUtils.join(wellTableChangedData.getDelidslist(), ",")+")"
 						+ " and t.orgid in("+orgId+")";
 				delSql="delete from tbl_device t "
-						+ " where t.id in ("+StringUtils.join(wellHandsontableChangedData.getDelidslist(), ",")+") "
+						+ " where t.id in ("+StringUtils.join(wellTableChangedData.getDelidslist(), ",")+") "
 						+ " and t.orgid in("+orgId+")";
 				List<?> list = this.findCallSql(queryDeleteWellSql);
 				for(int i=0;i<list.size();i++){
@@ -1369,7 +1368,7 @@ public class BaseDao extends HibernateDaoSupport {
 	}
 	
 	@SuppressWarnings("resource")
-	public List<WellHandsontableChangedData.Updatelist> batchAddDevice(WellInformationManagerService<?> wellInformationManagerService,WellHandsontableChangedData wellHandsontableChangedData,
+	public List<WellChangedData.Updatelist> batchAddDevice(WellInformationManagerService<?> wellInformationManagerService,WellChangedData wellTableChangedData,
 			String orgId,String deviceType,String isCheckout,User user) throws SQLException {
 		Map<String,String> languageResourceMap=MemoryDataManagerTask.getLanguageResource(user.getLanguageName());
 		Connection conn=SessionFactoryUtils.getDataSource(getSessionFactory()).getConnection();
@@ -1380,7 +1379,7 @@ public class BaseDao extends HibernateDaoSupport {
 		List<String> initWellList=new ArrayList<String>();
 		List<String> deleteWellList=new ArrayList<String>();
 		List<String> deleteWellNameList=new ArrayList<String>();
-		List<WellHandsontableChangedData.Updatelist> collisionList=new ArrayList<WellHandsontableChangedData.Updatelist>();
+		List<WellChangedData.Updatelist> collisionList=new ArrayList<WellChangedData.Updatelist>();
 		int license=0;
 		AppRunStatusProbeResonanceData acStatusProbeResonanceData=CalculateUtils.appProbe("",10);
 		if(acStatusProbeResonanceData!=null){
@@ -1398,50 +1397,50 @@ public class BaseDao extends HibernateDaoSupport {
 		}
 		try {
 			cs = conn.prepareCall("{call prd_save_device(?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)}");
-			if(wellHandsontableChangedData.getUpdatelist()!=null){
-				for(int i=0;i<wellHandsontableChangedData.getUpdatelist().size();i++){
+			if(wellTableChangedData.getUpdatelist()!=null){
+				for(int i=0;i<wellTableChangedData.getUpdatelist().size();i++){
 					try{
-						if(StringManagerUtils.isNotNull(wellHandsontableChangedData.getUpdatelist().get(i).getDeviceName())){
+						if(StringManagerUtils.isNotNull(wellTableChangedData.getUpdatelist().get(i).getDeviceName())){
 							int status=1;
-							if(languageResourceMap.get("disable").equalsIgnoreCase(wellHandsontableChangedData.getUpdatelist().get(i).getStatusName())){
+							if(languageResourceMap.get("disable").equalsIgnoreCase(wellTableChangedData.getUpdatelist().get(i).getStatusName())){
 								status=0;
 							}
 							
 							cs.setString(1, orgId);
-							cs.setString(2, wellHandsontableChangedData.getUpdatelist().get(i).getDeviceName());
+							cs.setString(2, wellTableChangedData.getUpdatelist().get(i).getDeviceName());
 							
 							String saveDeviceType=deviceType;
 							if(!StringManagerUtils.isNum(deviceType)){
 								String deviceTypeName="";
 								if("zh_CN".equalsIgnoreCase(user.getLanguageName())){
-									deviceTypeName=wellHandsontableChangedData.getUpdatelist().get(i).getDeviceTypeName_zh_CN();
+									deviceTypeName=wellTableChangedData.getUpdatelist().get(i).getDeviceTypeName_zh_CN();
 								}else if("en".equalsIgnoreCase(user.getLanguageName())){
-									deviceTypeName=wellHandsontableChangedData.getUpdatelist().get(i).getDeviceTypeName_en();
+									deviceTypeName=wellTableChangedData.getUpdatelist().get(i).getDeviceTypeName_en();
 								}else if("ru".equalsIgnoreCase(user.getLanguageName())){
-									deviceTypeName=wellHandsontableChangedData.getUpdatelist().get(i).getDeviceTypeName_ru();
+									deviceTypeName=wellTableChangedData.getUpdatelist().get(i).getDeviceTypeName_ru();
 								}
 								saveDeviceType=deviceTypeMap.get(deviceTypeName)+"";
 							}
 							cs.setString(3, saveDeviceType);
 							
-							String applicationScenariosValueStr=MemoryDataManagerTask.getCodeValue("APPLICATIONSCENARIOS", wellHandsontableChangedData.getUpdatelist().get(i).getApplicationScenariosName(), user.getLanguageName());
+							String applicationScenariosValueStr=MemoryDataManagerTask.getCodeValue("APPLICATIONSCENARIOS", wellTableChangedData.getUpdatelist().get(i).getApplicationScenariosName(), user.getLanguageName());
 							cs.setInt(4, StringManagerUtils.stringToInteger(applicationScenariosValueStr));
 							
-							cs.setString(5, wellHandsontableChangedData.getUpdatelist().get(i).getInstanceName());
-							cs.setString(6, wellHandsontableChangedData.getUpdatelist().get(i).getDisplayInstanceName());
-							cs.setString(7, wellHandsontableChangedData.getUpdatelist().get(i).getReportInstanceName());
-							cs.setString(8, wellHandsontableChangedData.getUpdatelist().get(i).getAlarmInstanceName());
-							cs.setString(9, wellHandsontableChangedData.getUpdatelist().get(i).getTcpType().toLowerCase().replaceAll("tcpserver", "TCP Server").replaceAll("tcpclient", "TCP Client"));
-							cs.setString(10, wellHandsontableChangedData.getUpdatelist().get(i).getSignInId());
-							cs.setString(11, wellHandsontableChangedData.getUpdatelist().get(i).getIpPort().replaceAll("：", ":"));
-							cs.setString(12, wellHandsontableChangedData.getUpdatelist().get(i).getSlave());
-							cs.setInt(13, StringManagerUtils.stringToInteger(wellHandsontableChangedData.getUpdatelist().get(i).getPeakDelay()));
+							cs.setString(5, wellTableChangedData.getUpdatelist().get(i).getInstanceName());
+							cs.setString(6, wellTableChangedData.getUpdatelist().get(i).getDisplayInstanceName());
+							cs.setString(7, wellTableChangedData.getUpdatelist().get(i).getReportInstanceName());
+							cs.setString(8, wellTableChangedData.getUpdatelist().get(i).getAlarmInstanceName());
+							cs.setString(9, wellTableChangedData.getUpdatelist().get(i).getTcpType().toLowerCase().replaceAll("tcpserver", "TCP Server").replaceAll("tcpclient", "TCP Client"));
+							cs.setString(10, wellTableChangedData.getUpdatelist().get(i).getSignInId());
+							cs.setString(11, wellTableChangedData.getUpdatelist().get(i).getIpPort().replaceAll("：", ":"));
+							cs.setString(12, wellTableChangedData.getUpdatelist().get(i).getSlave());
+							cs.setInt(13, StringManagerUtils.stringToInteger(wellTableChangedData.getUpdatelist().get(i).getPeakDelay()));
 							
 							cs.setInt(14, status);
 							
-							cs.setString(15, wellHandsontableChangedData.getUpdatelist().get(i).getCommissioningDate().replaceAll("null", ""));
+							cs.setString(15, wellTableChangedData.getUpdatelist().get(i).getCommissioningDate().replaceAll("null", ""));
 							
-							cs.setString(16, wellHandsontableChangedData.getUpdatelist().get(i).getSortNum());
+							cs.setString(16, wellTableChangedData.getUpdatelist().get(i).getSortNum());
 							
 							cs.setInt(17, StringManagerUtils.stringToInteger(isCheckout));
 							cs.setInt(18, license);
@@ -1452,23 +1451,23 @@ public class BaseDao extends HibernateDaoSupport {
 							String saveResultStr=cs.getString(20);
 							if(saveSign==0||saveSign==1){//保存成功
 								if(saveSign==0){//添加
-									this.saveDeviceOperationLog(wellHandsontableChangedData.getUpdatelist().get(i).getDeviceName(),0,user,StringManagerUtils.stringToInteger(saveDeviceType),"",currentTiem);
-//									addWellList.add(wellHandsontableChangedData.getUpdatelist().get(i).getDeviceName());
+									this.saveDeviceOperationLog(wellTableChangedData.getUpdatelist().get(i).getDeviceName(),0,user,StringManagerUtils.stringToInteger(saveDeviceType),"",currentTiem);
+//									addWellList.add(wellTableChangedData.getUpdatelist().get(i).getDeviceName());
 								}else if(saveSign==1){//更新
-									this.saveDeviceOperationLog(wellHandsontableChangedData.getUpdatelist().get(i).getDeviceName(),1,user,StringManagerUtils.stringToInteger(saveDeviceType),"",currentTiem);
-//									updateWellList.add(wellHandsontableChangedData.getUpdatelist().get(i).getDeviceName());
+									this.saveDeviceOperationLog(wellTableChangedData.getUpdatelist().get(i).getDeviceName(),1,user,StringManagerUtils.stringToInteger(saveDeviceType),"",currentTiem);
+//									updateWellList.add(wellTableChangedData.getUpdatelist().get(i).getDeviceName());
 								}
 								
-								initWellList.add(wellHandsontableChangedData.getUpdatelist().get(i).getDeviceName());
+								initWellList.add(wellTableChangedData.getUpdatelist().get(i).getDeviceName());
 							}else{//保存失败，数据冲突或者超出限制
-								wellHandsontableChangedData.getUpdatelist().get(i).setSaveSign(saveSign);
-								wellHandsontableChangedData.getUpdatelist().get(i).setSaveStr(saveResultStr);
-								collisionList.add(wellHandsontableChangedData.getUpdatelist().get(i));
+								wellTableChangedData.getUpdatelist().get(i).setSaveSign(saveSign);
+								wellTableChangedData.getUpdatelist().get(i).setSaveStr(saveResultStr);
+								collisionList.add(wellTableChangedData.getUpdatelist().get(i));
 								
 								if(saveSign==-33){
-									wellHandsontableChangedData.getUpdatelist().get(i).setSaveStr(languageResourceMap.get("collisionInfo3"));
+									wellTableChangedData.getUpdatelist().get(i).setSaveStr(languageResourceMap.get("collisionInfo3"));
 								}else if(saveSign==-22){
-									wellHandsontableChangedData.getUpdatelist().get(i).setSaveStr(languageResourceMap.get("collisionInfo1"));
+									wellTableChangedData.getUpdatelist().get(i).setSaveStr(languageResourceMap.get("collisionInfo1"));
 								}
 							}
 							
@@ -1479,49 +1478,49 @@ public class BaseDao extends HibernateDaoSupport {
 					}
 				}
 			}
-			if(wellHandsontableChangedData.getInsertlist()!=null){
-				for(int i=0;i<wellHandsontableChangedData.getInsertlist().size();i++){
+			if(wellTableChangedData.getInsertlist()!=null){
+				for(int i=0;i<wellTableChangedData.getInsertlist().size();i++){
 					try{
-						if(StringManagerUtils.isNotNull(wellHandsontableChangedData.getInsertlist().get(i).getDeviceName())){
-							if(StringManagerUtils.isNotNull(wellHandsontableChangedData.getInsertlist().get(i).getDeviceName())){
+						if(StringManagerUtils.isNotNull(wellTableChangedData.getInsertlist().get(i).getDeviceName())){
+							if(StringManagerUtils.isNotNull(wellTableChangedData.getInsertlist().get(i).getDeviceName())){
 								int status=1;
-								if(languageResourceMap.get("disable").equalsIgnoreCase(wellHandsontableChangedData.getInsertlist().get(i).getStatusName())){
+								if(languageResourceMap.get("disable").equalsIgnoreCase(wellTableChangedData.getInsertlist().get(i).getStatusName())){
 									status=0;
 								}
 								
 								cs.setString(1, orgId);
-								cs.setString(2, wellHandsontableChangedData.getInsertlist().get(i).getDeviceName());
+								cs.setString(2, wellTableChangedData.getInsertlist().get(i).getDeviceName());
 
 								String saveDeviceType=deviceType;
 								if(!StringManagerUtils.isNum(deviceType)){
 									String deviceTypeName="";
 									if("zh_CN".equalsIgnoreCase(user.getLanguageName())){
-										deviceTypeName=wellHandsontableChangedData.getUpdatelist().get(i).getDeviceTypeName_zh_CN();
+										deviceTypeName=wellTableChangedData.getUpdatelist().get(i).getDeviceTypeName_zh_CN();
 									}else if("en".equalsIgnoreCase(user.getLanguageName())){
-										deviceTypeName=wellHandsontableChangedData.getUpdatelist().get(i).getDeviceTypeName_en();
+										deviceTypeName=wellTableChangedData.getUpdatelist().get(i).getDeviceTypeName_en();
 									}else if("ru".equalsIgnoreCase(user.getLanguageName())){
-										deviceTypeName=wellHandsontableChangedData.getUpdatelist().get(i).getDeviceTypeName_ru();
+										deviceTypeName=wellTableChangedData.getUpdatelist().get(i).getDeviceTypeName_ru();
 									}
 									saveDeviceType=deviceTypeMap.get(deviceTypeName)+"";
 								}
 								cs.setString(3, saveDeviceType);
 								
-								String applicationScenariosValueStr=MemoryDataManagerTask.getCodeValue("APPLICATIONSCENARIOS", wellHandsontableChangedData.getInsertlist().get(i).getApplicationScenariosName(), user.getLanguageName());
+								String applicationScenariosValueStr=MemoryDataManagerTask.getCodeValue("APPLICATIONSCENARIOS", wellTableChangedData.getInsertlist().get(i).getApplicationScenariosName(), user.getLanguageName());
 								cs.setInt(4, StringManagerUtils.stringToInteger(applicationScenariosValueStr));
 								
-								cs.setString(5, wellHandsontableChangedData.getInsertlist().get(i).getInstanceName());
-								cs.setString(6, wellHandsontableChangedData.getInsertlist().get(i).getDisplayInstanceName());
-								cs.setString(7, wellHandsontableChangedData.getInsertlist().get(i).getReportInstanceName());
-								cs.setString(8, wellHandsontableChangedData.getInsertlist().get(i).getAlarmInstanceName());
-								cs.setString(9, wellHandsontableChangedData.getInsertlist().get(i).getTcpType().toLowerCase().replaceAll("tcpserver", "TCP Server").replaceAll("tcpclient", "TCP Client"));
-								cs.setString(10, wellHandsontableChangedData.getInsertlist().get(i).getSignInId());
-								cs.setString(11, wellHandsontableChangedData.getInsertlist().get(i).getIpPort().replaceAll("：", ":"));
-								cs.setString(12, wellHandsontableChangedData.getInsertlist().get(i).getSlave());
-								cs.setInt(13, StringManagerUtils.stringToInteger(wellHandsontableChangedData.getInsertlist().get(i).getPeakDelay()));
+								cs.setString(5, wellTableChangedData.getInsertlist().get(i).getInstanceName());
+								cs.setString(6, wellTableChangedData.getInsertlist().get(i).getDisplayInstanceName());
+								cs.setString(7, wellTableChangedData.getInsertlist().get(i).getReportInstanceName());
+								cs.setString(8, wellTableChangedData.getInsertlist().get(i).getAlarmInstanceName());
+								cs.setString(9, wellTableChangedData.getInsertlist().get(i).getTcpType().toLowerCase().replaceAll("tcpserver", "TCP Server").replaceAll("tcpclient", "TCP Client"));
+								cs.setString(10, wellTableChangedData.getInsertlist().get(i).getSignInId());
+								cs.setString(11, wellTableChangedData.getInsertlist().get(i).getIpPort().replaceAll("：", ":"));
+								cs.setString(12, wellTableChangedData.getInsertlist().get(i).getSlave());
+								cs.setInt(13, StringManagerUtils.stringToInteger(wellTableChangedData.getInsertlist().get(i).getPeakDelay()));
 								
 								cs.setInt(14, status);
-								cs.setString(15, wellHandsontableChangedData.getInsertlist().get(i).getCommissioningDate().replaceAll("null", ""));
-								cs.setString(16, wellHandsontableChangedData.getInsertlist().get(i).getSortNum());
+								cs.setString(15, wellTableChangedData.getInsertlist().get(i).getCommissioningDate().replaceAll("null", ""));
+								cs.setString(16, wellTableChangedData.getInsertlist().get(i).getSortNum());
 								
 								cs.setInt(17, StringManagerUtils.stringToInteger(isCheckout));
 								cs.setInt(18, license);
@@ -1532,22 +1531,22 @@ public class BaseDao extends HibernateDaoSupport {
 								String saveResultStr=cs.getString(20);
 								if(saveSign==0||saveSign==1){//保存成功
 									if(saveSign==0){//添加
-//										addWellList.add(wellHandsontableChangedData.getInsertlist().get(i).getDeviceName());
-										this.saveDeviceOperationLog(wellHandsontableChangedData.getInsertlist().get(i).getDeviceName(),0,user,StringManagerUtils.stringToInteger(saveDeviceType),"",currentTiem);
+//										addWellList.add(wellTableChangedData.getInsertlist().get(i).getDeviceName());
+										this.saveDeviceOperationLog(wellTableChangedData.getInsertlist().get(i).getDeviceName(),0,user,StringManagerUtils.stringToInteger(saveDeviceType),"",currentTiem);
 									}else if(saveSign==1){//更新
-//										updateWellList.add(wellHandsontableChangedData.getInsertlist().get(i).getDeviceName());
-										this.saveDeviceOperationLog(wellHandsontableChangedData.getInsertlist().get(i).getDeviceName(),1,user,StringManagerUtils.stringToInteger(saveDeviceType),"",currentTiem);
+//										updateWellList.add(wellTableChangedData.getInsertlist().get(i).getDeviceName());
+										this.saveDeviceOperationLog(wellTableChangedData.getInsertlist().get(i).getDeviceName(),1,user,StringManagerUtils.stringToInteger(saveDeviceType),"",currentTiem);
 									}
-									initWellList.add(wellHandsontableChangedData.getInsertlist().get(i).getDeviceName());
+									initWellList.add(wellTableChangedData.getInsertlist().get(i).getDeviceName());
 								}else{//保存失败，数据冲突或者超出限制
-									wellHandsontableChangedData.getInsertlist().get(i).setSaveSign(saveSign);
-									wellHandsontableChangedData.getInsertlist().get(i).setSaveStr(saveResultStr);
-									collisionList.add(wellHandsontableChangedData.getInsertlist().get(i));
+									wellTableChangedData.getInsertlist().get(i).setSaveSign(saveSign);
+									wellTableChangedData.getInsertlist().get(i).setSaveStr(saveResultStr);
+									collisionList.add(wellTableChangedData.getInsertlist().get(i));
 									
 									if(saveSign==-33){
-										wellHandsontableChangedData.getInsertlist().get(i).setSaveStr(languageResourceMap.get("collisionInfo3"));
+										wellTableChangedData.getInsertlist().get(i).setSaveStr(languageResourceMap.get("collisionInfo3"));
 									}else if(saveSign==-22){
-										wellHandsontableChangedData.getInsertlist().get(i).setSaveStr(languageResourceMap.get("collisionInfo1"));
+										wellTableChangedData.getInsertlist().get(i).setSaveStr(languageResourceMap.get("collisionInfo1"));
 									}
 								}
 							}
@@ -1558,21 +1557,21 @@ public class BaseDao extends HibernateDaoSupport {
 					}
 				}
 			}
-			if(wellHandsontableChangedData.getDelidslist()!=null&&wellHandsontableChangedData.getDelidslist().size()>0){
+			if(wellTableChangedData.getDelidslist()!=null&&wellTableChangedData.getDelidslist().size()>0){
 				String delIds="";
 				String delSql="";
 				String queryDeleteWellSql="";
-				for(int i=0;i<wellHandsontableChangedData.getDelidslist().size();i++){
-					delIds+=wellHandsontableChangedData.getDelidslist().get(i);
-					if(i<wellHandsontableChangedData.getDelidslist().size()-1){
+				for(int i=0;i<wellTableChangedData.getDelidslist().size();i++){
+					delIds+=wellTableChangedData.getDelidslist().get(i);
+					if(i<wellTableChangedData.getDelidslist().size()-1){
 						delIds+=",";
 					}
 				}
 				queryDeleteWellSql="select id,t.devicename,t.devicetype,t.orgid from tbl_device t "
-						+ " where t.id in ("+StringUtils.join(wellHandsontableChangedData.getDelidslist(), ",")+")"
+						+ " where t.id in ("+StringUtils.join(wellTableChangedData.getDelidslist(), ",")+")"
 						+ " and t.orgid in("+orgId+")";
 				delSql="delete from tbl_device t "
-						+ " where t.id in ("+StringUtils.join(wellHandsontableChangedData.getDelidslist(), ",")+") "
+						+ " where t.id in ("+StringUtils.join(wellTableChangedData.getDelidslist(), ",")+") "
 						+ " and t.orgid in("+orgId+")";
 				List<?> list = this.findCallSql(queryDeleteWellSql);
 				for(int i=0;i<list.size();i++){
@@ -1634,7 +1633,7 @@ public class BaseDao extends HibernateDaoSupport {
 	}
 	
 	@SuppressWarnings("resource")
-	public Boolean saveSMSDeviceData(WellHandsontableChangedData wellHandsontableChangedData,String orgId,int deviceType,User user) throws SQLException {
+	public Boolean saveSMSDeviceData(WellChangedData wellTableChangedData,String orgId,int deviceType,User user) throws SQLException {
 		Connection conn=SessionFactoryUtils.getDataSource(getSessionFactory()).getConnection();
 		CallableStatement cs=null;
 		PreparedStatement ps=null;
@@ -1644,22 +1643,22 @@ public class BaseDao extends HibernateDaoSupport {
 		List<String> deleteWellList=new ArrayList<String>();
 		try {
 			cs = conn.prepareCall("{call prd_update_smsdevice(?,?,?,?,?)}");
-			if(wellHandsontableChangedData.getUpdatelist()!=null){
-				for(int i=0;i<wellHandsontableChangedData.getUpdatelist().size();i++){
+			if(wellTableChangedData.getUpdatelist()!=null){
+				for(int i=0;i<wellTableChangedData.getUpdatelist().size();i++){
 					try{
-						if(StringManagerUtils.isNotNull(wellHandsontableChangedData.getUpdatelist().get(i).getDeviceName())){
-							cs.setString(1, wellHandsontableChangedData.getUpdatelist().get(i).getId());
-							cs.setString(2, wellHandsontableChangedData.getUpdatelist().get(i).getDeviceName());
-							cs.setString(3, wellHandsontableChangedData.getUpdatelist().get(i).getInstanceName());
-							cs.setString(4, wellHandsontableChangedData.getUpdatelist().get(i).getSignInId().replaceAll("：", ":"));
-							cs.setString(5, wellHandsontableChangedData.getUpdatelist().get(i).getSortNum());
+						if(StringManagerUtils.isNotNull(wellTableChangedData.getUpdatelist().get(i).getDeviceName())){
+							cs.setString(1, wellTableChangedData.getUpdatelist().get(i).getId());
+							cs.setString(2, wellTableChangedData.getUpdatelist().get(i).getDeviceName());
+							cs.setString(3, wellTableChangedData.getUpdatelist().get(i).getInstanceName());
+							cs.setString(4, wellTableChangedData.getUpdatelist().get(i).getSignInId().replaceAll("：", ":"));
+							cs.setString(5, wellTableChangedData.getUpdatelist().get(i).getSortNum());
 							cs.executeUpdate();
-							updateWellList.add(wellHandsontableChangedData.getUpdatelist().get(i).getDeviceName());
-							if(StringManagerUtils.isNotNull(wellHandsontableChangedData.getUpdatelist().get(i).getDeviceName())
-									&&StringManagerUtils.isNotNull(wellHandsontableChangedData.getUpdatelist().get(i).getSignInId())
-									&&StringManagerUtils.isNotNull(wellHandsontableChangedData.getUpdatelist().get(i).getInstanceName()) 
+							updateWellList.add(wellTableChangedData.getUpdatelist().get(i).getDeviceName());
+							if(StringManagerUtils.isNotNull(wellTableChangedData.getUpdatelist().get(i).getDeviceName())
+									&&StringManagerUtils.isNotNull(wellTableChangedData.getUpdatelist().get(i).getSignInId())
+									&&StringManagerUtils.isNotNull(wellTableChangedData.getUpdatelist().get(i).getInstanceName()) 
 									){
-								initWellList.add(wellHandsontableChangedData.getUpdatelist().get(i).getDeviceName());
+								initWellList.add(wellTableChangedData.getUpdatelist().get(i).getDeviceName());
 							}
 						}
 					}catch(Exception e){
@@ -1668,22 +1667,22 @@ public class BaseDao extends HibernateDaoSupport {
 					}
 				}
 			}
-			if(wellHandsontableChangedData.getInsertlist()!=null){
-				for(int i=0;i<wellHandsontableChangedData.getInsertlist().size();i++){
+			if(wellTableChangedData.getInsertlist()!=null){
+				for(int i=0;i<wellTableChangedData.getInsertlist().size();i++){
 					try{
-						if(StringManagerUtils.isNotNull(wellHandsontableChangedData.getInsertlist().get(i).getDeviceName())){
-							cs.setString(1, wellHandsontableChangedData.getInsertlist().get(i).getId());
-							cs.setString(2, wellHandsontableChangedData.getInsertlist().get(i).getDeviceName());
-							cs.setString(3, wellHandsontableChangedData.getInsertlist().get(i).getInstanceName());
-							cs.setString(4, wellHandsontableChangedData.getInsertlist().get(i).getSignInId().replaceAll("：", ":"));
-							cs.setString(5, wellHandsontableChangedData.getInsertlist().get(i).getSortNum());
+						if(StringManagerUtils.isNotNull(wellTableChangedData.getInsertlist().get(i).getDeviceName())){
+							cs.setString(1, wellTableChangedData.getInsertlist().get(i).getId());
+							cs.setString(2, wellTableChangedData.getInsertlist().get(i).getDeviceName());
+							cs.setString(3, wellTableChangedData.getInsertlist().get(i).getInstanceName());
+							cs.setString(4, wellTableChangedData.getInsertlist().get(i).getSignInId().replaceAll("：", ":"));
+							cs.setString(5, wellTableChangedData.getInsertlist().get(i).getSortNum());
 							cs.executeUpdate();
-							addWellList.add(wellHandsontableChangedData.getInsertlist().get(i).getDeviceName());
-							if(StringManagerUtils.isNotNull(wellHandsontableChangedData.getInsertlist().get(i).getDeviceName())
-									&&StringManagerUtils.isNotNull(wellHandsontableChangedData.getInsertlist().get(i).getSignInId()) 
-									&&StringManagerUtils.isNotNull(wellHandsontableChangedData.getInsertlist().get(i).getInstanceName()) 
+							addWellList.add(wellTableChangedData.getInsertlist().get(i).getDeviceName());
+							if(StringManagerUtils.isNotNull(wellTableChangedData.getInsertlist().get(i).getDeviceName())
+									&&StringManagerUtils.isNotNull(wellTableChangedData.getInsertlist().get(i).getSignInId()) 
+									&&StringManagerUtils.isNotNull(wellTableChangedData.getInsertlist().get(i).getInstanceName()) 
 									){
-								initWellList.add(wellHandsontableChangedData.getInsertlist().get(i).getDeviceName());
+								initWellList.add(wellTableChangedData.getInsertlist().get(i).getDeviceName());
 							}
 						}
 					}catch(Exception e){
@@ -1692,21 +1691,21 @@ public class BaseDao extends HibernateDaoSupport {
 					}
 				}
 			}
-			if(wellHandsontableChangedData.getDelidslist()!=null&&wellHandsontableChangedData.getDelidslist().size()>0){
+			if(wellTableChangedData.getDelidslist()!=null&&wellTableChangedData.getDelidslist().size()>0){
 				String delIds="";
 				String delSql="";
 				String queryDeleteWellSql="";
-				for(int i=0;i<wellHandsontableChangedData.getDelidslist().size();i++){
-					delIds+=wellHandsontableChangedData.getDelidslist().get(i);
-					if(i<wellHandsontableChangedData.getDelidslist().size()-1){
+				for(int i=0;i<wellTableChangedData.getDelidslist().size();i++){
+					delIds+=wellTableChangedData.getDelidslist().get(i);
+					if(i<wellTableChangedData.getDelidslist().size()-1){
 						delIds+=",";
 					}
 				}
 				queryDeleteWellSql="select devicename from tbl_smsdevice t "
-						+ " where  t.id in ("+StringUtils.join(wellHandsontableChangedData.getDelidslist(), ",")+")"
+						+ " where  t.id in ("+StringUtils.join(wellTableChangedData.getDelidslist(), ",")+")"
 						+ " and t.orgid in("+orgId+")";
 				delSql="delete from tbl_smsdevice t "
-						+ " where t.id in ("+StringUtils.join(wellHandsontableChangedData.getDelidslist(), ",")+") "
+						+ " where t.id in ("+StringUtils.join(wellTableChangedData.getDelidslist(), ",")+") "
 						+ " and t.orgid in("+orgId+")";
 				List<?> list = this.findCallSql(queryDeleteWellSql);
 				for(int i=0;i<list.size();i++){
@@ -1737,39 +1736,39 @@ public class BaseDao extends HibernateDaoSupport {
 	}
 	
 	@SuppressWarnings("resource")
-	public List<PumpingModelHandsontableChangedData.Updatelist> savePumpingModelHandsontableData(PumpingModelHandsontableChangedData pumpingModelHandsontableChangedData,String selectedRecordId,String language) throws SQLException {
+	public List<PumpingModelChangedData.Updatelist> savePumpingModelTableData(PumpingModelChangedData pumpingModelTableChangedData,String selectedRecordId,String language) throws SQLException {
 		Connection conn=SessionFactoryUtils.getDataSource(getSessionFactory()).getConnection();
 		CallableStatement cs=null;
 		PreparedStatement ps=null;
-		List<PumpingModelHandsontableChangedData.Updatelist> collisionList=new ArrayList<PumpingModelHandsontableChangedData.Updatelist>();
+		List<PumpingModelChangedData.Updatelist> collisionList=new ArrayList<PumpingModelChangedData.Updatelist>();
 		Map<String,String> languageResourceMap=MemoryDataManagerTask.getLanguageResource(language);
 		try {
 			cs = conn.prepareCall("{call prd_update_pumpingmodel(?,?,?,?,?,?,?,?,?,?,?,?,?)}");
-			if(pumpingModelHandsontableChangedData.getUpdatelist()!=null){
-				for(int i=0;i<pumpingModelHandsontableChangedData.getUpdatelist().size();i++){
+			if(pumpingModelTableChangedData.getUpdatelist()!=null){
+				for(int i=0;i<pumpingModelTableChangedData.getUpdatelist().size();i++){
 					try{
-						if(StringManagerUtils.isNotNull(pumpingModelHandsontableChangedData.getUpdatelist().get(i).getManufacturer())){
-							cs.setString(1, pumpingModelHandsontableChangedData.getUpdatelist().get(i).getId());
-							cs.setString(2, pumpingModelHandsontableChangedData.getUpdatelist().get(i).getManufacturer());
-							cs.setString(3, pumpingModelHandsontableChangedData.getUpdatelist().get(i).getModel());
-							cs.setString(4, pumpingModelHandsontableChangedData.getUpdatelist().get(i).getStroke());
-							cs.setString(5, languageResourceMap.get("clockwise").equals(pumpingModelHandsontableChangedData.getUpdatelist().get(i).getCrankRotationDirection())?"Clockwise":"Anticlockwise");
-							cs.setString(6, pumpingModelHandsontableChangedData.getUpdatelist().get(i).getOffsetAngleOfCrank());
-							cs.setString(7, pumpingModelHandsontableChangedData.getUpdatelist().get(i).getCrankGravityRadius());
-							cs.setString(8, pumpingModelHandsontableChangedData.getUpdatelist().get(i).getSingleCrankWeight());
-							cs.setString(9, pumpingModelHandsontableChangedData.getUpdatelist().get(i).getSingleCrankPinWeight());
-							cs.setString(10, pumpingModelHandsontableChangedData.getUpdatelist().get(i).getStructuralUnbalance());
-							cs.setString(11, pumpingModelHandsontableChangedData.getUpdatelist().get(i).getBalanceWeight());
+						if(StringManagerUtils.isNotNull(pumpingModelTableChangedData.getUpdatelist().get(i).getManufacturer())){
+							cs.setString(1, pumpingModelTableChangedData.getUpdatelist().get(i).getId());
+							cs.setString(2, pumpingModelTableChangedData.getUpdatelist().get(i).getManufacturer());
+							cs.setString(3, pumpingModelTableChangedData.getUpdatelist().get(i).getModel());
+							cs.setString(4, pumpingModelTableChangedData.getUpdatelist().get(i).getStroke());
+							cs.setString(5, languageResourceMap.get("clockwise").equals(pumpingModelTableChangedData.getUpdatelist().get(i).getCrankRotationDirection())?"Clockwise":"Anticlockwise");
+							cs.setString(6, pumpingModelTableChangedData.getUpdatelist().get(i).getOffsetAngleOfCrank());
+							cs.setString(7, pumpingModelTableChangedData.getUpdatelist().get(i).getCrankGravityRadius());
+							cs.setString(8, pumpingModelTableChangedData.getUpdatelist().get(i).getSingleCrankWeight());
+							cs.setString(9, pumpingModelTableChangedData.getUpdatelist().get(i).getSingleCrankPinWeight());
+							cs.setString(10, pumpingModelTableChangedData.getUpdatelist().get(i).getStructuralUnbalance());
+							cs.setString(11, pumpingModelTableChangedData.getUpdatelist().get(i).getBalanceWeight());
 							cs.registerOutParameter(12, Types.INTEGER);
 							cs.registerOutParameter(13,Types.VARCHAR);
 							cs.executeUpdate();
 							int saveSign=cs.getInt(12);
 							String saveResultStr=cs.getString(13);
-							pumpingModelHandsontableChangedData.getUpdatelist().get(i).setSaveSign(saveSign);
-							pumpingModelHandsontableChangedData.getUpdatelist().get(i).setSaveStr(saveResultStr);
-							collisionList.add(pumpingModelHandsontableChangedData.getUpdatelist().get(i));
+							pumpingModelTableChangedData.getUpdatelist().get(i).setSaveSign(saveSign);
+							pumpingModelTableChangedData.getUpdatelist().get(i).setSaveStr(saveResultStr);
+							collisionList.add(pumpingModelTableChangedData.getUpdatelist().get(i));
 							if(saveSign==1){
-								MemoryDataManagerTask.loadDeviceInfoByPumpingId(pumpingModelHandsontableChangedData.getUpdatelist().get(i).getId(),"update");
+								MemoryDataManagerTask.loadDeviceInfoByPumpingId(pumpingModelTableChangedData.getUpdatelist().get(i).getId(),"update");
 							}
 						}
 					}catch(Exception e){
@@ -1778,29 +1777,29 @@ public class BaseDao extends HibernateDaoSupport {
 					}
 				}
 			}
-			if(pumpingModelHandsontableChangedData.getInsertlist()!=null){
-				for(int i=0;i<pumpingModelHandsontableChangedData.getInsertlist().size();i++){
+			if(pumpingModelTableChangedData.getInsertlist()!=null){
+				for(int i=0;i<pumpingModelTableChangedData.getInsertlist().size();i++){
 					try{
-						if(StringManagerUtils.isNotNull(pumpingModelHandsontableChangedData.getInsertlist().get(i).getManufacturer())){
-							cs.setString(1, pumpingModelHandsontableChangedData.getInsertlist().get(i).getId());
-							cs.setString(2, pumpingModelHandsontableChangedData.getInsertlist().get(i).getManufacturer());
-							cs.setString(3, pumpingModelHandsontableChangedData.getInsertlist().get(i).getModel());
-							cs.setString(4, pumpingModelHandsontableChangedData.getInsertlist().get(i).getStroke());
-							cs.setString(5, languageResourceMap.get("clockwise").equals(pumpingModelHandsontableChangedData.getInsertlist().get(i).getCrankRotationDirection())?"Clockwise":"Anticlockwise");
-							cs.setString(6, pumpingModelHandsontableChangedData.getInsertlist().get(i).getOffsetAngleOfCrank());
-							cs.setString(7, pumpingModelHandsontableChangedData.getInsertlist().get(i).getCrankGravityRadius());
-							cs.setString(8, pumpingModelHandsontableChangedData.getInsertlist().get(i).getSingleCrankWeight());
-							cs.setString(9, pumpingModelHandsontableChangedData.getInsertlist().get(i).getSingleCrankPinWeight());
-							cs.setString(10, pumpingModelHandsontableChangedData.getInsertlist().get(i).getStructuralUnbalance());
-							cs.setString(11, pumpingModelHandsontableChangedData.getInsertlist().get(i).getBalanceWeight());
+						if(StringManagerUtils.isNotNull(pumpingModelTableChangedData.getInsertlist().get(i).getManufacturer())){
+							cs.setString(1, pumpingModelTableChangedData.getInsertlist().get(i).getId());
+							cs.setString(2, pumpingModelTableChangedData.getInsertlist().get(i).getManufacturer());
+							cs.setString(3, pumpingModelTableChangedData.getInsertlist().get(i).getModel());
+							cs.setString(4, pumpingModelTableChangedData.getInsertlist().get(i).getStroke());
+							cs.setString(5, languageResourceMap.get("clockwise").equals(pumpingModelTableChangedData.getInsertlist().get(i).getCrankRotationDirection())?"Clockwise":"Anticlockwise");
+							cs.setString(6, pumpingModelTableChangedData.getInsertlist().get(i).getOffsetAngleOfCrank());
+							cs.setString(7, pumpingModelTableChangedData.getInsertlist().get(i).getCrankGravityRadius());
+							cs.setString(8, pumpingModelTableChangedData.getInsertlist().get(i).getSingleCrankWeight());
+							cs.setString(9, pumpingModelTableChangedData.getInsertlist().get(i).getSingleCrankPinWeight());
+							cs.setString(10, pumpingModelTableChangedData.getInsertlist().get(i).getStructuralUnbalance());
+							cs.setString(11, pumpingModelTableChangedData.getInsertlist().get(i).getBalanceWeight());
 							cs.registerOutParameter(12, Types.INTEGER);
 							cs.registerOutParameter(13,Types.VARCHAR);
 							cs.executeUpdate();
 							int saveSign=cs.getInt(12);
 							String saveResultStr=cs.getString(13);
-							pumpingModelHandsontableChangedData.getInsertlist().get(i).setSaveSign(saveSign);
-							pumpingModelHandsontableChangedData.getInsertlist().get(i).setSaveStr(saveResultStr);
-							collisionList.add(pumpingModelHandsontableChangedData.getInsertlist().get(i));
+							pumpingModelTableChangedData.getInsertlist().get(i).setSaveSign(saveSign);
+							pumpingModelTableChangedData.getInsertlist().get(i).setSaveStr(saveResultStr);
+							collisionList.add(pumpingModelTableChangedData.getInsertlist().get(i));
 						}
 					}catch(Exception e){
 						e.printStackTrace();
@@ -1809,8 +1808,8 @@ public class BaseDao extends HibernateDaoSupport {
 					
 				}
 			}
-			if(pumpingModelHandsontableChangedData.getDelidslist()!=null){
-				String delSql="delete from tbl_pumpingmodel t where t.id in ("+StringUtils.join(pumpingModelHandsontableChangedData.getDelidslist(), ",")+")";
+			if(pumpingModelTableChangedData.getDelidslist()!=null){
+				String delSql="delete from tbl_pumpingmodel t where t.id in ("+StringUtils.join(pumpingModelTableChangedData.getDelidslist(), ",")+")";
 				ps=conn.prepareStatement(delSql);
 				int result=ps.executeUpdate();
 			}
@@ -1829,28 +1828,28 @@ public class BaseDao extends HibernateDaoSupport {
 	}
 	
 	@SuppressWarnings("resource")
-	public List<PumpingModelHandsontableChangedData.Updatelist> batchAddPumpingModel(PumpingModelHandsontableChangedData pumpingModelHandsontableChangedData,int isCheckout,String language) throws SQLException {
+	public List<PumpingModelChangedData.Updatelist> batchAddPumpingModel(PumpingModelChangedData pumpingModelTableChangedData,int isCheckout,String language) throws SQLException {
 		Connection conn=SessionFactoryUtils.getDataSource(getSessionFactory()).getConnection();
 		CallableStatement cs=null;
 		PreparedStatement ps=null;
-		List<PumpingModelHandsontableChangedData.Updatelist> collisionList=new ArrayList<PumpingModelHandsontableChangedData.Updatelist>();
+		List<PumpingModelChangedData.Updatelist> collisionList=new ArrayList<PumpingModelChangedData.Updatelist>();
 		Map<String,String> languageResourceMap=MemoryDataManagerTask.getLanguageResource(language);
 		try {
 			cs = conn.prepareCall("{call prd_save_pumpingmodel(?,?,?,?,?,?,?,?,?,?,?,?,?)}");
-			if(pumpingModelHandsontableChangedData.getUpdatelist()!=null){
-				for(int i=0;i<pumpingModelHandsontableChangedData.getUpdatelist().size();i++){
+			if(pumpingModelTableChangedData.getUpdatelist()!=null){
+				for(int i=0;i<pumpingModelTableChangedData.getUpdatelist().size();i++){
 					try{
-						if(StringManagerUtils.isNotNull(pumpingModelHandsontableChangedData.getUpdatelist().get(i).getManufacturer())){
-							cs.setString(1, pumpingModelHandsontableChangedData.getUpdatelist().get(i).getManufacturer());
-							cs.setString(2, pumpingModelHandsontableChangedData.getUpdatelist().get(i).getModel());
-							cs.setString(3, pumpingModelHandsontableChangedData.getUpdatelist().get(i).getStroke());
-							cs.setString(4, languageResourceMap.get("clockwise").equals(pumpingModelHandsontableChangedData.getUpdatelist().get(i).getCrankRotationDirection())?"Clockwise":"Anticlockwise");
-							cs.setString(5, pumpingModelHandsontableChangedData.getUpdatelist().get(i).getOffsetAngleOfCrank());
-							cs.setString(6, pumpingModelHandsontableChangedData.getUpdatelist().get(i).getCrankGravityRadius());
-							cs.setString(7, pumpingModelHandsontableChangedData.getUpdatelist().get(i).getSingleCrankWeight());
-							cs.setString(8, pumpingModelHandsontableChangedData.getUpdatelist().get(i).getSingleCrankPinWeight());
-							cs.setString(9, pumpingModelHandsontableChangedData.getUpdatelist().get(i).getStructuralUnbalance());
-							cs.setString(10, pumpingModelHandsontableChangedData.getUpdatelist().get(i).getBalanceWeight());
+						if(StringManagerUtils.isNotNull(pumpingModelTableChangedData.getUpdatelist().get(i).getManufacturer())){
+							cs.setString(1, pumpingModelTableChangedData.getUpdatelist().get(i).getManufacturer());
+							cs.setString(2, pumpingModelTableChangedData.getUpdatelist().get(i).getModel());
+							cs.setString(3, pumpingModelTableChangedData.getUpdatelist().get(i).getStroke());
+							cs.setString(4, languageResourceMap.get("clockwise").equals(pumpingModelTableChangedData.getUpdatelist().get(i).getCrankRotationDirection())?"Clockwise":"Anticlockwise");
+							cs.setString(5, pumpingModelTableChangedData.getUpdatelist().get(i).getOffsetAngleOfCrank());
+							cs.setString(6, pumpingModelTableChangedData.getUpdatelist().get(i).getCrankGravityRadius());
+							cs.setString(7, pumpingModelTableChangedData.getUpdatelist().get(i).getSingleCrankWeight());
+							cs.setString(8, pumpingModelTableChangedData.getUpdatelist().get(i).getSingleCrankPinWeight());
+							cs.setString(9, pumpingModelTableChangedData.getUpdatelist().get(i).getStructuralUnbalance());
+							cs.setString(10, pumpingModelTableChangedData.getUpdatelist().get(i).getBalanceWeight());
 							cs.setInt(11, isCheckout);
 							cs.registerOutParameter(12, Types.INTEGER);
 							cs.registerOutParameter(13,Types.VARCHAR);
@@ -1858,9 +1857,9 @@ public class BaseDao extends HibernateDaoSupport {
 							int saveSign=cs.getInt(12);
 							String saveResultStr=cs.getString(13);
 							if(saveSign!=0&&saveSign!=1){
-								pumpingModelHandsontableChangedData.getUpdatelist().get(i).setSaveSign(saveSign);
-								pumpingModelHandsontableChangedData.getUpdatelist().get(i).setSaveStr(saveResultStr);
-								collisionList.add(pumpingModelHandsontableChangedData.getUpdatelist().get(i));
+								pumpingModelTableChangedData.getUpdatelist().get(i).setSaveSign(saveSign);
+								pumpingModelTableChangedData.getUpdatelist().get(i).setSaveStr(saveResultStr);
+								collisionList.add(pumpingModelTableChangedData.getUpdatelist().get(i));
 							}
 						}
 					}catch(Exception e){
@@ -1869,20 +1868,20 @@ public class BaseDao extends HibernateDaoSupport {
 					}
 				}
 			}
-			if(pumpingModelHandsontableChangedData.getInsertlist()!=null){
-				for(int i=0;i<pumpingModelHandsontableChangedData.getInsertlist().size();i++){
+			if(pumpingModelTableChangedData.getInsertlist()!=null){
+				for(int i=0;i<pumpingModelTableChangedData.getInsertlist().size();i++){
 					try{
-						if(StringManagerUtils.isNotNull(pumpingModelHandsontableChangedData.getInsertlist().get(i).getManufacturer())){
-							cs.setString(1, pumpingModelHandsontableChangedData.getInsertlist().get(i).getManufacturer());
-							cs.setString(2, pumpingModelHandsontableChangedData.getInsertlist().get(i).getModel());
-							cs.setString(3, pumpingModelHandsontableChangedData.getInsertlist().get(i).getStroke());
-							cs.setString(4, languageResourceMap.get("clockwise").equals(pumpingModelHandsontableChangedData.getInsertlist().get(i).getCrankRotationDirection())?"Clockwise":"Anticlockwise");
-							cs.setString(5, pumpingModelHandsontableChangedData.getInsertlist().get(i).getOffsetAngleOfCrank());
-							cs.setString(6, pumpingModelHandsontableChangedData.getInsertlist().get(i).getCrankGravityRadius());
-							cs.setString(7, pumpingModelHandsontableChangedData.getInsertlist().get(i).getSingleCrankWeight());
-							cs.setString(8, pumpingModelHandsontableChangedData.getInsertlist().get(i).getSingleCrankPinWeight());
-							cs.setString(9, pumpingModelHandsontableChangedData.getInsertlist().get(i).getStructuralUnbalance());
-							cs.setString(10, pumpingModelHandsontableChangedData.getInsertlist().get(i).getBalanceWeight());
+						if(StringManagerUtils.isNotNull(pumpingModelTableChangedData.getInsertlist().get(i).getManufacturer())){
+							cs.setString(1, pumpingModelTableChangedData.getInsertlist().get(i).getManufacturer());
+							cs.setString(2, pumpingModelTableChangedData.getInsertlist().get(i).getModel());
+							cs.setString(3, pumpingModelTableChangedData.getInsertlist().get(i).getStroke());
+							cs.setString(4, languageResourceMap.get("clockwise").equals(pumpingModelTableChangedData.getInsertlist().get(i).getCrankRotationDirection())?"Clockwise":"Anticlockwise");
+							cs.setString(5, pumpingModelTableChangedData.getInsertlist().get(i).getOffsetAngleOfCrank());
+							cs.setString(6, pumpingModelTableChangedData.getInsertlist().get(i).getCrankGravityRadius());
+							cs.setString(7, pumpingModelTableChangedData.getInsertlist().get(i).getSingleCrankWeight());
+							cs.setString(8, pumpingModelTableChangedData.getInsertlist().get(i).getSingleCrankPinWeight());
+							cs.setString(9, pumpingModelTableChangedData.getInsertlist().get(i).getStructuralUnbalance());
+							cs.setString(10, pumpingModelTableChangedData.getInsertlist().get(i).getBalanceWeight());
 							cs.setInt(11, isCheckout);
 							cs.registerOutParameter(12, Types.INTEGER);
 							cs.registerOutParameter(13,Types.VARCHAR);
@@ -1890,9 +1889,9 @@ public class BaseDao extends HibernateDaoSupport {
 							int saveSign=cs.getInt(12);
 							String saveResultStr=cs.getString(13);
 							if(saveSign!=0&&saveSign!=1){
-								pumpingModelHandsontableChangedData.getInsertlist().get(i).setSaveSign(saveSign);
-								pumpingModelHandsontableChangedData.getInsertlist().get(i).setSaveStr(saveResultStr);
-								collisionList.add(pumpingModelHandsontableChangedData.getInsertlist().get(i));
+								pumpingModelTableChangedData.getInsertlist().get(i).setSaveSign(saveSign);
+								pumpingModelTableChangedData.getInsertlist().get(i).setSaveStr(saveResultStr);
+								collisionList.add(pumpingModelTableChangedData.getInsertlist().get(i));
 							}
 						}
 					}catch(Exception e){
@@ -1901,8 +1900,8 @@ public class BaseDao extends HibernateDaoSupport {
 					}
 				}
 			}
-			if(pumpingModelHandsontableChangedData.getDelidslist()!=null){
-				String delSql="delete from tbl_pumpingmodel t where t.id in ("+StringUtils.join(pumpingModelHandsontableChangedData.getDelidslist(), ",")+")";
+			if(pumpingModelTableChangedData.getDelidslist()!=null){
+				String delSql="delete from tbl_pumpingmodel t where t.id in ("+StringUtils.join(pumpingModelTableChangedData.getDelidslist(), ",")+")";
 				ps=conn.prepareStatement(delSql);
 				int result=ps.executeUpdate();
 			}
@@ -4889,71 +4888,71 @@ public class BaseDao extends HibernateDaoSupport {
 	}
 	
 	@SuppressWarnings("resource")
-	public List<AuxiliaryDeviceHandsontableChangedData.Updatelist> saveAuxiliaryDeviceHandsontableData(
-			AuxiliaryDeviceHandsontableChangedData auxiliaryDeviceHandsontableChangedData,
+	public List<AuxiliaryDeviceChangedData.Updatelist> saveAuxiliaryDeviceTableData(
+			AuxiliaryDeviceChangedData auxiliaryDeviceTableChangedData,
 			int deviceType
 			) throws SQLException {
 		Connection conn=SessionFactoryUtils.getDataSource(getSessionFactory()).getConnection();
 		CallableStatement cs=null;
 		PreparedStatement ps=null;
-		List<AuxiliaryDeviceHandsontableChangedData.Updatelist> collisionList=new ArrayList<AuxiliaryDeviceHandsontableChangedData.Updatelist>();
+		List<AuxiliaryDeviceChangedData.Updatelist> collisionList=new ArrayList<AuxiliaryDeviceChangedData.Updatelist>();
 		try {
 			cs = conn.prepareCall("{call prd_update_auxiliarydevice(?,?,?,?,?,?,?,?,?)}");
-			if(auxiliaryDeviceHandsontableChangedData.getUpdatelist()!=null){
-				for(int i=0;i<auxiliaryDeviceHandsontableChangedData.getUpdatelist().size();i++){
-					if(StringManagerUtils.isNotNull(auxiliaryDeviceHandsontableChangedData.getUpdatelist().get(i).getName())){
-						cs.setString(1, auxiliaryDeviceHandsontableChangedData.getUpdatelist().get(i).getId());
-						cs.setString(2, auxiliaryDeviceHandsontableChangedData.getUpdatelist().get(i).getName());
+			if(auxiliaryDeviceTableChangedData.getUpdatelist()!=null){
+				for(int i=0;i<auxiliaryDeviceTableChangedData.getUpdatelist().size();i++){
+					if(StringManagerUtils.isNotNull(auxiliaryDeviceTableChangedData.getUpdatelist().get(i).getName())){
+						cs.setString(1, auxiliaryDeviceTableChangedData.getUpdatelist().get(i).getId());
+						cs.setString(2, auxiliaryDeviceTableChangedData.getUpdatelist().get(i).getName());
 						cs.setInt(3, deviceType);
-						cs.setString(4, auxiliaryDeviceHandsontableChangedData.getUpdatelist().get(i).getManufacturer());
-						cs.setString(5, auxiliaryDeviceHandsontableChangedData.getUpdatelist().get(i).getModel());
-						cs.setString(6, auxiliaryDeviceHandsontableChangedData.getUpdatelist().get(i).getRemark());
-						cs.setString(7, StringManagerUtils.isInteger(auxiliaryDeviceHandsontableChangedData.getUpdatelist().get(i).getSort())?auxiliaryDeviceHandsontableChangedData.getUpdatelist().get(i).getSort():"9999");
+						cs.setString(4, auxiliaryDeviceTableChangedData.getUpdatelist().get(i).getManufacturer());
+						cs.setString(5, auxiliaryDeviceTableChangedData.getUpdatelist().get(i).getModel());
+						cs.setString(6, auxiliaryDeviceTableChangedData.getUpdatelist().get(i).getRemark());
+						cs.setString(7, StringManagerUtils.isInteger(auxiliaryDeviceTableChangedData.getUpdatelist().get(i).getSort())?auxiliaryDeviceTableChangedData.getUpdatelist().get(i).getSort():"9999");
 						cs.registerOutParameter(8, Types.INTEGER);
 						cs.registerOutParameter(9,Types.VARCHAR);
 						cs.executeUpdate();
 						int saveSign=cs.getInt(8);
 						String saveResultStr=cs.getString(9);
-						auxiliaryDeviceHandsontableChangedData.getUpdatelist().get(i).setSaveSign(saveSign);
-						auxiliaryDeviceHandsontableChangedData.getUpdatelist().get(i).setSaveStr(saveResultStr);
-						collisionList.add(auxiliaryDeviceHandsontableChangedData.getUpdatelist().get(i));
+						auxiliaryDeviceTableChangedData.getUpdatelist().get(i).setSaveSign(saveSign);
+						auxiliaryDeviceTableChangedData.getUpdatelist().get(i).setSaveStr(saveResultStr);
+						collisionList.add(auxiliaryDeviceTableChangedData.getUpdatelist().get(i));
 						
 						if(saveSign==1){
-							MemoryDataManagerTask.loadDeviceInfoByPumpingAuxiliaryId(auxiliaryDeviceHandsontableChangedData.getUpdatelist().get(i).getId(),"update");
+							MemoryDataManagerTask.loadDeviceInfoByPumpingAuxiliaryId(auxiliaryDeviceTableChangedData.getUpdatelist().get(i).getId(),"update");
 						}
 					}
 				}
 			}
-			if(auxiliaryDeviceHandsontableChangedData.getInsertlist()!=null){
-				for(int i=0;i<auxiliaryDeviceHandsontableChangedData.getInsertlist().size();i++){
-					if(StringManagerUtils.isNotNull(auxiliaryDeviceHandsontableChangedData.getInsertlist().get(i).getName())){
-						cs.setString(1, auxiliaryDeviceHandsontableChangedData.getInsertlist().get(i).getId());
-						cs.setString(2, auxiliaryDeviceHandsontableChangedData.getInsertlist().get(i).getName());
+			if(auxiliaryDeviceTableChangedData.getInsertlist()!=null){
+				for(int i=0;i<auxiliaryDeviceTableChangedData.getInsertlist().size();i++){
+					if(StringManagerUtils.isNotNull(auxiliaryDeviceTableChangedData.getInsertlist().get(i).getName())){
+						cs.setString(1, auxiliaryDeviceTableChangedData.getInsertlist().get(i).getId());
+						cs.setString(2, auxiliaryDeviceTableChangedData.getInsertlist().get(i).getName());
 						cs.setInt(3, deviceType);
-						cs.setString(4, auxiliaryDeviceHandsontableChangedData.getInsertlist().get(i).getManufacturer());
-						cs.setString(5, auxiliaryDeviceHandsontableChangedData.getInsertlist().get(i).getModel());
-						cs.setString(6, auxiliaryDeviceHandsontableChangedData.getInsertlist().get(i).getRemark());
-						cs.setString(7, StringManagerUtils.isInteger(auxiliaryDeviceHandsontableChangedData.getInsertlist().get(i).getSort())?auxiliaryDeviceHandsontableChangedData.getInsertlist().get(i).getSort():"9999");
+						cs.setString(4, auxiliaryDeviceTableChangedData.getInsertlist().get(i).getManufacturer());
+						cs.setString(5, auxiliaryDeviceTableChangedData.getInsertlist().get(i).getModel());
+						cs.setString(6, auxiliaryDeviceTableChangedData.getInsertlist().get(i).getRemark());
+						cs.setString(7, StringManagerUtils.isInteger(auxiliaryDeviceTableChangedData.getInsertlist().get(i).getSort())?auxiliaryDeviceTableChangedData.getInsertlist().get(i).getSort():"9999");
 						cs.registerOutParameter(8, Types.INTEGER);
 						cs.registerOutParameter(9,Types.VARCHAR);
 						cs.executeUpdate();
 						int saveSign=cs.getInt(8);
 						String saveResultStr=cs.getString(9);
-						auxiliaryDeviceHandsontableChangedData.getInsertlist().get(i).setSaveSign(saveSign);
-						auxiliaryDeviceHandsontableChangedData.getInsertlist().get(i).setSaveStr(saveResultStr);
-						collisionList.add(auxiliaryDeviceHandsontableChangedData.getInsertlist().get(i));
+						auxiliaryDeviceTableChangedData.getInsertlist().get(i).setSaveSign(saveSign);
+						auxiliaryDeviceTableChangedData.getInsertlist().get(i).setSaveStr(saveResultStr);
+						collisionList.add(auxiliaryDeviceTableChangedData.getInsertlist().get(i));
 					}
 				}
 			}
-			if(auxiliaryDeviceHandsontableChangedData.getDelidslist()!=null && auxiliaryDeviceHandsontableChangedData.getDelidslist().size()>0){
-				String delSql="delete from tbl_auxiliarydevice t where t.id in ("+StringUtils.join(auxiliaryDeviceHandsontableChangedData.getDelidslist(), ",")+")";
+			if(auxiliaryDeviceTableChangedData.getDelidslist()!=null && auxiliaryDeviceTableChangedData.getDelidslist().size()>0){
+				String delSql="delete from tbl_auxiliarydevice t where t.id in ("+StringUtils.join(auxiliaryDeviceTableChangedData.getDelidslist(), ",")+")";
 				ps=conn.prepareStatement(delSql);
 				int result=ps.executeUpdate();
-				delSql="delete from tbl_auxiliarydeviceaddinfo t where t.deviceid in("+StringUtils.join(auxiliaryDeviceHandsontableChangedData.getDelidslist(), ",")+")";
+				delSql="delete from tbl_auxiliarydeviceaddinfo t where t.deviceid in("+StringUtils.join(auxiliaryDeviceTableChangedData.getDelidslist(), ",")+")";
 				ps=conn.prepareStatement(delSql);
 				result=ps.executeUpdate();
-				MemoryDataManagerTask.loadDeviceInfoByPumpingAuxiliaryId(StringUtils.join(auxiliaryDeviceHandsontableChangedData.getDelidslist(), ","),"update");
-				delSql="delete from tbl_auxiliary2master t where t.auxiliaryid in("+StringUtils.join(auxiliaryDeviceHandsontableChangedData.getDelidslist(), ",")+")";
+				MemoryDataManagerTask.loadDeviceInfoByPumpingAuxiliaryId(StringUtils.join(auxiliaryDeviceTableChangedData.getDelidslist(), ","),"update");
+				delSql="delete from tbl_auxiliary2master t where t.auxiliaryid in("+StringUtils.join(auxiliaryDeviceTableChangedData.getDelidslist(), ",")+")";
 				ps=conn.prepareStatement(delSql);
 				result=ps.executeUpdate();
 			}
@@ -4972,21 +4971,21 @@ public class BaseDao extends HibernateDaoSupport {
 	}
 	
 	@SuppressWarnings("resource")
-	public List<AuxiliaryDeviceHandsontableChangedData.Updatelist> batchAddAuxiliaryDevice(AuxiliaryDeviceHandsontableChangedData auxiliaryDeviceHandsontableChangedData,int isCheckout) throws SQLException {
+	public List<AuxiliaryDeviceChangedData.Updatelist> batchAddAuxiliaryDevice(AuxiliaryDeviceChangedData auxiliaryDeviceTableChangedData,int isCheckout) throws SQLException {
 		Connection conn=SessionFactoryUtils.getDataSource(getSessionFactory()).getConnection();
 		CallableStatement cs=null;
 		PreparedStatement ps=null;
-		List<AuxiliaryDeviceHandsontableChangedData.Updatelist> collisionList=new ArrayList<AuxiliaryDeviceHandsontableChangedData.Updatelist>();
+		List<AuxiliaryDeviceChangedData.Updatelist> collisionList=new ArrayList<AuxiliaryDeviceChangedData.Updatelist>();
 		try {
 			cs = conn.prepareCall("{call prd_save_auxiliarydevice(?,?,?,?,?,?,?,?)}");
-			if(auxiliaryDeviceHandsontableChangedData.getUpdatelist()!=null){
-				for(int i=0;i<auxiliaryDeviceHandsontableChangedData.getUpdatelist().size();i++){
-					if(StringManagerUtils.isNotNull(auxiliaryDeviceHandsontableChangedData.getUpdatelist().get(i).getName())){
-						cs.setString(1, auxiliaryDeviceHandsontableChangedData.getUpdatelist().get(i).getName());
-						cs.setInt(2, "管辅件".equals(auxiliaryDeviceHandsontableChangedData.getUpdatelist().get(i).getType())?1:0);
-						cs.setString(3, auxiliaryDeviceHandsontableChangedData.getUpdatelist().get(i).getModel());
-						cs.setString(4, auxiliaryDeviceHandsontableChangedData.getUpdatelist().get(i).getRemark());
-						cs.setString(5, StringManagerUtils.isInteger(auxiliaryDeviceHandsontableChangedData.getUpdatelist().get(i).getSort())?auxiliaryDeviceHandsontableChangedData.getUpdatelist().get(i).getSort():"");
+			if(auxiliaryDeviceTableChangedData.getUpdatelist()!=null){
+				for(int i=0;i<auxiliaryDeviceTableChangedData.getUpdatelist().size();i++){
+					if(StringManagerUtils.isNotNull(auxiliaryDeviceTableChangedData.getUpdatelist().get(i).getName())){
+						cs.setString(1, auxiliaryDeviceTableChangedData.getUpdatelist().get(i).getName());
+						cs.setInt(2, "管辅件".equals(auxiliaryDeviceTableChangedData.getUpdatelist().get(i).getType())?1:0);
+						cs.setString(3, auxiliaryDeviceTableChangedData.getUpdatelist().get(i).getModel());
+						cs.setString(4, auxiliaryDeviceTableChangedData.getUpdatelist().get(i).getRemark());
+						cs.setString(5, StringManagerUtils.isInteger(auxiliaryDeviceTableChangedData.getUpdatelist().get(i).getSort())?auxiliaryDeviceTableChangedData.getUpdatelist().get(i).getSort():"");
 						cs.setInt(6, isCheckout);
 						cs.registerOutParameter(7, Types.INTEGER);
 						cs.registerOutParameter(8,Types.VARCHAR);
@@ -4994,21 +4993,21 @@ public class BaseDao extends HibernateDaoSupport {
 						int saveSign=cs.getInt(7);
 						String saveResultStr=cs.getString(8);
 						if(saveSign!=0&&saveSign!=1){
-							auxiliaryDeviceHandsontableChangedData.getUpdatelist().get(i).setSaveSign(saveSign);
-							auxiliaryDeviceHandsontableChangedData.getUpdatelist().get(i).setSaveStr(saveResultStr);
-							collisionList.add(auxiliaryDeviceHandsontableChangedData.getUpdatelist().get(i));
+							auxiliaryDeviceTableChangedData.getUpdatelist().get(i).setSaveSign(saveSign);
+							auxiliaryDeviceTableChangedData.getUpdatelist().get(i).setSaveStr(saveResultStr);
+							collisionList.add(auxiliaryDeviceTableChangedData.getUpdatelist().get(i));
 						}
 					}
 				}
 			}
-			if(auxiliaryDeviceHandsontableChangedData.getInsertlist()!=null){
-				for(int i=0;i<auxiliaryDeviceHandsontableChangedData.getInsertlist().size();i++){
-					if(StringManagerUtils.isNotNull(auxiliaryDeviceHandsontableChangedData.getInsertlist().get(i).getName())){
-						cs.setString(1, auxiliaryDeviceHandsontableChangedData.getInsertlist().get(i).getName());
-						cs.setInt(2, "管辅件".equals(auxiliaryDeviceHandsontableChangedData.getInsertlist().get(i).getType())?1:0);
-						cs.setString(3, auxiliaryDeviceHandsontableChangedData.getInsertlist().get(i).getModel());
-						cs.setString(4, auxiliaryDeviceHandsontableChangedData.getInsertlist().get(i).getRemark());
-						cs.setString(5, StringManagerUtils.isInteger(auxiliaryDeviceHandsontableChangedData.getInsertlist().get(i).getSort())?auxiliaryDeviceHandsontableChangedData.getInsertlist().get(i).getSort():"");
+			if(auxiliaryDeviceTableChangedData.getInsertlist()!=null){
+				for(int i=0;i<auxiliaryDeviceTableChangedData.getInsertlist().size();i++){
+					if(StringManagerUtils.isNotNull(auxiliaryDeviceTableChangedData.getInsertlist().get(i).getName())){
+						cs.setString(1, auxiliaryDeviceTableChangedData.getInsertlist().get(i).getName());
+						cs.setInt(2, "管辅件".equals(auxiliaryDeviceTableChangedData.getInsertlist().get(i).getType())?1:0);
+						cs.setString(3, auxiliaryDeviceTableChangedData.getInsertlist().get(i).getModel());
+						cs.setString(4, auxiliaryDeviceTableChangedData.getInsertlist().get(i).getRemark());
+						cs.setString(5, StringManagerUtils.isInteger(auxiliaryDeviceTableChangedData.getInsertlist().get(i).getSort())?auxiliaryDeviceTableChangedData.getInsertlist().get(i).getSort():"");
 						cs.setInt(6, isCheckout);
 						cs.registerOutParameter(7, Types.INTEGER);
 						cs.registerOutParameter(8,Types.VARCHAR);
@@ -5016,15 +5015,15 @@ public class BaseDao extends HibernateDaoSupport {
 						int saveSign=cs.getInt(7);
 						String saveResultStr=cs.getString(8);
 						if(saveSign!=0&&saveSign!=1){
-							auxiliaryDeviceHandsontableChangedData.getInsertlist().get(i).setSaveSign(saveSign);
-							auxiliaryDeviceHandsontableChangedData.getInsertlist().get(i).setSaveStr(saveResultStr);
-							collisionList.add(auxiliaryDeviceHandsontableChangedData.getInsertlist().get(i));
+							auxiliaryDeviceTableChangedData.getInsertlist().get(i).setSaveSign(saveSign);
+							auxiliaryDeviceTableChangedData.getInsertlist().get(i).setSaveStr(saveResultStr);
+							collisionList.add(auxiliaryDeviceTableChangedData.getInsertlist().get(i));
 						}
 					}
 				}
 			}
-			if(auxiliaryDeviceHandsontableChangedData.getDelidslist()!=null){
-				String delSql="delete from tbl_auxiliarydevice t where t.id in ("+StringUtils.join(auxiliaryDeviceHandsontableChangedData.getDelidslist(), ",")+")";
+			if(auxiliaryDeviceTableChangedData.getDelidslist()!=null){
+				String delSql="delete from tbl_auxiliarydevice t where t.id in ("+StringUtils.join(auxiliaryDeviceTableChangedData.getDelidslist(), ",")+")";
 				ps=conn.prepareStatement(delSql);
 				int result=ps.executeUpdate();
 			}

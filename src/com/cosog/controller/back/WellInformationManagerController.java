@@ -70,10 +70,10 @@ import com.cosog.model.drive.SRPInteractionResponseData;
 import com.cosog.model.drive.WaterCutRawData;
 import com.cosog.model.gridmodel.AdditionalInformationSaveData;
 import com.cosog.model.gridmodel.AuxiliaryDeviceConfig;
-import com.cosog.model.gridmodel.AuxiliaryDeviceHandsontableChangedData;
-import com.cosog.model.gridmodel.PumpingModelHandsontableChangedData;
-import com.cosog.model.gridmodel.VideoKeyHandsontableChangedData;
-import com.cosog.model.gridmodel.WellHandsontableChangedData;
+import com.cosog.model.gridmodel.AuxiliaryDeviceChangedData;
+import com.cosog.model.gridmodel.PumpingModelChangedData;
+import com.cosog.model.gridmodel.VideoKeyChangedData;
+import com.cosog.model.gridmodel.WellChangedData;
 import com.cosog.service.back.WellInformationManagerService;
 import com.cosog.service.base.CommonDataService;
 import com.cosog.task.EquipmentDriverServerTask;
@@ -1170,8 +1170,8 @@ public class WellInformationManagerController extends BaseController {
 		return null;
 	}
 	
-	@RequestMapping("/saveAuxiliaryDeviceHandsontableData")
-	public String saveAuxiliaryDeviceHandsontableData() throws Exception {
+	@RequestMapping("/saveAuxiliaryDeviceTableData")
+	public String saveAuxiliaryDeviceTableData() throws Exception {
 		HttpSession session=request.getSession();
 		String deviceId = ParamUtils.getParameter(request, "deviceId");
 		String deviceType = ParamUtils.getParameter(request, "deviceType");
@@ -1179,9 +1179,9 @@ public class WellInformationManagerController extends BaseController {
 		String auxiliaryDeviceDetailsSaveDataStr = ParamUtils.getParameter(request, "auxiliaryDeviceDetailsSaveData").replaceAll("&nbsp;", "").replaceAll("null", "");
 		String data = ParamUtils.getParameter(request, "data").replaceAll("&nbsp;", "").replaceAll("null", "");
 		Gson gson = new Gson();
-		java.lang.reflect.Type type = new TypeToken<AuxiliaryDeviceHandsontableChangedData>() {}.getType();
-		AuxiliaryDeviceHandsontableChangedData auxiliaryDeviceHandsontableChangedData=gson.fromJson(data, type);
-		String json=this.wellInformationManagerService.saveAuxiliaryDeviceHandsontableData(auxiliaryDeviceHandsontableChangedData,StringManagerUtils.stringToInteger(deviceType));
+		java.lang.reflect.Type type = new TypeToken<AuxiliaryDeviceChangedData>() {}.getType();
+		AuxiliaryDeviceChangedData auxiliaryDeviceTableChangedData=gson.fromJson(data, type);
+		String json=this.wellInformationManagerService.saveAuxiliaryDeviceTableData(auxiliaryDeviceTableChangedData,StringManagerUtils.stringToInteger(deviceType));
 		if(StringManagerUtils.isNotNull(deviceId) && StringManagerUtils.isNotNull(auxiliaryDeviceSpecificType)){
 			int r=wellInformationManagerService.updateAuxiliaryDeviceSpecificType(deviceId,auxiliaryDeviceSpecificType);
 		}
@@ -1228,9 +1228,9 @@ public class WellInformationManagerController extends BaseController {
 			language=user.getLanguageName();
 		}
 		Gson gson = new Gson();
-		java.lang.reflect.Type type = new TypeToken<AuxiliaryDeviceHandsontableChangedData>() {}.getType();
-		AuxiliaryDeviceHandsontableChangedData auxiliaryDeviceHandsontableChangedData=gson.fromJson(data, type);
-		String json=this.wellInformationManagerService.batchAddAuxiliaryDevice(auxiliaryDeviceHandsontableChangedData,isCheckout,dictDeviceType,language);
+		java.lang.reflect.Type type = new TypeToken<AuxiliaryDeviceChangedData>() {}.getType();
+		AuxiliaryDeviceChangedData auxiliaryDeviceTableChangedData=gson.fromJson(data, type);
+		String json=this.wellInformationManagerService.batchAddAuxiliaryDevice(auxiliaryDeviceTableChangedData,isCheckout,dictDeviceType,language);
 		response.setContentType("application/json;charset=utf-8");
 		response.setHeader("Cache-Control", "no-cache");
 		PrintWriter pw = response.getWriter();
@@ -1565,17 +1565,17 @@ public class WellInformationManagerController extends BaseController {
 		return null;
 	}
 	
-	@RequestMapping("/saveVideoKeyHandsontableData")
-	public String saveVideoKeyHandsontableData() throws Exception {
+	@RequestMapping("/saveVideoKeyTableData")
+	public String saveVideoKeyTableData() throws Exception {
 		HttpSession session=request.getSession();
 		String json ="{\"success\":true}";
 		String data = ParamUtils.getParameter(request, "data");
 		String orgId = ParamUtils.getParameter(request, "orgId");
 		Gson gson = new Gson();
 		
-		java.lang.reflect.Type type = new TypeToken<VideoKeyHandsontableChangedData>() {}.getType();
-		VideoKeyHandsontableChangedData videoKeyHandsontableChangedData=gson.fromJson(data, type);
-		this.wellInformationManagerService.saveVideoKeyHandsontableData(videoKeyHandsontableChangedData,orgId);
+		java.lang.reflect.Type type = new TypeToken<VideoKeyChangedData>() {}.getType();
+		VideoKeyChangedData videoKeyTableChangedData=gson.fromJson(data, type);
+		this.wellInformationManagerService.saveVideoKeyTableData(videoKeyTableChangedData,orgId);
 		
 		response.setContentType("application/json;charset=utf-8");
 		response.setHeader("Cache-Control", "no-cache");
@@ -1865,15 +1865,15 @@ public class WellInformationManagerController extends BaseController {
 	
 	/**
 	 * <p>
-	 * 描述：设备基本信息Handsontable表格编辑数据保存
+	 * 描述：设备基本信息Table表格编辑数据保存
 	 * </p>
 	 * 
 	 * @return
 	 * @throws Exception
 	 */
 	@SuppressWarnings("static-access")
-	@RequestMapping("/saveWellHandsontableData")
-	public String saveWellHandsontableData() throws Exception {
+	@RequestMapping("/saveWellTableData")
+	public String saveWellTableData() throws Exception {
 		String json ="{\"success\":true}";
 		int deviceId = StringManagerUtils.stringToInteger(ParamUtils.getParameter(request, "deviceId"));
 		String data = ParamUtils.getParameter(request, "data");
@@ -1893,42 +1893,42 @@ public class WellInformationManagerController extends BaseController {
 		
 		Gson gson = new Gson();
 		String deviceTableName="tbl_device";
-		java.lang.reflect.Type type = new TypeToken<WellHandsontableChangedData>() {}.getType();
-		WellHandsontableChangedData wellHandsontableChangedData=gson.fromJson(data, type);
+		java.lang.reflect.Type type = new TypeToken<WellChangedData>() {}.getType();
+		WellChangedData wellTableChangedData=gson.fromJson(data, type);
 		
 		if((!Config.getInstance().configFile.getAp().getOthers().getIot()) && StringManagerUtils.stringToInteger(deviceType)<300 ){
 			String instanceNames=this.wellInformationManagerService.getDefaultInstanceName(deviceType,user.getLanguageName());
 			String[] instanceNameArr=instanceNames.split(";");
 			if(instanceNameArr.length==4){
-				if(wellHandsontableChangedData.getUpdatelist()!=null){
-					for(int i=0;i<wellHandsontableChangedData.getUpdatelist().size();i++){
-						wellHandsontableChangedData.getUpdatelist().get(i).setInstanceName(instanceNameArr[0]);
-						wellHandsontableChangedData.getUpdatelist().get(i).setDisplayInstanceName(instanceNameArr[1]);
-						wellHandsontableChangedData.getUpdatelist().get(i).setAlarmInstanceName(instanceNameArr[2]);
-						wellHandsontableChangedData.getUpdatelist().get(i).setReportInstanceName(instanceNameArr[3]);
-						wellHandsontableChangedData.getUpdatelist().get(i).setTcpType("TCP Client");
-						wellHandsontableChangedData.getUpdatelist().get(i).setSignInId(wellHandsontableChangedData.getUpdatelist().get(i).getDeviceName());
-						wellHandsontableChangedData.getUpdatelist().get(i).setSlave("01");
+				if(wellTableChangedData.getUpdatelist()!=null){
+					for(int i=0;i<wellTableChangedData.getUpdatelist().size();i++){
+						wellTableChangedData.getUpdatelist().get(i).setInstanceName(instanceNameArr[0]);
+						wellTableChangedData.getUpdatelist().get(i).setDisplayInstanceName(instanceNameArr[1]);
+						wellTableChangedData.getUpdatelist().get(i).setAlarmInstanceName(instanceNameArr[2]);
+						wellTableChangedData.getUpdatelist().get(i).setReportInstanceName(instanceNameArr[3]);
+						wellTableChangedData.getUpdatelist().get(i).setTcpType("TCP Client");
+						wellTableChangedData.getUpdatelist().get(i).setSignInId(wellTableChangedData.getUpdatelist().get(i).getDeviceName());
+						wellTableChangedData.getUpdatelist().get(i).setSlave("01");
 					}
 				}
-				if(wellHandsontableChangedData.getInsertlist()!=null){
-					for(int i=0;i<wellHandsontableChangedData.getInsertlist().size();i++){
-						wellHandsontableChangedData.getInsertlist().get(i).setInstanceName(instanceNameArr[0]);
-						wellHandsontableChangedData.getInsertlist().get(i).setDisplayInstanceName(instanceNameArr[1]);
-						wellHandsontableChangedData.getInsertlist().get(i).setAlarmInstanceName(instanceNameArr[2]);
-						wellHandsontableChangedData.getInsertlist().get(i).setReportInstanceName(instanceNameArr[3]);
-						wellHandsontableChangedData.getInsertlist().get(i).setTcpType("TCP Client");
-						wellHandsontableChangedData.getInsertlist().get(i).setSignInId(wellHandsontableChangedData.getInsertlist().get(i).getDeviceName());
-						wellHandsontableChangedData.getInsertlist().get(i).setSlave("01");
+				if(wellTableChangedData.getInsertlist()!=null){
+					for(int i=0;i<wellTableChangedData.getInsertlist().size();i++){
+						wellTableChangedData.getInsertlist().get(i).setInstanceName(instanceNameArr[0]);
+						wellTableChangedData.getInsertlist().get(i).setDisplayInstanceName(instanceNameArr[1]);
+						wellTableChangedData.getInsertlist().get(i).setAlarmInstanceName(instanceNameArr[2]);
+						wellTableChangedData.getInsertlist().get(i).setReportInstanceName(instanceNameArr[3]);
+						wellTableChangedData.getInsertlist().get(i).setTcpType("TCP Client");
+						wellTableChangedData.getInsertlist().get(i).setSignInId(wellTableChangedData.getInsertlist().get(i).getDeviceName());
+						wellTableChangedData.getInsertlist().get(i).setSlave("01");
 					}
 				}
 			}
 		}
 			
 		if(StringManagerUtils.stringToInteger(deviceType)>=300){
-			this.wellInformationManagerService.saveSMSDeviceData(wellHandsontableChangedData,orgId,StringManagerUtils.stringToInteger(deviceType),user);
+			this.wellInformationManagerService.saveSMSDeviceData(wellTableChangedData,orgId,StringManagerUtils.stringToInteger(deviceType),user);
 		}else{
-			json=this.wellInformationManagerService.saveDeviceData(wellInformationManagerService,wellHandsontableChangedData,orgId,deviceType,user);
+			json=this.wellInformationManagerService.saveDeviceData(wellInformationManagerService,wellTableChangedData,orgId,deviceType,user);
 		}
 		
 		List<String> initWellList=new ArrayList<String>();
@@ -2101,40 +2101,40 @@ public class WellInformationManagerController extends BaseController {
 		String dictDeviceType=ParamUtils.getParameter(request, "dictDeviceType");
 		String json="";
 		Gson gson = new Gson();
-		java.lang.reflect.Type type = new TypeToken<WellHandsontableChangedData>() {}.getType();
-		WellHandsontableChangedData wellHandsontableChangedData=gson.fromJson(data, type);
+		java.lang.reflect.Type type = new TypeToken<WellChangedData>() {}.getType();
+		WellChangedData wellTableChangedData=gson.fromJson(data, type);
 		
 		if((!Config.getInstance().configFile.getAp().getOthers().getIot()) && StringManagerUtils.stringToInteger(deviceType)<300 ){
 			String[] instanceNameArr=this.wellInformationManagerService.getDefaultInstanceName(deviceType,user.getLanguageName()).split(";");
 			if(instanceNameArr.length==4){
-				if(wellHandsontableChangedData.getUpdatelist()!=null){
-					for(int i=0;i<wellHandsontableChangedData.getUpdatelist().size();i++){
-						wellHandsontableChangedData.getUpdatelist().get(i).setInstanceName(instanceNameArr[0]);
-						wellHandsontableChangedData.getUpdatelist().get(i).setDisplayInstanceName(instanceNameArr[1]);
-						wellHandsontableChangedData.getUpdatelist().get(i).setAlarmInstanceName(instanceNameArr[2]);
-						wellHandsontableChangedData.getUpdatelist().get(i).setReportInstanceName(instanceNameArr[3]);
-						wellHandsontableChangedData.getUpdatelist().get(i).setTcpType("TCP Client");
-						wellHandsontableChangedData.getUpdatelist().get(i).setSignInId(wellHandsontableChangedData.getUpdatelist().get(i).getDeviceName());
-						wellHandsontableChangedData.getUpdatelist().get(i).setSlave("01");
+				if(wellTableChangedData.getUpdatelist()!=null){
+					for(int i=0;i<wellTableChangedData.getUpdatelist().size();i++){
+						wellTableChangedData.getUpdatelist().get(i).setInstanceName(instanceNameArr[0]);
+						wellTableChangedData.getUpdatelist().get(i).setDisplayInstanceName(instanceNameArr[1]);
+						wellTableChangedData.getUpdatelist().get(i).setAlarmInstanceName(instanceNameArr[2]);
+						wellTableChangedData.getUpdatelist().get(i).setReportInstanceName(instanceNameArr[3]);
+						wellTableChangedData.getUpdatelist().get(i).setTcpType("TCP Client");
+						wellTableChangedData.getUpdatelist().get(i).setSignInId(wellTableChangedData.getUpdatelist().get(i).getDeviceName());
+						wellTableChangedData.getUpdatelist().get(i).setSlave("01");
 					}
 				}
-				if(wellHandsontableChangedData.getInsertlist()!=null){
-					for(int i=0;i<wellHandsontableChangedData.getInsertlist().size();i++){
-						wellHandsontableChangedData.getInsertlist().get(i).setInstanceName(instanceNameArr[0]);
-						wellHandsontableChangedData.getInsertlist().get(i).setDisplayInstanceName(instanceNameArr[1]);
-						wellHandsontableChangedData.getInsertlist().get(i).setAlarmInstanceName(instanceNameArr[2]);
-						wellHandsontableChangedData.getInsertlist().get(i).setReportInstanceName(instanceNameArr[3]);
-						wellHandsontableChangedData.getInsertlist().get(i).setTcpType("TCP Client");
-						wellHandsontableChangedData.getInsertlist().get(i).setSignInId(wellHandsontableChangedData.getInsertlist().get(i).getDeviceName());
-						wellHandsontableChangedData.getInsertlist().get(i).setSlave("01");
+				if(wellTableChangedData.getInsertlist()!=null){
+					for(int i=0;i<wellTableChangedData.getInsertlist().size();i++){
+						wellTableChangedData.getInsertlist().get(i).setInstanceName(instanceNameArr[0]);
+						wellTableChangedData.getInsertlist().get(i).setDisplayInstanceName(instanceNameArr[1]);
+						wellTableChangedData.getInsertlist().get(i).setAlarmInstanceName(instanceNameArr[2]);
+						wellTableChangedData.getInsertlist().get(i).setReportInstanceName(instanceNameArr[3]);
+						wellTableChangedData.getInsertlist().get(i).setTcpType("TCP Client");
+						wellTableChangedData.getInsertlist().get(i).setSignInId(wellTableChangedData.getInsertlist().get(i).getDeviceName());
+						wellTableChangedData.getInsertlist().get(i).setSlave("01");
 					}
 				}
 			}
 		}
 		if(StringManagerUtils.stringToInteger(deviceType)>=300){
-			this.wellInformationManagerService.saveSMSDeviceData(wellHandsontableChangedData,orgId,StringManagerUtils.stringToInteger(deviceType),user);
+			this.wellInformationManagerService.saveSMSDeviceData(wellTableChangedData,orgId,StringManagerUtils.stringToInteger(deviceType),user);
 		}else{
-			json=this.wellInformationManagerService.batchAddDevice(wellInformationManagerService,wellHandsontableChangedData,orgId,deviceType,isCheckout,dictDeviceType,user);
+			json=this.wellInformationManagerService.batchAddDevice(wellInformationManagerService,wellTableChangedData,orgId,deviceType,isCheckout,dictDeviceType,user);
 		}
 		response.setContentType("application/json;charset=utf-8");
 		response.setHeader("Cache-Control", "no-cache");
@@ -2393,14 +2393,14 @@ public class WellInformationManagerController extends BaseController {
 	
 	/**
 	 * <p>
-	 * 描述：辅件设备基本信息Handsontable表格编辑数据保存
+	 * 描述：辅件设备基本信息Table表格编辑数据保存
 	 * </p>
 	 * 
 	 * @return
 	 * @throws Exception
 	 */
-	@RequestMapping("/savePumpingModelHandsontableData")
-	public String savePumpingModelHandsontableData() throws Exception {
+	@RequestMapping("/savePumpingModelTableData")
+	public String savePumpingModelTableData() throws Exception {
 		String data = ParamUtils.getParameter(request, "data");
 		String selectedRecordId = ParamUtils.getParameter(request, "selectedRecordId");
 		HttpSession session=request.getSession();
@@ -2410,9 +2410,9 @@ public class WellInformationManagerController extends BaseController {
 			language=user.getLanguageName();
 		}
 		Gson gson = new Gson();
-		java.lang.reflect.Type type = new TypeToken<PumpingModelHandsontableChangedData>() {}.getType();
-		PumpingModelHandsontableChangedData pumpingModelHandsontableChangedData=gson.fromJson(data, type);
-		String json=this.wellInformationManagerService.savePumpingModelHandsontableData(pumpingModelHandsontableChangedData,selectedRecordId,language);
+		java.lang.reflect.Type type = new TypeToken<PumpingModelChangedData>() {}.getType();
+		PumpingModelChangedData pumpingModelTableChangedData=gson.fromJson(data, type);
+		String json=this.wellInformationManagerService.savePumpingModelTableData(pumpingModelTableChangedData,selectedRecordId,language);
 		
 		response.setContentType("application/json;charset=utf-8");
 		response.setHeader("Cache-Control", "no-cache");
@@ -2452,9 +2452,9 @@ public class WellInformationManagerController extends BaseController {
 			language=user.getLanguageName();
 		}
 		Gson gson = new Gson();
-		java.lang.reflect.Type type = new TypeToken<PumpingModelHandsontableChangedData>() {}.getType();
-		PumpingModelHandsontableChangedData pumpingModelHandsontableChangedData=gson.fromJson(data, type);
-		String json=this.wellInformationManagerService.batchAddPumpingModel(pumpingModelHandsontableChangedData,isCheckout,dictDeviceType,language);
+		java.lang.reflect.Type type = new TypeToken<PumpingModelChangedData>() {}.getType();
+		PumpingModelChangedData pumpingModelTableChangedData=gson.fromJson(data, type);
+		String json=this.wellInformationManagerService.batchAddPumpingModel(pumpingModelTableChangedData,isCheckout,dictDeviceType,language);
 		response.setContentType("application/json;charset=utf-8");
 		response.setHeader("Cache-Control", "no-cache");
 		PrintWriter pw = response.getWriter();

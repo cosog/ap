@@ -518,7 +518,7 @@ function saveDisplayUnitConfigData(displayUnitSaveData,protocol,deviceType){
 	
 	Ext.Ajax.request({
 		method:'POST',
-		url:context + '/acquisitionUnitManagerController/saveDisplayUnitHandsontableData',
+		url:context + '/acquisitionUnitManagerController/saveDisplayUnitTableData',
 		success:function(response) {
 			rdata=Ext.JSON.decode(response.responseText);
 			if (rdata.success) {

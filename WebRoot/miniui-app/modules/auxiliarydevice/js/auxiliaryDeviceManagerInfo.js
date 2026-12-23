@@ -1280,7 +1280,7 @@ var AuxiliaryDeviceInfoJspreadsheetHelper = {
             mini.mask({ el: maskEl, cls: 'mini-mask-loading', html: R.submittingData });
 
             $.ajax({
-                url: context + '/wellInformationManagerController/saveAuxiliaryDeviceHandsontableData',
+                url: context + '/wellInformationManagerController/saveAuxiliaryDeviceTableData',
                 type: 'POST',
                 data: {
                     deviceId: deviceId,
@@ -1453,7 +1453,7 @@ function onAdDelDevice() {
         mini.mask({ el: 'AuxiliaryDeviceTableDiv_id', cls: 'mini-mask-loading', html: R.submittingData });
 
         $.ajax({
-            url: context + '/wellInformationManagerController/saveAuxiliaryDeviceHandsontableData',
+            url: context + '/wellInformationManagerController/saveAuxiliaryDeviceTableData',
             type: 'POST',
             data: {
                 data: JSON.stringify(saveData),

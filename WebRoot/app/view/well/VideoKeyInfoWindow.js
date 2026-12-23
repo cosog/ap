@@ -114,7 +114,7 @@ Ext.define("AP.view.well.VideoKeyInfoWindow", {
 			            saveData.delidslist = delIds;
 			            Ext.Ajax.request({
 		                    method: 'POST',
-		                    url: context + '/wellInformationManagerController/saveVideoKeyHandsontableData',
+		                    url: context + '/wellInformationManagerController/saveVideoKeyTableData',
 		                    success: function (response) {
 		                        var rdata = Ext.JSON.decode(response.responseText);
 		                        if (rdata.success) {
@@ -649,7 +649,7 @@ var VideoKeyDataJspreadsheetHelper = {
             saveData.delidslist = delidslist;
             Ext.Ajax.request({
                 method: 'POST',
-                url: context + '/wellInformationManagerController/saveVideoKeyHandsontableData',
+                url: context + '/wellInformationManagerController/saveVideoKeyTableData',
                 success: function (response) {
                     helper._saving = false;
                     helper._savingAt = 0;

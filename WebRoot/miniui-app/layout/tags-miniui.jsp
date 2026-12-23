@@ -17,12 +17,6 @@ if(browserLang == null) browserLang = "zh_CN";
 <link rel="stylesheet" href="<%=path%>/scripts/miniui/themes/icons.css?timestamp=<%=otherStaticResourceTimestamp%>" type="text/css"/>
 <link rel="stylesheet" href="<%=path%>/scripts/miniui/themes/metro-blue/skin.css?timestamp=<%=otherStaticResourceTimestamp%>" type="text/css"/>
 <link rel="stylesheet" href="<%=path%>/styles/icon.css?timestamp=<%=otherStaticResourceTimestamp%>" type="text/css"/>
-<!-- handsontable 主题 -->
-<!--
-<link rel="stylesheet" href="<%=path%>/scripts/handsontable/css/handsontable.min.css?timestamp=<%=otherStaticResourceTimestamp%>" type="text/css"/>
-<link rel="stylesheet" href="<%=path%>/scripts/handsontable/css/ht-theme-classic.min.css?timestamp=<%=otherStaticResourceTimestamp%>" type="text/css"/>
-<link rel="stylesheet" href="<%=path%>/scripts/handsontable/css/table.css?timestamp=<%=otherStaticResourceTimestamp%>" type="text/css"/>
--->
 
  <!-- jspreadsheet CE v5 -->
 <link rel="stylesheet" href="<%=path%>/scripts/jsuites/jsuites.min.css?timestamp=<%=otherStaticResourceTimestamp%>">
@@ -51,6 +45,16 @@ if(browserLang == null) browserLang = "zh_CN";
 <!-- MiniUI 公共配置 -->
 <script src="<%=path%>/miniui-app/common/miniui-common.js?timestamp=<%=otherStaticResourceTimestamp%>"></script>
 
+<!-- echarts -->
+<script type="text/javascript" src="<%=path%>/scripts/echarts/echarts.min.js?timestamp=<%=otherStaticResourceTimestamp%>"></script>
+<% if("ru".equalsIgnoreCase(browserLang)) { %>
+<script type="text/javascript" src="<%=path%>/scripts/echarts/i18n/langRU.js?timestamp=<%=otherStaticResourceTimestamp%>"></script>
+<% } else if("en".equalsIgnoreCase(browserLang)) { %>
+<script type="text/javascript" src="<%=path%>/scripts/echarts/i18n/langEN.js?timestamp=<%=otherStaticResourceTimestamp%>"></script>
+<% } else { %>
+<script type="text/javascript" src="<%=path%>/scripts/echarts/i18n/langZH.js?timestamp=<%=otherStaticResourceTimestamp%>"></script>
+<% } %>
+
 <!-- Highcharts -->
 <script src="<%=path%>/scripts/highcharts/highstock.js?timestamp=<%=otherStaticResourceTimestamp%>"></script>
 <script src="<%=path%>/scripts/highcharts/highcharts-more.js?timestamp=<%=otherStaticResourceTimestamp%>"></script>
@@ -61,13 +65,6 @@ if(browserLang == null) browserLang = "zh_CN";
 <% if(!"en".equalsIgnoreCase(browserLang)) { %>
 <script src="<%=path%>/scripts/highcharts/highcharts-<%=browserLang%>.js?timestamp=<%=otherStaticResourceTimestamp%>"></script>
 <% } %>
-
-<!-- handsontable -->
-<!--
-<script type="text/javascript" src="<%=path%>/scripts/handsontable/js/handsontable.full.min.js?timestamp=<%=otherStaticResourceTimestamp%>"></script>
-<script type="text/javascript" src="<%=path%>/scripts/handsontable/js/zh-CN.min.js?timestamp=<%=otherStaticResourceTimestamp%>"></script>
-<script type="text/javascript" src="<%=path%>/scripts/handsontable/js/accessibility.js?timestamp=<%=otherStaticResourceTimestamp%>"></script>
--->
 
 <!-- jspreadsheet CE v5 -->
 <script type="text/javascript" src="<%=path%>/scripts/jsuites/jsuites.min.js?timestamp=<%=otherStaticResourceTimestamp%>"></script>

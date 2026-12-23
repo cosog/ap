@@ -499,7 +499,7 @@ function saveModbusProtocolConfigData(configInfo){
 function saveAcquisitionUnitConfigData(acqUnitSaveData,protocol,deviceType){
 	Ext.Ajax.request({
 		method:'POST',
-		url:context + '/acquisitionUnitManagerController/saveAcquisitionUnitHandsontableData',
+		url:context + '/acquisitionUnitManagerController/saveAcquisitionUnitTableData',
 		success:function(response) {
 			rdata=Ext.JSON.decode(response.responseText);
 			if (rdata.success) {
@@ -531,7 +531,7 @@ function saveAcquisitionUnitConfigData(acqUnitSaveData,protocol,deviceType){
 function saveAcquisitionGroupConfigData(acqGroupSaveData,protocol,unitId){
 	Ext.Ajax.request({
 		method:'POST',
-		url:context + '/acquisitionUnitManagerController/saveAcquisitionGroupHandsontableData',
+		url:context + '/acquisitionUnitManagerController/saveAcquisitionGroupTableData',
 		success:function(response) {
 			rdata=Ext.JSON.decode(response.responseText);
 			if (rdata.success) {

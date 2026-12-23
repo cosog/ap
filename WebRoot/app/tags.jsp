@@ -34,12 +34,6 @@ request.setAttribute("showVideo", showVideo);
 <link rel="stylesheet" href="<%=path%>/scripts/jsuites/jsuites.min.css?timestamp=<%=otherStaticResourceTimestamp%>">
 <link rel="stylesheet" href="<%=path%>/scripts/jspreadsheet/jspreadsheet.css?timestamp=<%=otherStaticResourceTimestamp%>">
 
-<!--
-<link rel="stylesheet" href="<%=path%>/scripts/handsontable/css/handsontable.min.css?timestamp=<%=otherStaticResourceTimestamp%>" type="text/css"/>
-<link rel="stylesheet" href="<%=path%>/scripts/handsontable/css/ht-theme-classic.min.css?timestamp=<%=otherStaticResourceTimestamp%>" type="text/css"/>
-<link rel="stylesheet" href="<%=path%>/scripts/handsontable/css/table.css?timestamp=<%=otherStaticResourceTimestamp%>" type="text/css"/>
- -->
-
 <link rel="stylesheet" href="<%=path%>/scripts/canvas-select/css/scene.css?timestamp=<%=otherStaticResourceTimestamp%>" type="text/css"/>
 <link rel="stylesheet" href="<%=path%>/app/alert/alarm.css?timestamp=<%=otherStaticResourceTimestamp%>" type="text/css"/>
 <!-- 样式区 （结束） --> 
@@ -82,6 +76,16 @@ request.setAttribute("showVideo", showVideo);
 <%} %>
 
 <script type="text/javascript" src="<%=path%>/app/ajaxfilter.js?timestamp=<%=otherStaticResourceTimestamp%>"></script>
+<!-- echarts -->
+<script type="text/javascript" src="<%=path%>/scripts/echarts/echarts.min.js?timestamp=<%=otherStaticResourceTimestamp%>"></script>
+<% if("ru".equalsIgnoreCase(browserLang)) { %>
+<script type="text/javascript" src="<%=path%>/scripts/echarts/i18n/langRU.js?timestamp=<%=otherStaticResourceTimestamp%>"></script>
+<% } else if("en".equalsIgnoreCase(browserLang)) { %>
+<script type="text/javascript" src="<%=path%>/scripts/echarts/i18n/langEN.js?timestamp=<%=otherStaticResourceTimestamp%>"></script>
+<% } else { %>
+<script type="text/javascript" src="<%=path%>/scripts/echarts/i18n/langZH.js?timestamp=<%=otherStaticResourceTimestamp%>"></script>
+<% } %>
+
 <!-- highcharts -->
 <script type="text/javascript" src="<%=path%>/scripts/highcharts/highstock.js?timestamp=<%=otherStaticResourceTimestamp%>"></script>
 <script type="text/javascript" src="<%=path%>/scripts/highcharts/highcharts-more.js?timestamp=<%=otherStaticResourceTimestamp%>"></script>
@@ -97,13 +101,6 @@ request.setAttribute("showVideo", showVideo);
 <script src="<%=path%>/scripts/jsuites/jsuites.min.js?timestamp=<%=otherStaticResourceTimestamp%>"></script>
 <link rel="stylesheet" href="<%=path%>/scripts/jspreadsheet/jspreadsheet.themes.css?timestamp=<%=otherStaticResourceTimestamp%>">
 <script src="<%=path%>/scripts/jspreadsheet/jspreadsheet.js?timestamp=<%=otherStaticResourceTimestamp%>"></script>
-
-<!-- handsontable -->
-<!--
-<script type="text/javascript" src="<%=path%>/scripts/handsontable/js/handsontable.full.min.js?timestamp=<%=otherStaticResourceTimestamp%>"></script>
-<script type="text/javascript" src="<%=path%>/scripts/handsontable/js/zh-CN.min.js?timestamp=<%=otherStaticResourceTimestamp%>"></script>
-<script type="text/javascript" src="<%=path%>/scripts/handsontable/js/accessibility.js?timestamp=<%=otherStaticResourceTimestamp%>"></script>
--->
 
 <!-- reconnecting-websocket -->
 <script type="text/javascript" src="<%=path%>/scripts/reconnecting-websocket/reconnecting-websocket.js?timestamp=<%=otherStaticResourceTimestamp%>"></script>

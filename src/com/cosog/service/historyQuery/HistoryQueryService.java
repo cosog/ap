@@ -43,7 +43,7 @@ import com.cosog.model.data.DataitemsInfo;
 import com.cosog.model.drive.ModbusProtocolConfig;
 import com.cosog.model.drive.ModbusProtocolConfig.Protocol;
 import com.cosog.model.gridmodel.GraphicSetData;
-import com.cosog.model.gridmodel.WellHandsontableChangedData;
+import com.cosog.model.gridmodel.WellChangedData;
 import com.cosog.service.base.BaseService;
 import com.cosog.service.base.CommonDataService;
 import com.cosog.service.data.DataitemsInfoService;

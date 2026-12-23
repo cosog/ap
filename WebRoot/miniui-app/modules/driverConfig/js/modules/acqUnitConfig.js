@@ -523,7 +523,7 @@ function saveAcquisitionUnitConfigData(acqUnitSaveData, protocol, deviceType) {
     var mask = mini.mask({ el: document.body, html: _loginUserLanguageResource.updateWait});
     $.ajax({
         type: 'POST',
-        url: context + '/acquisitionUnitManagerController/saveAcquisitionUnitHandsontableData',
+        url: context + '/acquisitionUnitManagerController/saveAcquisitionUnitTableData',
         data: {
             data: JSON.stringify(acqUnitSaveData),
             protocol: protocol,
@@ -550,7 +550,7 @@ function saveAcquisitionGroupConfigData(acqGroupSaveData, protocol, unitId) {
     var mask = mini.mask({ el: document.body, html: _loginUserLanguageResource.updateWait });
     $.ajax({
         type: 'POST',
-        url: context + '/acquisitionUnitManagerController/saveAcquisitionGroupHandsontableData',
+        url: context + '/acquisitionUnitManagerController/saveAcquisitionGroupTableData',
         data: {
             data: JSON.stringify(acqGroupSaveData),
             protocol: protocol,

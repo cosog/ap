@@ -70,11 +70,11 @@ import com.cosog.model.data.DataitemsInfo;
 import com.cosog.model.data.SystemdataInfo;
 import com.cosog.model.drive.ModbusProtocolConfig;
 import com.cosog.model.drive.WaterCutRawData;
-import com.cosog.model.gridmodel.AuxiliaryDeviceHandsontableChangedData;
+import com.cosog.model.gridmodel.AuxiliaryDeviceChangedData;
 import com.cosog.model.gridmodel.GraphicSetData;
-import com.cosog.model.gridmodel.PumpingModelHandsontableChangedData;
-import com.cosog.model.gridmodel.VideoKeyHandsontableChangedData;
-import com.cosog.model.gridmodel.WellHandsontableChangedData;
+import com.cosog.model.gridmodel.PumpingModelChangedData;
+import com.cosog.model.gridmodel.VideoKeyChangedData;
+import com.cosog.model.gridmodel.WellChangedData;
 import com.cosog.service.base.BaseService;
 import com.cosog.service.base.CommonDataService;
 import com.cosog.service.data.DataitemsInfoService;
@@ -799,10 +799,10 @@ public class WellInformationManagerService<T> extends BaseService<T> {
 		return result_json.toString();
 	}
 	
-	public String saveDeviceData(WellInformationManagerService<?> wellInformationManagerService,WellHandsontableChangedData wellHandsontableChangedData,String orgId,String deviceType,User user) throws Exception {
+	public String saveDeviceData(WellInformationManagerService<?> wellInformationManagerService,WellChangedData wellTableChangedData,String orgId,String deviceType,User user) throws Exception {
 		StringBuffer result_json = new StringBuffer();
 		StringBuffer collisionbuff = new StringBuffer();
-		List<WellHandsontableChangedData.Updatelist> list=getBaseDao().saveDeviceData(wellInformationManagerService,wellHandsontableChangedData,orgId,deviceType,user,1);
+		List<WellChangedData.Updatelist> list=getBaseDao().saveDeviceData(wellInformationManagerService,wellTableChangedData,orgId,deviceType,user,1);
 		int successCount=0;
 		int collisionCount=0;
 		collisionbuff.append("[");
@@ -823,7 +823,7 @@ public class WellInformationManagerService<T> extends BaseService<T> {
 		return result_json.toString().replaceAll("null", "");
 	}
 	
-	public String batchAddDevice(WellInformationManagerService<?> wellInformationManagerService,WellHandsontableChangedData wellHandsontableChangedData,
+	public String batchAddDevice(WellInformationManagerService<?> wellInformationManagerService,WellChangedData wellTableChangedData,
 			String orgId,String deviceType,String isCheckout,String dictDeviceType,User user) throws Exception {
 		StringBuffer result_json = new StringBuffer();
 		StringBuffer collisionBuff = new StringBuffer();
@@ -844,7 +844,7 @@ public class WellInformationManagerService<T> extends BaseService<T> {
 		int overCount=0;
 		String ddicCode="deviceInfo_DeviceBatchAdd";
 		String columns=service.showTableHeadersColumns(ddicCode,dictDeviceType,user.getLanguageName());
-		List<WellHandsontableChangedData.Updatelist> list=getBaseDao().batchAddDevice(wellInformationManagerService,wellHandsontableChangedData,orgId,deviceType,isCheckout,user);
+		List<WellChangedData.Updatelist> list=getBaseDao().batchAddDevice(wellInformationManagerService,wellTableChangedData,orgId,deviceType,isCheckout,user);
 		
 		String deviceTypeSql="select t.name_"+user.getLanguageName()+" from tbl_devicetypeinfo t where t.id in ("+deviceType+") order by t.id";
 		String instanceSql="select t.name "
@@ -1171,8 +1171,8 @@ public class WellInformationManagerService<T> extends BaseService<T> {
 		return result_json.toString().replaceAll("null", "");
 	}
 	
-	public void saveSMSDeviceData(WellHandsontableChangedData wellHandsontableChangedData,String orgId,int deviceType,User user) throws Exception {
-		getBaseDao().saveSMSDeviceData(wellHandsontableChangedData,orgId,deviceType,user);
+	public void saveSMSDeviceData(WellChangedData wellTableChangedData,String orgId,int deviceType,User user) throws Exception {
+		getBaseDao().saveSMSDeviceData(wellTableChangedData,orgId,deviceType,user);
 	}
 	
 	public void doDeviceAdd(DeviceInformation deviceInformation) throws Exception {
@@ -1316,10 +1316,10 @@ public class WellInformationManagerService<T> extends BaseService<T> {
 		getBaseDao().saveOrUpdateObject(r);
 	}
 	
-	public String savePumpingModelHandsontableData(PumpingModelHandsontableChangedData pumpingModelHandsontableChangedData,String selectedRecordId,String language) throws Exception {
+	public String savePumpingModelTableData(PumpingModelChangedData pumpingModelTableChangedData,String selectedRecordId,String language) throws Exception {
 		StringBuffer result_json = new StringBuffer();
 		StringBuffer collisionbuff = new StringBuffer();
-		List<PumpingModelHandsontableChangedData.Updatelist> list=getBaseDao().savePumpingModelHandsontableData(pumpingModelHandsontableChangedData,selectedRecordId,language);
+		List<PumpingModelChangedData.Updatelist> list=getBaseDao().savePumpingModelTableData(pumpingModelTableChangedData,selectedRecordId,language);
 		int successCount=0;
 		int collisionCount=0;
 		collisionbuff.append("[");
@@ -1391,13 +1391,13 @@ public class WellInformationManagerService<T> extends BaseService<T> {
 		return result;
 	}
 	
-	public String batchAddPumpingModel(PumpingModelHandsontableChangedData auxiliaryDeviceHandsontableChangedData,String isCheckout,String dictDeviceType,String language) throws Exception {
+	public String batchAddPumpingModel(PumpingModelChangedData auxiliaryDeviceTableChangedData,String isCheckout,String dictDeviceType,String language) throws Exception {
 		StringBuffer result_json = new StringBuffer();
 		StringBuffer overlayBuff = new StringBuffer();
 		int overlayCount=0;
 		String ddicCode="pumpingDevice_PumpingModelManager";
 		String columns=service.showTableHeadersColumns(ddicCode,dictDeviceType,language);
-		List<PumpingModelHandsontableChangedData.Updatelist> list=getBaseDao().batchAddPumpingModel(auxiliaryDeviceHandsontableChangedData,StringManagerUtils.stringToInteger(isCheckout),language);
+		List<PumpingModelChangedData.Updatelist> list=getBaseDao().batchAddPumpingModel(auxiliaryDeviceTableChangedData,StringManagerUtils.stringToInteger(isCheckout),language);
 		
 		overlayBuff.append("[");
 		if(list!=null){
@@ -4017,26 +4017,26 @@ public class WellInformationManagerService<T> extends BaseService<T> {
 		return result_json.toString().replaceAll("\"null\"", "\"\"");
 	}
 	
-	public String saveVideoKeyHandsontableData(VideoKeyHandsontableChangedData videoKeyHandsontableChangedData,String orgId) throws Exception {
+	public String saveVideoKeyTableData(VideoKeyChangedData videoKeyTableChangedData,String orgId) throws Exception {
 		String sql="";
 		List<Integer> idList=new ArrayList<>();
 		List<Integer> delIdList=new ArrayList<>();
-		if(videoKeyHandsontableChangedData!=null){
-			if(videoKeyHandsontableChangedData.getUpdatelist()!=null){
-				for(int i=0;i<videoKeyHandsontableChangedData.getUpdatelist().size();i++){
-					sql="update TBL_VIDEOKEY t set t.account='"+videoKeyHandsontableChangedData.getUpdatelist().get(i).getAccount()+"',"
-							+ "t.appkey='"+videoKeyHandsontableChangedData.getUpdatelist().get(i).getAppKey()+"',"
-							+ "t.secret='"+videoKeyHandsontableChangedData.getUpdatelist().get(i).getSecret()+"' "
-							+ " where t.id="+videoKeyHandsontableChangedData.getUpdatelist().get(i).getId();
+		if(videoKeyTableChangedData!=null){
+			if(videoKeyTableChangedData.getUpdatelist()!=null){
+				for(int i=0;i<videoKeyTableChangedData.getUpdatelist().size();i++){
+					sql="update TBL_VIDEOKEY t set t.account='"+videoKeyTableChangedData.getUpdatelist().get(i).getAccount()+"',"
+							+ "t.appkey='"+videoKeyTableChangedData.getUpdatelist().get(i).getAppKey()+"',"
+							+ "t.secret='"+videoKeyTableChangedData.getUpdatelist().get(i).getSecret()+"' "
+							+ " where t.id="+videoKeyTableChangedData.getUpdatelist().get(i).getId();
 					this.getBaseDao().updateOrDeleteBySql(sql);
-					idList.add(StringManagerUtils.stringToInteger(videoKeyHandsontableChangedData.getUpdatelist().get(i).getId()));
+					idList.add(StringManagerUtils.stringToInteger(videoKeyTableChangedData.getUpdatelist().get(i).getId()));
 				}
 			}
-			if(videoKeyHandsontableChangedData.getDelidslist()!=null && videoKeyHandsontableChangedData.getDelidslist().size()>0){
-				sql="delete from TBL_VIDEOKEY t where t.id in("+StringUtils.join(videoKeyHandsontableChangedData.getDelidslist(), ",")+")";
+			if(videoKeyTableChangedData.getDelidslist()!=null && videoKeyTableChangedData.getDelidslist().size()>0){
+				sql="delete from TBL_VIDEOKEY t where t.id in("+StringUtils.join(videoKeyTableChangedData.getDelidslist(), ",")+")";
 				this.getBaseDao().updateOrDeleteBySql(sql);
-				for(int i=0;i<videoKeyHandsontableChangedData.getDelidslist().size();i++){
-					delIdList.add(StringManagerUtils.stringToInteger(videoKeyHandsontableChangedData.getDelidslist().get(i)));
+				for(int i=0;i<videoKeyTableChangedData.getDelidslist().size();i++){
+					delIdList.add(StringManagerUtils.stringToInteger(videoKeyTableChangedData.getDelidslist().get(i)));
 				}
 			}
 		}
@@ -4721,10 +4721,10 @@ public class WellInformationManagerService<T> extends BaseService<T> {
 		getBaseDao().addObject(auxiliaryDeviceInformation);
 	}
 	
-	public String saveAuxiliaryDeviceHandsontableData(AuxiliaryDeviceHandsontableChangedData auxiliaryDeviceHandsontableChangedData,int deviceType) throws Exception {
+	public String saveAuxiliaryDeviceTableData(AuxiliaryDeviceChangedData auxiliaryDeviceTableChangedData,int deviceType) throws Exception {
 		StringBuffer result_json = new StringBuffer();
 		StringBuffer collisionbuff = new StringBuffer();
-		List<AuxiliaryDeviceHandsontableChangedData.Updatelist> list=getBaseDao().saveAuxiliaryDeviceHandsontableData(auxiliaryDeviceHandsontableChangedData,deviceType);
+		List<AuxiliaryDeviceChangedData.Updatelist> list=getBaseDao().saveAuxiliaryDeviceTableData(auxiliaryDeviceTableChangedData,deviceType);
 		int successCount=0;
 		int collisionCount=0;
 		collisionbuff.append("[");
@@ -4750,13 +4750,13 @@ public class WellInformationManagerService<T> extends BaseService<T> {
 		return this.getBaseDao().updateOrDeleteBySql(sql);
 	}
 	
-	public String batchAddAuxiliaryDevice(AuxiliaryDeviceHandsontableChangedData auxiliaryDeviceHandsontableChangedData,String isCheckout,String dictDeviceType,String language) throws Exception {
+	public String batchAddAuxiliaryDevice(AuxiliaryDeviceChangedData auxiliaryDeviceTableChangedData,String isCheckout,String dictDeviceType,String language) throws Exception {
 		StringBuffer result_json = new StringBuffer();
 		StringBuffer overlayBuff = new StringBuffer();
 		int overlayCount=0;
 		String ddicCode="auxiliaryDeviceManager";
 		String columns=service.showTableHeadersColumns(ddicCode,dictDeviceType,language);
-		List<AuxiliaryDeviceHandsontableChangedData.Updatelist> list=getBaseDao().batchAddAuxiliaryDevice(auxiliaryDeviceHandsontableChangedData,StringManagerUtils.stringToInteger(isCheckout));
+		List<AuxiliaryDeviceChangedData.Updatelist> list=getBaseDao().batchAddAuxiliaryDevice(auxiliaryDeviceTableChangedData,StringManagerUtils.stringToInteger(isCheckout));
 		
 		overlayBuff.append("[");
 		if(list!=null){

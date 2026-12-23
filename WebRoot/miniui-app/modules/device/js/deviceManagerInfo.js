@@ -642,7 +642,7 @@ function onDmDelDevice() {
         };
 
         $.ajax({
-            url: context + '/wellInformationManagerController/saveWellHandsontableData',
+            url: context + '/wellInformationManagerController/saveWellTableData',
             type: 'POST',
             data: {
                 data: JSON.stringify(saveData),
@@ -3018,7 +3018,7 @@ var DeviceInfoJspreadsheetHelper = {
             mini.mask({ el: maskEl, cls: 'mini-mask-loading', html: _loginUserLanguageResource.submittingData });
 
             $.ajax({
-                url: context + '/wellInformationManagerController/saveWellHandsontableData',
+                url: context + '/wellInformationManagerController/saveWellTableData',
                 type: 'POST',
                 data: {
                     deviceId: deviceId,

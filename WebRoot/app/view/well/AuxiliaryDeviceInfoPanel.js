@@ -183,7 +183,7 @@ Ext.define('AP.view.well.AuxiliaryDeviceInfoPanel', {
     					auxiliaryDeviceInfoJspreadsheetHelper._savingAt = new Date().getTime();
     					Ext.Ajax.request({
     						method: 'POST',
-    						url: context + '/wellInformationManagerController/saveAuxiliaryDeviceHandsontableData',
+    						url: context + '/wellInformationManagerController/saveAuxiliaryDeviceTableData',
     						success: function (response) {
     							auxiliaryDeviceInfoJspreadsheetHelper._saving = false;
     							auxiliaryDeviceInfoJspreadsheetHelper._savingAt = 0;
@@ -1551,7 +1551,7 @@ var AuxiliaryDeviceInfoJspreadsheetHelper = {
 
             Ext.Ajax.request({
                 method: 'POST',
-                url: context + '/wellInformationManagerController/saveAuxiliaryDeviceHandsontableData',
+                url: context + '/wellInformationManagerController/saveAuxiliaryDeviceTableData',
                 success: function (response) {
                     helper._saving = false;
                     helper._savingAt = 0;

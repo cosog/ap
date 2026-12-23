@@ -204,7 +204,7 @@ Ext.define('AP.view.well.SMSDeviceInfoView', {
                                 saveData.delidslist = smsDeviceInfoJspreadsheetHelper.delidslist;
                                 Ext.Ajax.request({
                                     method: 'POST',
-                                    url: context + '/wellInformationManagerController/saveWellHandsontableData',
+                                    url: context + '/wellInformationManagerController/saveWellTableData',
                                     success: function (response) {
                                         rdata = Ext.JSON.decode(response.responseText);
                                         if (rdata.success) {
@@ -804,7 +804,7 @@ var SMSDeviceInfoJspreadsheetHelper = {
             if (JSON.stringify(helper.AllData) != "{}" && helper.validresult) {
                 Ext.Ajax.request({
                     method: 'POST',
-                    url: context + '/wellInformationManagerController/saveWellHandsontableData',
+                    url: context + '/wellInformationManagerController/saveWellTableData',
                     success: function (response) {
                         var rdata = Ext.JSON.decode(response.responseText);
                         helper._saving = false;

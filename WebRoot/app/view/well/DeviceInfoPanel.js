@@ -730,7 +730,7 @@ Ext.define('AP.view.well.DeviceInfoPanel', {
         			            if (btn == "yes") {
         			            	Ext.Ajax.request({
         	    	                    method: 'POST',
-        	    	                    url: context + '/wellInformationManagerController/saveWellHandsontableData',
+        	    	                    url: context + '/wellInformationManagerController/saveWellTableData',
         	    	                    success: function (response) {
         	    	                        rdata = Ext.JSON.decode(response.responseText);
         	    	                        if (rdata.success) {
@@ -3136,7 +3136,7 @@ var DeviceInfoJspreadsheetHelper = {
             	
             	Ext.Ajax.request({
                     method: 'POST',
-                    url: context + '/wellInformationManagerController/saveWellHandsontableData',
+                    url: context + '/wellInformationManagerController/saveWellTableData',
                     success: function (response) {
                         rdata = Ext.JSON.decode(response.responseText);
                         if (rdata.success) {

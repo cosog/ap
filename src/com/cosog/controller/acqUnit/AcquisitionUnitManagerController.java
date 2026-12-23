@@ -92,11 +92,11 @@ import com.cosog.model.drive.ModbusProtocolInstanceSaveData;
 import com.cosog.model.drive.ModbusProtocolReportInstanceSaveData;
 import com.cosog.model.drive.ModbusProtocolReportUnitSaveData;
 import com.cosog.model.drive.TotalCalItemsToReportUnitSaveData;
-import com.cosog.model.gridmodel.AcquisitionGroupHandsontableChangeData;
-import com.cosog.model.gridmodel.AcquisitionUnitHandsontableChangeData;
-import com.cosog.model.gridmodel.DatabaseMappingProHandsontableChangedData;
-import com.cosog.model.gridmodel.DisplayUnitHandsontableChangeData;
-import com.cosog.model.gridmodel.WellHandsontableChangedData;
+import com.cosog.model.gridmodel.AcquisitionGroupChangeData;
+import com.cosog.model.gridmodel.AcquisitionUnitChangeData;
+import com.cosog.model.gridmodel.DatabaseMappingProChangedData;
+import com.cosog.model.gridmodel.DisplayUnitChangeData;
+import com.cosog.model.gridmodel.WellChangedData;
 import com.cosog.service.acqUnit.AcquisitionUnitManagerService;
 import com.cosog.service.base.CommonDataService;
 import com.cosog.service.right.RoleManagerService;
@@ -3338,8 +3338,8 @@ public class AcquisitionUnitManagerController extends BaseController {
 		return null;
 	}
 	
-	@RequestMapping("/saveAcquisitionUnitHandsontableData")
-	public String saveAcquisitionUnitHandsontableData() throws Exception {
+	@RequestMapping("/saveAcquisitionUnitTableData")
+	public String saveAcquisitionUnitTableData() throws Exception {
 		String data = ParamUtils.getParameter(request, "data").replaceAll("&nbsp;", "").replaceAll("null", "");
 		String protocol = ParamUtils.getParameter(request, "protocol");
 		String deviceType=ParamUtils.getParameter(request, "deviceType");
@@ -3352,24 +3352,24 @@ public class AcquisitionUnitManagerController extends BaseController {
 			language=user.getLanguageName();
 		}
 		Map<String,String> languageResourceMap=MemoryDataManagerTask.getLanguageResource(language);
-		java.lang.reflect.Type type = new TypeToken<AcquisitionUnitHandsontableChangeData>() {}.getType();
-		AcquisitionUnitHandsontableChangeData acquisitionUnitHandsontableChangeData=gson.fromJson(data, type);
-		if(acquisitionUnitHandsontableChangeData!=null){
-			if(acquisitionUnitHandsontableChangeData.getDelidslist()!=null){
+		java.lang.reflect.Type type = new TypeToken<AcquisitionUnitChangeData>() {}.getType();
+		AcquisitionUnitChangeData acquisitionUnitTableChangeData=gson.fromJson(data, type);
+		if(acquisitionUnitTableChangeData!=null){
+			if(acquisitionUnitTableChangeData.getDelidslist()!=null){
 				ThreadPool executor = new ThreadPool("dataSynchronization",Config.getInstance().configFile.getAp().getThreadPool().getDataSynchronization().getCorePoolSize(), 
 						Config.getInstance().configFile.getAp().getThreadPool().getDataSynchronization().getMaximumPoolSize(), 
 						Config.getInstance().configFile.getAp().getThreadPool().getDataSynchronization().getKeepAliveTime(), 
 						TimeUnit.SECONDS, 
 						Config.getInstance().configFile.getAp().getThreadPool().getDataSynchronization().getWattingCount());
-				for(int i=0;i<acquisitionUnitHandsontableChangeData.getDelidslist().size();i++){
+				for(int i=0;i<acquisitionUnitTableChangeData.getDelidslist().size();i++){
 //					DataSynchronizationThread dataSynchronizationThread=new DataSynchronizationThread();
 //					dataSynchronizationThread.setSign(011);
-//					dataSynchronizationThread.setParam1(acquisitionUnitHandsontableChangeData.getDelidslist().get(i));
+//					dataSynchronizationThread.setParam1(acquisitionUnitTableChangeData.getDelidslist().get(i));
 //					dataSynchronizationThread.setMethod("delete");
 //					dataSynchronizationThread.setAcquisitionUnitManagerService(acquisitionUnitManagerService);
 //					executor.execute(dataSynchronizationThread);
 					
-					String param1=acquisitionUnitHandsontableChangeData.getDelidslist().get(i);
+					String param1=acquisitionUnitTableChangeData.getDelidslist().get(i);
 					String method="delete";
 					EquipmentDriverServerTask.initDriverAcquisitionInfoConfigByAcqUnitId(param1,method);
 					EquipmentDriverServerTask.initInstanceConfigByAcqUnitId(param1,method);
@@ -3382,38 +3382,38 @@ public class AcquisitionUnitManagerController extends BaseController {
 					}
 				}
 			}
-			if(acquisitionUnitHandsontableChangeData.getUpdatelist()!=null){
-				for(int i=0;i<acquisitionUnitHandsontableChangeData.getUpdatelist().size();i++){
+			if(acquisitionUnitTableChangeData.getUpdatelist()!=null){
+				for(int i=0;i<acquisitionUnitTableChangeData.getUpdatelist().size();i++){
 					AcquisitionUnit acquisitionUnit=new AcquisitionUnit();
 					
-					String sort=acquisitionUnitHandsontableChangeData.getUpdatelist().get(i).getSort();
-					acquisitionUnit.setId(StringManagerUtils.stringToInteger(acquisitionUnitHandsontableChangeData.getUpdatelist().get(i).getId()));
-					acquisitionUnit.setUnitCode(acquisitionUnitHandsontableChangeData.getUpdatelist().get(i).getUnitCode());
-					acquisitionUnit.setUnitName(acquisitionUnitHandsontableChangeData.getUpdatelist().get(i).getUnitName());
+					String sort=acquisitionUnitTableChangeData.getUpdatelist().get(i).getSort();
+					acquisitionUnit.setId(StringManagerUtils.stringToInteger(acquisitionUnitTableChangeData.getUpdatelist().get(i).getId()));
+					acquisitionUnit.setUnitCode(acquisitionUnitTableChangeData.getUpdatelist().get(i).getUnitCode());
+					acquisitionUnit.setUnitName(acquisitionUnitTableChangeData.getUpdatelist().get(i).getUnitName());
 					
 					acquisitionUnit.setSort(StringManagerUtils.isNumber(sort)?StringManagerUtils.stringToInteger(sort):null);
 					
 					
-					acquisitionUnit.setRemark(acquisitionUnitHandsontableChangeData.getUpdatelist().get(i).getRemark());
+					acquisitionUnit.setRemark(acquisitionUnitTableChangeData.getUpdatelist().get(i).getRemark());
 					acquisitionUnit.setProtocol(protocol);
 					this.acquisitionUnitManagerService.doAcquisitionUnitEdit(acquisitionUnit);
 					if(user!=null){
-						this.service.saveSystemLog(user,2,languageResourceMap.get("editAcqUnit")+":"+acquisitionUnitHandsontableChangeData.getUpdatelist().get(i).getUnitName());
+						this.service.saveSystemLog(user,2,languageResourceMap.get("editAcqUnit")+":"+acquisitionUnitTableChangeData.getUpdatelist().get(i).getUnitName());
 					}
 				}
 			}
 			
-			if(acquisitionUnitHandsontableChangeData.getInsertlist()!=null){
-				for(int i=0;i<acquisitionUnitHandsontableChangeData.getInsertlist().size();i++){
+			if(acquisitionUnitTableChangeData.getInsertlist()!=null){
+				for(int i=0;i<acquisitionUnitTableChangeData.getInsertlist().size();i++){
 					AcquisitionUnit acquisitionUnit=new AcquisitionUnit();
-					acquisitionUnit.setId(StringManagerUtils.stringToInteger(acquisitionUnitHandsontableChangeData.getInsertlist().get(i).getId()));
-					acquisitionUnit.setUnitCode(acquisitionUnitHandsontableChangeData.getInsertlist().get(i).getUnitCode());
-					acquisitionUnit.setUnitName(acquisitionUnitHandsontableChangeData.getInsertlist().get(i).getUnitName());
-					acquisitionUnit.setRemark(acquisitionUnitHandsontableChangeData.getInsertlist().get(i).getRemark());
+					acquisitionUnit.setId(StringManagerUtils.stringToInteger(acquisitionUnitTableChangeData.getInsertlist().get(i).getId()));
+					acquisitionUnit.setUnitCode(acquisitionUnitTableChangeData.getInsertlist().get(i).getUnitCode());
+					acquisitionUnit.setUnitName(acquisitionUnitTableChangeData.getInsertlist().get(i).getUnitName());
+					acquisitionUnit.setRemark(acquisitionUnitTableChangeData.getInsertlist().get(i).getRemark());
 					acquisitionUnit.setProtocol(protocol);
 					this.acquisitionUnitManagerService.doAcquisitionUnitAdd(acquisitionUnit);
 					if(user!=null){
-						this.service.saveSystemLog(user,2,languageResourceMap.get("editAcqUnit")+":"+acquisitionUnitHandsontableChangeData.getInsertlist().get(i).getUnitName());
+						this.service.saveSystemLog(user,2,languageResourceMap.get("editAcqUnit")+":"+acquisitionUnitTableChangeData.getInsertlist().get(i).getUnitName());
 					}
 				}
 			}
@@ -3431,14 +3431,14 @@ public class AcquisitionUnitManagerController extends BaseController {
 	}
 	
 	@SuppressWarnings("static-access")
-	@RequestMapping("/saveAcquisitionGroupHandsontableData")
-	public String saveAcquisitionGroupHandsontableData() throws Exception {
+	@RequestMapping("/saveAcquisitionGroupTableData")
+	public String saveAcquisitionGroupTableData() throws Exception {
 		String data = ParamUtils.getParameter(request, "data").replaceAll("&nbsp;", "").replaceAll("null", "");
 		String protocol = ParamUtils.getParameter(request, "protocol");
 		String unitId = ParamUtils.getParameter(request, "unitId");
 		Gson gson = new Gson();
-		java.lang.reflect.Type type = new TypeToken<AcquisitionGroupHandsontableChangeData>() {}.getType();
-		AcquisitionGroupHandsontableChangeData acquisitionGroupHandsontableChangeData=gson.fromJson(data, type);
+		java.lang.reflect.Type type = new TypeToken<AcquisitionGroupChangeData>() {}.getType();
+		AcquisitionGroupChangeData acquisitionGroupTableChangeData=gson.fromJson(data, type);
 		HttpSession session=request.getSession();
 		User user = (User) session.getAttribute("userLogin");
 		String language="";
@@ -3446,15 +3446,15 @@ public class AcquisitionUnitManagerController extends BaseController {
 			language=user.getLanguageName();
 		}
 		Map<String,String> languageResourceMap=MemoryDataManagerTask.getLanguageResource(language);
-		if(acquisitionGroupHandsontableChangeData!=null){
-			if(acquisitionGroupHandsontableChangeData.getDelidslist()!=null){
+		if(acquisitionGroupTableChangeData!=null){
+			if(acquisitionGroupTableChangeData.getDelidslist()!=null){
 //				ThreadPool executor = new ThreadPool("dataSynchronization",Config.getInstance().configFile.getAp().getThreadPool().getDataSynchronization().getCorePoolSize(), 
 //						Config.getInstance().configFile.getAp().getThreadPool().getDataSynchronization().getMaximumPoolSize(), 
 //						Config.getInstance().configFile.getAp().getThreadPool().getDataSynchronization().getKeepAliveTime(), 
 //						TimeUnit.SECONDS, 
 //						Config.getInstance().configFile.getAp().getThreadPool().getDataSynchronization().getWattingCount());
-				for(int i=0;i<acquisitionGroupHandsontableChangeData.getDelidslist().size();i++){
-					this.acquisitionUnitManagerService.doAcquisitionGroupBulkDelete(acquisitionGroupHandsontableChangeData.getDelidslist().get(i));
+				for(int i=0;i<acquisitionGroupTableChangeData.getDelidslist().size();i++){
+					this.acquisitionUnitManagerService.doAcquisitionGroupBulkDelete(acquisitionGroupTableChangeData.getDelidslist().get(i));
 //					DataSynchronizationThread dataSynchronizationThread=new DataSynchronizationThread();
 //					dataSynchronizationThread.setSign(022);
 //					dataSynchronizationThread.setParam1(unitId);
@@ -3472,16 +3472,16 @@ public class AcquisitionUnitManagerController extends BaseController {
 					}
 				}
 			}
-			if(acquisitionGroupHandsontableChangeData.getUpdatelist()!=null){
-				for(int i=0;i<acquisitionGroupHandsontableChangeData.getUpdatelist().size();i++){
+			if(acquisitionGroupTableChangeData.getUpdatelist()!=null){
+				for(int i=0;i<acquisitionGroupTableChangeData.getUpdatelist().size();i++){
 					AcquisitionGroup acquisitionGroup=new AcquisitionGroup();
-					acquisitionGroup.setId(StringManagerUtils.stringToInteger(acquisitionGroupHandsontableChangeData.getUpdatelist().get(i).getId()));
-					acquisitionGroup.setGroupCode(acquisitionGroupHandsontableChangeData.getUpdatelist().get(i).getGroupCode());
-					acquisitionGroup.setGroupName(acquisitionGroupHandsontableChangeData.getUpdatelist().get(i).getGroupName());
-					acquisitionGroup.setType(languageResourceMap.get("acqGroup").equalsIgnoreCase(acquisitionGroupHandsontableChangeData.getUpdatelist().get(i).getTypeName())?0:1);
-					acquisitionGroup.setGroupTimingInterval(StringManagerUtils.stringToInteger(acquisitionGroupHandsontableChangeData.getUpdatelist().get(i).getGroupTimingInterval()));
-					acquisitionGroup.setGroupSavingInterval(StringManagerUtils.stringToInteger(acquisitionGroupHandsontableChangeData.getUpdatelist().get(i).getGroupSavingInterval()));
-					acquisitionGroup.setRemark(acquisitionGroupHandsontableChangeData.getUpdatelist().get(i).getRemark());
+					acquisitionGroup.setId(StringManagerUtils.stringToInteger(acquisitionGroupTableChangeData.getUpdatelist().get(i).getId()));
+					acquisitionGroup.setGroupCode(acquisitionGroupTableChangeData.getUpdatelist().get(i).getGroupCode());
+					acquisitionGroup.setGroupName(acquisitionGroupTableChangeData.getUpdatelist().get(i).getGroupName());
+					acquisitionGroup.setType(languageResourceMap.get("acqGroup").equalsIgnoreCase(acquisitionGroupTableChangeData.getUpdatelist().get(i).getTypeName())?0:1);
+					acquisitionGroup.setGroupTimingInterval(StringManagerUtils.stringToInteger(acquisitionGroupTableChangeData.getUpdatelist().get(i).getGroupTimingInterval()));
+					acquisitionGroup.setGroupSavingInterval(StringManagerUtils.stringToInteger(acquisitionGroupTableChangeData.getUpdatelist().get(i).getGroupSavingInterval()));
+					acquisitionGroup.setRemark(acquisitionGroupTableChangeData.getUpdatelist().get(i).getRemark());
 					acquisitionGroup.setProtocol(protocol);
 					this.acquisitionUnitManagerService.doAcquisitionGroupEdit(acquisitionGroup);
 					String param1=acquisitionGroup.getId()+"";
@@ -3494,25 +3494,25 @@ public class AcquisitionUnitManagerController extends BaseController {
 					
 					
 					if(user!=null){
-						this.service.saveSystemLog(user,2,languageResourceMap.get("editAcqGroup")+":"+acquisitionGroupHandsontableChangeData.getUpdatelist().get(i).getGroupName());
+						this.service.saveSystemLog(user,2,languageResourceMap.get("editAcqGroup")+":"+acquisitionGroupTableChangeData.getUpdatelist().get(i).getGroupName());
 					}
 				}
 			}
 			
-			if(acquisitionGroupHandsontableChangeData.getInsertlist()!=null){
-				for(int i=0;i<acquisitionGroupHandsontableChangeData.getInsertlist().size();i++){
+			if(acquisitionGroupTableChangeData.getInsertlist()!=null){
+				for(int i=0;i<acquisitionGroupTableChangeData.getInsertlist().size();i++){
 					AcquisitionGroup acquisitionGroup=new AcquisitionGroup();
-					acquisitionGroup.setId(StringManagerUtils.stringToInteger(acquisitionGroupHandsontableChangeData.getInsertlist().get(i).getId()));
-					acquisitionGroup.setGroupCode(acquisitionGroupHandsontableChangeData.getInsertlist().get(i).getGroupCode());
-					acquisitionGroup.setGroupName(acquisitionGroupHandsontableChangeData.getInsertlist().get(i).getGroupName());
-					acquisitionGroup.setType(languageResourceMap.get("acqGroup").equalsIgnoreCase(acquisitionGroupHandsontableChangeData.getInsertlist().get(i).getTypeName())?0:1);
-					acquisitionGroup.setGroupTimingInterval(StringManagerUtils.stringToInteger(acquisitionGroupHandsontableChangeData.getInsertlist().get(i).getGroupTimingInterval()));
-					acquisitionGroup.setGroupSavingInterval(StringManagerUtils.stringToInteger(acquisitionGroupHandsontableChangeData.getInsertlist().get(i).getGroupSavingInterval()));
-					acquisitionGroup.setRemark(acquisitionGroupHandsontableChangeData.getInsertlist().get(i).getRemark());
+					acquisitionGroup.setId(StringManagerUtils.stringToInteger(acquisitionGroupTableChangeData.getInsertlist().get(i).getId()));
+					acquisitionGroup.setGroupCode(acquisitionGroupTableChangeData.getInsertlist().get(i).getGroupCode());
+					acquisitionGroup.setGroupName(acquisitionGroupTableChangeData.getInsertlist().get(i).getGroupName());
+					acquisitionGroup.setType(languageResourceMap.get("acqGroup").equalsIgnoreCase(acquisitionGroupTableChangeData.getInsertlist().get(i).getTypeName())?0:1);
+					acquisitionGroup.setGroupTimingInterval(StringManagerUtils.stringToInteger(acquisitionGroupTableChangeData.getInsertlist().get(i).getGroupTimingInterval()));
+					acquisitionGroup.setGroupSavingInterval(StringManagerUtils.stringToInteger(acquisitionGroupTableChangeData.getInsertlist().get(i).getGroupSavingInterval()));
+					acquisitionGroup.setRemark(acquisitionGroupTableChangeData.getInsertlist().get(i).getRemark());
 					acquisitionGroup.setProtocol(protocol);
 					this.acquisitionUnitManagerService.doAcquisitionGroupAdd(acquisitionGroup);
 					if(user!=null){
-						this.service.saveSystemLog(user,2,languageResourceMap.get("editAcqGroup")+":"+acquisitionGroupHandsontableChangeData.getInsertlist().get(i).getGroupName());
+						this.service.saveSystemLog(user,2,languageResourceMap.get("editAcqGroup")+":"+acquisitionGroupTableChangeData.getInsertlist().get(i).getGroupName());
 					}
 				}
 			}
@@ -3527,12 +3527,12 @@ public class AcquisitionUnitManagerController extends BaseController {
 		pw.flush();
 		pw.close();
 //		EquipmentDriverServerTask beeTechDriverServerTast=EquipmentDriverServerTask.getInstance();
-//		beeTechDriverServerTast.updateWellConfif(wellHandsontableChangedData);
+//		beeTechDriverServerTast.updateWellConfif(wellTableChangedData);
 		return null;
 	}
 	
-	@RequestMapping("/saveDisplayUnitHandsontableData")
-	public String saveDisplayUnitHandsontableData() throws Exception {
+	@RequestMapping("/saveDisplayUnitTableData")
+	public String saveDisplayUnitTableData() throws Exception {
 		HttpSession session=request.getSession();
 		User user = (User) session.getAttribute("userLogin");
 		String language="";
@@ -3543,33 +3543,33 @@ public class AcquisitionUnitManagerController extends BaseController {
 		String data = ParamUtils.getParameter(request, "data").replaceAll("&nbsp;", "").replaceAll("null", "");
 		String protocols = ParamUtils.getParameter(request, "protocol");
 		Gson gson = new Gson();
-		java.lang.reflect.Type type = new TypeToken<DisplayUnitHandsontableChangeData>() {}.getType();
-		DisplayUnitHandsontableChangeData displayUnitHandsontableChangeData=gson.fromJson(data, type);
-		if(displayUnitHandsontableChangeData!=null){
-			if(displayUnitHandsontableChangeData.getDelidslist()!=null){
+		java.lang.reflect.Type type = new TypeToken<DisplayUnitChangeData>() {}.getType();
+		DisplayUnitChangeData displayUnitTableChangeData=gson.fromJson(data, type);
+		if(displayUnitTableChangeData!=null){
+			if(displayUnitTableChangeData.getDelidslist()!=null){
 //				ThreadPool executor = new ThreadPool("dataSynchronization",Config.getInstance().configFile.getAp().getThreadPool().getDataSynchronization().getCorePoolSize(), 
 //						Config.getInstance().configFile.getAp().getThreadPool().getDataSynchronization().getMaximumPoolSize(), 
 //						Config.getInstance().configFile.getAp().getThreadPool().getDataSynchronization().getKeepAliveTime(), 
 //						TimeUnit.SECONDS, 
 //						Config.getInstance().configFile.getAp().getThreadPool().getDataSynchronization().getWattingCount());
-				for(int i=0;i<displayUnitHandsontableChangeData.getDelidslist().size();i++){
+				for(int i=0;i<displayUnitTableChangeData.getDelidslist().size();i++){
 //					DataSynchronizationThread dataSynchronizationThread=new DataSynchronizationThread();
 //					dataSynchronizationThread.setSign(041);
-//					dataSynchronizationThread.setParam1(displayUnitHandsontableChangeData.getDelidslist().get(i));
+//					dataSynchronizationThread.setParam1(displayUnitTableChangeData.getDelidslist().get(i));
 //					dataSynchronizationThread.setMethod("delete");
 //					dataSynchronizationThread.setAcquisitionUnitManagerService(acquisitionUnitManagerService);
 //					executor.execute(dataSynchronizationThread);
 					
-					MemoryDataManagerTask.loadDisplayInstanceOwnItemByUnitId(displayUnitHandsontableChangeData.getDelidslist().get(i),"delete");
-					acquisitionUnitManagerService.doDisplayUnitBulkDelete(displayUnitHandsontableChangeData.getDelidslist().get(i));
+					MemoryDataManagerTask.loadDisplayInstanceOwnItemByUnitId(displayUnitTableChangeData.getDelidslist().get(i),"delete");
+					acquisitionUnitManagerService.doDisplayUnitBulkDelete(displayUnitTableChangeData.getDelidslist().get(i));
 					if(user!=null){
 						this.service.saveSystemLog(user,2,languageResourceMap.get("deleteDisplayUnit"));
 					}
 				}
 			}
-			if(displayUnitHandsontableChangeData.getUpdatelist()!=null){
-				for(int i=0;i<displayUnitHandsontableChangeData.getUpdatelist().size();i++){
-					String acqUnitText=displayUnitHandsontableChangeData.getUpdatelist().get(i).getAcqUnitName();
+			if(displayUnitTableChangeData.getUpdatelist()!=null){
+				for(int i=0;i<displayUnitTableChangeData.getUpdatelist().size();i++){
+					String acqUnitText=displayUnitTableChangeData.getUpdatelist().get(i).getAcqUnitName();
 					String protocol="";
 					String acqUnitName="";
 					if(acqUnitText.contains("/")){
@@ -3596,18 +3596,18 @@ public class AcquisitionUnitManagerController extends BaseController {
 					}
 
 					//如果采集单元发生改变，删除已配置显示项
-					if(StringManagerUtils.stringToInteger(acqUnitId)!=StringManagerUtils.stringToInteger(displayUnitHandsontableChangeData.getUpdatelist().get(i).getAcqUnitId())){
-						this.displayUnitItemManagerService.deleteCurrentDisplayUnitOwnItems(displayUnitHandsontableChangeData.getUpdatelist().get(i).getId());
+					if(StringManagerUtils.stringToInteger(acqUnitId)!=StringManagerUtils.stringToInteger(displayUnitTableChangeData.getUpdatelist().get(i).getAcqUnitId())){
+						this.displayUnitItemManagerService.deleteCurrentDisplayUnitOwnItems(displayUnitTableChangeData.getUpdatelist().get(i).getId());
 					}
 					
 					DisplayUnit displayUnit=new DisplayUnit();
-					String sort=displayUnitHandsontableChangeData.getUpdatelist().get(i).getSort();
-					displayUnit.setId(StringManagerUtils.stringToInteger(displayUnitHandsontableChangeData.getUpdatelist().get(i).getId()));
-					displayUnit.setUnitCode(displayUnitHandsontableChangeData.getUpdatelist().get(i).getUnitCode());
-					displayUnit.setUnitName(displayUnitHandsontableChangeData.getUpdatelist().get(i).getUnitName());
-					displayUnit.setCalculateType(StringManagerUtils.stringToInteger(displayUnitHandsontableChangeData.getUpdatelist().get(i).getCalculateType()));
+					String sort=displayUnitTableChangeData.getUpdatelist().get(i).getSort();
+					displayUnit.setId(StringManagerUtils.stringToInteger(displayUnitTableChangeData.getUpdatelist().get(i).getId()));
+					displayUnit.setUnitCode(displayUnitTableChangeData.getUpdatelist().get(i).getUnitCode());
+					displayUnit.setUnitName(displayUnitTableChangeData.getUpdatelist().get(i).getUnitName());
+					displayUnit.setCalculateType(StringManagerUtils.stringToInteger(displayUnitTableChangeData.getUpdatelist().get(i).getCalculateType()));
 					displayUnit.setSort(StringManagerUtils.isNumber(sort)?StringManagerUtils.stringToInteger(sort):null);
-					displayUnit.setRemark(displayUnitHandsontableChangeData.getUpdatelist().get(i).getRemark());
+					displayUnit.setRemark(displayUnitTableChangeData.getUpdatelist().get(i).getRemark());
 					displayUnit.setProtocol(protocol);
 					displayUnit.setAcqUnitId(StringManagerUtils.stringToInteger(acqUnitId));
 					this.displayUnitManagerService.doDisplayUnitEdit(displayUnit);
@@ -3615,22 +3615,22 @@ public class AcquisitionUnitManagerController extends BaseController {
 					
 					MemoryDataManagerTask.loadDisplayInstanceOwnItemByUnitId(displayUnit.getId()+"","update");
 					if(user!=null){
-						this.service.saveSystemLog(user,2,languageResourceMap.get("editDisplayUnit")+":"+displayUnitHandsontableChangeData.getUpdatelist().get(i).getUnitName());
+						this.service.saveSystemLog(user,2,languageResourceMap.get("editDisplayUnit")+":"+displayUnitTableChangeData.getUpdatelist().get(i).getUnitName());
 					}
 				}
 			}
 			
-			if(displayUnitHandsontableChangeData.getInsertlist()!=null){
-				for(int i=0;i<displayUnitHandsontableChangeData.getInsertlist().size();i++){
+			if(displayUnitTableChangeData.getInsertlist()!=null){
+				for(int i=0;i<displayUnitTableChangeData.getInsertlist().size();i++){
 					DisplayUnit displayUnit=new DisplayUnit();
-					displayUnit.setUnitCode(displayUnitHandsontableChangeData.getInsertlist().get(i).getUnitCode());
-					displayUnit.setUnitName(displayUnitHandsontableChangeData.getInsertlist().get(i).getUnitName());
-					displayUnit.setRemark(displayUnitHandsontableChangeData.getInsertlist().get(i).getRemark());
-					displayUnit.setAcqUnitId(StringManagerUtils.stringToInteger(displayUnitHandsontableChangeData.getUpdatelist().get(i).getAcqUnitId()));
+					displayUnit.setUnitCode(displayUnitTableChangeData.getInsertlist().get(i).getUnitCode());
+					displayUnit.setUnitName(displayUnitTableChangeData.getInsertlist().get(i).getUnitName());
+					displayUnit.setRemark(displayUnitTableChangeData.getInsertlist().get(i).getRemark());
+					displayUnit.setAcqUnitId(StringManagerUtils.stringToInteger(displayUnitTableChangeData.getUpdatelist().get(i).getAcqUnitId()));
 					this.displayUnitManagerService.doDisplayUnitAdd(displayUnit);
 					
 					if(user!=null){
-						this.service.saveSystemLog(user,2,languageResourceMap.get("editDisplayUnit")+":"+displayUnitHandsontableChangeData.getInsertlist().get(i).getUnitName());
+						this.service.saveSystemLog(user,2,languageResourceMap.get("editDisplayUnit")+":"+displayUnitTableChangeData.getInsertlist().get(i).getUnitName());
 					}
 				}
 			}
@@ -4820,10 +4820,10 @@ public class AcquisitionUnitManagerController extends BaseController {
 		}
 		Map<String,String> languageResourceMap=MemoryDataManagerTask.getLanguageResource(language);
 		Gson gson = new Gson();
-		java.lang.reflect.Type type = new TypeToken<DatabaseMappingProHandsontableChangedData>() {}.getType();
-		DatabaseMappingProHandsontableChangedData databaseMappingProHandsontableChangedData=gson.fromJson(data, type);
-		if(databaseMappingProHandsontableChangedData!=null){
-			this.acquisitionUnitManagerService.saveDatabaseColumnMappingTable(databaseMappingProHandsontableChangedData,protocolCode,language);
+		java.lang.reflect.Type type = new TypeToken<DatabaseMappingProChangedData>() {}.getType();
+		DatabaseMappingProChangedData databaseMappingProTableChangedData=gson.fromJson(data, type);
+		if(databaseMappingProTableChangedData!=null){
+			this.acquisitionUnitManagerService.saveDatabaseColumnMappingTable(databaseMappingProTableChangedData,protocolCode,language);
 			MemoryDataManagerTask.loadProtocolCalculateColumnConfig(protocolCode);
 			EquipmentDriverServerTask.syncDataMappingTable();
 			if(user!=null){

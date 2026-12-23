@@ -61,7 +61,7 @@ import com.cosog.model.drive.InitProtocol;
 import com.cosog.model.drive.ModbusProtocolAlarmUnitSaveData;
 import com.cosog.model.drive.ModbusProtocolConfig;
 import com.cosog.model.drive.ModbusProtocolConfig.Protocol;
-import com.cosog.model.gridmodel.DatabaseMappingProHandsontableChangedData;
+import com.cosog.model.gridmodel.DatabaseMappingProChangedData;
 import com.cosog.service.base.BaseService;
 import com.cosog.service.base.CommonDataService;
 import com.cosog.service.data.DataitemsInfoService;
@@ -7280,15 +7280,15 @@ public class AcquisitionUnitManagerService<T> extends BaseService<T> {
 		return result_json.toString().replaceAll("null", "");
 	}
 	
-	public void saveDatabaseColumnMappingTable(DatabaseMappingProHandsontableChangedData databaseMappingProHandsontableChangedData,String protocolCode,String language) throws Exception {
-		if(databaseMappingProHandsontableChangedData.getUpdatelist()!=null){
+	public void saveDatabaseColumnMappingTable(DatabaseMappingProChangedData databaseMappingProTableChangedData,String protocolCode,String language) throws Exception {
+		if(databaseMappingProTableChangedData.getUpdatelist()!=null){
 			String updateSql="";
 			String delSql="";
-			for(int i=0;i<databaseMappingProHandsontableChangedData.getUpdatelist().size();i++){
-				String calColumn=MemoryDataManagerTask.getCalculateColumnFromName(0, databaseMappingProHandsontableChangedData.getUpdatelist().get(i).getCalColumnName(),language);
-				int calculateEnable=databaseMappingProHandsontableChangedData.getUpdatelist().get(i).getCalculateEnable()?1:0;
-				String itemName=databaseMappingProHandsontableChangedData.getUpdatelist().get(i).getItemName().replaceAll("&nbsp;", "").replaceAll("null", "");
-				String mappingColumn=databaseMappingProHandsontableChangedData.getUpdatelist().get(i).getItemColumn().replaceAll("&nbsp;", "").replaceAll("null", "");
+			for(int i=0;i<databaseMappingProTableChangedData.getUpdatelist().size();i++){
+				String calColumn=MemoryDataManagerTask.getCalculateColumnFromName(0, databaseMappingProTableChangedData.getUpdatelist().get(i).getCalColumnName(),language);
+				int calculateEnable=databaseMappingProTableChangedData.getUpdatelist().get(i).getCalculateEnable()?1:0;
+				String itemName=databaseMappingProTableChangedData.getUpdatelist().get(i).getItemName().replaceAll("&nbsp;", "").replaceAll("null", "");
+				String mappingColumn=databaseMappingProTableChangedData.getUpdatelist().get(i).getItemColumn().replaceAll("&nbsp;", "").replaceAll("null", "");
 				if(StringManagerUtils.isNotNull(calColumn)){
 					updateSql="update tbl_calculatecolumnconfig t set t.calcolumn='"+calColumn+"',"
 							+ " t.calculateEnable="+calculateEnable

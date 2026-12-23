@@ -202,7 +202,7 @@ String context = path;
             mini.mask({ el: 'VideoKeyDiv_Id', cls: 'mini-mask-loading', html: _loginUserLanguageResource.submittingData });
 
             $.ajax({
-                url: context + '/wellInformationManagerController/saveVideoKeyHandsontableData',
+                url: context + '/wellInformationManagerController/saveVideoKeyTableData',
                 type: 'POST',
                 data: {
                     data: JSON.stringify(saveData),
@@ -707,7 +707,7 @@ String context = path;
                 mini.mask({ el: 'VideoKeyDiv_Id', cls: 'mini-mask-loading', html: _loginUserLanguageResource.submittingData });
 
                 $.ajax({
-                    url: context + '/wellInformationManagerController/saveVideoKeyHandsontableData',
+                    url: context + '/wellInformationManagerController/saveVideoKeyTableData',
                     type: 'POST',
                     data: {
                         data: JSON.stringify(saveData),

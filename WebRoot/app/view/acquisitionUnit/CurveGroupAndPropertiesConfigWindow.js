@@ -236,10 +236,10 @@ Ext.define("AP.view.acquisitionUnit.CurveGroupAndPropertiesConfigWindow", {
                 			curveConfig.color=color;
                 			
                 			// 存储隐藏的配置对象
-                			if(col==8){
-                			    if (!protocolDisplayUnitAcqItemsConfigJspreadsheetHelper.extraData[row]) protocolDisplayUnitAcqItemsConfigJspreadsheetHelper.extraData[row] = {};
-                				protocolDisplayUnitAcqItemsConfigJspreadsheetHelper.extraData[row].realtimeCurveConf = curveConfig;
-                			}else if(col==13){
+					if(col==9){
+					    if (!protocolDisplayUnitAcqItemsConfigJspreadsheetHelper.extraData[row]) protocolDisplayUnitAcqItemsConfigJspreadsheetHelper.extraData[row] = {};
+						protocolDisplayUnitAcqItemsConfigJspreadsheetHelper.extraData[row].realtimeCurveConf = curveConfig;
+					}else if(col==14){
                 			    if (!protocolDisplayUnitAcqItemsConfigJspreadsheetHelper.extraData[row]) protocolDisplayUnitAcqItemsConfigJspreadsheetHelper.extraData[row] = {};
                 				protocolDisplayUnitAcqItemsConfigJspreadsheetHelper.extraData[row].historyCurveConf = curveConfig;
                 			}
@@ -410,8 +410,8 @@ function saveCurveGroupData(){
             	                    var showValue = loginUserLanguageResource.curveGroup + ':' + (isNotVal(conf.groupName) ? conf.groupName : loginUserLanguageResource.nothing) + ";" + 
             	                                    conf.sort + ";" + (conf.yAxisOpposite ? loginUserLanguageResource.right : loginUserLanguageResource.left) + ';' + conf.color;
             	                    
-            	                    // 更新表格里的显示值 (列 8 是实时曲线)
-            	                    helper.sheet.setValueFromCoords(8, j, showValue, true);
+            	                    // 更新表格里的显示值 (列 9 是实时曲线)
+            	                    helper.sheet.setValueFromCoords(9, j, showValue, true);
             	                    break;
             	                }
             	            }
@@ -425,8 +425,8 @@ function saveCurveGroupData(){
             	                    var showValue = loginUserLanguageResource.curveGroup + ':' + (isNotVal(conf.groupName) ? conf.groupName : loginUserLanguageResource.nothing) + ";" + 
             	                                    conf.sort + ";" + (conf.yAxisOpposite ? loginUserLanguageResource.right : loginUserLanguageResource.left) + ';' + conf.color;
             	                    
-            	                    // 更新表格里的显示值 (列 13 是历史曲线)
-            	                    helper.sheet.setValueFromCoords(13, j, showValue, true);
+            	                    // 更新表格里的显示值 (列 14 是历史曲线)
+            	                    helper.sheet.setValueFromCoords(14, j, showValue, true);
             	                    break;
             	                }
             	            }

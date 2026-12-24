@@ -30,9 +30,9 @@ var displayUnitConfigRightTabPanelItems=[{
             	if(protocolDisplayUnitAcqItemsConfigJspreadsheetHelper && protocolDisplayUnitAcqItemsConfigJspreadsheetHelper.sheet){
                     var rowCount = protocolDisplayUnitAcqItemsConfigJspreadsheetHelper.sheet.getData().length;
                     for(var i=0; i<rowCount; i++){
-                        // 动态数据在第 4 列，历史数据在第 9 列
-                        protocolDisplayUnitAcqItemsConfigJspreadsheetHelper.sheet.setValueFromCoords(4, i, 1, true);
-                        protocolDisplayUnitAcqItemsConfigJspreadsheetHelper.sheet.setValueFromCoords(9, i, 1, true);
+                        // 动态数据在第 5 列，历史数据在第 10 列
+                        protocolDisplayUnitAcqItemsConfigJspreadsheetHelper.sheet.setValueFromCoords(5, i, 1, true);
+                        protocolDisplayUnitAcqItemsConfigJspreadsheetHelper.sheet.setValueFromCoords(10, i, 1, true);
                     }
                 }
             }
@@ -45,8 +45,8 @@ var displayUnitConfigRightTabPanelItems=[{
             	if(protocolDisplayUnitAcqItemsConfigJspreadsheetHelper && protocolDisplayUnitAcqItemsConfigJspreadsheetHelper.sheet){
                     var rowCount = protocolDisplayUnitAcqItemsConfigJspreadsheetHelper.sheet.getData().length;
                     for(var i=0; i<rowCount; i++){
-                        protocolDisplayUnitAcqItemsConfigJspreadsheetHelper.sheet.setValueFromCoords(4, i, 0, true);
-                        protocolDisplayUnitAcqItemsConfigJspreadsheetHelper.sheet.setValueFromCoords(9, i, 0, true);
+                        protocolDisplayUnitAcqItemsConfigJspreadsheetHelper.sheet.setValueFromCoords(5, i, 0, true);
+                        protocolDisplayUnitAcqItemsConfigJspreadsheetHelper.sheet.setValueFromCoords(10, i, 0, true);
                     }
                 }
             }
@@ -1048,10 +1048,10 @@ var ProtocolDisplayUnitAcqItemsConfigJspreadsheetHelper = {
         helper._styleTimer = null;
 
         helper.COL = {
-            showTitle: 0, dataSource: 1, unit: 2, showLevel: 3,
-            realtimeData: 4, realtimeSort: 5, realtimeColor: 6, realtimeBgColor: 7, realtimeCurveConfShowValue: 8,
-            historyData: 9, historySort: 10, historyColor: 11, historyBgColor: 12, historyCurveConfShowValue: 13,
-            switchingValueShowType: 14
+            idx: 0, showTitle: 1, dataSource: 2, unit: 3, showLevel: 4,
+            realtimeData: 5, realtimeSort: 6, realtimeColor: 7, realtimeBgColor: 8, realtimeCurveConfShowValue: 9,
+            historyData: 10, historySort: 11, historyColor: 12, historyBgColor: 13, historyCurveConfShowValue: 14,
+            switchingValueShowType: 15
         };
 
         helper.val = function (v) {
@@ -1087,6 +1087,7 @@ var ProtocolDisplayUnitAcqItemsConfigJspreadsheetHelper = {
             return data.map(function (row) {
                 row = row || {};
                 return [
+                    helper.val(row.id),
                     helper.val(row.showTitle), helper.val(row.dataSource), helper.val(row.unit), helper.val(row.showLevel),
                     row.realtimeData ? 1 : 0, helper.val(row.realtimeSort), helper.val(row.realtimeColor), helper.val(row.realtimeBgColor), helper.val(row.realtimeCurveConfShowValue),
                     row.historyData ? 1 : 0, helper.val(row.historySort), helper.val(row.historyColor), helper.val(row.historyBgColor), helper.val(row.historyCurveConfShowValue),
@@ -1101,10 +1102,10 @@ var ProtocolDisplayUnitAcqItemsConfigJspreadsheetHelper = {
             return sheetData.map(function (row, i) {
                 var extra = helper.extraData[i] || {};
                 return {
-                    showTitle: row[0], dataSource: row[1], unit: row[2], showLevel: row[3],
-                    realtimeData: helper.isTruthy(row[4]), realtimeSort: row[5], realtimeColor: row[6], realtimeBgColor: row[7], realtimeCurveConfShowValue: row[8],
-                    historyData: helper.isTruthy(row[9]), historySort: row[10], historyColor: row[11], historyBgColor: row[12], historyCurveConfShowValue: row[13],
-                    switchingValueShowType: row[14],
+                    idx: row[0], showTitle: row[1], dataSource: row[2], unit: row[3], showLevel: row[4],
+                    realtimeData: helper.isTruthy(row[5]), realtimeSort: row[6], realtimeColor: row[7], realtimeBgColor: row[8], realtimeCurveConfShowValue: row[9],
+                    historyData: helper.isTruthy(row[10]), historySort: row[11], historyColor: row[12], historyBgColor: row[13], historyCurveConfShowValue: row[14],
+                    switchingValueShowType: row[15],
                     checked: extra.checked, id: extra.id, realtimeOverview: extra.realtimeOverview, realtimeOverviewSort: extra.realtimeOverviewSort,
                     historyOverview: extra.historyOverview, historyOverviewSort: extra.historyOverviewSort,
                     realtimeCurveConf: extra.realtimeCurveConf, historyCurveConf: extra.historyCurveConf,
@@ -1123,9 +1124,9 @@ var ProtocolDisplayUnitAcqItemsConfigJspreadsheetHelper = {
             if (!instance || !containerWidth) return;
             if (helper._resizeTimer) clearTimeout(helper._resizeTimer);
             helper._resizeTimer = setTimeout(function () {
-                var fixedWidths = 80 + 80 + 80 + 60 + 80 + 80 + 80 + 180 + 100 + 80 + 80 + 80 + 180 + 100;
+                var fixedWidths = 50 + 80 + 80 + 80 + 60 + 80 + 80 + 80 + 180 + 100 + 80 + 80 + 80 + 180 + 100;
                 var nameWidth = containerWidth - fixedWidths - 5;
-                instance.setWidth(0, nameWidth > 200 ? nameWidth : 200);
+                instance.setWidth(1, nameWidth > 200 ? nameWidth : 200);
             }, 50);
         };
 
@@ -1163,10 +1164,10 @@ var ProtocolDisplayUnitAcqItemsConfigJspreadsheetHelper = {
             if (!helper.isEditMode()) return false;
             row = row || [];
             var resolutionMode = (helper.extraData[y] || {}).resolutionMode;
-            if (x === 3 || x === 4 || x === 9) return true;
-            if (x === 5 || x === 6 || x === 7 || x === 8) return helper.isTruthy(row[4]);
-            if (x === 10 || x === 11 || x === 12 || x === 13) return helper.isTruthy(row[9]);
-            if (x === 14) return resolutionMode == loginUserLanguageResource.switchingValue;
+            if (x === 4 || x === 5 || x === 10) return true;
+            if (x === 6 || x === 7 || x === 8 || x === 9) return helper.isTruthy(row[5]);
+            if (x === 11 || x === 12 || x === 13 || x === 14) return helper.isTruthy(row[10]);
+            if (x === 15) return resolutionMode == loginUserLanguageResource.switchingValue;
             return false;
         };
 
@@ -1175,6 +1176,7 @@ var ProtocolDisplayUnitAcqItemsConfigJspreadsheetHelper = {
             var canEdit = helper.isEditMode();
             var readOnly = !canEdit;
             return [
+                { type: 'text', title: R.idx, width: 50, readOnly: true, align: 'center' },
                 { type: 'text', title: R.name, width: 200, readOnly: true, align: 'center' },
                 { type: 'text', title: R.dataSource, width: 80, readOnly: true, align: 'center' },
                 { type: 'text', title: R.unit, width: 80, readOnly: true, align: 'center' },
@@ -1201,7 +1203,7 @@ var ProtocolDisplayUnitAcqItemsConfigJspreadsheetHelper = {
                 var rows = helper.sheet.getData();
                 for (var r = 0; r < rows.length; r++) {
                     var row = rows[r] || [];
-                    for (var c = 0; c < 15; c++) {
+                    for (var c = 0; c < 16; c++) {
                         var td = helper.sheet.getCell(c, r);
                         if (!td) continue;
                         td.style.setProperty('color', '#000000', 'important');
@@ -1211,7 +1213,7 @@ var ProtocolDisplayUnitAcqItemsConfigJspreadsheetHelper = {
                         td.style.textOverflow = 'ellipsis';
 
                         var editable = helper.isCellEditable(c, r, row);
-                        var isSpecial = (c === 6 || c === 7 || c === 11 || c === 12 || c === 8 || c === 13);
+                        var isSpecial = (c === 7 || c === 8 || c === 12 || c === 13 || c === 9 || c === 14);
                         var val = row[c];
                         var hasSpecialBg = isSpecial && val !== null && val !== undefined && val !== '';
                         if (!hasSpecialBg) {
@@ -1230,8 +1232,8 @@ var ProtocolDisplayUnitAcqItemsConfigJspreadsheetHelper = {
                                         if (e.stopPropagation) e.stopPropagation(); else e.cancelBubble = true;
                                         if (e.preventDefault) e.preventDefault();
                                         var rowData = helper.getRowData(rowIndex);
-                                        if (col === 8 || col === 13) {
-                                            var isRealtime = (col === 8);
+                                        if (col === 9 || col === 14) {
+                                            var isRealtime = (col === 9);
                                             if (!(isRealtime ? rowData.realtimeData : rowData.historyData)) return false;
                                             var CurveConfigWindow = Ext.create("AP.view.acquisitionUnit.CurveGroupAndPropertiesConfigWindow");
                                             Ext.getCmp("curveConfigSelectedTableType_Id").setValue(0);
@@ -1257,7 +1259,7 @@ var ProtocolDisplayUnitAcqItemsConfigJspreadsheetHelper = {
                                                 Ext.getCmp('curveConfigColor_id').inputEl.applyStyles({ background: '#' + value });
                                             }
                                         } else {
-                                            var isRealtimeCol = (col === 6 || col === 7);
+                                            var isRealtimeCol = (col === 7 || col === 8);
                                             if (!(isRealtimeCol ? rowData.realtimeData : rowData.historyData)) return false;
                                             var CellColorSelectWindow = Ext.create("AP.view.acquisitionUnit.CellColorSelectWindow");
                                             Ext.getCmp("cellColorSelectedTableType_Id").setValue(231);
@@ -1315,17 +1317,17 @@ var ProtocolDisplayUnitAcqItemsConfigJspreadsheetHelper = {
                     if (oldValue === null || oldValue === undefined) oldValue = '';
                     if (!helper.isEditMode()) return oldValue;
                     var row = instance.options.data[y] || [];
-                    if (x === 4 || x === 9) return;
-                    if (x === 3) return;
-                    if (x === 5 || x === 6 || x === 7 || x === 8) {
-                        if (!helper.isTruthy(row[4])) return oldValue;
+                    if (x === 5 || x === 10) return;
+                    if (x === 4) return;
+                    if (x === 6 || x === 7 || x === 8 || x === 9) {
+                        if (!helper.isTruthy(row[5])) return oldValue;
                         return;
                     }
-                    if (x === 10 || x === 11 || x === 12 || x === 13) {
-                        if (!helper.isTruthy(row[9])) return oldValue;
+                    if (x === 11 || x === 12 || x === 13 || x === 14) {
+                        if (!helper.isTruthy(row[10])) return oldValue;
                         return;
                     }
-                    if (x === 14) {
+                    if (x === 15) {
                         var resolutionMode = (helper.extraData[y] || {}).resolutionMode;
                         if (resolutionMode != R.switchingValue) return oldValue;
                         var allowed = [R.meaning, R.dataColumn + '/' + R.meaning];
@@ -1336,7 +1338,7 @@ var ProtocolDisplayUnitAcqItemsConfigJspreadsheetHelper = {
                 },
                 onchange: function (instance, cell, x, y, value, oldValue) {
                     x = parseInt(x, 10);
-                    if (x === 4 || x === 9) helper.applyStyles();
+                    if (x === 5 || x === 10) helper.applyStyles();
                 },
                 onsort: function (instance, column, order, rows) {
                     if (!rows || !helper.extraData) return;
@@ -1349,7 +1351,11 @@ var ProtocolDisplayUnitAcqItemsConfigJspreadsheetHelper = {
                     data: sheetData,
                     columns: helper.buildColumns(),
                     nestedHeaders: [[
-                        { title: '', colspan: 4 },
+                        { title: '', colspan: 1 },
+                        { title: '', colspan: 1 },
+                        { title: '', colspan: 1 },
+                        { title: '', colspan: 1 },
+                        { title: '', colspan: 1 },
                         { title: R.realtimeMonitoring, colspan: 5 },
                         { title: R.historyQuery, colspan: 5 },
                         { title: '', colspan: 1 }

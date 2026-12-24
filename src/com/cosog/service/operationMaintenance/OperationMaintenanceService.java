@@ -75,7 +75,7 @@ public class OperationMaintenanceService<T> extends BaseService<T>  {
 		tree_json.append("{\"classes\":1,");
 		tree_json.append("\"text\":\""+languageResourceMap.get("module")+"\",");
 		tree_json.append("\"code\":\"module\",");
-		tree_json.append("\"disabled\": "+(! userModuleEditMap.containsKey("ModuleManagement")&&userModuleEditMap.get("ModuleManagement") )+",");
+		tree_json.append("\"disabled\": "+(! userModuleEditMap.containsKey("ModuleManagement")&&userModuleEditMap.get("ModuleManagement")!=null )+",");
 		tree_json.append("\"checked\": false");
 //		tree_json.append("\"leaf\": true");
 		tree_json.append("},");
@@ -83,7 +83,7 @@ public class OperationMaintenanceService<T> extends BaseService<T>  {
 		tree_json.append("{\"classes\":1,");
 		tree_json.append("\"text\":\""+languageResourceMap.get("dataDictionary")+"\",");
 		tree_json.append("\"code\":\"dataDictionary\",");
-		tree_json.append("\"disabled\": "+(! userModuleEditMap.containsKey("DataDictionaryManagement")&& userModuleEditMap.get("DataDictionaryManagement") )+",");
+		tree_json.append("\"disabled\": "+(! userModuleEditMap.containsKey("DataDictionaryManagement")&& userModuleEditMap.get("DataDictionaryManagement")!=null )+",");
 		tree_json.append("\"checked\": false");
 //		tree_json.append("\"leaf\": true");
 		tree_json.append("},");
@@ -91,7 +91,7 @@ public class OperationMaintenanceService<T> extends BaseService<T>  {
 		tree_json.append("{\"classes\":1,");
 		tree_json.append("\"text\":\""+languageResourceMap.get("organization")+"\",");
 		tree_json.append("\"code\":\"organization\",");
-		tree_json.append("\"disabled\": "+(! userModuleEditMap.containsKey("OrganizationAndUserManagement")&& userModuleEditMap.get("OrganizationAndUserManagement") )+",");
+		tree_json.append("\"disabled\": "+(! userModuleEditMap.containsKey("OrganizationAndUserManagement")&& userModuleEditMap.get("OrganizationAndUserManagement")!=null )+",");
 		tree_json.append("\"checked\": false");
 //		tree_json.append("\"leaf\": true");
 		tree_json.append("},");
@@ -100,7 +100,7 @@ public class OperationMaintenanceService<T> extends BaseService<T>  {
 		tree_json.append("{\"classes\":1,");
 		tree_json.append("\"text\":\""+languageResourceMap.get("role")+"\",");
 		tree_json.append("\"code\":\"role\",");
-		tree_json.append("\"disabled\": "+(! userModuleEditMap.containsKey("RoleManagement")&& userModuleEditMap.get("RoleManagement") )+",");
+		tree_json.append("\"disabled\": "+(! userModuleEditMap.containsKey("RoleManagement")&& userModuleEditMap.get("RoleManagement")!=null )+",");
 		tree_json.append("\"checked\": false");
 //		tree_json.append("\"leaf\": true");
 		tree_json.append("},");
@@ -108,7 +108,7 @@ public class OperationMaintenanceService<T> extends BaseService<T>  {
 		tree_json.append("{\"classes\":1,");
 		tree_json.append("\"text\":\""+languageResourceMap.get("user")+"\",");
 		tree_json.append("\"code\":\"user\",");
-		tree_json.append("\"disabled\": "+(! userModuleEditMap.containsKey("OrganizationAndUserManagement")&& userModuleEditMap.get("OrganizationAndUserManagement") )+",");
+		tree_json.append("\"disabled\": "+(! userModuleEditMap.containsKey("OrganizationAndUserManagement")&& userModuleEditMap.get("OrganizationAndUserManagement")!=null )+",");
 		tree_json.append("\"checked\": false");
 //		tree_json.append("\"leaf\": true");
 		tree_json.append("},");
@@ -116,7 +116,7 @@ public class OperationMaintenanceService<T> extends BaseService<T>  {
 		tree_json.append("{\"classes\":1,");
 		tree_json.append("\"text\":\""+languageResourceMap.get("protocol")+"\",");
 		tree_json.append("\"code\":\"protocol\",");
-		tree_json.append("\"disabled\": "+(! userModuleEditMap.containsKey("DriverManagement")&& userModuleEditMap.get("DriverManagement") )+",");
+		tree_json.append("\"disabled\": "+(! userModuleEditMap.containsKey("DriverManagement")&& userModuleEditMap.get("DriverManagement")!=null )+",");
 		tree_json.append("\"checked\": false");
 //		tree_json.append("\"leaf\": true");
 		tree_json.append("},");
@@ -124,7 +124,7 @@ public class OperationMaintenanceService<T> extends BaseService<T>  {
 		tree_json.append("{\"classes\":1,");
 		tree_json.append("\"text\":\""+languageResourceMap.get("acqUnit")+"\",");
 		tree_json.append("\"code\":\"acqUnit\",");
-		tree_json.append("\"disabled\": "+(! userModuleEditMap.containsKey("DriverManagement")&& userModuleEditMap.get("DriverManagement") )+",");
+		tree_json.append("\"disabled\": "+(! userModuleEditMap.containsKey("DriverManagement")&& userModuleEditMap.get("DriverManagement")!=null )+",");
 		tree_json.append("\"checked\": false");
 //		tree_json.append("\"leaf\": true");
 		tree_json.append("},");
@@ -132,7 +132,7 @@ public class OperationMaintenanceService<T> extends BaseService<T>  {
 		tree_json.append("{\"classes\":1,");
 		tree_json.append("\"text\":\""+languageResourceMap.get("displayUnit")+"\",");
 		tree_json.append("\"code\":\"displayUnit\",");
-		tree_json.append("\"disabled\": "+(! userModuleEditMap.containsKey("DriverManagement")&& userModuleEditMap.get("DriverManagement") )+",");
+		tree_json.append("\"disabled\": "+(! userModuleEditMap.containsKey("DriverManagement")&& userModuleEditMap.get("DriverManagement")!=null )+",");
 		tree_json.append("\"checked\": false");
 //		tree_json.append("\"leaf\": true");
 		tree_json.append("},");
@@ -140,7 +140,7 @@ public class OperationMaintenanceService<T> extends BaseService<T>  {
 		tree_json.append("{\"classes\":1,");
 		tree_json.append("\"text\":\""+languageResourceMap.get("alarmUnit")+"\",");
 		tree_json.append("\"code\":\"alarmUnit\",");
-		tree_json.append("\"disabled\": "+(! userModuleEditMap.containsKey("DriverManagement")&& userModuleEditMap.get("DriverManagement") )+",");
+		tree_json.append("\"disabled\": "+(! userModuleEditMap.containsKey("DriverManagement")&& userModuleEditMap.get("DriverManagement")!=null )+",");
 		tree_json.append("\"checked\": false");
 //		tree_json.append("\"leaf\": true");
 		tree_json.append("},");
@@ -148,7 +148,7 @@ public class OperationMaintenanceService<T> extends BaseService<T>  {
 		tree_json.append("{\"classes\":1,");
 		tree_json.append("\"text\":\""+languageResourceMap.get("reportUnit")+"\",");
 		tree_json.append("\"code\":\"reportUnit\",");
-		tree_json.append("\"disabled\": "+(! userModuleEditMap.containsKey("DriverManagement")&& userModuleEditMap.get("DriverManagement") )+",");
+		tree_json.append("\"disabled\": "+(! userModuleEditMap.containsKey("DriverManagement")&& userModuleEditMap.get("DriverManagement")!=null )+",");
 		tree_json.append("\"checked\": false");
 //		tree_json.append("\"leaf\": true");
 		tree_json.append("},");
@@ -156,7 +156,7 @@ public class OperationMaintenanceService<T> extends BaseService<T>  {
 		tree_json.append("{\"classes\":1,");
 		tree_json.append("\"text\":\""+languageResourceMap.get("acqInstance")+"\",");
 		tree_json.append("\"code\":\"acqInstance\",");
-		tree_json.append("\"disabled\": "+(! userModuleEditMap.containsKey("DriverManagement")&& userModuleEditMap.get("DriverManagement") )+",");
+		tree_json.append("\"disabled\": "+(! userModuleEditMap.containsKey("DriverManagement")&& userModuleEditMap.get("DriverManagement")!=null )+",");
 		tree_json.append("\"checked\": false");
 //		tree_json.append("\"leaf\": true");
 		tree_json.append("},");
@@ -164,7 +164,7 @@ public class OperationMaintenanceService<T> extends BaseService<T>  {
 		tree_json.append("{\"classes\":1,");
 		tree_json.append("\"text\":\""+languageResourceMap.get("displayInstance")+"\",");
 		tree_json.append("\"code\":\"displayInstance\",");
-		tree_json.append("\"disabled\": "+(! userModuleEditMap.containsKey("DriverManagement")&& userModuleEditMap.get("DriverManagement") )+",");
+		tree_json.append("\"disabled\": "+(! userModuleEditMap.containsKey("DriverManagement")&& userModuleEditMap.get("DriverManagement")!=null )+",");
 		tree_json.append("\"checked\": false");
 //		tree_json.append("\"leaf\": true");
 		tree_json.append("},");
@@ -172,7 +172,7 @@ public class OperationMaintenanceService<T> extends BaseService<T>  {
 		tree_json.append("{\"classes\":1,");
 		tree_json.append("\"text\":\""+languageResourceMap.get("alarmInstance")+"\",");
 		tree_json.append("\"code\":\"alarmInstance\",");
-		tree_json.append("\"disabled\": "+(! userModuleEditMap.containsKey("DriverManagement")&& userModuleEditMap.get("DriverManagement") )+",");
+		tree_json.append("\"disabled\": "+(! userModuleEditMap.containsKey("DriverManagement")&& userModuleEditMap.get("DriverManagement")!=null )+",");
 		tree_json.append("\"checked\": false");
 //		tree_json.append("\"leaf\": true");
 		tree_json.append("},");
@@ -180,7 +180,7 @@ public class OperationMaintenanceService<T> extends BaseService<T>  {
 		tree_json.append("{\"classes\":1,");
 		tree_json.append("\"text\":\""+languageResourceMap.get("reportInstance")+"\",");
 		tree_json.append("\"code\":\"reportInstance\",");
-		tree_json.append("\"disabled\": "+(! userModuleEditMap.containsKey("DriverManagement")&& userModuleEditMap.get("DriverManagement") )+",");
+		tree_json.append("\"disabled\": "+(! userModuleEditMap.containsKey("DriverManagement")&& userModuleEditMap.get("DriverManagement")!=null )+",");
 		tree_json.append("\"checked\": false");
 //		tree_json.append("\"leaf\": true");
 		tree_json.append("},");
@@ -188,7 +188,7 @@ public class OperationMaintenanceService<T> extends BaseService<T>  {
 		tree_json.append("{\"classes\":1,");
 		tree_json.append("\"text\":\""+languageResourceMap.get("auxiliaryDevice")+"\",");
 		tree_json.append("\"code\":\"auxiliaryDevice\",");
-		tree_json.append("\"disabled\": "+(! userModuleEditMap.containsKey("DriverManagement")&& userModuleEditMap.get("DriverManagement") )+",");
+		tree_json.append("\"disabled\": "+(! userModuleEditMap.containsKey("DriverManagement")&& userModuleEditMap.get("DriverManagement")!=null )+",");
 		tree_json.append("\"checked\": false");
 //		tree_json.append("\"leaf\": true");
 		tree_json.append("},");
@@ -196,7 +196,7 @@ public class OperationMaintenanceService<T> extends BaseService<T>  {
 		tree_json.append("{\"classes\":1,");
 		tree_json.append("\"text\":\""+languageResourceMap.get("primaryDevice")+"\",");
 		tree_json.append("\"code\":\"primaryDevice\",");
-		tree_json.append("\"disabled\": "+(! userModuleEditMap.containsKey("DriverManagement")&& userModuleEditMap.get("DriverManagement") )+",");
+		tree_json.append("\"disabled\": "+(! userModuleEditMap.containsKey("DriverManagement")&& userModuleEditMap.get("DriverManagement")!=null )+",");
 		tree_json.append("\"checked\": false");
 //		tree_json.append("\"leaf\": true");
 		tree_json.append("},");

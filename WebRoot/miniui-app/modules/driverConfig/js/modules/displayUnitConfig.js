@@ -546,9 +546,9 @@ function displayAcqSelectAll() {
     if (helper && helper.sheet) {
         var rowCount = helper.sheet.getData().length;
         for (var i = 0; i < rowCount; i++) {
-            // 动态数据在第 4 列，历史数据在第 9 列
-            helper.sheet.setValueFromCoords(4, i, 1, true);
-            helper.sheet.setValueFromCoords(9, i, 1, true);
+            // 动态数据在第 5 列，历史数据在第 10 列
+            helper.sheet.setValueFromCoords(5, i, 1, true);
+            helper.sheet.setValueFromCoords(10, i, 1, true);
         }
         helper.applyStyles();
     }
@@ -559,8 +559,8 @@ function displayAcqDeselectAll() {
     if (helper && helper.sheet) {
         var rowCount = helper.sheet.getData().length;
         for (var i = 0; i < rowCount; i++) {
-            helper.sheet.setValueFromCoords(4, i, 0, true);
-            helper.sheet.setValueFromCoords(9, i, 0, true);
+            helper.sheet.setValueFromCoords(5, i, 0, true);
+            helper.sheet.setValueFromCoords(10, i, 0, true);
         }
         helper.applyStyles();
     }
@@ -1182,7 +1182,7 @@ function saveDisplayUnitTreeData(displayUnitSaveData, protocol, deviceType) {
 /**
  * 更新曲线配置
  * @param {number} row - 行索引
- * @param {number} col - 列索引（8：实时曲线，13：历史曲线）
+ * @param {number} col - 列索引（9：实时曲线，14：历史曲线）
  * @param {number} tableType - 表类型（0:采集项, 1:控制项等）
  * @param {object} config - 曲线配置对象
  */
@@ -1203,12 +1203,12 @@ window.updateCurveConfig = function(row, col, tableType, config) {
                     (config.yAxisOpposite ? _loginUserLanguageResource.right : _loginUserLanguageResource.left) + ';' +
                     config.color;
 
-    if (col === 8 || col === 13) {
-        // 更新显示列（col=8 实时曲线，col=13 历史曲线）
+    if (col === 9 || col === 14) {
+        // 更新显示列（col=9 实时曲线，col=14 历史曲线）
         helper.sheet.setValueFromCoords(col, row, showValue, true);
         // 更新隐藏的配置对象（存于 extraData，与 ExtJS 一致）
         helper.extraData[row] = helper.extraData[row] || {};
-        if (col === 8) {
+        if (col === 9) {
             helper.extraData[row].realtimeCurveConf = config;
         } else {
             helper.extraData[row].historyCurveConf = config;
@@ -1259,10 +1259,10 @@ function openCurveConfigWindow(row, column, tableType) {
     var config = null;
     if (tableType === 0) {
         var rowData = helper.getRowData(row);
-        if (column === 8) config = rowData.realtimeCurveConf || null;
-        else if (column === 13) config = rowData.historyCurveConf || null;
+        if (column === 9) config = rowData.realtimeCurveConf || null;
+        else if (column === 14) config = rowData.historyCurveConf || null;
     }
-    var curveType = (column === 8) ? 1 : 2; // 1:实时曲线，2:历史曲线
+    var curveType = (column === 9) ? 1 : 2; // 1:实时曲线，2:历史曲线
     mini.open({
         title: _loginUserLanguageResource.curveConfig,
         url: context + '/miniui-app/modules/driverConfig/curveConfigWindow.jsp',

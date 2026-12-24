@@ -63,6 +63,7 @@ import java.util.Calendar;
 import java.util.Date;
 import java.util.Enumeration;
 import java.util.GregorianCalendar;
+import java.util.HashSet;
 import java.util.Iterator;
 import java.util.List;
 import java.util.Map;
@@ -4427,12 +4428,187 @@ public class StringManagerUtils {
         return ia.getHostAddress();
     }
     
+    /**
+     * 获取客户端真实IP（兼容内网/外网、直连与同机反向代理）
+     * 策略：
+     * 1. remoteAddr 非可信代理来源时直接返回，忽略客户端可伪造的代理头；
+     * 2. 仅当 remoteAddr 为回环地址、本机网卡地址或配置的可信代理时，
+     *    从 X-Forwarded-For 等头中自右向左跳过可信代理，取最左侧第一个合法IP（含内网IP）；
+     * 3. 解析失败回退 remoteAddr，并输出调试日志便于现场定位。
+     */
     public static final String getIpAddr(final HttpServletRequest request) throws Exception {
+        if (request == null) {
+            throw new Exception("getIpAddr method HttpServletRequest Object is null");
+        }
+        String remoteAddr = normalizeIpAddr(request.getRemoteAddr());
+        String xff = request.getHeader("x-forwarded-for");
+        String realIp = request.getHeader("X-Real-IP");
+        String proxy = request.getHeader("Proxy-Client-IP");
+        String wlProxy = request.getHeader("WL-Proxy-Client-IP");
+
+        String ipString = remoteAddr;
+        if (isTrustedProxy(remoteAddr)) {
+            String parsed = extractClientIpFromHeader(xff);
+            if (parsed == null) {
+                parsed = extractClientIpFromHeader(realIp);
+            }
+            if (parsed == null) {
+                parsed = extractClientIpFromHeader(proxy);
+            }
+            if (parsed == null) {
+                parsed = extractClientIpFromHeader(wlProxy);
+            }
+            if (parsed != null) {
+                ipString = parsed;
+            }
+        }
+
+        if (IP_DEBUG_LOG) {
+            String debugMsg = "【IP解析】remoteAddr=" + remoteAddr + ", X-Forwarded-For=" + xff
+                    + ", X-Real-IP=" + realIp + ", Proxy-Client-IP=" + proxy
+                    + ", WL-Proxy-Client-IP=" + wlProxy + ", 最终IP=" + ipString;
+            log.debug(debugMsg);
+            try {
+                System.out.println(StringManagerUtils.getCurrentTime("yyyy-MM-dd HH:mm:ss") + ":" + debugMsg);
+            } catch (Exception e) {
+                System.out.println(debugMsg);
+            }
+        }
+        return ipString;
+    }
+
+    /** 保留原实现（仅取 TCP 对端地址），便于对比排查 */
+    public static final String getIpAddr2(final HttpServletRequest request) throws Exception {
         if (request == null) {
             throw (new Exception("getIpAddr method HttpServletRequest Object is null"));
         }
         String ipString = request.getRemoteAddr();
         return ipString;
+    }
+
+    /** 调试日志开关，默认开启，可通过 -Dap.ipDebugLog=false 关闭 */
+    private static final boolean IP_DEBUG_LOG = Boolean.parseBoolean(System.getProperty("ap.ipDebugLog", "true"));
+
+    /** 可通过 -Dap.trustedProxyIps=192.168.1.10,10.0.* 扩展可信代理（默认仅信任回环与本机网卡地址） */
+    private static final String TRUSTED_PROXY_IPS = System.getProperty("ap.trustedProxyIps", "");
+
+    private static final Set<String> LOCAL_IP_ADDRESSES = collectLocalIpAddresses();
+
+    private static Set<String> collectLocalIpAddresses() {
+        Set<String> ips = new HashSet<String>();
+        try {
+            Enumeration<NetworkInterface> nis = NetworkInterface.getNetworkInterfaces();
+            while (nis != null && nis.hasMoreElements()) {
+                Enumeration<InetAddress> addrs = nis.nextElement().getInetAddresses();
+                while (addrs != null && addrs.hasMoreElements()) {
+                    ips.add(normalizeIpAddr(addrs.nextElement().getHostAddress()));
+                }
+            }
+        } catch (Exception e) {
+            // 网卡枚举失败时至少保留回环判断
+        }
+        return ips;
+    }
+
+    /** 规范化回环与 IPv4 映射的 IPv6 地址 */
+    private static String normalizeIpAddr(String ip) {
+        if (ip == null) {
+            return null;
+        }
+        String val = ip.trim();
+        if ("::1".equalsIgnoreCase(val) || "0:0:0:0:0:0:0:1".equals(val)) {
+            return "127.0.0.1";
+        }
+        if (val.toLowerCase().startsWith("::ffff:")) {
+            String ipv4 = val.substring(7);
+            if (isValidIpv4(ipv4)) {
+                return ipv4;
+            }
+        }
+        return val;
+    }
+
+    /** 判断是否为可信代理来源 */
+    private static boolean isTrustedProxy(String ip) {
+        if (ip == null || ip.length() == 0) {
+            return false;
+        }
+        if (ip.startsWith("127.") || "::1".equals(ip) || "0:0:0:0:0:0:0:1".equals(ip)) {
+            return true;
+        }
+        if (LOCAL_IP_ADDRESSES.contains(ip)) {
+            return true;
+        }
+        if (TRUSTED_PROXY_IPS.length() > 0) {
+            String[] configured = TRUSTED_PROXY_IPS.split(",");
+            for (int i = 0; i < configured.length; i++) {
+                String c = normalizeIpAddr(configured[i].trim());
+                if (c.equals(ip) || (c.endsWith(".*") && ip.startsWith(c.substring(0, c.length() - 1)))) {
+                    return true;
+                }
+            }
+        }
+        return false;
+    }
+
+    /** 从代理头自右向左跳过可信代理，取最左侧第一个合法客户端IP（含内网IP） */
+    private static String extractClientIpFromHeader(String header) {
+        if (header == null || header.trim().length() == 0) {
+            return null;
+        }
+        String[] arr = header.split(",");
+        for (int i = arr.length - 1; i >= 0; i--) {
+            String candidate = normalizeIpAddr(arr[i]);
+            if (isValidIp(candidate) && !isTrustedProxy(candidate)) {
+                return candidate;
+            }
+        }
+        return null;
+    }
+
+    private static boolean isValidIp(String ip) {
+        return isValidIpv4(ip) || isValidIpv6(ip);
+    }
+
+    private static boolean isValidIpv4(String ip) {
+        if (ip == null) {
+            return false;
+        }
+        String[] parts = ip.split("\\.", -1);
+        if (parts.length != 4) {
+            return false;
+        }
+        for (int i = 0; i < 4; i++) {
+            String p = parts[i];
+            if (p.length() == 0 || p.length() > 3) {
+                return false;
+            }
+            for (int j = 0; j < p.length(); j++) {
+                if (p.charAt(j) < '0' || p.charAt(j) > '9') {
+                    return false;
+                }
+            }
+            if (Integer.parseInt(p) > 255) {
+                return false;
+            }
+        }
+        return true;
+    }
+
+    private static boolean isValidIpv6(String ip) {
+        if (ip == null || ip.indexOf(':') < 0 || ip.length() > 45 || ip.indexOf(' ') >= 0) {
+            return false;
+        }
+        int colonCount = 0;
+        for (int i = 0; i < ip.length(); i++) {
+            char c = ip.charAt(i);
+            if (c == ':') {
+                colonCount++;
+            } else if (!((c >= '0' && c <= '9') || (c >= 'a' && c <= 'f') || (c >= 'A' && c <= 'F'))) {
+                return false;
+            }
+        }
+        return colonCount >= 2 && colonCount <= 7;
     }
 
     /** 

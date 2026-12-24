@@ -622,10 +622,10 @@ var ImportDisplayUnitAcqItemsJspreadsheetHelper = {
         helper._styleTimer = null;
 
         helper.COL = {
-            title: 0, dataSource: 1, unit: 2, showLevel: 3,
-            realtimeData: 4, realtimeSort: 5, realtimeColor: 6, realtimeBgColor: 7, realtimeCurveConfShowValue: 8,
-            historyData: 9, historySort: 10, historyColor: 11, historyBgColor: 12, historyCurveConfShowValue: 13,
-            switchingValueShowType: 14
+            idx: 0, title: 1, dataSource: 2, unit: 3, showLevel: 4,
+            realtimeData: 5, realtimeSort: 6, realtimeColor: 7, realtimeBgColor: 8, realtimeCurveConfShowValue: 9,
+            historyData: 10, historySort: 11, historyColor: 12, historyBgColor: 13, historyCurveConfShowValue: 14,
+            switchingValueShowType: 15
         };
 
         helper.val = function (v) {
@@ -650,6 +650,7 @@ var ImportDisplayUnitAcqItemsJspreadsheetHelper = {
             return data.map(function (row) {
                 row = row || {};
                 return [
+                    helper.val(row.id),
                     helper.val(row.title), helper.val(row.dataSource), helper.val(row.unit), helper.val(row.showLevel),
                     row.realtimeData ? 1 : 0, helper.val(row.realtimeSort), helper.val(row.realtimeColor), helper.val(row.realtimeBgColor), helper.val(row.realtimeCurveConfShowValue),
                     row.historyData ? 1 : 0, helper.val(row.historySort), helper.val(row.historyColor), helper.val(row.historyBgColor), helper.val(row.historyCurveConfShowValue),
@@ -664,10 +665,10 @@ var ImportDisplayUnitAcqItemsJspreadsheetHelper = {
             return sheetData.map(function (row, i) {
                 var extra = helper.extraData[i] || {};
                 return {
-                    title: row[0], dataSource: row[1], unit: row[2], showLevel: row[3],
-                    realtimeData: helper.isTruthy(row[4]), realtimeSort: row[5], realtimeColor: row[6], realtimeBgColor: row[7], realtimeCurveConfShowValue: row[8],
-                    historyData: helper.isTruthy(row[9]), historySort: row[10], historyColor: row[11], historyBgColor: row[12], historyCurveConfShowValue: row[13],
-                    switchingValueShowType: row[14],
+                    idx: row[0], title: row[1], dataSource: row[2], unit: row[3], showLevel: row[4],
+                    realtimeData: helper.isTruthy(row[5]), realtimeSort: row[6], realtimeColor: row[7], realtimeBgColor: row[8], realtimeCurveConfShowValue: row[9],
+                    historyData: helper.isTruthy(row[10]), historySort: row[11], historyColor: row[12], historyBgColor: row[13], historyCurveConfShowValue: row[14],
+                    switchingValueShowType: row[15],
                     checked: extra.checked, id: extra.id, realtimeOverview: extra.realtimeOverview, realtimeOverviewSort: extra.realtimeOverviewSort,
                     historyOverview: extra.historyOverview, historyOverviewSort: extra.historyOverviewSort,
                     realtimeCurveConf: extra.realtimeCurveConf, historyCurveConf: extra.historyCurveConf,
@@ -686,9 +687,9 @@ var ImportDisplayUnitAcqItemsJspreadsheetHelper = {
             if (!instance || !containerWidth) return;
             if (helper._resizeTimer) clearTimeout(helper._resizeTimer);
             helper._resizeTimer = setTimeout(function () {
-                var fixedWidths = 80 + 80 + 80 + 60 + 80 + 80 + 80 + 180 + 100 + 80 + 80 + 80 + 180 + 100;
+                var fixedWidths = 50 + 80 + 80 + 80 + 60 + 80 + 80 + 80 + 180 + 100 + 80 + 80 + 80 + 180 + 100;
                 var nameWidth = containerWidth - fixedWidths - 5;
-                instance.setWidth(0, nameWidth > 200 ? nameWidth : 200);
+                instance.setWidth(1, nameWidth > 200 ? nameWidth : 200);
             }, 50);
         };
 
@@ -724,7 +725,7 @@ var ImportDisplayUnitAcqItemsJspreadsheetHelper = {
                 var rows = helper.sheet.getData();
                 for (var r = 0; r < rows.length; r++) {
                     var row = rows[r] || [];
-                    for (var c = 0; c < 15; c++) {
+                    for (var c = 0; c < 16; c++) {
                         var td = helper.sheet.getCell(c, r);
                         if (!td) continue;
                         td.style.setProperty('color', '#000000', 'important');
@@ -733,7 +734,7 @@ var ImportDisplayUnitAcqItemsJspreadsheetHelper = {
                         td.style.overflow = 'hidden';
                         td.style.textOverflow = 'ellipsis';
 
-                        var isSpecial = (c === 6 || c === 7 || c === 11 || c === 12 || c === 8 || c === 13);
+                        var isSpecial = (c === 7 || c === 8 || c === 12 || c === 13 || c === 9 || c === 14);
                         var val = row[c];
                         var hasSpecialBg = isSpecial && val !== null && val !== undefined && val !== '';
                         if (!hasSpecialBg) {
@@ -756,6 +757,7 @@ var ImportDisplayUnitAcqItemsJspreadsheetHelper = {
         helper.buildColumns = function () {
             var R = loginUserLanguageResource;
             return [
+                { type: 'text', title: R.idx, width: 50, readOnly: true, align: 'center' },
                 { type: 'text', title: R.name, width: 200, readOnly: true, align: 'center' },
                 { type: 'text', title: R.dataSource, width: 80, readOnly: true, align: 'center' },
                 { type: 'text', title: R.unit, width: 80, readOnly: true, align: 'center' },
@@ -806,7 +808,11 @@ var ImportDisplayUnitAcqItemsJspreadsheetHelper = {
                 worksheets: [{
                     data: sheetData,
                     nestedHeaders: [[
-                        { title: '', colspan: 4 },
+                        { title: '', colspan: 1 },
+                        { title: '', colspan: 1 },
+                        { title: '', colspan: 1 },
+                        { title: '', colspan: 1 },
+                        { title: '', colspan: 1 },
                         { title: R.realtimeMonitoring, colspan: 5 },
                         { title: R.historyQuery, colspan: 5 },
                         { title: '', colspan: 1 }

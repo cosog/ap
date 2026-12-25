@@ -394,6 +394,16 @@
         inst.dispatchAction({ type: 'dataZoom', dataZoomIndex: 0, startValue: start, endValue: end });
     }
 
+    // 对比分析曲线配置窗口提供的 11 种线型，逐项映射为 ECharts lineStyle.type
+    var DASH_STYLE_MAP = {
+        'Solid': 'solid',
+        'Dash': 'dashed', 'ShortDash': [6, 4], 'LongDash': [14, 5],
+        'Dot': 'dotted', 'ShortDot': [2, 4],
+        'DashDot': [8, 4, 2, 4], 'ShortDashDot': [4, 3, 2, 3],
+        'ShortDashDotDot': [4, 3, 2, 3, 2, 3],
+        'LongDashDot': [14, 4, 2, 4], 'LongDashDotDot': [14, 4, 2, 4, 2, 4]
+    };
+
     function normalizeSeries(seriesList) {
         var out = [];
         for (var i = 0; i < (seriesList || []).length; i++) {
@@ -414,7 +424,7 @@
                 symbolSize: 5,
                 lineStyle: {
                     width: s.lineWidth || 1,
-                    type: s.dashStyle === 'Dash' ? 'dashed' : 'solid',
+                    type: DASH_STYLE_MAP[s.dashStyle] || 'solid',
                     color: s.color || undefined
                 },
                 itemStyle: s.color ? { color: s.color } : undefined,
@@ -804,11 +814,6 @@
         rec.inst.setOption(patch, { lazyUpdate: true });
     }
 
-    var DASH_STYLE_MAP = {
-        'Dash': 'dashed', 'ShortDash': 'dashed', 'LongDash': 'dashed',
-        'Dot': 'dotted', 'ShortDot': 'dotted', 'DashDot': 'dashed', 'Solid': 'solid'
-    };
-
     function adaptAxisLabel(axis, isCategory) {
         var lbl = axis.labels || {};
         var formatter = lbl.formatter;
@@ -846,6 +851,13 @@
             splitLine: { show: axis.gridLineWidth !== 0, lineStyle: { color: '#e8e8e8', type: 'dashed' } },
             axisLabel: adaptAxisLabel(axis, isCategory)
         };
+        res.position = axis.opposite ? 'right' : 'left';
+        if (axis.labels && axis.labels.style && axis.labels.style.color) {
+            res.axisLabel.color = axis.labels.style.color;
+        }
+        if (title.style && title.style.color) {
+            res.nameTextStyle = { fontSize: 11, color: title.style.color };
+        }
         if (isCategory) res.data = axis.categories || [];
         if (res.type === 'value' && axis.startOnTick === false) res.boundaryGap = ['0%', '0%'];
         return res;
@@ -1014,9 +1026,21 @@
         for (var xi = 0; xi < xAxisList.length; xi++) {
             opt.xAxis.push(adaptAxis(xAxisList[xi], isCategory && xi === 0));
         }
+        var leftAxisCount = 0, rightAxisCount = 0;
         for (var yi = 0; yi < yAxisList.length; yi++) {
-            opt.yAxis.push(adaptAxis(yAxisList[yi], false));
+            var yOpt = adaptAxis(yAxisList[yi], false);
+            if (yOpt.position === 'right') {
+                if (rightAxisCount > 0) yOpt.offset = rightAxisCount * 42;
+                rightAxisCount++;
+            } else {
+                if (leftAxisCount > 0) yOpt.offset = leftAxisCount * 42;
+                leftAxisCount++;
+            }
+            opt.yAxis.push(yOpt);
         }
+        // 多轴时 ECharts 的 containLabel 不会把外层轴的 offset 计入边距，需显式扩展
+        if (leftAxisCount > 1) opt.grid.left += (leftAxisCount - 1) * 56;
+        if (rightAxisCount > 1) opt.grid.right += (rightAxisCount - 1) * 56;
         if (xAxisList[0].type === 'datetime') opt.xAxis[0].axisLabel.hideOverlap = true;
         var markData = collectPlotLines(yAxisList, 'yAxis').concat(collectPlotLines(xAxisList, 'xAxis'));
         var list = cfg.series || [];
@@ -1064,7 +1088,7 @@
             if (po.stacking === 'normal') ser.stack = 'total';
             if (type === 'bar' && po.maxPointWidth) ser.barMaxWidth = po.maxPointWidth;
             if (s.dataLabels && type !== 'pie') ser.label = adaptLabel(s.dataLabels);
-            if (s.yAxis) ser.yAxisIndex = s.yAxis;
+            if (s.yAxis !== undefined) ser.yAxisIndex = s.yAxis;
             if (si === 0 && markData.length) {
                 ser.markLine = { silent: true, symbol: 'none', data: markData };
             }
@@ -1090,7 +1114,10 @@
         var filename = '';
         try { filename = (cfg.exporting && cfg.exporting.filename) || ''; } catch (e) {}
         filename = filename || meta.filename || title || divId;
-        var wrapper = render(divId, option, { filename: filename, title: title });
+        var renderCfg = { filename: filename, title: title };
+        if (meta.customButtons) renderCfg.customButtons = meta.customButtons;
+        if (meta.rangeButtons) renderCfg.rangeButtons = meta.rangeButtons;
+        var wrapper = render(divId, option, renderCfg);
         if (typeof callback === 'function' && wrapper) {
             try { callback(wrapper); } catch (e) {}
         }

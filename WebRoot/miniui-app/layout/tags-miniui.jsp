@@ -69,6 +69,7 @@ if(browserLang == null) browserLang = "zh_CN";
 <!-- jspreadsheet CE v5 -->
 <script type="text/javascript" src="<%=path%>/scripts/jsuites/jsuites.min.js?timestamp=<%=otherStaticResourceTimestamp%>"></script>
 <script type="text/javascript" src="<%=path%>/scripts/jspreadsheet/jspreadsheet.js?timestamp=<%=otherStaticResourceTimestamp%>"></script>
+<script src="<%=path%>/scripts/jspreadsheet/jspreadsheet-interactions.js?timestamp=<%=otherStaticResourceTimestamp%>"></script>
 
 <!-- WebSocket -->
 <script src="<%=path%>/scripts/reconnecting-websocket/reconnecting-websocket.js?timestamp=<%=otherStaticResourceTimestamp%>"></script>

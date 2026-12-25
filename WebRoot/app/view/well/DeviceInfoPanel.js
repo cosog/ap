@@ -1749,6 +1749,12 @@ var DeviceInfoJspreadsheetHelper = {
                 var td = $(e.target).closest('td')[0];
                 if (!td) return;
                 var yAttr = td.getAttribute('data-y');
+                // 表头右侧列宽拖动热区：放行给原生列宽拖动，
+                // 不调用 clearSelection 重建右侧面板（会打断 mousemove/mouseup）
+                if (yAttr === null && td.getAttribute('data-x') !== null) {
+                    var rect = td.getBoundingClientRect();
+                    if (rect.width - (e.clientX - rect.left) <= 10) return;
+                }
                 if (yAttr === null || yAttr === undefined || yAttr === '') {
                     helper.clearSelection();
                     return;

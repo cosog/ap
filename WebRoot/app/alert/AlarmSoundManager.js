@@ -2,7 +2,6 @@ Ext.define('AP.alert.AlarmSoundManager', {
     singleton: true,
 
     unlocked: false,
-    pendingLevel: null,
     currentLevel: null,
     audioCtx: null,
     sourceNode: null,
@@ -16,43 +15,21 @@ Ext.define('AP.alert.AlarmSoundManager', {
     // ★ 每次 play 唯一 token：让所有在途异步解码/播放回调失效
     _playToken: 0,
 
-    initUnlock: function () {
-        var self = this;
-
-        // 全局点击兜底
-        var unlock = function () {
-            if (self.unlocked) return;
-            self.unlocked = true;
-            if (self.audioCtx && self.audioCtx.state === 'suspended') {
-                self.audioCtx.resume().catch(function () {});
-            }
-
-            document.removeEventListener('click', unlock, true);
-            document.removeEventListener('pointerdown', unlock, true);
-            document.removeEventListener('keydown', unlock, true);
-
-            if (AP.alert && AP.alert.AlarmManager && AP.alert.AlarmManager.win) {
-                var tip = AP.alert.AlarmManager.win.down('#muteTip');
-                if (tip) tip.hide();
-            }
-
-            if (self.pendingLevel !== null) {
-                var lv = self.pendingLevel;
-                self.pendingLevel = null;
-                // 如果当前处于静音状态，不解锁播放
-                if (!(AP.alert && AP.alert.AlarmManager && AP.alert.AlarmManager.isMuted)) {
-                    self.play(lv);
-                }
-            }
-        };
-
-        document.addEventListener('click', unlock, true);
-        document.addEventListener('pointerdown', unlock, true);
-        document.addEventListener('keydown', unlock, true);
-
-        // 初始化 AudioContext
+    // 仅在用户点击「取消静音」按钮时调用，在用户手势中初始化并恢复 AudioContext
+    unlock: function () {
         this._initAudioCtx();
+        if (this.audioCtx && this.audioCtx.state === 'suspended') {
+            var self = this;
+            this.audioCtx.resume().then(function () {
+                self.unlocked = true;
+            }).catch(function () {
+                self.unlocked = false;
+            });
+        }
     },
+
+    // 兼容旧调用点：不再注册全局点击解锁，也不主动唤醒音频
+    initUnlock: function () {},
 
     _initAudioCtx: function () {
         try {
@@ -62,17 +39,8 @@ Ext.define('AP.alert.AlarmSoundManager', {
                     this.audioCtx = new Ctx();
                 }
             }
-            if (this.audioCtx) {
-                if (this.audioCtx.state === 'suspended') {
-                    this.audioCtx.resume().then(() => {
-                        this.unlocked = true;
-                        console.log('[Alarm Sound] AudioContext resumed successfully, unlocked!');
-                    }).catch(e => {
-                    	console.warn('[Alarm Sound] AudioContext failed to start, waiting for user interaction.');
-                    });
-                } else {
-                    this.unlocked = true;
-                }
+            if (this.audioCtx && this.audioCtx.state === 'running') {
+                this.unlocked = true;
             }
         } catch (e) {}
     },
@@ -198,11 +166,6 @@ Ext.define('AP.alert.AlarmSoundManager', {
             this.sourceNode.connect(this.audioCtx.destination);
             this.sourceNode.start(0);
             console.log('[Alarm Sound] Web Audio API started loop playback, level:', level);
-
-            if (AP.alert && AP.alert.AlarmManager && AP.alert.AlarmManager.win) {
-                var tip = AP.alert.AlarmManager.win.down('#muteTip');
-                if (tip) tip.hide();
-            }
         } catch (e) {
         	console.error('[Alarm Sound] Underlying playback failed', e);
         }
@@ -226,18 +189,9 @@ Ext.define('AP.alert.AlarmSoundManager', {
             }
             self.unlocked = true;
             console.log('[Alarm Sound] HTML Audio playback successful, level:', level);
-            if (AP.alert && AP.alert.AlarmManager && AP.alert.AlarmManager.win) {
-                var tip = AP.alert.AlarmManager.win.down('#muteTip');
-                if (tip) tip.hide();
-            }
         }).catch(function (err) {
             if (self._playToken !== token) return;
-            console.warn('[Alarm Sound] Playback completely blocked, waiting for user click.');
-            self.pendingLevel = level;
-            if (AP.alert && AP.alert.AlarmManager && AP.alert.AlarmManager.win) {
-                var tip = AP.alert.AlarmManager.win.down('#muteTip');
-                if (tip) tip.show();
-            }
+            console.warn('[Alarm Sound] Playback blocked by browser autoplay policy.', err);
         });
     },
 

@@ -61,32 +61,18 @@ Ext.define('AP.view.alert.AlarmWindow', {
             checkable: true,
             withAckAction: true,
             toolbarItems: [{
-                xtype: 'tbtext',
-                itemId: 'muteTip',
-                hidden: true,
-                html: '<span style="color:#dc2828;font-weight:bold;cursor:pointer;">⚠️ '+loginUserLanguageResource.muteTip+'</span>',
-                listeners: {
-                    click: function () {
-                        var unlockEvt = new MouseEvent('click', { bubbles: true, cancelable: true, view: window });
-                        document.dispatchEvent(unlockEvt);
-                        this.hide();
-                    }
-                }
-            }, {
-                // 静音复选框
-                xtype: 'checkboxfield',
-                itemId: 'muteCheckbox',
-                boxLabel: loginUserLanguageResource.mute,
-                checked: AP.alert.AlarmManager.isMuted,
-                listeners: {
-                    change: function (cb, newValue) {
-                        AP.alert.AlarmManager.isMuted = newValue;
-                        if (newValue) {
-                            AP.alert.AlarmSoundManager.stop();
-                        } else {
-                            AP.alert.AlarmManager._refreshSoundAfterAck();
-                        }
-                    }
+                // 静音状态按钮：图标 + 文字显示当前状态，tooltip 显示点击后的动作
+                xtype: 'button',
+                itemId: 'muteBtn',
+                text: AP.alert.AlarmManager.isMuted
+                    ? (loginUserLanguageResource.muted || '已静音')
+                    : (loginUserLanguageResource.unmuted || '已取消静音'),
+                tooltip: AP.alert.AlarmManager.isMuted
+                    ? (loginUserLanguageResource.unmute || '取消静音')
+                    : (loginUserLanguageResource.mute || '静音'),
+                iconCls: AP.alert.AlarmManager.isMuted ? 'alarm-icon-muted' : 'alarm-icon-unmuted',
+                handler: function () {
+                    AP.alert.AlarmManager.setMuted(!AP.alert.AlarmManager.isMuted);
                 }
             }, {
                 xtype: 'tbtext', itemId: 'pendingSelText', text: loginUserLanguageResource.selected+'：0'
@@ -617,8 +603,6 @@ Ext.define('AP.view.alert.AlarmWindow', {
                 this.collapse();
                 this.stopBlink();
                 AP.alert.AlarmSoundManager.stop();
-                var tip = this.down('#muteTip');
-                if (tip) tip.hide();
             }
         } else {
             AP.alert.AlarmManager._refreshSoundAfterAck();
@@ -1138,6 +1122,7 @@ Ext.define('AP.view.alert.AlarmWindow', {
             }
         }
 
+        AP.alert.AlarmManager.updateMuteButton(this);
         this.updateTitle();
     },
 

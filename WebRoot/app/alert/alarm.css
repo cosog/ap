@@ -52,3 +52,18 @@ a.edit-suppress:hover {
 .alarm-row-pending-delay td {
     color: #8c8c8c;
 }
+/* Inline SVG icons for mute state button (no external font required) */
+#AlarmWindow_Id .x-btn-icon-el.alarm-icon-muted,
+#AlarmWindow_Id .x-btn-icon-el.alarm-icon-unmuted {
+    background-repeat: no-repeat;
+    background-position: center center;
+    background-size: 16px 16px;
+}
+/* Muted: red speaker with slash */
+#AlarmWindow_Id .x-btn-icon-el.alarm-icon-muted {
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23dc2828' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M11 5L6 9H3v6h3l5 4V5z'/%3E%3Cpath d='M16 9l6 6'/%3E%3Cpath d='M22 9l-6 6'/%3E%3C/svg%3E");
+}
+/* Unmuted: blue speaker with sound waves */
+#AlarmWindow_Id .x-btn-icon-el.alarm-icon-unmuted {
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%231677ff' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M11 5L6 9H3v6h3l5 4V5z'/%3E%3Cpath d='M15.5 8.5a5 5 0 0 1 0 7'/%3E%3Cpath d='M19 5a10 10 0 0 1 0 14'/%3E%3C/svg%3E");
+}

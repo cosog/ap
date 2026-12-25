@@ -472,41 +472,7 @@
             })(Highcharts);
             
             
-         // ★ 核心：无论是不是首次登录、无论怎么刷新，只要页面加载，立刻唤醒 AudioContext
-            if (typeof alarmAlert !== 'undefined' && alarmAlert === true) {
-                setTimeout(function() {
-                    try {
-                        var Ctx = window.AudioContext || window.webkitAudioContext;
-                        if (Ctx && !window._globalAudioCtx) {
-                            window._globalAudioCtx = new Ctx();
-                            if (window._globalAudioCtx.state === 'suspended') {
-                                window._globalAudioCtx.resume();
-                            }
-                        }
-                    } catch(e) {}
-                }, 500);
-
-                // 延迟 1.5 秒，如果还是没解锁，弹提示让用户点
-                setTimeout(function() {
-                    if (window.AP && AP.alert && AP.alert.AlarmSoundManager && !AP.alert.AlarmSoundManager.unlocked) {
-                        
-                        Ext.Msg.alert(loginUserLanguageResource.tip, '<b style="color:#dc2828;">⚠️ '+loginUserLanguageResource.tip+'</b><br/>'+loginUserLanguageResource.activateSoundTip);
-                        
-                        var unlockEvt = function() {
-                            document.removeEventListener('click', unlockEvt, true);
-                            document.removeEventListener('pointerdown', unlockEvt, true);
-                            if (window.AP && AP.alert && AP.alert.AlarmSoundManager) {
-                                AP.alert.AlarmSoundManager.unlocked = true;
-                                if (window._globalAudioCtx && window._globalAudioCtx.state === 'suspended') {
-                                    window._globalAudioCtx.resume();
-                                }
-                            }
-                        };
-                        document.addEventListener('click', unlockEvt, true);
-                        document.addEventListener('pointerdown', unlockEvt, true);
-                    }
-                }, 1500);
-            }
+            // 报警声音默认静音，不在页面加载时强制唤醒 AudioContext；由用户点击报警窗口的静音按钮自行开启
         });
         
      // 工具函数：从 URL 获取参数

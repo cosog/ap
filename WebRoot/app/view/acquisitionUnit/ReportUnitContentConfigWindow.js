@@ -784,6 +784,7 @@ var ReportUnitContentConfigJspreadsheetHelper = {
 	                },
 	                
 	                worksheets: [{
+	                    columnResize: true,
 	                    data: helper.to2DArray(data),
 	                    columns: columns,
 	                    cells: function (cell, col, row, prop) {
@@ -944,6 +945,7 @@ var ReportUnitContentConfigColInfoJspreadsheetHelper = {
 	                    }
 	                },
 	                worksheets: [{
+	                    columnResize: true,
 	                    data: helper.to2DArray(data),
 	                    columns: cols,
 	                    cells: function(cell, col, row, prop) {

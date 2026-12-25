@@ -2649,6 +2649,12 @@ var DeviceInfoJspreadsheetHelper = {
                 var td = $(e.target).closest('td')[0];
                 if (!td) return;
                 var yAttr = td.getAttribute('data-y');
+                // 表头右侧列宽拖动热区：放行给原生列宽拖动，
+                // 不调用 clearSelection 重建右侧面板（会打断 mousemove/mouseup）
+                if (yAttr === null && td.getAttribute('data-x') !== null) {
+                    var rect = td.getBoundingClientRect();
+                    if (rect.width - (e.clientX - rect.left) <= 10) return;
+                }
                 if (yAttr === null || yAttr === undefined || yAttr === '') {
                     helper.clearSelection();
                 }
@@ -2883,6 +2889,7 @@ var DeviceInfoJspreadsheetHelper = {
                     self.applyStyles();
                 },
                 worksheets: [{
+                    columnResize: true,
                     data: helper.rows,
                     columns: columns,
                     defaultRowHeight: 23,
@@ -3599,6 +3606,7 @@ var DeviceAuxiliaryDeviceInfoJspreadsheetHelper = {
 	                    helper.applyReadOnlyStyles(worksheets[0]);
 	                },
 	                worksheets: [{
+	                    columnResize: true,
 	                    data: sheetData,
 	                    columns: [
 	                        { type: 'checkbox', title: ' ', width: 40, readOnly: !isEdit },
@@ -4141,6 +4149,7 @@ var ProductionJspreadsheetHelper = {
 					helper.applyReadOnlyStyles();
 				},
 				worksheets: [ {
+				    columnResize: true,
 					data: rows,
 					columns: columns,
 					defaultRowHeight: 23,
@@ -4755,6 +4764,7 @@ var PumpingInfoJspreadsheetHelper = {
                     }
                 },
                 worksheets: [{
+                    columnResize: true,
                     data: sheetData,
                     columns: columns,
                     defaultRowHeight: 23,
@@ -5046,6 +5056,7 @@ var DevicePumpingUnitDetailedInformationJspreadsheetHelper = {
 	                    helper.applyReadOnlyStyles();
 	                },
 	                worksheets: [{
+	                    columnResize: true,
 	                    data: sheetData,
 	                    columns: [
 	                        { type: 'hidden', title: _loginUserLanguageResource.idx, width: 50, readOnly: true },
@@ -5338,6 +5349,7 @@ var DevicePumpingUnitPRTFJspreadsheetHelper = {
 	                    helper.applyReadOnlyStyles();
 	                },
 	                worksheets: [{
+	                    columnResize: true,
 	                    data: sheetData,
 	                    columns: [
 	                        { type: 'text', title: _loginUserLanguageResource.crankAngle + '(°)', width: 150, readOnly: true },
@@ -5654,6 +5666,7 @@ var VideoInfoJspreadsheetHelper = {
 	                    helper.applyReadOnlyStyles();
 	                },
 	                worksheets: [{
+	                    columnResize: true,
 	                    data: mappedData, 
 	                    columns: helper.columnsConfig,
 	                    defaultRowHeight: 23,
@@ -5965,6 +5978,7 @@ var FSDiagramConstructionJspreadsheetHelper = {
 	                    helper.applyReadOnlyStyles();
 	                },
 	                worksheets: [{
+	                    columnResize: true,
 	                    data: sheetData,
 	                    columns: [
 	                        { type: 'hidden', title: 'ID', width: 50, readOnly: true },
@@ -6330,6 +6344,7 @@ var DeviceSystemParameterJspreadsheetHelper = {
 	                    helper.applyReadOnlyStyles();
 	                },
 	                worksheets: [{
+	                    columnResize: true,
 	                    data: sheetData,
 	                    columns: [
 	                        { type: 'hidden', title: 'ID', width: 50, readOnly: true },
@@ -6668,6 +6683,7 @@ var DeviceIntelligentFrequencyConversionJspreadsheetHelper = {
 	                    helper.applyReadOnlyStyles();
 	                },
 	                worksheets: [{
+	                    columnResize: true,
 	                    data: sheetData,
 	                    columns: [
 	                        { type: 'hidden', title: 'ID', width: 50, readOnly: true },
@@ -7031,6 +7047,7 @@ var DeviceInterlockProtectionJspreadsheetHelper = {
 	                    } catch(e) {}
 	                },
 	                worksheets: [{
+	                    columnResize: true,
 	                    data: sheetData,
 	                    columns: [
 	                        { type: 'hidden', title: 'ID', width: 50, readOnly: true },
@@ -7306,6 +7323,7 @@ var DeviceDiagramFilteringJspreadsheetHelper = {
 	                    helper.applyReadOnlyStyles();
 	                },
 	                worksheets: [{
+	                    columnResize: true,
 	                    data: sheetData,
 	                    columns: [
 	                        { type: 'hidden', title: 'ID', width: 50, readOnly: true },
@@ -8160,6 +8178,7 @@ var DeviceSceneModelInfoJspreadsheetHelper = {
 	                    helper.applyReadOnlyStyles();
 	                },
 	                worksheets: [{
+	                    columnResize: true,
 	                    data: sheetData,
 	                    columns: [
 	                        // 使用原生 radio 类型
@@ -8432,6 +8451,7 @@ var DeviceCBMParametersInfoJspreadsheetHelper = {
 	                    helper.applyReadOnlyStyles();
 	                },
 	                worksheets: [{
+	                    columnResize: true,
 	                    data: sheetData,
 	                    columns: [
 	                        { type: 'hidden', title: 'ID', width: 50, readOnly: true },

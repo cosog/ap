@@ -101,6 +101,7 @@ request.setAttribute("showVideo", showVideo);
 <script src="<%=path%>/scripts/jsuites/jsuites.min.js?timestamp=<%=otherStaticResourceTimestamp%>"></script>
 <link rel="stylesheet" href="<%=path%>/scripts/jspreadsheet/jspreadsheet.themes.css?timestamp=<%=otherStaticResourceTimestamp%>">
 <script src="<%=path%>/scripts/jspreadsheet/jspreadsheet.js?timestamp=<%=otherStaticResourceTimestamp%>"></script>
+<script src="<%=path%>/scripts/jspreadsheet/jspreadsheet-interactions.js?timestamp=<%=otherStaticResourceTimestamp%>"></script>
 
 <!-- reconnecting-websocket -->
 <script type="text/javascript" src="<%=path%>/scripts/reconnecting-websocket/reconnecting-websocket.js?timestamp=<%=otherStaticResourceTimestamp%>"></script>

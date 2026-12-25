@@ -5,7 +5,7 @@ Ext.define('AP.alert.AlarmManager', {
     ackKeys: {},
     win: null,
     _localAckWarned: false,
-    isMuted: false,
+    isMuted: true,
 
     // 类定义期不读取语言资源，改为调用时构建，避免类先于全局变量定义加载时报未定义
     getLevelStyle: function () {
@@ -571,10 +571,6 @@ Ext.define('AP.alert.AlarmManager', {
                 if (self.win && self.win.getTotalLeafCount() > 0) {
                     if (hasNewUnack) {
                         self.ensureWindowExpanded(true);
-                        if (!AP.alert.AlarmSoundManager.unlocked) {
-                            var tip = self.win.down('#muteTip');
-                            if (tip) tip.show();
-                        }
                         var maxLevel = self._getHighestUnackLevel();
                         if (maxLevel && !self.isMuted) AP.alert.AlarmSoundManager.play(maxLevel);
                     } else {
@@ -650,8 +646,6 @@ Ext.define('AP.alert.AlarmManager', {
                 } else {
                     this.win.collapse();
                 }
-                var tip = this.win.down('#muteTip');
-                if (tip) tip.hide();
             }
             return;
         }
@@ -668,6 +662,34 @@ Ext.define('AP.alert.AlarmManager', {
         if (playing === targetLevel) return;
         AP.alert.AlarmSoundManager.stop();
         AP.alert.AlarmSoundManager.play(targetLevel);
+    },
+
+    // 图标 + 文字显示当前静音状态；tooltip 显示点击后将执行的动作
+    updateMuteButton: function (win) {
+        var w = win || this.win;
+        if (!w) return;
+        var btn = w.down('#muteBtn');
+        if (!btn) return;
+        var muted = !!this.isMuted;
+        btn.setText(muted
+            ? (loginUserLanguageResource.muted || '已静音')
+            : (loginUserLanguageResource.unmuted || '已取消静音'));
+        btn.setTooltip(muted
+            ? (loginUserLanguageResource.unmute || '取消静音')
+            : (loginUserLanguageResource.mute || '静音'));
+        btn.setIconCls(muted ? 'alarm-icon-muted' : 'alarm-icon-unmuted');
+    },
+
+    setMuted: function (muted) {
+        this.isMuted = !!muted;
+        if (this.isMuted) {
+            AP.alert.AlarmSoundManager.stop();
+        } else {
+            // 在用户点击手势中解锁 AudioContext，避免浏览器自动播放策略拦截
+            AP.alert.AlarmSoundManager.unlock();
+            this._refreshSoundAfterAck();
+        }
+        this.updateMuteButton();
     },
 
     clearAllForPermissionLoss: function () {

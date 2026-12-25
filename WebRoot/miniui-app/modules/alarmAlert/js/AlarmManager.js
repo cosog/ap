@@ -5,7 +5,7 @@
 var AlarmManager = {
     alarms: {},
     ackKeys: {},
-    isMuted: false,
+    isMuted: true,
     win: null,
     miniBar: null,
     suppListWin: null,
@@ -56,6 +56,7 @@ var AlarmManager = {
             else if (self.win.getVisible()) self.alignToBottomRight();
         });
 
+        this.updateMuteButton();
         this.loadPendingAlarms();
         if (!AlarmSoundManager._loaded) AlarmSoundManager.loadConfig();
     },
@@ -245,22 +246,22 @@ var AlarmManager = {
 
         var el;
         el = document.getElementById("pendingSelText");
-        if (el) el.innerHTML = loginUserLanguageResource.selected + "：" + this.getCheckedPendingKeys().length;
+        if (el) el.innerHTML = _loginUserLanguageResource.selected + "：" + this.getCheckedPendingKeys().length;
 
         el = document.getElementById("ackedSelText");
-        if (el) el.innerHTML = loginUserLanguageResource.selected + "：" + this.getCheckedAckedKeys().length;
+        if (el) el.innerHTML = _loginUserLanguageResource.selected + "：" + this.getCheckedAckedKeys().length;
 
         el = document.getElementById("ackedCountText");
-        if (el) el.innerHTML = loginUserLanguageResource.confirmed + "：" + ackingCount;
+        if (el) el.innerHTML = _loginUserLanguageResource.confirmed + "：" + ackingCount;
 
         el = document.getElementById("suppressedCountText");
-        if (el) el.innerHTML = loginUserLanguageResource.suppressed + "：" + suppCount;
+        if (el) el.innerHTML = _loginUserLanguageResource.suppressed + "：" + suppCount;
 
         var tabs = mini.get("alarmTabs");
         if (tabs) {
-            tabs.updateTab(tabs.getTab("pending"),    { title: loginUserLanguageResource.unconfirmed + " (" + unackCount + ")" });
-            tabs.updateTab(tabs.getTab("acked"),      { title: loginUserLanguageResource.pendingSuppress + " (" + ackingCount + ")" });
-            tabs.updateTab(tabs.getTab("suppressed"), { title: loginUserLanguageResource.manualSuppress + " (" + suppCount + ")" });
+            tabs.updateTab(tabs.getTab("pending"),    { title: _loginUserLanguageResource.unconfirmed + " (" + unackCount + ")" });
+            tabs.updateTab(tabs.getTab("acked"),      { title: _loginUserLanguageResource.pendingSuppress + " (" + ackingCount + ")" });
+            tabs.updateTab(tabs.getTab("suppressed"), { title: _loginUserLanguageResource.manualSuppress + " (" + suppCount + ")" });
 
             var suppTabEl = tabs.getTabEl("suppressed");
             if (suppTabEl) {
@@ -282,6 +283,7 @@ var AlarmManager = {
             }
         }
 
+        this.updateMuteButton();
         this.updateTitle();
     },
 
@@ -707,6 +709,34 @@ var AlarmManager = {
         AlarmSoundManager.play(targetLevel);
     },
 
+    // 图标 + 文字显示当前静音状态；title 显示点击后将执行的动作
+    updateMuteButton: function () {
+        var btn = mini.get("muteBtn");
+        if (!btn) return;
+        var muted = !!this.isMuted;
+        btn.setText(muted
+            ? (_loginUserLanguageResource.muted || '已静音')
+            : (_loginUserLanguageResource.unmuted || '已取消静音'));
+        btn.setIconCls(muted ? 'alarm-icon-muted' : 'alarm-icon-unmuted');
+        if (btn.el) {
+            btn.el.title = muted
+                ? (_loginUserLanguageResource.unmute || '取消静音')
+                : (_loginUserLanguageResource.mute || '静音');
+        }
+    },
+
+    setMuted: function (muted) {
+        this.isMuted = !!muted;
+        if (this.isMuted) {
+            AlarmSoundManager.stop();
+        } else {
+            // 在用户点击手势中解锁 AudioContext，避免浏览器自动播放策略拦截
+            AlarmSoundManager.unlock();
+            this._refreshSoundAfterAck();
+        }
+        this.updateMuteButton();
+    },
+
     loadPendingAlarms: function () {
         var self = this;
         if (typeof alarmAlert !== 'undefined' && !alarmAlert) return;
@@ -860,40 +890,35 @@ var AlarmManager = {
 
 // --- 声音管理 ---
 var AlarmSoundManager = {
-    unlocked: false, pendingLevel: null, currentLevel: null,
+    unlocked: false, currentLevel: null,
     audioCtx: null, sourceNode: null, audioBufferCache: {}, htmlAudio: null,
     config: {}, baseUrl: '', _loaded: false, _playToken: 0,
 
-    initUnlock: function () {
-        var self = this;
-        var unlock = function () {
-            if (self.unlocked) return;
-            self.unlocked = true;
-            if (self.audioCtx && self.audioCtx.state === 'suspended') self.audioCtx.resume().catch(function(){});
+    // 仅在用户点击「取消静音」按钮时调用，在用户手势中初始化并恢复 AudioContext
+    unlock: function () {
+        this._initAudioCtx();
+        if (this.audioCtx && this.audioCtx.state === 'suspended') {
+            var self = this;
+            this.audioCtx.resume().then(function () {
+                self.unlocked = true;
+            }).catch(function () {
+                self.unlocked = false;
+            });
+        }
+    },
 
-            document.removeEventListener('click', unlock, true);
-            document.removeEventListener('pointerdown', unlock, true);
-            document.removeEventListener('keydown', unlock, true);
+    // 兼容旧调用点：不再注册全局点击解锁，也不主动唤醒音频
+    initUnlock: function () {},
 
-            var tip = document.getElementById("muteTip");
-            if (tip) tip.style.display = "none";
-
-            if (self.pendingLevel !== null) {
-                var lv = self.pendingLevel;
-                self.pendingLevel = null;
-                if (!AlarmManager.isMuted) self.play(lv);
-            }
-        };
-        document.addEventListener('click', unlock, true);
-        document.addEventListener('pointerdown', unlock, true);
-        document.addEventListener('keydown', unlock, true);
-
+    _initAudioCtx: function () {
         try {
-            var Ctx = window.AudioContext || window.webkitAudioContext;
-            if (Ctx) this.audioCtx = new Ctx();
-            if (this.audioCtx && this.audioCtx.state === 'suspended') {
-                this.audioCtx.resume().then(function(){ self.unlocked = true; });
-            } else if (this.audioCtx) {
+            if (!this.audioCtx) {
+                var Ctx = window.AudioContext || window.webkitAudioContext;
+                if (Ctx) {
+                    this.audioCtx = new Ctx();
+                }
+            }
+            if (this.audioCtx && this.audioCtx.state === 'running') {
                 this.unlocked = true;
             }
         } catch (e) {}
@@ -984,8 +1009,6 @@ var AlarmSoundManager = {
             this.sourceNode.loop = true;
             this.sourceNode.connect(this.audioCtx.destination);
             this.sourceNode.start(0);
-            var tip = document.getElementById("muteTip");
-            if (tip) tip.style.display = "none";
         } catch (e) {}
     },
 
@@ -1003,13 +1026,9 @@ var AlarmSoundManager = {
                 return;
             }
             self.unlocked = true;
-            var tip = document.getElementById("muteTip");
-            if (tip) tip.style.display = "none";
         }).catch(function () {
             if (self._playToken !== token) return;
-            self.pendingLevel = level;
-            var tip = document.getElementById("muteTip");
-            if (tip) tip.style.display = "inline";
+            console.warn("报警声音播放被浏览器拦截，请点击「已静音」按钮切换后重试");
         });
     },
 
@@ -1117,33 +1136,27 @@ function onTabChanged(e) {
 }
 function onCheckChanged(e) {
     var el = document.getElementById("pendingSelText");
-    if (el) el.innerHTML = loginUserLanguageResource.selected + "：" + AlarmManager.getCheckedPendingKeys().length;
+    if (el) el.innerHTML = _loginUserLanguageResource.selected + "：" + AlarmManager.getCheckedPendingKeys().length;
     el = document.getElementById("ackedSelText");
-    if (el) el.innerHTML = loginUserLanguageResource.selected + "：" + AlarmManager.getCheckedAckedKeys().length;
+    if (el) el.innerHTML = _loginUserLanguageResource.selected + "：" + AlarmManager.getCheckedAckedKeys().length;
 }
 
 function onPendingCheckChanged(e) {
     var el = document.getElementById("pendingSelText");
-    if (el) el.innerHTML = loginUserLanguageResource.selected + "：" + AlarmManager.getCheckedPendingKeys().length;
+    if (el) el.innerHTML = _loginUserLanguageResource.selected + "：" + AlarmManager.getCheckedPendingKeys().length;
 
     AlarmManager.updateAckButtonStatus();
 }
 
 function onAckCheckChanged(e) {
     var el = document.getElementById("ackedSelText");
-    if (el) el.innerHTML = loginUserLanguageResource.selected + "：" + AlarmManager.getCheckedAckedKeys().length;
+    if (el) el.innerHTML = _loginUserLanguageResource.selected + "：" + AlarmManager.getCheckedAckedKeys().length;
 
     AlarmManager.updateSuppressButtonStatus();
 }
 
-function onMuteChange(e) {
-    AlarmManager.isMuted = (e.value === "true" || e.value === true);
-    if (AlarmManager.isMuted) AlarmSoundManager.stop();
-    else AlarmManager._refreshSoundAfterAck();
-}
-function unlockSound() {
-    var evt = new MouseEvent('click', { bubbles: true, cancelable: true, view: window });
-    document.dispatchEvent(evt);
+function onMuteToggle() {
+    AlarmManager.setMuted(!AlarmManager.isMuted);
 }
 function doAck(keys) {
     if (!keys || keys.length === 0) return;

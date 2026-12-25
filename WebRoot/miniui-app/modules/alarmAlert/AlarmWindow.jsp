@@ -9,8 +9,7 @@ String path = request.getContextPath();
         <div title="待确认" name="pending" showCloseButton="false">
             <div class="mini-panel" showHeader="false" showToolbar="true" style="width:100%;height:100%;" borderStyle="border:0;">
                 <div property="toolbar" style="padding:2px 5px;">
-                    <span id="muteTip" style="display:none; color:#dc2828; font-weight:bold; cursor:pointer; margin-right:10px;" onclick="unlockSound()">⚠️ 当前浏览器已静音，请点击此处开启声音提醒！</span>
-                    <input id="muteCheckbox" class="mini-checkbox" text="静音" onvaluechanged="onMuteChange" />
+                    <button id="muteBtn" class="mini-button" plain="true" iconCls="alarm-icon-muted" text="已静音" title="取消静音" onclick="onMuteToggle()"></button>
                     <span id="pendingSelText" style="margin-left:10px;font-size:12px;">已选：0</span>
                     <div style="float:right;">
                         <a class="mini-button mini-button-primary" id="btnAckSelected" onclick="doAckSelected()" plain="true" enabled="false">确认选中</a>

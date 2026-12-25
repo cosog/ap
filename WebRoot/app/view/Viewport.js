@@ -159,9 +159,8 @@ Ext.define('AP.view.Viewport', {
             websocketClient.onerror = websocketOnError;
             websocketClient.onclose = websocketOnClose;
 
-            // ★ 只有开启时才加载音频配置、解锁音频
+            // ★ 只有开启时才加载音频配置（默认静音，由用户点击取消静音按钮时解锁音频）
             if (typeof alarmAlert !== 'undefined' && alarmAlert) {
-                AP.alert.AlarmSoundManager.initUnlock();
                 AP.alert.AlarmSoundManager.loadConfig();
             }
         },
@@ -329,7 +328,6 @@ function websocketOnMessage(evt) {
                 // 获得权限：初始化声音，拉取未确认报警
                 if (window.AP && AP.alert && AP.alert.AlarmManager) {
                     if (AP.alert.AlarmSoundManager) {
-                        AP.alert.AlarmSoundManager.initUnlock();
                         AP.alert.AlarmSoundManager.loadConfig();
                     }
                     AP.alert.AlarmManager.loadPendingAlarms();

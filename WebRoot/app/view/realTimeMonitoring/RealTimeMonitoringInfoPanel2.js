@@ -1591,7 +1591,7 @@ var DeviceRealTimeMonitoringDataJspreadsheetHelper = {
 	                    allowDeleteRow: false,
 	                    allowDeleteColumn: false,
 	                    columnSorting: false,
-	                    columnResize: false,
+	                    columnResize: true,
 	                    rowResize: false,
 	                    columnDrag: false,
 	                    rowDrag: false

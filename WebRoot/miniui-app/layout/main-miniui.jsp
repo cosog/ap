@@ -275,6 +275,18 @@ request.setAttribute("browserLang", browserLang);
 		.alarm-row-pending-delay { background: #f5f5f5; color: #8c8c8c; font-style: italic; }
 		.op-link { color: #1677ff; text-decoration: none; cursor: pointer; margin-right: 8px; }
 		.op-link:hover { text-decoration: underline; }
+        #AlarmWindow .mini-button-icon.alarm-icon-muted,
+        #AlarmWindow .mini-button-icon.alarm-icon-unmuted {
+            background-repeat: no-repeat;
+            background-position: center center;
+            background-size: 16px 16px;
+        }
+        #AlarmWindow .mini-button-icon.alarm-icon-muted {
+            background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23dc2828' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M11 5L6 9H3v6h3l5 4V5z'/%3E%3Cpath d='M16 9l6 6'/%3E%3Cpath d='M22 9l-6 6'/%3E%3C/svg%3E");
+        }
+        #AlarmWindow .mini-button-icon.alarm-icon-unmuted {
+            background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%231677ff' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M11 5L6 9H3v6h3l5 4V5z'/%3E%3Cpath d='M15.5 8.5a5 5 0 0 1 0 7'/%3E%3Cpath d='M19 5a10 10 0 0 1 0 14'/%3E%3C/svg%3E");
+        }
     </style>
 </head>
 <body>
@@ -853,7 +865,6 @@ request.setAttribute("browserLang", browserLang);
                         mini.alert('您的角色报警提醒权限已被管理员关闭');
                     } else {
                         if (window.AlarmManager) {
-                            AlarmSoundManager.initUnlock();
                             AlarmSoundManager.loadConfig();
                             AlarmManager.loadPendingAlarms();
                         }
@@ -1019,71 +1030,10 @@ request.setAttribute("browserLang", browserLang);
         
      // 初始化报警管理器
         if (typeof alarmAlert !== 'undefined' && alarmAlert) {
-            AlarmSoundManager.initUnlock();
             AlarmSoundManager.loadConfig();
             setTimeout(function() {
                 AlarmManager.init(); 
             }, 1000);
-
-            // ★ 核心：无论是不是首次登录、无论怎么刷新，只要页面加载，立刻唤醒 AudioContext
-            setTimeout(function() {
-                try {
-                    var Ctx = window.AudioContext || window.webkitAudioContext;
-                    if (Ctx && !window._globalAudioCtx) {
-                        window._globalAudioCtx = new Ctx();
-                        if (window._globalAudioCtx.state === 'suspended') {
-                            window._globalAudioCtx.resume();
-                        }
-                    }
-                } catch(e) {}
-            }, 500);
-
-            // 延迟 1.5 秒，如果 AlarmSoundManager 还是没解锁，弹提示让用户点（解决浏览器拦截自动播放的问题）
-            setTimeout(function() {
-                if (typeof AlarmSoundManager !== 'undefined' && !AlarmSoundManager.unlocked) {
-                    
-                    // 使用 MiniUI 的弹窗替代 Ext.Msg.alert
-                    mini.alert(
-                        '<b style="color:#dc2828;">⚠️ ' + loginUserLanguageResource.tip + '</b><br/>' + 
-                        (loginUserLanguageResource.activateSoundTip || '请点击屏幕任意位置，以激活报警声音。'),
-                        loginUserLanguageResource.tip,
-                        function() {
-                            // 用户点击确定后，主动解锁
-                            if (typeof AlarmSoundManager !== 'undefined') {
-                                AlarmSoundManager.unlocked = true;
-                                if (AlarmSoundManager.pendingLevel !== null) {
-                                    var lv = AlarmSoundManager.pendingLevel;
-                                    AlarmSoundManager.pendingLevel = null;
-                                    if (!AlarmManager.isMuted) AlarmSoundManager.play(lv);
-                                }
-                            }
-                            if (window._globalAudioCtx && window._globalAudioCtx.state === 'suspended') {
-                                window._globalAudioCtx.resume().catch(function(){});
-                            }
-                        }
-                    );
-                    
-                    // 同时监听全局点击事件，只要用户点了页面任何地方，也解除静音限制
-                    var unlockEvt = function() {
-                        document.removeEventListener('click', unlockEvt, true);
-                        document.removeEventListener('pointerdown', unlockEvt, true);
-                        if (typeof AlarmSoundManager !== 'undefined' && !AlarmSoundManager.unlocked) {
-                            AlarmSoundManager.unlocked = true;
-                            // 如果有挂起的报警声音，尝试恢复
-                            if (AlarmSoundManager.pendingLevel !== null) {
-                                var lv = AlarmSoundManager.pendingLevel;
-                                AlarmSoundManager.pendingLevel = null;
-                                if (!AlarmManager.isMuted) AlarmSoundManager.play(lv);
-                            }
-                        }
-                        if (window._globalAudioCtx && window._globalAudioCtx.state === 'suspended') {
-                            window._globalAudioCtx.resume().catch(function(){});
-                        }
-                    };
-                    document.addEventListener('click', unlockEvt, true);
-                    document.addEventListener('pointerdown', unlockEvt, true);
-                }
-            }, 1500);
         }
         
         $(window).resize(function() {

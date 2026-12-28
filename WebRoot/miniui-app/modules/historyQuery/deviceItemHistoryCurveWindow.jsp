@@ -258,11 +258,11 @@ String path = request.getContextPath();
         }
 
         // ================================================================
-        // 6. Highcharts 渲染
+        // 6. 图表渲染
         // ================================================================
         function initHistoryCurveChart(divId, series, yAxis, colors, title, xtitle, timeFormat) {
             if ($("#" + divId).length === 0) return;
-            new Highcharts.Chart({
+            APChart.renderFromConfig({
                 chart: {
                     renderTo: divId,
                     type: 'spline',
@@ -283,7 +283,7 @@ String path = request.getContextPath();
                     tickPixelInterval: 120,
                     labels: {
                         formatter: function () {
-                            return this.axis.chart.time.dateFormat(timeFormat, this.value);
+                            return APChart.dateFormat(timeFormat, this.value);
                         },
                         rotation: -45
                     }
@@ -321,7 +321,7 @@ String path = request.getContextPath();
                     enabled: false
                 },
                 series: series
-            });
+            }, divId);
         }
 
         // ================================================================

@@ -174,7 +174,6 @@ refreshPanel=function(leftOrg_Id,secondTab_Code,rec){
 		&& module_Code != "SystemLogQuery"
 		&& module_Code != "AlarmQuery"
 		&& module_Code != "AlarmSet"
-		&& module_Code != "UpstreamAndDownstreamInteraction"
 		&& module_Code != "CalculateMaintaining"
 		&& module_Code != "OperationMaintenance"
 		&& module_Code != "SceneModel"
@@ -471,13 +470,6 @@ refreshPanel=function(leftOrg_Id,secondTab_Code,rec){
 		}
 	}else if(module_Code == "AlarmSet"){
 		getAlarmLevelColor();
-	}else if(module_Code == "UpstreamAndDownstreamInteraction"){
-		var gridPanel = Ext.getCmp("UpstreamAndDownstreamInteractionDeviceListGridPanel_Id");
-		if (isNotVal(gridPanel)) {
-			gridPanel.getStore().load();
-		}else{
-			Ext.create('AP.store.well.UpstreamAndDownstreamInteractionWellListStore');
-		}
 	}else if(module_Code == "CalculateMaintaining"){
 		var selectedDeviceType_global=Ext.getCmp('selectedDeviceType_global').getValue();
 		var deviceType=getDeviceTypeFromTabId("CalculateMaintainingRootTabPanel");

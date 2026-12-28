@@ -215,8 +215,8 @@ Ext.define("AP.view.historyQuery.ItemHistoryCurveWindow", {
                 	html: '<div id="ItemHistoryCurveDiv_Id" style="width:100%;height:100%;"></div>',
                     listeners: {
                         resize: function (abstractcomponent, adjWidth, adjHeight, options) {
-                        	if ($("#ItemHistoryCurveDiv_Id").highcharts() != undefined) {
-                        		highchartsResize("ItemHistoryCurveDiv_Id");
+                        	if (APChart.get("ItemHistoryCurveDiv_Id") != undefined) {
+                        		APChart.resize("ItemHistoryCurveDiv_Id");
                         	}else{
                 				getItemHistoryCurveData();
                 			}
@@ -645,13 +645,7 @@ function getItemHistoryCurveData(){
 
 function initItemHistoryCurveChartFn(series, tickInterval, divId, title, subtitle, xtitle, yAxis, color,legend,timeFormat) {
 	if($("#"+divId)!=undefined && $("#"+divId)[0]!=undefined){
-//		Highcharts.setOptions({
-//	        global: {
-//	            useUTC: false
-//	        }
-//	    });
-
-	    var mychart = new Highcharts.Chart({
+	    var mychart = APChart.renderFromConfig({
 	        chart: {
 	            renderTo: divId,
 	            type: 'spline',
@@ -689,8 +683,8 @@ function initItemHistoryCurveChartFn(series, tickInterval, divId, title, subtitl
 	            tickPixelInterval:tickInterval,
 	            labels: {
 	            	formatter: function () {
-	                    // 使用图表的 time 工具，而非全局 Highcharts.dateFormat
-	                    return this.axis.chart.time.dateFormat(timeFormat, this.value);
+	                    // 使用图表的时间格式化工具
+	                    return APChart.dateFormat(timeFormat, this.value);
 	                },
 	                autoRotation:true,//自动旋转
 	                rotation: -45 //倾斜度，防止数量过多显示不全  
@@ -762,6 +756,6 @@ function initItemHistoryCurveChartFn(series, tickInterval, divId, title, subtitl
 	            }
 	        },
 	        series: series
-	    });
+	    }, divId);
 	}
 };

@@ -964,13 +964,7 @@ function deviceHistoryQueryCurve(deviceType){
 
 function initDeviceHistoryCurveChartFn(series, tickInterval, divId, title, subtitle, xtitle, yAxis, color,legend,timeFormat) {
 	if($("#"+divId)!=undefined && $("#"+divId)[0]!=undefined){
-//		Highcharts.setOptions({
-//	        global: {
-//	            useUTC: false
-//	        }
-//	    });
-
-	    var mychart = new Highcharts.Chart({
+	    var mychart = APChart.renderFromConfig({
 	        chart: {
 	            renderTo: divId,
 	            type: 'spline',
@@ -1008,7 +1002,7 @@ function initDeviceHistoryCurveChartFn(series, tickInterval, divId, title, subti
 	            tickPixelInterval:tickInterval,
 	            labels: {
 	                formatter: function () {
-	                	return this.axis.chart.time.dateFormat(timeFormat, this.value);
+	                	return APChart.dateFormat(timeFormat, this.value);
 	                },
 	                autoRotation:true,//自动旋转
 	                rotation: -45 //倾斜度，防止数量过多显示不全  
@@ -1092,6 +1086,16 @@ function initDeviceHistoryCurveChartFn(series, tickInterval, divId, title, subti
 	            }
 	        },
 	        series: series
+	    }, divId, {
+	        customButtons: [{
+	            text: loginUserLanguageResource.diagramSet,
+	            onclick: function () {
+	                var cfgWin = Ext.create("AP.view.historyQuery.HistoryCurveSetWindow", {
+	                    title: loginUserLanguageResource.historyDiagramSet
+	                });
+	                cfgWin.show();
+	            }
+	        }]
 	    });
 	}
 };
@@ -1168,50 +1172,22 @@ function initHistoryQueryStatPieOrColChat(get_rawData) {
 
 function ShowHistoryQueryStatPieOrColChat(title,divId, name, data,colors) {
 	if($("#"+divId)!=undefined && $("#"+divId)[0]!=undefined){
-		Highcharts.chart(divId, {
-			chart : {
-				plotBackgroundColor : null,
-				plotBorderWidth : null,
-				plotShadow : false,
-	            zooming: {
-                    mouseWheel: {
-                        enabled: false
-                    }
-                }
-			},
-			credits : {
-				enabled : false
-			},
-			title : {
-				text : title,
-				style: {
-	            	fontSize: chartTitleFontSize
-	            }
-			},
-			colors : colors,
-			tooltip : {
-				pointFormat : loginUserLanguageResource.deviceCount+': <b>{point.y}</b> '+loginUserLanguageResource.proportion+': <b>{point.percentage:.1f}%</b>'
-			},
-			legend: {
-				align : 'center',
-				verticalAlign : 'bottom',
-				layout : 'horizontal', //vertical 竖直 horizontal-水平
-	            itemHiddenStyle: {
-	                textDecoration: 'none'
-	            }
-			},
-			plotOptions : {
-				pie : {
-					allowPointSelect : true,
-					cursor : 'pointer',
-					dataLabels : {
-						enabled : true,
-						color : '#000000',
-						connectorColor : '#000000',
-						format : '<b>{point.name}</b>: {point.y}'
-					},
-					events: {
-						click: function(e) {
+		var chart = APChart.render(divId, APChart.buildPieOption({
+			title: title,
+			data: data,
+			colors: colors,
+			chartTitleFontSize: chartTitleFontSize
+		}), { filename: title });
+		chart.on('click', function (p) {
+			var wasSelected = chart.togglePieSelected(p.dataIndex);
+			var e = {
+				point: {
+					name: p.name,
+					y: p.value,
+					level: p.data ? p.data.level : undefined,
+					selected: wasSelected
+				}
+			};
 							var statSelectCommStatusId="HistoryQueryStatSelectCommStatus_Id";
 							var deviceListComb_Id="HistoryQueryDeviceListComb_Id";
 							var gridPanel_Id="HistoryQueryDeviceListGridPanel_Id";
@@ -1231,42 +1207,11 @@ function ShowHistoryQueryStatPieOrColChat(title,divId, name, data,colors) {
 							Ext.getCmp(deviceListComb_Id).setRawValue('');
 
 							refreshHistoryDeviceListDataByPage(parseInt(Ext.getCmp(selectedDeviceId_global).getValue()),deviceType,Ext.getCmp(gridPanel_Id),store);
-						}
-					},
-					showInLegend : true
-				}
-			},
-			exporting:{ 
-	            enabled:true,    
-	            filename:title,
-	            fallbackToExportServer: false,
-	            sourceWidth: $("#"+divId)[0]!=undefined?$("#"+divId)[0].offsetWidth:null,
-	            sourceHeight: $("#"+divId)[0]!=undefined?$("#"+divId)[0].offsetHeight:null,
-	            		buttons: {
-	    	    	    	contextButton: {
-	    	    	    		menuItems: [
-	    	    	    			'viewFullscreen',
-	    	    	    			'printChart',
-	    	    	    			'separator',
-	    	    	    			'downloadPNG',
-	    	    	    			'downloadJPEG',
-	    	    	    			'downloadSVG',
-	    	    	    			'separator',
-	    	    	    			'downloadCSV',
-	    	    	    			'downloadXLS'
-	    	    	    			]
-	    	    	    		}
-	    	    	    }
-			},
-			series : [{
-						type : 'pie',
-						name : name,
-						data : data
-					}]
-			});
+		});
 	}
-	
+
 };
+
 
 function loadAndInitHistoryQueryRunStatusStat(all){
 	var orgId = Ext.getCmp('leftOrg_Id').getValue();
@@ -1343,50 +1288,22 @@ function initHistoryQueryRunStatusStatPieOrColChat(get_rawData) {
 
 function ShowHistoryQueryRunStatusStatPieOrColChat(title,divId, name, data,colors) {
 	if($("#"+divId)!=undefined && $("#"+divId)[0]!=undefined){
-		Highcharts.chart(divId, {
-			chart : {
-				plotBackgroundColor : null,
-				plotBorderWidth : null,
-				plotShadow : false,
-	            zooming: {
-                    mouseWheel: {
-                        enabled: false
-                    }
-                }
-			},
-			credits : {
-				enabled : false
-			},
-			title : {
-				text : title,
-				style: {
-	            	fontSize: chartTitleFontSize
-	            }
-			},
-			colors : colors,
-			tooltip : {
-				pointFormat : loginUserLanguageResource.deviceCount+': <b>{point.y}</b> '+loginUserLanguageResource.proportion+': <b>{point.percentage:.1f}%</b>'
-			},
-			legend :{
-				align : 'center',
-				verticalAlign : 'bottom',
-				layout : 'horizontal', //vertical 竖直 horizontal-水平
-	            itemHiddenStyle: {
-	                textDecoration: 'none'
-	            }
-			},
-			plotOptions : {
-				pie : {
-					allowPointSelect : true,
-					cursor : 'pointer',
-					dataLabels : {
-						enabled : true,
-						color : '#000000',
-						connectorColor : '#000000',
-						format : '<b>{point.name}</b>: {point.y}'
-					},
-					events: {
-						click: function(e) {
+		var chart = APChart.render(divId, APChart.buildPieOption({
+			title: title,
+			data: data,
+			colors: colors,
+			chartTitleFontSize: chartTitleFontSize
+		}), { filename: title });
+		chart.on('click', function (p) {
+			var wasSelected = chart.togglePieSelected(p.dataIndex);
+			var e = {
+				point: {
+					name: p.name,
+					y: p.value,
+					level: p.data ? p.data.level : undefined,
+					selected: wasSelected
+				}
+			};
 							var statSelectRunStatusId="HistoryQueryStatSelectRunStatus_Id";
 							var deviceListComb_Id="HistoryQueryDeviceListComb_Id";
 							var gridPanel_Id="HistoryQueryDeviceListGridPanel_Id";
@@ -1404,42 +1321,11 @@ function ShowHistoryQueryRunStatusStatPieOrColChat(title,divId, name, data,color
 							Ext.getCmp(deviceListComb_Id).setValue('');
 							Ext.getCmp(deviceListComb_Id).setRawValue('');
 							refreshHistoryDeviceListDataByPage(parseInt(Ext.getCmp(selectedDeviceId_global).getValue()),deviceType,Ext.getCmp(gridPanel_Id),store);
-						}
-					},
-					showInLegend : true
-				}
-			},
-			exporting:{ 
-	            enabled:true,    
-	            fallbackToExportServer: false,
-	            filename:title,    
-	            sourceWidth: $("#"+divId)[0]!=undefined?$("#"+divId)[0].offsetWidth:null,
-	            sourceHeight: $("#"+divId)[0]!=undefined?$("#"+divId)[0].offsetHeight:null,
-	            		buttons: {
-	    	    	    	contextButton: {
-	    	    	    		menuItems: [
-	    	    	    			'viewFullscreen',
-	    	    	    			'printChart',
-	    	    	    			'separator',
-	    	    	    			'downloadPNG',
-	    	    	    			'downloadJPEG',
-	    	    	    			'downloadSVG',
-	    	    	    			'separator',
-	    	    	    			'downloadCSV',
-	    	    	    			'downloadXLS'
-	    	    	    			]
-	    	    	    		}
-	    	    	    }
-			},
-			series : [{
-						type : 'pie',
-						name : name,
-						data : data
-					}]
-			});
+		});
 	}
-	
+
 };
+
 
 function loadAndInitHistoryQueryNumStatusStat(all){
 	var orgId = Ext.getCmp('leftOrg_Id').getValue();
@@ -1515,63 +1401,22 @@ function initHistoryQueryNumStatusStatPieOrColChat(get_rawData) {
 
 function ShowHistoryQueryNumStatusStatPieOrColChat(title,divId, name, data,colors) {
 	if($("#"+divId)!=undefined && $("#"+divId)[0]!=undefined){
-		Highcharts.chart(divId, {
-			chart : {
-				plotBackgroundColor : null,
-				plotBorderWidth : null,
-				plotShadow : false,
-	            zooming: {
-                    mouseWheel: {
-                        enabled: false
-                    }
-                }
-			},
-			credits : {
-				enabled : false
-			},
-			title : {
-				text : title,
-				style: {
-	            	fontSize: chartTitleFontSize
-	            }
-			},
-			colors : colors,
-			tooltip : {
-//				pointFormat : loginUserLanguageResource.deviceCount+': <b>{point.y}</b> '+loginUserLanguageResource.proportion+': <b>{point.percentage:.1f}%</b>'
-//				pointFormat: '{series.name}: <b>{point.y}</b> ({point.percentage:.1f}%)<br/>'
-				formatter: function() {
-			        // 动态生成 tooltip 内容
-			        const point = this.point;
-			        var count=point.y;
-			        var pointName=point.name;
-			        var level=point.level;
-			        var showInfo=loginUserLanguageResource.alarmCount;
-			        if(level==0){
-			        	showInfo=loginUserLanguageResource.deviceCount;
-			        }
-			        return  pointName+'</br>'+showInfo+':'+count;
-			    }
-			},
-			legend :{
-				align : 'center',
-				verticalAlign : 'bottom',
-				layout : 'horizontal', //vertical 竖直 horizontal-水平
-	            itemHiddenStyle: {
-	                textDecoration: 'none'
-	            }
-			},
-			plotOptions : {
-				pie : {
-					allowPointSelect : true,
-					cursor : 'pointer',
-					dataLabels : {
-						enabled : true,
-						color : '#000000',
-						connectorColor : '#000000',
-						format : '<b>{point.name}</b>: {point.y}'
-					},
-					events: {
-						click: function(e) {
+		var chart = APChart.render(divId, APChart.buildPieOption({
+			title: title,
+			data: data,
+			colors: colors,
+			chartTitleFontSize: chartTitleFontSize
+		}), { filename: title });
+		chart.on('click', function (p) {
+			var wasSelected = chart.togglePieSelected(p.dataIndex);
+			var e = {
+				point: {
+					name: p.name,
+					y: p.value,
+					level: p.data ? p.data.level : undefined,
+					selected: wasSelected
+				}
+			};
 							var statSelectNumStatusId="HistoryQueryStatSelectNumStatus_Id";
 							var deviceListComb_Id="HistoryQueryDeviceListComb_Id";
 							var gridPanel_Id="HistoryQueryDeviceListGridPanel_Id";
@@ -1590,42 +1435,11 @@ function ShowHistoryQueryNumStatusStatPieOrColChat(title,divId, name, data,color
 							Ext.getCmp(deviceListComb_Id).setRawValue('');
 							Ext.getCmp(gridPanel_Id).getStore().loadPage(1);
 //							refreshHistoryDeviceListDataByPage(parseInt(Ext.getCmp(selectedDeviceId_global).getValue()),deviceType,Ext.getCmp(gridPanel_Id),store);
-						}
-					},
-					showInLegend : true
-				}
-			},
-			exporting:{ 
-	            enabled:true,  
-	            fallbackToExportServer: false,
-	            filename:title,    
-	            sourceWidth: $("#"+divId)[0]!=undefined?$("#"+divId)[0].offsetWidth:null,
-	            sourceHeight: $("#"+divId)[0]!=undefined?$("#"+divId)[0].offsetHeight:null,
-	            		buttons: {
-	    	    	    	contextButton: {
-	    	    	    		menuItems: [
-	    	    	    			'viewFullscreen',
-	    	    	    			'printChart',
-	    	    	    			'separator',
-	    	    	    			'downloadPNG',
-	    	    	    			'downloadJPEG',
-	    	    	    			'downloadSVG',
-	    	    	    			'separator',
-	    	    	    			'downloadCSV',
-	    	    	    			'downloadXLS'
-	    	    	    			]
-	    	    	    		}
-	    	    	    }
-			},
-			series : [{
-						type : 'pie',
-						name : name,
-						data : data
-					}]
-			});
+		});
 	}
-	
+
 };
+
 
 function loadAndInitHistoryQueryFESdiagramResultStat(all){
 	var orgId = Ext.getCmp('leftOrg_Id').getValue();
@@ -1687,50 +1501,22 @@ function initHistoryQueryFESDiagramResultStatPieOrColChat(get_rawData) {
 
 function ShowHistoryQueryFESDiagramResultStatPieOrColChat(title,divId, name, data,colors) {
 	if($("#"+divId)!=undefined && $("#"+divId)[0]!=undefined){
-		Highcharts.chart(divId, {
-			chart : {
-				plotBackgroundColor : null,
-				plotBorderWidth : null,
-				plotShadow : false,
-	            zooming: {
-                    mouseWheel: {
-                        enabled: false
-                    }
-                }
-			},
-			credits : {
-				enabled : false
-			},
-			title : {
-				text : title,
-				style: {
-	            	fontSize: chartTitleFontSize
-	            }
-			},
-//			colors : colors,
-			tooltip : {
-				pointFormat : loginUserLanguageResource.deviceCount+': <b>{point.y}</b> '+loginUserLanguageResource.proportion+': <b>{point.percentage:.1f}%</b>'
-			},
-			legend: {
-				align : 'center',
-				verticalAlign : 'bottom',
-				layout : 'horizontal', //vertical 竖直 horizontal-水平
-	            itemHiddenStyle: {
-	                textDecoration: 'none'
-	            }
-			},
-			plotOptions : {
-				pie : {
-					allowPointSelect : true,
-					cursor : 'pointer',
-					dataLabels : {
-						enabled : true,
-						color : '#000000',
-						connectorColor : '#000000',
-						format : '<b>{point.name}</b>: {point.y}'
-					},
-					events: {
-						click: function(e) {
+		var chart = APChart.render(divId, APChart.buildPieOption({
+			title: title,
+			data: data,
+			colors: colors,
+			chartTitleFontSize: chartTitleFontSize
+		}), { filename: title });
+		chart.on('click', function (p) {
+			var wasSelected = chart.togglePieSelected(p.dataIndex);
+			var e = {
+				point: {
+					name: p.name,
+					y: p.value,
+					level: p.data ? p.data.level : undefined,
+					selected: wasSelected
+				}
+			};
 							Ext.getCmp("HistoryQueryInfoDeviceListSelectRow_Id").setValue(-1);
 	                    	
 							var statSelectFESdiagramResultId="HistoryQueryStatSelectFESdiagramResult_Id";
@@ -1753,42 +1539,11 @@ function ShowHistoryQueryFESDiagramResultStatPieOrColChat(title,divId, name, dat
 							}else{
 								Ext.create(store);
 							}
-						}
-					},
-					showInLegend : true
-				}
-			},
-			exporting:{ 
-	            enabled:true,    
-	            filename:title,   
-	            fallbackToExportServer: false,
-	            sourceWidth: $("#"+divId)[0]!=undefined?$("#"+divId)[0].offsetWidth:null,
-	            sourceHeight: $("#"+divId)[0]!=undefined?$("#"+divId)[0].offsetHeight:null,
-	            		buttons: {
-	    	    	    	contextButton: {
-	    	    	    		menuItems: [
-	    	    	    			'viewFullscreen',
-	    	    	    			'printChart',
-	    	    	    			'separator',
-	    	    	    			'downloadPNG',
-	    	    	    			'downloadJPEG',
-	    	    	    			'downloadSVG',
-	    	    	    			'separator',
-	    	    	    			'downloadCSV',
-	    	    	    			'downloadXLS'
-	    	    	    			]
-	    	    	    		}
-	    	    	    }
-			},
-			series : [{
-						type : 'pie',
-						name : name,
-						data : data
-					}]
-			});
+		});
 	}
-	
+
 };
+
 
 function loadAndInitHistoryQueryDeviceTypeStat(all){
 	var orgId = Ext.getCmp('leftOrg_Id').getValue();
@@ -1849,50 +1604,22 @@ function initHistoryQueryDeviceTypeStatPieOrColChat(get_rawData) {
 
 function ShowHistoryQueryDeviceTypeStatPieChat(title,divId, name, data,colors) {
 	if($("#"+divId)!=undefined && $("#"+divId)[0]!=undefined){
-		Highcharts.chart(divId, {
-			chart : {
-				plotBackgroundColor : null,
-				plotBorderWidth : null,
-				plotShadow : false,
-	            zooming: {
-                    mouseWheel: {
-                        enabled: false
-                    }
-                }
-			},
-			credits : {
-				enabled : false
-			},
-			title : {
-				text : title,
-				style: {
-	            	fontSize: chartTitleFontSize
-	            }
-			},
-			colors : colors,
-			tooltip : {
-				pointFormat : loginUserLanguageResource.deviceCount+': <b>{point.y}</b> '+loginUserLanguageResource.proportion+': <b>{point.percentage:.1f}%</b>'
-			},
-			legend: {
-				align : 'center',
-				verticalAlign : 'bottom',
-				layout : 'horizontal', //vertical 竖直 horizontal-水平
-	            itemHiddenStyle: {
-	                textDecoration: 'none'
-	            }
-			},
-			plotOptions : {
-				pie : {
-					allowPointSelect : true,
-					cursor : 'pointer',
-					dataLabels : {
-						enabled : true,
-						color : '#000000',
-						connectorColor : '#000000',
-						format : '<b>{point.name}</b>: {point.y}'
-					},
-					events: {
-						click: function(e) {
+		var chart = APChart.render(divId, APChart.buildPieOption({
+			title: title,
+			data: data,
+			colors: colors,
+			chartTitleFontSize: chartTitleFontSize
+		}), { filename: title });
+		chart.on('click', function (p) {
+			var wasSelected = chart.togglePieSelected(p.dataIndex);
+			var e = {
+				point: {
+					name: p.name,
+					y: p.value,
+					level: p.data ? p.data.level : undefined,
+					selected: wasSelected
+				}
+			};
 							var statSelectDeviceType_Id="HistoryQueryStatSelectDeviceType_Id";
 							var deviceListComb_Id="HistoryQueryDeviceListComb_Id";
 							var gridPanel_Id="HistoryQueryDeviceListGridPanel_Id";
@@ -1911,41 +1638,11 @@ function ShowHistoryQueryDeviceTypeStatPieChat(title,divId, name, data,colors) {
 							Ext.getCmp(deviceListComb_Id).setValue('');
 							Ext.getCmp(deviceListComb_Id).setRawValue('');
 							refreshHistoryDeviceListDataByPage(parseInt(Ext.getCmp(selectedDeviceId_global).getValue()),deviceType,Ext.getCmp(gridPanel_Id),store);
-						}
-					},
-					showInLegend : true
-				}
-			},
-			exporting:{ 
-	            enabled:true,    
-	            filename:title,   
-	            fallbackToExportServer: false,
-	            sourceWidth: $("#"+divId)[0]!=undefined?$("#"+divId)[0].offsetWidth:null,
-	            sourceHeight: $("#"+divId)[0]!=undefined?$("#"+divId)[0].offsetHeight:null,
-	            		buttons: {
-	    	    	    	contextButton: {
-	    	    	    		menuItems: [
-	    	    	    			'viewFullscreen',
-	    	    	    			'printChart',
-	    	    	    			'separator',
-	    	    	    			'downloadPNG',
-	    	    	    			'downloadJPEG',
-	    	    	    			'downloadSVG',
-	    	    	    			'separator',
-	    	    	    			'downloadCSV',
-	    	    	    			'downloadXLS'
-	    	    	    			]
-	    	    	    		}
-	    	    	    }
-			},
-			series : [{
-						type : 'pie',
-						name : name,
-						data : data
-					}]
-			});
+		});
 	}
+
 };
+
 
 function getHistoryQueryDeviceListDataPage(deviceId,deviceType,limit){
 	var dataPage=1;
@@ -2025,11 +1722,11 @@ function resizeTiledGraphs(panel,containerId) {
         }
     }
 
-    // 调整 Highcharts 大小
+    // 调整图表大小
     for (var i = 0; i < containerChildren.length; i++) {
-        var chart = $("#" + containerChildren[i].id).highcharts();
+        var chart = APChart.get(containerChildren[i].id);
         if (chart) {
-            highchartsResize(containerChildren[i].id);
+            APChart.resize(containerChildren[i].id);
         }
     }
 }
@@ -2053,7 +1750,7 @@ function renderChartWithCallback(diagram, divId, renderFunc, callback) {
     // 等待图表渲染完成
     var checkChart = function(attempts) {
         attempts = attempts || 0;
-        var chart = $("#" + divId).highcharts();
+        var chart = APChart.get(divId);
         if (chart && chart.series && chart.series.length > 0) {
             if (callback) callback(chart);
         } else if (attempts < 20) {
@@ -2064,7 +1761,7 @@ function renderChartWithCallback(diagram, divId, renderFunc, callback) {
             // 超时后重试一次
             setTimeout(function() {
                 renderFunc(diagram, divId);
-                var chart = $("#" + divId).highcharts();
+                var chart = APChart.get(divId);
                 if (callback) callback(chart);
             }, 500);
         }

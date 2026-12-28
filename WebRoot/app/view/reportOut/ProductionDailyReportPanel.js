@@ -194,8 +194,8 @@ Ext.define("AP.view.reportOut.ProductionDailyReportPanel", {
                             html: '<div id="ProductionDailyReportCurveDiv_Id" style="width:100%;height:100%;"></div>',
                             listeners: {
                                 resize: function (abstractcomponent, adjWidth, adjHeight, options) {
-                                    if ($("#ProductionDailyReportCurveDiv_Id").highcharts() != undefined) {
-                                    	highchartsResize("ProductionDailyReportCurveDiv_Id");
+                                    if (APChart.get("ProductionDailyReportCurveDiv_Id") != undefined) {
+                                    	APChart.resizeContainer("ProductionDailyReportCurveDiv_Id");
                                     }
                                 }
                             }
@@ -1221,136 +1221,56 @@ function CreateProductionDailyReportCurve(){
 };
 
 function initProductionDailyReportCurveChartFn(series, tickInterval, divId, title, subtitle, xtitle, yAxis, color,legend,timeFormat) {
-	if($("#"+divId)!=undefined && $("#"+divId)[0]!=undefined){
-//		var dafaultMenuItem = Highcharts.getOptions().exporting.buttons.contextButton.menuItems;
-//		Highcharts.setOptions({
-//	        global: {
-//	            useUTC: false
-//	        }
-//	    });
-
-	    var mychart = new Highcharts.Chart({
-	        chart: {
-	            renderTo: divId,
-	            type: 'spline',
-	            shadow: false,
-	            borderWidth: 0,
-	            zoomType: 'xy',
-	            zooming: {
-                    mouseWheel: {
-                        enabled: false
-                    }
-                }
-	        },
-	        time: {
-	            timezoneOffset: new Date().getTimezoneOffset()   // 用户本地时区
-	        },
-	        credits: {
-	            enabled: false
-	        },
-	        title: {
-	            text: title,
-	            style: {
-	            	fontSize: chartTitleFontSize
-	            }
-	        },
-	        subtitle: {
-	            text: subtitle
-	        },
-	        colors: color,
-	        xAxis: {
-	            type: 'datetime',
-	            title: {
-	                text: xtitle
-	            },
-//	            tickInterval: tickInterval,
-	            tickPixelInterval:tickInterval,
-	            labels: {
-	                formatter: function () {
-	                	return this.axis.chart.time.dateFormat(timeFormat, this.value);
-	                },
-	                autoRotation:true,//自动旋转
-	                rotation: -45 //倾斜度，防止数量过多显示不全  
-//	                step: 2
-	            }
-	        },
-	        yAxis: yAxis,
-	        tooltip: {
-	            crosshairs: true, //十字准线
-	            shared: true,
-	            style: {
-	                color: '#333333',
-	                fontSize: '12px',
-	                padding: '8px'
-	            },
-	            dateTimeLabelFormats: {
-	                millisecond: '%Y-%m-%d %H:%M:%S.%L',
-	                second: '%Y-%m-%d %H:%M:%S',
-	                minute: '%Y-%m-%d %H:%M',
-	                hour: '%Y-%m-%d %H',
-	                day: '%Y-%m-%d',
-	                week: '%m-%d',
-	                month: '%Y-%m',
-	                year: '%Y'
-	            }
-	        },
-	        exporting: {
-	            enabled: true,
-	            filename: title,
-	            fallbackToExportServer: false,
-	            sourceWidth: $("#"+divId)[0].offsetWidth,
-	            sourceHeight: $("#"+divId)[0].offsetHeight,
-	            buttons: {
-	    	    	contextButton: {
-	    	    		menuItems: [
-	    	    			'viewFullscreen',
-	    	    			'printChart',
-	    	    			'separator',
-	    	    			'downloadPNG',
-	    	    			'downloadJPEG',
-	    	    			'downloadSVG',
-	    	    			'separator',
-	    	    			'downloadCSV',
-	    	    			'downloadXLS'
-	    	    			]
-	    	    		}
-	    	    }
-	        },
-	        plotOptions: {
-	            spline: {
-//	                lineWidth: 1,
-	                fillOpacity: 0.3,
-	                marker: {
-	                    enabled: true,
-	                    radius: 3, //曲线点半径，默认是4
-	                    //                            symbol: 'triangle' ,//曲线点类型："circle", "square", "diamond", "triangle","triangle-down"，默认是"circle"
-	                    states: {
-	                        hover: {
-	                            enabled: true,
-	                            radius: 6
-	                        }
-	                    }
-	                },
-	                shadow: true,
-	                events: {
-	                	legendItemClick: function(e){
-//	                		alert("第"+this.index+"个图例被点击，是否可见："+!this.visible);
-//	                		return true;
-	                	}
-	                }
-	            }
-	        },
-	        legend: {
-	            layout: 'horizontal',//horizontal水平 vertical 垂直
-	            align: 'center',  //left，center 和 right
-	            verticalAlign: 'bottom',//top，middle 和 bottom
-	            enabled: legend,
-	            borderWidth: 0,
-	            itemHiddenStyle: {
-	                textDecoration: 'none'
-	            }
-	        },
-	        series: series
-	    });
-	}
+	if($("#"+divId)==undefined || $("#"+divId)[0]==undefined) return;
+    APChart.renderFromConfig({
+        chart: {
+            renderTo: divId, type: 'spline', animation: false,
+            zoomType: 'xy', zooming: { mouseWheel: { enabled: false } }
+        },
+        time: { timezoneOffset: new Date().getTimezoneOffset() },
+        credits: { enabled: false },
+        title: {
+            text: title,
+            style: { fontSize: (typeof chartTitleFontSize !== 'undefined' ? chartTitleFontSize : 14) }
+        },
+        subtitle: { text: subtitle },
+        colors: color,
+        xAxis: {
+            type: 'datetime',
+            title: { text: xtitle },
+            tickPixelInterval: tickInterval,
+            labels: {
+                formatter: function () {
+                    return APChart.dateFormat(timeFormat, this.value);
+                },
+                autoRotation: true,
+                rotation: -45
+            }
+        },
+        yAxis: yAxis,
+        tooltip: {
+            crosshairs: true,
+            shared: true,
+            timeFormat: timeFormat,
+            style: { color: '#333333', fontSize: '12px', padding: '8px' }
+        },
+        exporting: {
+            enabled: true,
+            filename: title
+        },
+        plotOptions: {
+            spline: {
+                fillOpacity: 0.3,
+                marker: { enabled: false }
+            }
+        },
+        legend: {
+            layout: 'horizontal',
+            align: 'center',
+            verticalAlign: 'bottom',
+            enabled: legend,
+            borderWidth: 0
+        },
+        series: series
+    }, divId);
 };

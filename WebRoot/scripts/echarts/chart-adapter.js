@@ -169,6 +169,88 @@
             .trim();
     }
 
+    // ===== 轴标题折行（按轴宽自动换行） =====
+    var measureCtx;
+    function getMeasureCtx() {
+        if (measureCtx !== undefined) return measureCtx;
+        measureCtx = null;
+        try {
+            if (typeof document !== 'undefined' && document.createElement) {
+                var cv = document.createElement('canvas');
+                if (cv && cv.getContext) {
+                    var ctx = cv.getContext('2d');
+                    if (ctx && typeof ctx.measureText === 'function') measureCtx = ctx;
+                }
+            }
+        } catch (e) { measureCtx = null; }
+        return measureCtx;
+    }
+
+    function measureTextWidth(text, fontSize) {
+        var ctx = getMeasureCtx();
+        if (ctx) {
+            try {
+                ctx.font = 'normal ' + fontSize + 'px "Microsoft YaHei", sans-serif';
+                return ctx.measureText(String(text)).width;
+            } catch (e) { /* 回退到按字符估算 */ }
+        }
+        var w = 0;
+        var s = String(text);
+        for (var i = 0; i < s.length; i++) {
+            w += s.charCodeAt(i) > 255 ? fontSize : fontSize * 0.58;
+        }
+        return w;
+    }
+
+    function wrapTextByWidth(text, maxWidth, fontSize) {
+        if (!text || !maxWidth || maxWidth <= 0) return text;
+        var paragraphs = String(text).split('\n');
+        var out = [];
+        for (var p = 0; p < paragraphs.length; p++) {
+            var para = paragraphs[p];
+            if (!para) { out.push(''); continue; }
+            if (measureTextWidth(para, fontSize) <= maxWidth) { out.push(para); continue; }
+            var words = para.split(' ');
+            var line = '';
+            for (var wi = 0; wi < words.length; wi++) {
+                var word = words[wi];
+                if (!word) continue;
+                var candidate = line ? line + ' ' + word : word;
+                if (measureTextWidth(candidate, fontSize) <= maxWidth) {
+                    line = candidate;
+                    continue;
+                }
+                if (line) { out.push(line); line = ''; }
+                if (measureTextWidth(word, fontSize) <= maxWidth) {
+                    line = word;
+                    continue;
+                }
+                // 单个词超过整行宽度时按字符拆分，保证内容完整显示不被裁切
+                var chunk = '';
+                for (var ci = 0; ci < word.length; ci++) {
+                    var ch = word.charAt(ci);
+                    if (chunk && measureTextWidth(chunk + ch, fontSize) > maxWidth) {
+                        out.push(chunk);
+                        chunk = ch;
+                    } else {
+                        chunk += ch;
+                    }
+                }
+                line = chunk;
+            }
+            if (line) out.push(line);
+        }
+        return out.join('\n');
+    }
+
+    function getContainerWidth(divId) {
+        try {
+            var el = document.getElementById(divId);
+            if (el) return el.offsetWidth || el.clientWidth || 0;
+        } catch (e) { /* ignore */ }
+        return 0;
+    }
+
     function download(href, filename) {
         var a = document.createElement('a');
         a.href = href;
@@ -280,79 +362,163 @@
             isExcel ? 'application/vnd.ms-excel;charset=utf-8' : 'text/csv;charset=utf-8');
     }
 
+    function getFullscreenElement() {
+        return document.fullscreenElement || document.webkitFullscreenElement
+            || document.mozFullScreenElement || document.msFullscreenElement || null;
+    }
+
     function toggleFullscreen(dom) {
         if (!dom) return;
-        if (document.fullscreenElement) {
+        if (getFullscreenElement()) {
             if (document.exitFullscreen) document.exitFullscreen();
+            else if (document.webkitExitFullscreen) document.webkitExitFullscreen();
+            else if (document.mozCancelFullScreen) document.mozCancelFullScreen();
         } else if (dom.requestFullscreen) {
             dom.requestFullscreen();
         } else if (dom.webkitRequestFullscreen) {
             dom.webkitRequestFullscreen();
+        } else if (dom.mozRequestFullScreen) {
+            dom.mozRequestFullScreen();
         }
+    }
+
+    var FS_DOC_BOUND = false;
+
+    // 全屏状态同步：切换菜单文案（全屏/退出全屏），并让全屏容器保持白色背景
+    // （浏览器全屏元素默认背景为黑色，透明 canvas 容器会整屏变黑）
+    function syncFullscreenState() {
+        if (!document.querySelectorAll) return;
+        var fsEl = getFullscreenElement();
+        var bars = document.querySelectorAll('[data-apchart-toolbar]');
+        for (var i = 0; i < bars.length; i++) {
+            var bar = bars[i];
+            var chartDom = document.getElementById(bar.getAttribute('data-apchart-toolbar'));
+            var isFs = !!(fsEl && chartDom && (fsEl === chartDom || chartDom.contains(fsEl)));
+            var btn = bar.querySelector ? bar.querySelector('.apchart-fs-item') : null;
+            if (btn) {
+                var enterText = btn.getAttribute('data-apchart-fs-enter') || '';
+                var exitText = btn.getAttribute('data-apchart-fs-exit') || enterText;
+                btn.textContent = isFs ? exitText : enterText;
+            }
+            if (chartDom) {
+                if (isFs) {
+                    if (!chartDom.__apchartFsBgSaved) {
+                        chartDom.__apchartFsBgSaved = true;
+                        chartDom.__apchartFsPrevBg = chartDom.style.backgroundColor;
+                    }
+                    chartDom.style.backgroundColor = '#ffffff';
+                } else if (chartDom.__apchartFsBgSaved) {
+                    chartDom.style.backgroundColor = chartDom.__apchartFsPrevBg || '';
+                    chartDom.__apchartFsBgSaved = false;
+                }
+            }
+        }
+    }
+
+    function bindFullscreenDoc() {
+        if (FS_DOC_BOUND) return;
+        FS_DOC_BOUND = true;
+        var events = ['fullscreenchange', 'webkitfullscreenchange', 'mozfullscreenchange', 'MSFullscreenChange'];
+        for (var i = 0; i < events.length; i++) {
+            document.addEventListener(events[i], syncFullscreenState);
+        }
+    }
+
+    var MENU_DOC_BOUND = false;
+
+    function closeToolbarMenus() {
+        var menus = document.querySelectorAll('.apchart-menu');
+        for (var i = 0; i < menus.length; i++) menus[i].style.display = 'none';
+    }
+
+    function bindMenuDocClick() {
+        if (MENU_DOC_BOUND) return;
+        MENU_DOC_BOUND = true;
+        document.addEventListener('click', closeToolbarMenus);
     }
 
     function createToolbar(divId, inst, cfg) {
         var dom = document.getElementById(divId);
         if (!dom) return null;
+        bindMenuDocClick();
+        bindFullscreenDoc();
+
         var bar = document.createElement('div');
         bar.className = 'apchart-toolbar';
-        bar.style.cssText = 'position:absolute;top:4px;right:6px;z-index:20;display:flex;gap:2px;align-items:center;';
+        bar.style.cssText = 'position:absolute;top:4px;right:6px;z-index:20;display:flex;gap:6px;align-items:center;';
         bar.setAttribute('data-apchart-toolbar', divId);
-
-        var dateLabel = getText('all', 'All');
-        var hourLabel = getText('hour', 'h');
-        var buttons = [];
-        if (cfg.rangeButtons) {
-            buttons = [
-                { text: '1' + hourLabel, hours: 1 },
-                { text: '6' + hourLabel, hours: 6 },
-                { text: '12' + hourLabel, hours: 12 },
-                { text: '24' + hourLabel, hours: 24 },
-                { text: dateLabel, hours: 0 }
-            ];
-        }
-        var labels = {
-            fullscreen: getText('viewFullscreen', 'Fullscreen'),
-            print: getText('printChart', 'Print'),
-            png: 'PNG', jpeg: 'JPEG', svg: 'SVG', csv: 'CSV', xls: 'XLS'
-        };
-        buttons.push({ text: labels.fullscreen, action: 'fullscreen', title: labels.fullscreen });
-        buttons.push({ text: labels.print, action: 'print', title: labels.print });
-        buttons.push({ text: labels.png, action: 'png', title: labels.png });
-        buttons.push({ text: labels.jpeg, action: 'jpeg', title: labels.jpeg });
-        buttons.push({ text: labels.svg, action: 'svg', title: labels.svg });
-        buttons.push({ text: labels.csv, action: 'csv', title: labels.csv });
-        buttons.push({ text: labels.xls, action: 'xls', title: labels.xls });
-        if (cfg.customButtons) {
-            for (var c = 0; c < cfg.customButtons.length; c++) {
-                buttons.push(cfg.customButtons[c]);
-            }
-        }
 
         if (dom.style.position !== 'relative' && dom.style.position !== 'absolute') {
             dom.style.position = 'relative';
         }
 
-        var rangeEls = [];
-        for (var i = 0; i < buttons.length; i++) {
-            (function (btn) {
-                var el = document.createElement('button');
-                el.type = 'button';
-                el.textContent = btn.text;
-                el.title = btn.title || btn.text;
-                el.style.cssText = 'border:1px solid #d0d7de;background:#fafbfc;color:#333;'
-                    + 'font-size:11px;line-height:16px;padding:1px 5px;cursor:pointer;border-radius:2px;';
-                el.onclick = function (ev) {
+        // 上下文菜单：右上角只显示一个菜单图标，所有功能收进下拉菜单
+        var menuBtn = document.createElement('button');
+        menuBtn.type = 'button';
+        var loc = getLocale();
+        var menuLabel = loc === 'EN' ? 'Menu' : (loc === 'RU' ? 'Меню' : '菜单');
+        menuBtn.title = menuLabel;
+        var iconUri = "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 12 12'%3E%3Cpath d='M1 2.5h10M1 6h10M1 9.5h10' stroke='%23555' stroke-width='1.4' stroke-linecap='round'/%3E%3C/svg%3E";
+        menuBtn.style.cssText = 'width:22px;height:22px;padding:0;cursor:pointer;border-radius:3px;'
+            + 'border:none;background-color:transparent;'
+            + 'background-repeat:no-repeat;background-position:center;background-size:12px 12px;';
+        menuBtn.style.backgroundImage = 'url("' + iconUri + '")';
+        menuBtn.onmouseenter = function () { menuBtn.style.backgroundColor = 'rgba(0,0,0,0.06)'; };
+        menuBtn.onmouseleave = function () { menuBtn.style.backgroundColor = 'transparent'; };
+
+        var menu = document.createElement('div');
+        menu.className = 'apchart-menu';
+        menu.style.cssText = 'display:none;position:absolute;top:100%;right:0;margin-top:4px;'
+            + 'background:#fff;border:none;border-radius:4px;'
+            + 'box-shadow:0 2px 8px rgba(0,0,0,0.15);min-width:96px;padding:4px 0;z-index:1000;text-align:left;';
+
+        // ECharts 自带 locale（langZH/EN/RU）的 toolbox.saveAsImage.title 即“保存为图片/Save as Image/Сохранить картинку”；
+        // 但 ECharts 未暴露读取 locale 的公共 API（只有 registerLocale），
+        // 自定义菜单沿用同样的三语文案作为回退，优先取语言资源
+        var locText = function (key, zh, en, ru) {
+            return getText(key, loc === 'ZH' ? zh : (loc === 'RU' ? ru : en));
+        };
+        var enterFullscreenText = locText('viewFullscreen', '全屏查看', 'Fullscreen', 'Полный экран');
+        var exitFullscreenText = locText('exitFullscreen', '退出全屏', 'Exit Fullscreen', 'Выйти из полноэкранного режима');
+        var items = [
+            { text: enterFullscreenText, action: 'fullscreen' },
+            { text: locText('saveAsImage', '保存为图片', 'Save as Image', 'Сохранить картинку'), action: 'png' }
+        ];
+        var customButtons = cfg.customButtons || [];
+        if (customButtons.length) {
+            items.push({ sep: true });
+            for (var c = 0; c < customButtons.length; c++) {
+                items.push({ text: customButtons[c].text, custom: customButtons[c] });
+            }
+        }
+        for (var m = 0; m < items.length; m++) {
+            if (items[m].sep) {
+                var sepEl = document.createElement('div');
+                sepEl.style.cssText = 'height:1px;background:#e5e7eb;margin:4px 0;';
+                menu.appendChild(sepEl);
+                continue;
+            }
+            (function (item) {
+                var itemEl = document.createElement('button');
+                itemEl.type = 'button';
+                itemEl.textContent = item.text;
+                itemEl.style.cssText = 'display:block;width:100%;border:none;background:transparent;'
+                    + 'color:#333;font-size:12px;line-height:22px;padding:0 12px;text-align:left;cursor:pointer;white-space:nowrap;';
+                itemEl.onmouseenter = function () { itemEl.style.background = '#f0f4fa'; };
+                itemEl.onmouseleave = function () { itemEl.style.background = 'transparent'; };
+                if (item.action === 'fullscreen') {
+                    itemEl.className = 'apchart-fs-item';
+                    itemEl.setAttribute('data-apchart-fs-enter', enterFullscreenText);
+                    itemEl.setAttribute('data-apchart-fs-exit', exitFullscreenText);
+                }
+                itemEl.onclick = function (ev) {
                     ev.stopPropagation();
-                    if (btn.hours !== undefined) {
-                        applyRange(inst, btn.hours);
-                        for (var r = 0; r < rangeEls.length; r++) {
-                            rangeEls[r].style.background = rangeEls[r] === el ? '#5070dd' : '#fafbfc';
-                            rangeEls[r].style.color = rangeEls[r] === el ? '#fff' : '#333';
-                        }
-                    } else if (btn.action === 'fullscreen') {
+                    closeToolbarMenus();
+                    if (item.custom) {
+                        if (typeof item.custom.onclick === 'function') item.custom.onclick(inst, divId);
+                    } else if (item.action === 'fullscreen') {
                         toggleFullscreen(dom);
-                    } else if (btn.action === 'print') {
+                    } else if (item.action === 'print') {
                         var img = document.createElement('img');
                         img.src = inst.getDataURL({ type: 'png', pixelRatio: 2, backgroundColor: '#ffffff' });
                         var win = window.open('', '_blank');
@@ -362,36 +528,32 @@
                             win.focus();
                             setTimeout(function () { win.print(); }, 300);
                         }
-                    } else if (btn.action === 'png' || btn.action === 'jpeg') {
-                        exportImage(inst, btn.action, cfg.filename);
-                    } else if (btn.action === 'svg') {
+                    } else if (item.action === 'png' || item.action === 'jpeg') {
+                        exportImage(inst, item.action, cfg.filename);
+                    } else if (item.action === 'svg') {
                         exportSvg(inst, cfg.filename);
-                    } else if (btn.action === 'csv' || btn.action === 'xls') {
-                        exportData(inst, cfg.filename, btn.action === 'xls');
-                    } else if (typeof btn.onclick === 'function') {
-                        btn.onclick(inst, divId);
+                    } else if (item.action === 'csv' || item.action === 'xls') {
+                        exportData(inst, cfg.filename, item.action === 'xls');
                     }
                 };
-                bar.appendChild(el);
-                if (btn.hours !== undefined) rangeEls.push(el);
-                if (btn.hours === 1 && rangeEls.length === 1) {
-                    el.style.background = '#5070dd';
-                    el.style.color = '#fff';
-                }
-            })(buttons[i]);
+                menu.appendChild(itemEl);
+            })(items[m]);
         }
+
+        menuBtn.onclick = function (ev) {
+            ev.stopPropagation();
+            var visible = menu.style.display === 'block';
+            closeToolbarMenus();
+            menu.style.display = visible ? 'none' : 'block';
+        };
+        var menuWrap = document.createElement('span');
+        menuWrap.style.cssText = 'position:relative;display:inline-block;line-height:0;';
+        menuWrap.appendChild(menuBtn);
+        menuWrap.appendChild(menu);
+        bar.appendChild(menuWrap);
+
         dom.appendChild(bar);
         return bar;
-    }
-
-    function applyRange(inst, hours) {
-        var opt = inst.getOption();
-        var series = opt && opt.series && opt.series[0];
-        var data = series && series.data;
-        if (!data || data.length === 0) return;
-        var end = data[data.length - 1][0];
-        var start = hours > 0 ? end - hours * 3600 * 1000 : data[0][0];
-        inst.dispatchAction({ type: 'dataZoom', dataZoomIndex: 0, startValue: start, endValue: end });
     }
 
     // 对比分析曲线配置窗口提供的 11 种线型，逐项映射为 ECharts lineStyle.type
@@ -420,7 +582,7 @@
                 name: s.name || '',
                 type: 'line',
                 smooth: 0.2,
-                showSymbol: normalized.length <= 500,
+                showSymbol: false,
                 symbolSize: 5,
                 lineStyle: {
                     width: s.lineWidth || 1,
@@ -441,7 +603,6 @@
         var title = cfg.title || '';
         var opt = {
             animation: false,
-            color: (cfg.colors && cfg.colors.length) ? cfg.colors : undefined,
             title: {
                 text: title,
                 subtext: cfg.subtitle || '',
@@ -451,7 +612,7 @@
                 subtextStyle: { fontSize: 11 }
             },
             grid: {
-                left: 56, right: 24, top: cfg.subtitle ? 54 : 40, bottom: 56, containLabel: true
+                left: 62, right: 30, top: cfg.subtitle ? 54 : 40, bottom: 56, containLabel: true
             },
             tooltip: {
                 trigger: 'axis',
@@ -493,6 +654,10 @@
             yAxis: {
                 type: 'value',
                 name: cfg.yTitle || '',
+                nameLocation: 'middle',
+                nameGap: 30,
+                nameRotate: 90,
+                nameTextStyle: { fontSize: 11 },
                 min: cfg.minValue === undefined ? null : cfg.minValue,
                 max: cfg.maxValue === undefined ? null : cfg.maxValue,
                 position: cfg.yAxisOpposite ? 'right' : 'left',
@@ -522,6 +687,7 @@
             ];
             opt.grid.bottom = cfg.legend ? 62 : 42;
         }
+        if (cfg.colors && cfg.colors.length) opt.color = cfg.colors;
         return opt;
     }
 
@@ -537,9 +703,8 @@
             if (d.level !== undefined) item.level = d.level;
             data.push(item);
         }
-        return {
+        var opt = {
             animation: false,
-            color: (cfg.colors && cfg.colors.length) ? cfg.colors : undefined,
             title: {
                 text: cfg.title || '',
                 left: 'center', top: 2,
@@ -557,8 +722,9 @@
             },
             series: [{
                 type: 'pie',
-                radius: ['20%', '66%'],
+                radius: '66%',
                 center: ['50%', '48%'],
+                itemStyle: { borderWidth: 0 },
                 selectedMode: 'single',
                 label: {
                     show: true,
@@ -569,6 +735,8 @@
                 data: data
             }]
         };
+        if (cfg.colors && cfg.colors.length) opt.color = cfg.colors;
+        return opt;
     }
 
     function createSeriesWrapper(inst, index) {
@@ -618,7 +786,7 @@
                                 var cur = inst.getOption();
                                 var cs = cur && cur.series && cur.series[index];
                                 var data = (cs && cs.data || []).slice();
-                                if (!data[idx]) return;
+                                if (data[idx] === undefined || data[idx] === null) return;
                                 var entry = Array.isArray(data[idx])
                                     ? { value: data[idx] }
                                     : Object.assign({}, data[idx]);
@@ -762,10 +930,50 @@
             delete RESIZE_TIMERS[divId];
         }
         if (rec.bar && rec.bar.parentNode) rec.bar.parentNode.removeChild(rec.bar);
+        if (rec.breadcrumb && rec.breadcrumb.parentNode) rec.breadcrumb.parentNode.removeChild(rec.breadcrumb);
         if (rec.inst) {
             try { rec.inst.dispose(); } catch (e) {}
         }
         delete REGISTRY[divId];
+    }
+
+    function setSeriesVisible(divId, index, visible) {
+        var rec = REGISTRY[divId];
+        if (!rec || !rec.inst) return false;
+        var opt = rec.inst.getOption();
+        var series = opt && opt.series;
+        if (!series || index < 0 || !series[index]) return false;
+        var name = series[index].name;
+        // option 中始终包含 legend 组件（无图例时为 show:false），
+        // legendSelect/legendUnSelect 可按名称切换系列并自动重算坐标轴范围
+        rec.inst.dispatchAction({
+            type: visible ? 'legendSelect' : 'legendUnSelect',
+            name: name
+        });
+        return true;
+    }
+
+    // 动态修改指定 y 轴的 min/max
+    // 注意：setOption 的 yAxis 数组补丁必须为每个轴保留占位对象，不能留稀疏空洞，
+    // 否则 ECharts 会把补丁前移应用到错误的下标；max/min 传 null 表示恢复自动计算
+    function setYAxisRange(divId, index, max, min) {
+        var rec = REGISTRY[divId];
+        if (!rec || !rec.inst) return false;
+        var opt = rec.inst.getOption();
+        var axes = opt && opt.yAxis;
+        if (!axes || index < 0 || index >= axes.length) return false;
+        var patch = [];
+        for (var i = 0; i < axes.length; i++) patch.push({});
+        patch[index] = {
+            max: (max === undefined || max === null || (typeof max === 'number' && isNaN(max))) ? null : max,
+            min: (min === undefined || min === null || (typeof min === 'number' && isNaN(min))) ? null : min
+        };
+        try {
+            rec.inst.setOption({ yAxis: patch });
+        } catch (e) {
+            return false;
+        }
+        return true;
     }
 
     function get(divId) {
@@ -778,8 +986,30 @@
         var dom = document.getElementById(divId);
         if (!dom) return undefined;
         dispose(divId);
+        // 清理可能残留在 DOM 上但未登记在 REGISTRY 的实例，避免上次渲染异常后
+        // 复用半损坏实例，setOption 内部清理时报 __ec_inner_* 错误
+        if (global.echarts.getInstanceByDom) {
+            var stale = null;
+            try { stale = global.echarts.getInstanceByDom(dom); } catch (e) {}
+            if (stale) {
+                try { if (!stale.isDisposed()) stale.dispose(); } catch (e2) {}
+            }
+            // 若旧实例仍无法彻底销毁（例如 ECharts 内部 dispose 抛错），
+            // 移除 DOM 上的实例注册标记并清空容器，强制 init 创建全新的实例
+            var residual = null;
+            try { residual = global.echarts.getInstanceByDom(dom); } catch (e3) {}
+            if (residual) {
+                try { dom.removeAttribute('_echarts_instance_'); } catch (e4) {}
+                try { dom.innerHTML = ''; } catch (e5) {}
+            }
+        }
         var inst = global.echarts.init(dom, null, { locale: getLocale(), renderer: 'canvas' });
-        inst.setOption(option, true);
+        try {
+            inst.setOption(option, true);
+        } catch (e) {
+            try { inst.dispose(); } catch (e2) {}
+            throw e;
+        }
         var wrapper = createWrapper(divId, inst, cfg);
         var bar = createToolbar(divId, inst, cfg);
         REGISTRY[divId] = { inst: inst, wrapper: wrapper, dom: dom, bar: bar, cfg: cfg };
@@ -796,6 +1026,19 @@
         for (var id in REGISTRY) {
             if (Object.prototype.hasOwnProperty.call(REGISTRY, id)) resize(id);
         }
+    }
+
+    // 按容器实际尺寸重绘，保留浏览器全屏状态下的抑制判断
+    function resizeContainer(divId) {
+        var dom = document.getElementById(divId);
+        var rec = REGISTRY[divId];
+        if (!dom || !rec || !rec.inst) return false;
+        var isFullScreen = global.isBrowserFullScreen ? global.isBrowserFullScreen() : false;
+        var browserType = global.getBrowserType ? global.getBrowserType() : 0;
+        if (browserType == 5 || !isFullScreen) {
+            rec.inst.resize({ width: dom.offsetWidth, height: dom.offsetHeight });
+        }
+        return true;
     }
 
     function appendPoint(divId, seriesIndex, point, maxPoints) {
@@ -868,9 +1111,14 @@
         for (var a = 0; a < axes.length; a++) {
             var lines = axes[a].plotLines || [];
             for (var i = 0; i < lines.length; i++) {
-                var pl = lines[i];
+                var pl = lines[i] || {};
+                // 忽略未设置/非法的标线值（如 upperLoadLine 为空时传入 undefined），
+                // 否则 ECharts markLine 在计算坐标时会抛 "reading 'coord'" 异常导致整图不渲染
+                var plVal = pl.value;
+                if (plVal === undefined || plVal === null || plVal === '') continue;
+                if (typeof plVal === 'number' && !isFinite(plVal)) continue;
                 var item = {};
-                item[axisKey] = pl.value;
+                item[axisKey] = plVal;
                 if (pl.color || pl.width) {
                     item.lineStyle = { color: pl.color || '#808080', width: pl.width || 1, type: 'solid' };
                 }
@@ -926,7 +1174,7 @@
                     .replace(/\{series\.name\}/g, p.seriesName || '');
             };
         } else {
-            res.formatter = axisTooltipFormatter();
+            res.formatter = axisTooltipFormatter(t.timeFormat);
         }
         return res;
     }
@@ -989,6 +1237,41 @@
         };
     }
 
+    // 兼容传统图例定位：
+    // 仅 floating + top/middle 的图例按原配置放到图内对应位置（如电功图/电流图右上角竖排），
+    // 其余仍沿用统一的底部居中图例。
+    function adaptLegacyLegend(legend, grid) {
+        if (!legend) return { show: false };
+        if (legend.enabled === false) return { show: false };
+        var res = {
+            show: true,
+            type: 'scroll',
+            itemGap: legend.itemDistance !== undefined ? legend.itemDistance : 10
+        };
+        var va = legend.verticalAlign;
+        if (legend.floating && (va === 'top' || va === 'middle')) {
+            res.orient = legend.layout === 'vertical' ? 'vertical' : 'horizontal';
+            if (legend.y !== undefined || va === 'top') {
+                // legacy y 为相对绘图区顶部偏移，原值偏大导致图例落在图内中部，压缩后更贴近右上角
+                var topOffset = legend.y !== undefined ? Math.round(legend.y * 0.35) : 4;
+                res.top = grid.top + topOffset;
+            } else {
+                res.top = 'middle';
+            }
+            if (legend.align === 'right') {
+                res.right = 8 + (legend.x || 0);
+            } else if (legend.align === 'left') {
+                res.left = grid.left + 4 + (legend.x || 0);
+            } else {
+                res.left = 'center';
+            }
+            return res;
+        }
+        res.bottom = 2;
+        res.left = 'center';
+        return res;
+    }
+
     function fromLegacyConfig(cfg, divId) {
         cfg = cfg || {};
         var chart = cfg.chart || {};
@@ -1003,9 +1286,10 @@
             || global.chartTitleFontSize || 13;
         var pointFormat = (plot.scatter && plot.scatter.tooltip && plot.scatter.tooltip.pointFormat)
             || (plot.series && plot.series.tooltip && plot.series.tooltip.pointFormat);
+        var gridCfg = { left: 62, right: 30, top: subText ? 56 : 38, bottom: 56, containLabel: true };
+        var legendOpt = adaptLegacyLegend(cfg.legend, gridCfg);
         var opt = {
             animation: false,
-            color: (cfg.colors && cfg.colors.length) ? cfg.colors : undefined,
             title: {
                 text: titleText,
                 subtext: subText,
@@ -1013,12 +1297,9 @@
                 textStyle: { fontSize: titleFontSize, fontWeight: 'normal' },
                 subtextStyle: { fontSize: 11 }
             },
-            grid: { left: 62, right: 30, top: subText ? 56 : 38, bottom: 56, containLabel: true },
+            grid: gridCfg,
             tooltip: adaptTooltip(cfg, pointFormat),
-            legend: {
-                show: cfg.legend ? cfg.legend.enabled !== false : false,
-                type: 'scroll', bottom: 2, left: 'center', itemGap: 10
-            },
+            legend: legendOpt,
             xAxis: [],
             yAxis: [],
             series: []
@@ -1026,26 +1307,69 @@
         for (var xi = 0; xi < xAxisList.length; xi++) {
             opt.xAxis.push(adaptAxis(xAxisList[xi], isCategory && xi === 0));
         }
+        // 轴标题需按轴宽在空格处自动折行，ECharts 轴 name 不支持自动换行，
+        // 这里按容器可用宽度预先插入换行符，避免长标题（如光杆功图 X 轴下的载荷/冲程等统计信息）被裁切
+        var containerWidth = getContainerWidth(divId);
+        if (containerWidth > 0) {
+            var nameMaxWidth = containerWidth - gridCfg.left - gridCfg.right;
+            if (nameMaxWidth > 60) {
+                for (var nxi = 0; nxi < opt.xAxis.length; nxi++) {
+                    var xa = opt.xAxis[nxi];
+                    if (xa && xa.name) {
+                        var nameFs = (xa.nameTextStyle && xa.nameTextStyle.fontSize) || 11;
+                        xa.name = wrapTextByWidth(xa.name, nameMaxWidth, nameFs);
+                    }
+                }
+            }
+        }
+        // 底部图例 + 多行 x 轴名称时，动态加大底部留白，避免二者叠加
+        var xNameLines = 0;
+        if (opt.xAxis[0] && opt.xAxis[0].name) {
+            xNameLines = String(opt.xAxis[0].name).split('\n').length;
+        }
+        var legendAtBottom = legendOpt.show && legendOpt.bottom !== undefined;
+        if (xNameLines > 2) gridCfg.bottom += (xNameLines - 2) * 15;
+        if (legendAtBottom && xNameLines > 0) gridCfg.bottom += 12;
         var leftAxisCount = 0, rightAxisCount = 0;
+        var leftMaxOffset = 0, rightMaxOffset = 0;
         for (var yi = 0; yi < yAxisList.length; yi++) {
             var yOpt = adaptAxis(yAxisList[yi], false);
             if (yOpt.position === 'right') {
-                if (rightAxisCount > 0) yOpt.offset = rightAxisCount * 42;
+                if (rightAxisCount > 0) yOpt.offset = rightAxisCount * 60;
+                rightMaxOffset = Math.max(rightMaxOffset, yOpt.offset || 0);
                 rightAxisCount++;
             } else {
-                if (leftAxisCount > 0) yOpt.offset = leftAxisCount * 42;
+                if (leftAxisCount > 0) yOpt.offset = leftAxisCount * 60;
+                leftMaxOffset = Math.max(leftMaxOffset, yOpt.offset || 0);
                 leftAxisCount++;
             }
             opt.yAxis.push(yOpt);
         }
-        // 多轴时 ECharts 的 containLabel 不会把外层轴的 offset 计入边距，需显式扩展
-        if (leftAxisCount > 1) opt.grid.left += (leftAxisCount - 1) * 56;
-        if (rightAxisCount > 1) opt.grid.right += (rightAxisCount - 1) * 56;
+        // ECharts 原生支持多 Y 轴（yAxis 数组 + offset），但同侧多轴不会自动错开。
+        // 更关键的是 containLabel:true 会按「当前刻度标签宽度」动态推挤轴线和轴标题：
+        // 无数据时标签为空、标题贴边，有数据时标签变宽、标题被整体右推几十像素，
+        // 导致同一套配置在不同报表（有无数据）里左边距看起来不一致。
+        // 同侧多轴时改为固定边距 + containLabel:false：适配层一次性预留
+        // 「轴标题(nameGap 30) + 刻度标签宽度 + 最小留白 + 该侧最大 offset」，
+        // 左右完全对称，轴标题位置只取决于刻度数字位数，不再受有/无数据影响。
+        if (leftAxisCount > 1 || rightAxisCount > 1) {
+            gridCfg.containLabel = false;
+            var sideBase = 100;
+            if (leftAxisCount > 0) opt.grid.left = Math.max(opt.grid.left, sideBase + leftMaxOffset);
+            if (rightAxisCount > 0) opt.grid.right = Math.max(opt.grid.right, sideBase + rightMaxOffset);
+        }
         if (xAxisList[0].type === 'datetime') opt.xAxis[0].axisLabel.hideOverlap = true;
         var markData = collectPlotLines(yAxisList, 'yAxis').concat(collectPlotLines(xAxisList, 'xAxis'));
         var list = cfg.series || [];
+        var hiddenSeriesNames = [];
         for (var si = 0; si < list.length; si++) {
             var s = list[si] || {};
+            // 配置中的 series.visible:false：统一通过 legend.selected 初始隐藏，
+            // 即使图例本身不显示（show:false）也保留系列，后续可按索引用 legendSelect/legendUnSelect
+            // 动态显示/隐藏
+            if (s.visible === false) {
+                hiddenSeriesNames.push(s.name || '');
+            }
             var type = mapSeriesType(s.type, defaultType);
             var po = plot[type] || plot.spline || plot.line || {};
             var ser = {
@@ -1057,6 +1381,7 @@
             if (type === 'line') {
                 ser.smooth = s.type === 'spline' || s.type === 'areaspline'
                     || (s.type === undefined && (defaultType === 'spline' || defaultType === 'areaspline'));
+                ser.showSymbol = false;
             }
             if (type === 'pie') {
                 ser.radius = ['0%', '72%'];
@@ -1097,12 +1422,17 @@
             }
             opt.series.push(ser);
         }
-        if (chart.zoomType) {
-            opt.dataZoom = [{
-                type: 'inside', xAxisIndex: 0, filterMode: 'none',
-                zoomOnMouseWheel: false, moveOnMouseWheel: false
-            }];
+        if (hiddenSeriesNames.length) {
+            var legendSelected = legendOpt.selected || {};
+            for (var hn = 0; hn < hiddenSeriesNames.length; hn++) {
+                legendSelected[hiddenSeriesNames[hn]] = false;
+            }
+            legendOpt.selected = legendSelected;
         }
+        // 注：legacy 的 chart.zoomType 不再转换为 ECharts dataZoom.inside。
+        // 原配置仅用于拖拽缩放，转换后的 inside dataZoom（禁用滚轮）功能有限，
+        // 且 ECharts 6 在反复渲染/销毁该组件时存在内部状态异常（__ec_inner_*），故移除。
+        if (cfg.colors && cfg.colors.length) opt.color = cfg.colors;
         return opt;
     }
 
@@ -1116,11 +1446,233 @@
         filename = filename || meta.filename || title || divId;
         var renderCfg = { filename: filename, title: title };
         if (meta.customButtons) renderCfg.customButtons = meta.customButtons;
-        if (meta.rangeButtons) renderCfg.rangeButtons = meta.rangeButtons;
         var wrapper = render(divId, option, renderCfg);
         if (typeof callback === 'function' && wrapper) {
             try { callback(wrapper); } catch (e) {}
         }
+        return wrapper;
+    }
+
+    // ===== 两层可下钻柱状图（drilldown + breadcrumbs + point.select） =====
+    // 统计数据由业务层一次拉取后传入，层级切换/返回/选中均在本地 setOption/dispatchAction 完成，
+    // 不重新请求统计接口；筛选字段与概览表格刷新由 onDrilldown/onDrillup/onSelect 回调交回业务层。
+    function renderDrilldownBar(cfg) {
+        cfg = cfg || {};
+        var divId = cfg.divId;
+        var dom = document.getElementById(divId);
+        if (!dom) return undefined;
+        var raw = cfg.rawSeriesData || [];
+        var drillList = cfg.drilldownSeriesData || [];
+        var drillMap = {};
+        for (var di = 0; di < drillList.length; di++) {
+            var ds = drillList[di];
+            if (ds && ds.id !== undefined) drillMap[ds.id] = ds;
+        }
+        var state = { level: 0, parentId: null, selectedIndex: -1 };
+        var title = cfg.title || '';
+        var subtitle = cfg.subtitle || '';
+        var yAxisTitle = cfg.yAxisTitle || '';
+        var titleFontSize = cfg.chartTitleFontSize || global.chartTitleFontSize || 13;
+
+        function currentSeries() {
+            return state.level === 0 ? raw : ((drillMap[state.parentId] && drillMap[state.parentId].data) || []);
+        }
+        function currentTitle() {
+            return state.level === 0 ? title : ((drillMap[state.parentId] && drillMap[state.parentId].name) || title);
+        }
+        // 按 1/2/5 整刻度序列出上界，保证最高柱上方至少留一个刻度间隔（避免柱顶与数据标签贴到图表顶部）
+        function niceTickStep(range) {
+            if (!(range > 0)) return 1;
+            var exp = Math.floor(Math.log(range) / Math.LN10);
+            var pow = Math.pow(10, exp);
+            var frac = range / pow;
+            var nice;
+            if (frac <= 1) nice = 1;
+            else if (frac <= 2) nice = 2;
+            else if (frac <= 5) nice = 5;
+            else nice = 10;
+            return Math.max(1, nice * pow);
+        }
+        function calcBarYBound(list) {
+            var maxVal = 0;
+            for (var i = 0; i < list.length; i++) {
+                var d = list[i] || {};
+                var v = parseFloat(d.y !== undefined ? d.y : d.value);
+                if (isFinite(v) && v > maxVal) maxVal = v;
+            }
+            if (maxVal <= 0) return null;
+            var step = niceTickStep(maxVal / 5);
+            var max = (Math.floor(maxVal / step) + 1) * step;
+            if (max <= maxVal) max += step;
+            return { max: max, step: step };
+        }
+        function buildYAxisOption(list) {
+            var opt = {
+                type: 'value', name: yAxisTitle,
+                nameLocation: 'middle', nameGap: 30, nameRotate: 90,
+                nameTextStyle: { fontSize: 11 },
+                minInterval: 1,
+                axisLine: { lineWidth: 1 },
+                axisTick: { lineWidth: 1, length: 5 },
+                splitLine: { lineStyle: { type: 'dashed', color: '#e8e8e8' } }
+            };
+            var bound = calcBarYBound(list);
+            if (bound) {
+                opt.max = bound.max;
+                opt.interval = bound.step;
+            }
+            return opt;
+        }
+        function buildOption() {
+            var list = currentSeries();
+            var names = [];
+            var data = [];
+            for (var i = 0; i < list.length; i++) {
+                var d = list[i] || {};
+                names.push(d.name || '');
+                data.push({
+                    name: d.name || '',
+                    value: d.y !== undefined ? d.y : d.value,
+                    code: d.code,
+                    alarmType: d.alarmType,
+                    alarmLevel: d.alarmLevel,
+                    drilldown: d.drilldown,
+                    itemStyle: { color: DEFAULT_COLORS[i % DEFAULT_COLORS.length] }
+                });
+            }
+            return {
+                animation: false,
+                title: {
+                    text: currentTitle(),
+                    subtext: subtitle,
+                    left: 'center', top: 2,
+                    textStyle: { fontSize: titleFontSize, fontWeight: 'normal' },
+                    subtextStyle: { fontSize: 11 }
+                },
+                grid: {
+                    left: 62, right: 30, top: subtitle ? 54 : 40, bottom: 42, containLabel: true
+                },
+                tooltip: {
+                    trigger: 'item',
+                    backgroundColor: 'rgba(255,255,255,0.96)',
+                    borderColor: '#d0d7de',
+                    textStyle: { color: '#333333', fontSize: 12 },
+                    formatter: function (p) {
+                        var c = p.color;
+                        if (c && typeof c === 'object' && c.colorStops) c = c.colorStops[0].color;
+                        return '<b><span style="font-size:11px">' + (p.seriesName || '') + '</span></b><br/>'
+                            + '<b><span style="color:' + (c || '#333333') + '">' + (p.name || '') + '</span></b>: ' + p.value;
+                    }
+                },
+                xAxis: {
+                    type: 'category', data: names,
+                    axisLine: { lineWidth: 1 },
+                    axisTick: { lineWidth: 1, length: 5 },
+                    axisLabel: { interval: 0, hideOverlap: true }
+                },
+                yAxis: buildYAxisOption(list),
+                series: [{
+                    name: currentTitle(),
+                    type: 'bar',
+                    barMaxWidth: 70,
+                    selectedMode: 'single',
+                    data: data,
+                    label: { show: true, position: 'top', formatter: '{c}', color: '#333333' },
+                    emphasis: { focus: 'self', blurScope: 'series' },
+                    blur: { itemStyle: { opacity: 0.4 } },
+                    select: {
+                        itemStyle: {
+                            color: {
+                                type: 'linear', x: 0, y: 0, x2: 0, y2: 1,
+                                colorStops: [
+                                    { offset: 0, color: '#f59e0b' },
+                                    { offset: 1, color: '#b45309' }
+                                ]
+                            },
+                            borderColor: '#ffffff', borderWidth: 2,
+                            shadowBlur: 8, shadowColor: 'rgba(0,0,0,0.3)', shadowOffsetY: 4
+                        }
+                    }
+                }]
+            };
+        }
+
+        var renderCfg = { filename: cfg.filename || title || divId, title: title };
+        if (cfg.customButtons) renderCfg.customButtons = cfg.customButtons;
+        var wrapper = render(divId, buildOption(), renderCfg);
+        if (!wrapper) return undefined;
+        var rec = REGISTRY[divId];
+        var inst = rec && rec.inst;
+        if (!inst) return wrapper;
+
+        // 面包屑：右上角避开统一菜单按钮（right:40px），全屏时随容器一起显示
+        var bc = document.createElement('div');
+        bc.className = 'apchart-breadcrumb';
+        bc.style.cssText = 'position:absolute;top:6px;right:40px;z-index:19;font-size:12px;line-height:20px;color:#555;';
+        dom.appendChild(bc);
+        rec.breadcrumb = bc;
+        function renderBreadcrumb() {
+            bc.innerHTML = '';
+            if (state.level === 0) return;
+            var loc = getLocale();
+            // 根级显示当前统计类型（如「报警级别」「报警类型」），而非笼统的「全部」
+            var rootText = title || getText('all', loc === 'EN' ? 'All' : (loc === 'RU' ? 'Все' : '全部'));
+            var back = document.createElement('a');
+            back.href = 'javascript:void(0);';
+            back.textContent = rootText;
+            back.style.cssText = 'color:#5070dd;text-decoration:none;cursor:pointer;';
+            back.onclick = function (ev) {
+                ev.stopPropagation();
+                if (state.level === 0) return;
+                state.level = 0; state.parentId = null; state.selectedIndex = -1;
+                inst.setOption(buildOption(), true);
+                renderBreadcrumb();
+                if (typeof cfg.onDrillup === 'function') cfg.onDrillup();
+            };
+            var sep = document.createElement('span');
+            sep.textContent = ' \u203A ';
+            var cur = document.createElement('span');
+            cur.textContent = currentTitle();
+            bc.appendChild(back);
+            bc.appendChild(sep);
+            bc.appendChild(cur);
+        }
+        renderBreadcrumb();
+
+        inst.on('click', function (params) {
+            if (params.componentType !== 'series') return;
+            var d = params.data || {};
+            var point = {
+                name: d.name, y: d.value, code: d.code,
+                alarmType: d.alarmType, alarmLevel: d.alarmLevel,
+                drilldown: d.drilldown, dataIndex: params.dataIndex
+            };
+            if (state.level === 0) {
+                if (!d.drilldown || !drillMap[d.drilldown]) return;
+                state.level = 1;
+                state.parentId = d.drilldown;
+                state.selectedIndex = -1;
+                inst.setOption(buildOption(), true);
+                renderBreadcrumb();
+                if (typeof cfg.onDrilldown === 'function') cfg.onDrilldown(point);
+            } else {
+                var idx = params.dataIndex;
+                var selected;
+                if (state.selectedIndex === idx) {
+                    inst.dispatchAction({ type: 'unselect', seriesIndex: 0, dataIndex: idx });
+                    state.selectedIndex = -1;
+                    selected = false;
+                } else {
+                    if (state.selectedIndex >= 0) {
+                        inst.dispatchAction({ type: 'unselect', seriesIndex: 0, dataIndex: state.selectedIndex });
+                    }
+                    inst.dispatchAction({ type: 'select', seriesIndex: 0, dataIndex: idx });
+                    state.selectedIndex = idx;
+                    selected = true;
+                }
+                if (typeof cfg.onSelect === 'function') cfg.onSelect(point, selected);
+            }
+        });
         return wrapper;
     }
 
@@ -1136,13 +1688,16 @@
         stripHtml: stripHtml,
         render: render,
         renderFromConfig: renderFromConfig,
+        renderDrilldownBar: renderDrilldownBar,
         get: get,
         resize: resize,
         resizeAll: resizeAll,
+        resizeContainer: resizeContainer,
         dispose: dispose,
         appendPoint: appendPoint,
+        setSeriesVisible: setSeriesVisible,
+        setYAxisRange: setYAxisRange,
         buildBaseOption: buildBaseOption,
-        buildPieOption: buildPieOption,
-        applyRange: applyRange
+        buildPieOption: buildPieOption
     };
 })(window);

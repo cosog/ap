@@ -1002,174 +1002,18 @@ ResourceProbeHistoryCurveChartFn = function (get_rawData, itemName, itemCode, di
 
 function initResourceProbeHistoryCurveChartFn(series, tickInterval, divId, title, subtitle, xtitle, ytitle, color, legend, timeFormat) {
     if ($("#" + divId) != undefined && $("#" + divId)[0] != undefined) {
-    	var isZooming = false;
-        var zoomTimer = null;
-        var $container = $("#" + divId);
         var panelId = "ResourceProbeHistoryCurvePanel_Id";
-        
-    	var mychart = new Highcharts.Chart({
-            chart: {
-                renderTo: divId,
-                type: 'spline',
-                shadow: false,
-                borderWidth: 0,
-                zoomType: 'xy',
-             // 禁用鼠标滚轮缩放
-                zooming: {
-                    mouseWheel: {
-                        enabled: false
-                    }
-                },
-                events: {
-                    // 监听缩放完成事件
-                    redraw: function() {
-                        // 缩放完成后隐藏遮罩
-                        if (isZooming) {
-                            setTimeout(function() {
-                                Ext.getCmp(panelId).getEl().unmask();
-                                isZooming = false;
-                                if (zoomTimer) clearTimeout(zoomTimer);
-                            }, 300);
-                        }
-                    }
-                }
-            },
-            time: {
-                timezoneOffset: new Date().getTimezoneOffset() // 用户本地时区
-            },
-            credits: {
-                enabled: false
-            },
-            title: {
-                text: title,
-                style: {
-                    fontSize: chartTitleFontSize
-                }
-            },
-            subtitle: {
-                text: subtitle
-            },
-            colors: color,
-            xAxis: {
-                type: 'datetime',
-                title: {
-                    text: xtitle
-                },
-                labels: {
-                    formatter: function () {
-                        return this.axis.chart.time.dateFormat(timeFormat, this.value);
-                    },
-                    autoRotation: true, //自动旋转
-                    rotation: -45 //倾斜度，防止数量过多显示不全  
-                },
-                events: {
-                    // 当范围即将改变时触发（缩放前）
-                    setExtremes: function(e) {
-                        // 检查范围是否真的会改变
-                        var currentMin = this.min;
-                        var currentMax = this.max;
-                        var newMin = e.min;
-                        var newMax = e.max;
-                        
-                        // 如果范围没有实际变化，不显示遮罩
-                        if (currentMin === newMin && currentMax === newMax) {
-                            return;
-                        }
-                        
-                        // 实际发生了缩放，显示遮罩
-                        if (!isZooming) {
-                            isZooming = true;
-                            Ext.getCmp(panelId).el.mask(loginUserLanguageResource.loadingData).show();
-                        }
-                        
-                        // 设置超时保护
-                        if (zoomTimer) clearTimeout(zoomTimer);
-                        zoomTimer = setTimeout(function() {
-                            if (isZooming) {
-                                Ext.getCmp(panelId).getEl().unmask();
-                                isZooming = false;
-                            }
-                        }, 5000);
-                    }
-                }
-            },
-            yAxis: [{
-                lineWidth: 1,
-                tickWidth: 1, // 刻度线宽度
-                tickLength: 5, // 刻度线长度（可选）
-                title: {
-                    text: ytitle
-                }
-		      }],
-            tooltip: {
-                crosshairs: true, //十字准线
-                shared: true,
-                style: {
-                    color: '#333333',
-                    fontSize: '12px',
-                    padding: '8px'
-                },
-                dateTimeLabelFormats: {
-                    millisecond: '%Y-%m-%d %H:%M:%S.%L',
-                    second: '%Y-%m-%d %H:%M:%S',
-                    minute: '%Y-%m-%d %H:%M',
-                    hour: '%Y-%m-%d %H',
-                    day: '%Y-%m-%d',
-                    week: '%m-%d',
-                    month: '%Y-%m',
-                    year: '%Y'
-                }
-            },
-            exporting: {
-                enabled: true,
-                filename: title,
-                fallbackToExportServer: false,
-                sourceWidth: $("#" + divId)[0] != undefined ? $("#" + divId)[0].offsetWidth : null,
-                sourceHeight: $("#" + divId)[0] != undefined ? $("#" + divId)[0].offsetHeight : null,
-                buttons: {
-                    contextButton: {
-                        menuItems: [
-                        	'viewFullscreen',
-                        	'printChart',
-                        	'separator',
-                        	'downloadPNG',
-                        	'downloadJPEG',
-                        	'downloadSVG',
-                        	'separator',
-                        	'downloadCSV',
-                        	'downloadXLS'
-                        ]
-                    }
-                }
-            },
-            plotOptions: {
-                spline: {
-                    lineWidth: 1,
-                    fillOpacity: 0.3,
-                    marker: {
-                        enabled: true,
-                        radius: 3, //曲线点半径，默认是4
-                        states: {
-                            hover: {
-                                enabled: true,
-                                radius: 6
-                            }
-                        }
-                    },
-                    shadow: true
-                }
-            },
-            legend: {
-                layout: 'vertical',
-                align: 'right',
-                verticalAlign: 'middle',
-                enabled: legend,
-                borderWidth: 0,
-	            itemHiddenStyle: {
-	                textDecoration: 'none'
-	            }
-            },
-            series: series
+        var option = APChart.buildBaseOption({
+            title: title, subtitle: subtitle, xtitle: xtitle, yTitle: ytitle,
+            colors: color, legend: legend, navigator: false,
+            timeFormat: timeFormat, series: series,
+            chartTitleFontSize: chartTitleFontSize
+        });
+        option.dataZoom = [{ type: 'inside', xAxisIndex: 0, filterMode: 'none', zoomOnMouseWheel: false }];
+        var chart = APChart.render(divId, option, { filename: title });
+        chart.on('datazoom', function () {
+            var panel = Ext.getCmp(panelId);
+            if (panel) panel.getEl().unmask();
         });
     }
 };
@@ -1343,50 +1187,22 @@ function initRealTimeMonitoringFESDiagramResultStatPieOrColChat(get_rawData) {
 
 function ShowRealTimeMonitoringFESDiagramResultStatPieOrColChat(title,divId, name, data,colors) {
 	if($("#"+divId)!=undefined && $("#"+divId)[0]!=undefined){
-		Highcharts.chart(divId, {
-			chart : {
-				plotBackgroundColor : null,
-				plotBorderWidth : null,
-				plotShadow : false,
-	            zooming: {
-                    mouseWheel: {
-                        enabled: false
-                    }
-                }
-			},
-			credits : {
-				enabled : false
-			},
-			title : {
-				text : title,
-				style: {
-	            	fontSize: chartTitleFontSize
-	            }
-			},
-//			colors : colors,
-			tooltip : {
-				pointFormat : loginUserLanguageResource.deviceCount+': <b>{point.y}</b> '+loginUserLanguageResource.proportion+': <b>{point.percentage:.1f}%</b>'
-			},
-			legend :{
-				align : 'center',//center left
-				verticalAlign : 'bottom',//bottom middle
-				layout : 'horizontal', //vertical 竖直 horizontal-水平
-	            itemHiddenStyle: {
-	                textDecoration: 'none'
-	            }
-			},
-			plotOptions : {
-				pie : {
-					allowPointSelect : true,
-					cursor : 'pointer',
-					dataLabels : {
-						enabled : true,
-						color : '#000000',
-						connectorColor : '#000000',
-						format : '<b>{point.name}</b>: {point.y}'
-					},
-					events: {
-						click: function(e) {
+		var chart = APChart.render(divId, APChart.buildPieOption({
+			title: title,
+			data: data,
+			colors: colors,
+			chartTitleFontSize: chartTitleFontSize
+		}), { filename: title });
+		chart.on('click', function (p) {
+			var wasSelected = chart.togglePieSelected(p.dataIndex);
+			var e = {
+				point: {
+					name: p.name,
+					y: p.value,
+					level: p.data ? p.data.level : undefined,
+					selected: wasSelected
+				}
+			};
 							Ext.getCmp("RealTimeMonitoringInfoDeviceListSelectRow_Id").setValue(-1);
 							var statSelectFESdiagramResultId="RealTimeMonitoringStatSelectFESdiagramResult_Id";
 							var deviceListComb_Id="RealTimeMonitoringDeviceListComb_Id";
@@ -1400,39 +1216,7 @@ function ShowRealTimeMonitoringFESDiagramResultStatPieOrColChat(title,divId, nam
 							Ext.getCmp(deviceListComb_Id).setValue('');
 							Ext.getCmp(deviceListComb_Id).setRawValue('');
 							refreshRealtimeDeviceListDataByPage(parseInt(Ext.getCmp("selectedDeviceId_global").getValue()),0,Ext.getCmp(gridPanel_Id),store);
-						}
-					},
-					showInLegend : true
-				}
-			},
-			exporting:{ 
-	            enabled:true,    
-	            filename:title,
-	            fallbackToExportServer: false,
-	            sourceWidth: $("#"+divId)[0]!=undefined?$("#"+divId)[0].offsetWidth:null,
-	    	    sourceHeight: $("#"+divId)[0]!=undefined?$("#"+divId)[0].offsetHeight:null,
-	    	    	    buttons: {
-	    	    	    	contextButton: {
-	    	    	    		menuItems: [
-	    	    	    			'viewFullscreen',
-	    	    	    			'printChart',
-	    	    	    			'separator',
-	    	    	    			'downloadPNG',
-	    	    	    			'downloadJPEG',
-	    	    	    			'downloadSVG',
-	    	    	    			'separator',
-	    	    	    			'downloadCSV',
-	    	    	    			'downloadXLS'
-	    	    	    			]
-	    	    	    		}
-	    	    	    }
-			},
-			series : [{
-						type : 'pie',
-						name : name,
-						data : data
-					}]
-			});
+		});
 	}
 };
 
@@ -1513,50 +1297,22 @@ function initRealTimeMonitoringStatPieOrColChat(get_rawData) {
 
 function ShowRealTimeMonitoringStatPieOrColChat(title,divId, name, data,colors) {
 	if($("#"+divId)!=undefined && $("#"+divId)[0]!=undefined){
-		Highcharts.chart(divId, {
-			chart : {
-				plotBackgroundColor : null,
-				plotBorderWidth : null,
-				plotShadow : false,
-	            zooming: {
-                    mouseWheel: {
-                        enabled: false
-                    }
-                }
-			},
-			credits : {
-				enabled : false
-			},
-			title : {
-				text : title,
-				style: {
-	            	fontSize: chartTitleFontSize
-	            }
-			},
-			colors : colors,
-			tooltip : {
-				pointFormat : loginUserLanguageResource.deviceCount+': <b>{point.y}</b> '+loginUserLanguageResource.proportion+': <b>{point.percentage:.1f}%</b>'
-			},
-			legend: {
-				align : 'center',
-				verticalAlign : 'bottom',
-				layout : 'horizontal', //vertical 竖直 horizontal-水平
-	            itemHiddenStyle: {
-	                textDecoration: 'none'
-	            }
-			},
-			plotOptions : {
-				pie : {
-					allowPointSelect : true,
-					cursor : 'pointer',
-					dataLabels : {
-						enabled : true,
-						color : '#000000',
-						connectorColor : '#000000',
-						format : '<b>{point.name}</b>: {point.y}'
-					},
-					events: {
-						click: function(e) {
+		var chart = APChart.render(divId, APChart.buildPieOption({
+			title: title,
+			data: data,
+			colors: colors,
+			chartTitleFontSize: chartTitleFontSize
+		}), { filename: title });
+		chart.on('click', function (p) {
+			var wasSelected = chart.togglePieSelected(p.dataIndex);
+			var e = {
+				point: {
+					name: p.name,
+					y: p.value,
+					level: p.data ? p.data.level : undefined,
+					selected: wasSelected
+				}
+			};
 							var statSelectCommStatusId="RealTimeMonitoringStatSelectCommStatus_Id";
 							var deviceListComb_Id="RealTimeMonitoringDeviceListComb_Id";
 							var gridPanel_Id="RealTimeMonitoringListGridPanel_Id";
@@ -1583,41 +1339,7 @@ function ShowRealTimeMonitoringStatPieOrColChat(title,divId, name, data,colors) 
 							Ext.getCmp(deviceListComb_Id).setValue('');
 							Ext.getCmp(deviceListComb_Id).setRawValue('');
 							refreshRealtimeDeviceListDataByPage(parseInt(Ext.getCmp(selectedDeviceId_global).getValue()),deviceType,Ext.getCmp(gridPanel_Id),store);
-						}
-					},
-					showInLegend : true
-				}
-			},
-			exporting:{ 
-	            enabled:true,    
-	            filename:title, 
-	            fallbackToExportServer: false,
-	            sourceWidth: $("#"+divId)[0]!=undefined?$("#"+divId)[0].offsetWidth:null,
-	            sourceHeight: $("#"+divId)[0]!=undefined?$("#"+divId)[0].offsetHeight:null,
-	            		buttons: {
-	    	    	    	contextButton: {
-	    	    	    		menuItems: [
-	    	    	    			'viewFullscreen',
-	    	    	    			'printChart',
-	    	    	    			'separator',
-	    	    	    			'downloadPNG',
-	    	    	    			'downloadJPEG',
-	    	    	    			'downloadSVG',
-	    	    	    			'separator',
-	    	    	    			'downloadCSV',
-	    	    	    			'downloadXLS'
-	    	    	    			]
-	    	    	    		}
-	    	    	    }
-			},
-			series : [{
-						type : 'pie',
-						name : name,
-						data : data
-					}]
-			});
-	}else{
-		
+		});
 	}
 };
 
@@ -1703,50 +1425,22 @@ function initRealTimeMonitoringRunStatusStatPieOrColChat(get_rawData) {
 
 function ShowRealTimeMonitoringRunStatusStatPieOrColChat(title,divId, name, data,colors) {
 	if($("#"+divId)!=undefined && $("#"+divId)[0]!=undefined){
-		Highcharts.chart(divId, {
-			chart : {
-				plotBackgroundColor : null,
-				plotBorderWidth : null,
-				plotShadow : false,
-	            zooming: {
-                    mouseWheel: {
-                        enabled: false
-                    }
-                }
-			},
-			credits : {
-				enabled : false
-			},
-			title : {
-				text : title,
-				style: {
-	            	fontSize: chartTitleFontSize
-	            }
-			},
-			colors : colors,
-			tooltip : {
-				pointFormat : loginUserLanguageResource.deviceCount+': <b>{point.y}</b> '+loginUserLanguageResource.proportion+': <b>{point.percentage:.1f}%</b>'
-			},
-			legend: {
-				align : 'center',
-				verticalAlign : 'bottom',
-				layout : 'horizontal', //vertical 竖直 horizontal-水平
-	            itemHiddenStyle: {
-	                textDecoration: 'none'
-	            }
-			},
-			plotOptions : {
-				pie : {
-					allowPointSelect : true,
-					cursor : 'pointer',
-					dataLabels : {
-						enabled : true,
-						color : '#000000',
-						connectorColor : '#000000',
-						format : '<b>{point.name}</b>: {point.y}'
-					},
-					events: {
-						click: function(e) {
+		var chart = APChart.render(divId, APChart.buildPieOption({
+			title: title,
+			data: data,
+			colors: colors,
+			chartTitleFontSize: chartTitleFontSize
+		}), { filename: title });
+		chart.on('click', function (p) {
+			var wasSelected = chart.togglePieSelected(p.dataIndex);
+			var e = {
+				point: {
+					name: p.name,
+					y: p.value,
+					level: p.data ? p.data.level : undefined,
+					selected: wasSelected
+				}
+			};
 							var statSelectRunStatusId="RealTimeMonitoringStatSelectRunStatus_Id";
 							var deviceListComb_Id="RealTimeMonitoringDeviceListComb_Id";
 							var gridPanel_Id="RealTimeMonitoringListGridPanel_Id";
@@ -1774,39 +1468,7 @@ function ShowRealTimeMonitoringRunStatusStatPieOrColChat(title,divId, name, data
 							Ext.getCmp(deviceListComb_Id).setRawValue('');
 
 							refreshRealtimeDeviceListDataByPage(parseInt(Ext.getCmp(selectedDeviceId_global).getValue()),deviceType,Ext.getCmp(gridPanel_Id),store);
-						}
-					},
-					showInLegend : true
-				}
-			},
-			exporting:{ 
-	            enabled:true,    
-	            filename:title,
-	            fallbackToExportServer: false,
-	            sourceWidth: $("#"+divId)[0]!=undefined?$("#"+divId)[0].offsetWidth:null,
-	            sourceHeight: $("#"+divId)[0]!=undefined?$("#"+divId)[0].offsetHeight:null,
-	            		buttons: {
-	    	    	    	contextButton: {
-	    	    	    		menuItems: [
-	    	    	    			'viewFullscreen',
-	    	    	    			'printChart',
-	    	    	    			'separator',
-	    	    	    			'downloadPNG',
-	    	    	    			'downloadJPEG',
-	    	    	    			'downloadSVG',
-	    	    	    			'separator',
-	    	    	    			'downloadCSV',
-	    	    	    			'downloadXLS'
-	    	    	    			]
-	    	    	    		}
-	    	    	    }
-			},
-			series : [{
-						type : 'pie',
-						name : name,
-						data : data
-					}]
-			});
+		});
 	}
 };
 
@@ -1884,63 +1546,22 @@ function initRealTimeMonitoringNumStatusStatPieOrColChat(get_rawData) {
 
 function ShowRealTimeMonitoringNumStatusStatPieOrColChat(title,divId, name, data,colors) {
 	if($("#"+divId)!=undefined && $("#"+divId)[0]!=undefined){
-		Highcharts.chart(divId, {
-			chart : {
-				plotBackgroundColor : null,
-				plotBorderWidth : null,
-				plotShadow : false,
-	            zooming: {
-                    mouseWheel: {
-                        enabled: false
-                    }
-                }
-			},
-			credits : {
-				enabled : false
-			},
-			title : {
-				text : title,
-				style: {
-	            	fontSize: chartTitleFontSize
-	            }
-			},
-			colors : colors,
-			tooltip : {
-//				pointFormat : loginUserLanguageResource.deviceCount+': <b>{point.y}</b> '+loginUserLanguageResource.proportion+': <b>{point.percentage:.1f}%</b>'
-//				pointFormat: '{series.name}: <b>{point.y}</b> ({point.percentage:.1f}%)<br/>'
-				formatter: function() {
-			        // 动态生成 tooltip 内容
-			        const point = this.point;
-			        var count=point.y;
-			        var pointName=point.name;
-			        var level=point.level;
-			        var showInfo=loginUserLanguageResource.alarmCount;
-			        if(level==0){
-			        	showInfo=loginUserLanguageResource.deviceCount;
-			        }
-			        return  pointName+'</br>'+showInfo+':'+count;
-			    }
-			},
-			legend: {
-				align : 'center',
-				verticalAlign : 'bottom',
-				layout : 'horizontal', //vertical 竖直 horizontal-水平
-	            itemHiddenStyle: {
-	                textDecoration: 'none'
-	            }
-			},
-			plotOptions : {
-				pie : {
-					allowPointSelect : true,
-					cursor : 'pointer',
-					dataLabels : {
-						enabled : true,
-						color : '#000000',
-						connectorColor : '#000000',
-						format : '<b>{point.name}</b>: {point.y}'
-					},
-					events: {
-						click: function(e) {
+		var chart = APChart.render(divId, APChart.buildPieOption({
+			title: title,
+			data: data,
+			colors: colors,
+			chartTitleFontSize: chartTitleFontSize
+		}), { filename: title });
+		chart.on('click', function (p) {
+			var wasSelected = chart.togglePieSelected(p.dataIndex);
+			var e = {
+				point: {
+					name: p.name,
+					y: p.value,
+					level: p.data ? p.data.level : undefined,
+					selected: wasSelected
+				}
+			};
 							var statSelectNumStatusId="RealTimeMonitoringStatSelectNumStatus_Id";
 							var deviceListComb_Id="RealTimeMonitoringDeviceListComb_Id";
 							var gridPanel_Id="RealTimeMonitoringListGridPanel_Id";
@@ -1963,39 +1584,7 @@ function ShowRealTimeMonitoringNumStatusStatPieOrColChat(title,divId, name, data
 							Ext.getCmp(gridPanel_Id).getStore().loadPage(1);
 
 //							refreshRealtimeDeviceListDataByPage(parseInt(Ext.getCmp(selectedDeviceId_global).getValue()),deviceType,Ext.getCmp(gridPanel_Id),store);
-						}
-					},
-					showInLegend : true
-				}
-			},
-			exporting:{ 
-	            enabled:true,    
-	            filename:title,
-	            fallbackToExportServer: false,
-	            sourceWidth: $("#"+divId)[0]!=undefined?$("#"+divId)[0].offsetWidth:null,
-	            sourceHeight: $("#"+divId)[0]!=undefined?$("#"+divId)[0].offsetHeight:null,
-	            		buttons: {
-	    	    	    	contextButton: {
-	    	    	    		menuItems: [
-	    	    	    			'viewFullscreen',
-	    	    	    			'printChart',
-	    	    	    			'separator',
-	    	    	    			'downloadPNG',
-	    	    	    			'downloadJPEG',
-	    	    	    			'downloadSVG',
-	    	    	    			'separator',
-	    	    	    			'downloadCSV',
-	    	    	    			'downloadXLS'
-	    	    	    			]
-	    	    	    		}
-	    	    	    }
-			},
-			series : [{
-						type : 'pie',
-						name : name,
-						data : data
-					}]
-			});
+		});
 	}
 };
 
@@ -2046,56 +1635,28 @@ function initRealTimeMonitoringDeviceTypeStatPieOrColChat(get_rawData) {
 	}
 	pieDataStr+="]";
 	var pieData = Ext.JSON.decode(pieDataStr);
-	var colors=["#7cb5ec", "#434348", "#90ed7d", "#f7a35c", "#8085e9", "#f15c80", "#e4d354", "#2b908f", "#f45b5b", "#91e8e1"];
+	var colors=["#5070dd", "#b6d634", "#505372", "#ff994d", "#0ca8df", "#ffd10a", "#fb628b", "#785db0", "#3fbe95"];
 	ShowRealTimeMonitoringDeviceTypeStatPieChat(title,divId, loginUserLanguageResource.deviceCount, pieData,colors);
 };
 
 function ShowRealTimeMonitoringDeviceTypeStatPieChat(title,divId, name, data,colors) {
 	if($("#"+divId)!=undefined && $("#"+divId)[0]!=undefined){
-		Highcharts.chart(divId, {
-			chart : {
-				plotBackgroundColor : null,
-				plotBorderWidth : null,
-				plotShadow : false,
-	            zooming: {
-                    mouseWheel: {
-                        enabled: false
-                    }
-                }
-			},
-			credits : {
-				enabled : false
-			},
-			title : {
-				text : title,
-				style: {
-	            	fontSize: chartTitleFontSize
-	            }
-			},
-			colors : colors,
-			tooltip : {
-				pointFormat : loginUserLanguageResource.deviceCount+': <b>{point.y}</b> '+loginUserLanguageResource.proportion+': <b>{point.percentage:.1f}%</b>'
-			},
-			legend: {
-				align : 'center',
-				verticalAlign : 'bottom',
-				layout : 'horizontal', //vertical 竖直 horizontal-水平
-	            itemHiddenStyle: {
-	                textDecoration: 'none'
-	            }
-			},
-			plotOptions : {
-				pie : {
-					allowPointSelect : true,
-					cursor : 'pointer',
-					dataLabels : {
-						enabled : true,
-						color : '#000000',
-						connectorColor : '#000000',
-						format : '<b>{point.name}</b>: {point.y}'
-					},
-					events: {
-						click: function(e) {
+		var chart = APChart.render(divId, APChart.buildPieOption({
+			title: title,
+			data: data,
+			colors: colors,
+			chartTitleFontSize: chartTitleFontSize
+		}), { filename: title });
+		chart.on('click', function (p) {
+			var wasSelected = chart.togglePieSelected(p.dataIndex);
+			var e = {
+				point: {
+					name: p.name,
+					y: p.value,
+					level: p.data ? p.data.level : undefined,
+					selected: wasSelected
+				}
+			};
 							var statSelectDeviceType_Id="RealTimeMonitoringStatSelectDeviceType_Id";
 							var deviceListComb_Id="RealTimeMonitoringDeviceListComb_Id";
 							var gridPanel_Id="RealTimeMonitoringListGridPanel_Id";
@@ -2123,42 +1684,8 @@ function ShowRealTimeMonitoringDeviceTypeStatPieChat(title,divId, name, data,col
 							Ext.getCmp(deviceListComb_Id).setRawValue('');
 
 							refreshRealtimeDeviceListDataByPage(parseInt(Ext.getCmp(selectedDeviceId_global).getValue()),deviceType,Ext.getCmp(gridPanel_Id),store);
-						}
-					},
-					showInLegend : true
-				}
-			},
-			exporting:{ 
-	            enabled:true,    
-	            filename:title,   
-	            fallbackToExportServer: false,
-	            sourceWidth: $("#"+divId)[0]!=undefined?$("#"+divId)[0].offsetWidth:null,
-	    	    sourceHeight: $("#"+divId)[0]!=undefined?$("#"+divId)[0].offsetHeight:null,
-	    	    buttons: {
-	    	    	contextButton: {
-	    	    		menuItems: [
-	    	    			'viewFullscreen',
-	    	    			'printChart',
-	    	    			'separator',
-	    	    			'downloadPNG',
-	    	    			'downloadJPEG',
-	    	    			'downloadPDF',
-	    	    			'separator',
-	    	    			'downloadSVG',
-	    	    			'downloadCSV',
-	    	    			'downloadXLS'
-	    	    			]
-	    	    		}
-	    	    }
-			},
-			series : [{
-						type : 'pie',
-						name : name,
-						data : data
-					}]
-			});
+		});
 	}
-	
 };
 
 function calculateTickInterval(data) {
@@ -2227,7 +1754,7 @@ function renderRealTimeChartWithCallback(chartConfig, divId, callback) {
     // 等待图表渲染完成
     var checkChart = function(attempts) {
         attempts = attempts || 0;
-        var chart = $("#" + divId).highcharts();
+        var chart = APChart.get(divId);
         if (chart && chart.series && chart.series.length > 0) {
             if (callback) callback(chart);
         } else if (attempts < 20) {
@@ -2254,7 +1781,7 @@ function renderRealTimeChartWithCallback(chartConfig, divId, callback) {
                     chartConfig.minValue,
                     chartConfig.yAxisOpposite
                 );
-                var chart = $("#" + divId).highcharts();
+                var chart = APChart.get(divId);
                 if (callback) callback(chart);
             }, 500);
         }
@@ -2351,7 +1878,7 @@ function deviceRealtimeMonitoringCurve(deviceType) {
             }
             
             var result = Ext.JSON.decode(response.responseText);
-            var defaultColors = ["#7cb5ec", "#434348", "#90ed7d", "#f7a35c", "#8085e9", "#f15c80", "#e4d354", "#2b908f", "#f45b5b", "#91e8e1"];
+            var defaultColors = ["#5070dd", "#b6d634", "#505372", "#ff994d", "#0ca8df", "#ffd10a", "#fb628b", "#785db0", "#3fbe95"];
             var data = result.list;
             var totals = result.curveCount;
             var legendName = result.curveItems;
@@ -2359,7 +1886,7 @@ function deviceRealtimeMonitoringCurve(deviceType) {
             var colors = [];
             for (var i = 0; i < curveConf.length; i++) {
                 if (curveConf[i].color == '') {
-                    colors.push(defaultColors[i % 10]);
+                    colors.push(defaultColors[i % defaultColors.length]);
                 } else {
                     colors.push('#' + curveConf[i].color);
                 }
@@ -2406,7 +1933,7 @@ function deviceRealtimeMonitoringCurve(deviceType) {
                     var color = [];
                     color.push(colors[i]);
                     if (color[0] == '') {
-                        color[0] = defaultColors[i % 10];
+                        color[0] = defaultColors[i % defaultColors.length];
                     }
                     var maxValue = null;
                     var minValue = null;
@@ -2523,216 +2050,17 @@ function deviceRealtimeMonitoringCurve(deviceType) {
 
 function initDeviceRealtimeMonitoringStockChartFn(series, tickInterval, divId, title, subtitle, xtitle,yTitle, color,legend,navigator,scrollbar,timeFormat,maxValue,minValue,yAxisOpposite) {
 	if($("#"+divId)!=undefined && $("#"+divId)[0]!=undefined){
-//		Highcharts.setOptions({
-//	        global: {
-//	            useUTC: false
-//	        }
-//	    });
-	    var mychart = new Highcharts.stockChart({
-	        chart: {
-	            renderTo: divId,
-	            type: 'spline',
-	            shadow: false,
-	            borderWidth: 0,
-	            zooming: {
-	                mouseWheel: {
-	                    enabled: false // 禁用鼠标滚轮缩放
-	                }
-	            },
-	            zoomType: 'xy',
-                animation: false
-	        },
-	        time: {
-	            timezoneOffset: new Date().getTimezoneOffset()   // 用户本地时区
-	        },
-	        credits: {
-	            enabled: false
-	        },
-	        navigator: {
-	    		enabled: navigator,
-                maskInside: true,
-                series: {
-                    data: series[0].data,
-                    dataGrouping: {
-                        enabled: true,
-                        groupPixelWidth: 8,
-                        approximation: 'average'
-                    },
-                    turboThreshold: 5000,
-                    animation: false
-                }
-	    	},
-	    	scrollbar: {
-	    		enabled: scrollbar
-	    	},
-	        rangeSelector: {
-	    		buttons: [{
-	    			count: 1,
-	    			type: 'hour',//minute hour week month all
-	    			text: '1'+loginUserLanguageResource.hour
-	    		}, {
-	    			count: 6,
-	    			type: 'hour',
-	    			text: '6'+loginUserLanguageResource.hour
-	    		}, {
-	    			count: 12,
-	    			type: 'hour',
-	    			text: '12'+loginUserLanguageResource.hour
-	    		}, {
-	    			count: 24,
-	    			type: 'hour',
-	    			text: '24'+loginUserLanguageResource.hour
-	    		}, {
-	    			type: 'all',
-	    			text: loginUserLanguageResource.all
-	    		}],
-	    		buttonTheme: {
-	    	        width: getLabelWidth('24'+loginUserLanguageResource.hour,loginUserLanguage)  // 固定按钮宽度，完全掌控大小
-	    	    },
-//	    		buttonSpacing: 5, // 调整按钮之间的间距
-	    		dropdown: 'responsive', // 空间不足时自动折叠为下拉菜单
-	    		inputEnabled: false,
-	    		selected: 0
-	    	},
-	        title: {
-	            text: title,
-	            style: {
-	            	fontSize: chartTitleFontSize
-	            }
-	        },
-	        subtitle: {
-	            text: subtitle
-	        },
-	        colors: color,
-	        xAxis: {
-	            type: 'datetime',
-	            title: {
-	                text: xtitle
-	            },
-	            // 核心配置：控制刻度密度
-	            tickPixelInterval: 120,      // 每120像素一个刻度，值越小刻度越密
-	            minTickInterval: 5 * 60 * 1000,  // 最小5分钟间隔，防止1小时视图下过密
-	            labels: {
-	                formatter: function () {
-	                	var minTime = this.axis.min;
-	                    var maxTime = this.axis.max;
-	                    
-	                    // 判断是否跨天：比较最小值和最大值的日期部分
-	                    var minDate = new Date(minTime);
-	                    var maxDate = new Date(maxTime);
-	                    
-	                    // 重置时间为0点进行比较
-	                    minDate.setHours(0, 0, 0, 0);
-	                    maxDate.setHours(0, 0, 0, 0);
-	                    
-	                    var isCrossDay = minDate.getTime() !== maxDate.getTime();
-	                    
-	                    if (isCrossDay) {
-	                        // 跨天：显示月-日 时:分
-	                        return this.axis.chart.time.dateFormat('%m-%d %H:%M', this.value);
-	                    } else {
-	                        // 没跨天：只显示时分
-	                        return this.axis.chart.time.dateFormat('%H:%M', this.value);
-	                    }
-	                },
-	                autoRotation: true,
-	                rotation: -45,
-	                style: {
-//	                    fontSize: '11px'
-	                }
-	            }
-	        },
-	        yAxis: {
-	        	max:maxValue,
-	    		min:minValue,
-	        	lineWidth: 1,
-	        	tickWidth: 1,      // 刻度线宽度
-                tickLength: 5,     // 刻度线长度（可选）
-	            title: {
-	                text: yTitle,
-	                style: {
-//	                    color: color,
-	                }
-	            },
-	            labels: {
-	            	style: {
-//	                    color: color,
-	                }
-	            },
-	            opposite:yAxisOpposite
-	      },
-	        tooltip: {
-	            crosshairs: true, //十字准线
-	            shared: true,
-                valueDecimals: 2,
-	            style: {
-	                color: '#333333',
-	                fontSize: '12px',
-	                padding: '8px'
-	            },
-	            dateTimeLabelFormats: {
-	                millisecond: '%Y-%m-%d %H:%M:%S.%L',
-	                second: '%Y-%m-%d %H:%M:%S',
-	                minute: '%Y-%m-%d %H:%M',
-	                hour: '%Y-%m-%d %H',
-	                day: '%Y-%m-%d',
-	                week: '%m-%d',
-	                month: '%Y-%m',
-	                year: '%Y'
-	            }
-	        },
-	        exporting: {
-	            enabled: true,
-	            filename: title,
-	            fallbackToExportServer: false,
-	            sourceWidth: $("#"+divId)[0]!=undefined?$("#"+divId)[0].offsetWidth:null,
-	    	    sourceHeight: $("#"+divId)[0]!=undefined?$("#"+divId)[0].offsetHeight:null,
-	    	    		buttons: {
-	    	    	    	contextButton: {
-	    	    	    		menuItems: [
-	    	    	    			'viewFullscreen',
-	    	    	    			'printChart',
-	    	    	    			'separator',
-	    	    	    			'downloadPNG',
-	    	    	    			'downloadJPEG',
-	    	    	    			'downloadSVG',
-	    	    	    			'separator',
-	    	    	    			'downloadCSV',
-	    	    	    			'downloadXLS'
-	    	    	    			]
-	    	    	    		}
-	    	    	    }
-	        },
-	        plotOptions: {
-	            spline: {
-	                lineWidth: 1,
-	                fillOpacity: 0.3,
-	                marker: {
-	                    enabled: true,
-	                    radius: 3, //曲线点半径，默认是4
-	                    //                            symbol: 'triangle' ,//曲线点类型："circle", "square", "diamond", "triangle","triangle-down"，默认是"circle"
-	                    states: {
-	                        hover: {
-	                            enabled: true,
-	                            radius: 6
-	                        }
-	                    }
-	                },
-	                shadow: true
-	            }
-	        },
-	        legend: {
-	            layout: 'horizontal',//horizontal水平 vertical 垂直
-	            align: 'center',  //left，center 和 right
-	            verticalAlign: 'bottom',//top，middle 和 bottom
-	            enabled: legend,
-	            borderWidth: 0,
-	            itemHiddenStyle: {
-	                textDecoration: 'none'
-	            }
-	        },
-	        series: series
-	    });
+		var option = APChart.buildBaseOption({
+			title: title, subtitle: subtitle, xtitle: xtitle, yTitle: yTitle,
+			colors: color, legend: legend, navigator: navigator !== false,
+			timeFormat: timeFormat, maxValue: maxValue, minValue: minValue,
+			yAxisOpposite: yAxisOpposite, series: series,
+			chartTitleFontSize: chartTitleFontSize
+		});
+		APChart.render(divId, option, {
+			filename: title,
+			rangeButtons: navigator !== false
+		});
 	}
 };
 

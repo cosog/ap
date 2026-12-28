@@ -12,17 +12,8 @@ var historyStatTabItems=[{
         html: '<div id="HistoryQueryFESdiagramResultStatGraphPanelPieDiv_Id" style="width:100%;height:100%;"></div>',
     	listeners: {
             resize: function (abstractcomponent, adjWidth, adjHeight, options) {
-            	if ($("#HistoryQueryFESdiagramResultStatGraphPanelPieDiv_Id").highcharts() != undefined) {
-            		var chart = $("#HistoryQueryFESdiagramResultStatGraphPanelPieDiv_Id").highcharts();
-        			var series = chart.series[0];
-                    var data = series.data.map(function(point) {
-                    	return point.options;
-                    });
-                    var title = chart.title.textStr;
-                    var name = series.name;
-                    var colors = [];
-                    chart.destroy();
-                    ShowHistoryQueryFESDiagramResultStatPieOrColChat(title, "HistoryQueryFESdiagramResultStatGraphPanelPieDiv_Id", name, data, colors);
+            	if (APChart.get("HistoryQueryFESdiagramResultStatGraphPanelPieDiv_Id")) {
+            	APChart.resize("HistoryQueryFESdiagramResultStatGraphPanelPieDiv_Id");
             	}else{
                 	var toolTip=Ext.getCmp("HistoryQueryFESdiagramResultStatGraphPanelPieToolTip_Id");
                 	if(!isNotVal(toolTip)){
@@ -49,17 +40,8 @@ var historyStatTabItems=[{
     	html: '<div id="HistoryQueryStatGraphPanelPieDiv_Id" style="width:100%;height:100%;"></div>',
     	listeners: {
             resize: function (abstractcomponent, adjWidth, adjHeight, options) {
-            	if ($("#HistoryQueryStatGraphPanelPieDiv_Id").highcharts() != undefined) {
-            		var chart = $("#HistoryQueryStatGraphPanelPieDiv_Id").highcharts();
-        			var series = chart.series[0];
-                    var data = series.data.map(function(point) {
-                    	return point.options;
-                    });
-                    var title = chart.title.textStr;
-                    var name = series.name;
-                    var colors = [];
-                    chart.destroy();
-                    ShowHistoryQueryStatPieOrColChat(title, "HistoryQueryStatGraphPanelPieDiv_Id", name, data, colors);
+            	if (APChart.get("HistoryQueryStatGraphPanelPieDiv_Id")) {
+            	APChart.resize("HistoryQueryStatGraphPanelPieDiv_Id");
             	}else{
                 	var toolTip=Ext.getCmp("HistoryQueryStatGraphPanelPieToolTip_Id");
                 	if(!isNotVal(toolTip)){
@@ -86,17 +68,8 @@ var historyStatTabItems=[{
     	html: '<div id="HistoryQueryRunStatusStatGraphPanelPieDiv_Id" style="width:100%;height:100%;"></div>',
     	listeners: {
             resize: function (abstractcomponent, adjWidth, adjHeight, options) {
-            	if ($("#HistoryQueryRunStatusStatGraphPanelPieDiv_Id").highcharts() != undefined) {
-            		var chart = $("#HistoryQueryRunStatusStatGraphPanelPieDiv_Id").highcharts();
-        			var series = chart.series[0];
-                    var data = series.data.map(function(point) {
-                    	return point.options;
-                    });
-                    var title = chart.title.textStr;
-                    var name = series.name;
-                    var colors = [];
-                    chart.destroy();
-                    ShowHistoryQueryRunStatusStatPieOrColChat(title, "HistoryQueryRunStatusStatGraphPanelPieDiv_Id", name, data, colors);
+            	if (APChart.get("HistoryQueryRunStatusStatGraphPanelPieDiv_Id")) {
+            	APChart.resize("HistoryQueryRunStatusStatGraphPanelPieDiv_Id");
             	}else{
                 	var toolTip=Ext.getCmp("HistoryQueryRunStatusStatGraphPanelPieToolTip_Id");
                 	if(!isNotVal(toolTip)){
@@ -123,17 +96,8 @@ var historyStatTabItems=[{
     	html: '<div id="HistoryQueryNumStatusStatGraphPanelPieDiv_Id" style="width:100%;height:100%;"></div>',
     	listeners: {
             resize: function (abstractcomponent, adjWidth, adjHeight, options) {
-            	if ($("#HistoryQueryNumStatusStatGraphPanelPieDiv_Id").highcharts() != undefined) {
-            		var chart = $("#HistoryQueryNumStatusStatGraphPanelPieDiv_Id").highcharts();
-        			var series = chart.series[0];
-                    var data = series.data.map(function(point) {
-                    	return point.options;
-                    });
-                    var title = chart.title.textStr;
-                    var name = series.name;
-                    var colors = [];
-                    chart.destroy();
-                    ShowHistoryQueryNumStatusStatPieOrColChat(title, "HistoryQueryNumStatusStatGraphPanelPieDiv_Id", name, data, colors);
+            	if (APChart.get("HistoryQueryNumStatusStatGraphPanelPieDiv_Id")) {
+            	APChart.resize("HistoryQueryNumStatusStatGraphPanelPieDiv_Id");
             	}else{
                 	var toolTip=Ext.getCmp("HistoryQueryNumStatusStatGraphPanelPieToolTip_Id");
                 	if(!isNotVal(toolTip)){
@@ -157,8 +121,8 @@ var historyStatTabItems=[{
 //	html: '<div id="HistoryQueryDeviceTypeStatPieDiv_Id" style="width:100%;height:100%;"></div>',
 //	listeners: {
 //        resize: function (abstractcomponent, adjWidth, adjHeight, options) {
-//        	if ($("#HistoryQueryDeviceTypeStatPieDiv_Id").highcharts() != undefined) {
-//        		highchartsResize("HistoryQueryDeviceTypeStatPieDiv_Id");
+//        	if (APChart.get("HistoryQueryDeviceTypeStatPieDiv_Id") != undefined) {
+//        		APChart.resize("HistoryQueryDeviceTypeStatPieDiv_Id");
 //        	}else{
 //            	var toolTip=Ext.getCmp("HistoryQueryDeviceTypeStatPieToolTip_Id");
 //            	if(!isNotVal(toolTip)){
@@ -199,8 +163,8 @@ var historyQueryCenterTabPanelItems=[{
         	html: '<div id="historyQueryCurveDiv_Id" style="width:100%;height:100%;"></div>',
             listeners: {
                 resize: function (abstractcomponent, adjWidth, adjHeight, options) {
-                    if ($("#historyQueryCurveDiv_Id").highcharts() != undefined) {
-                    	highchartsResize("historyQueryCurveDiv_Id");
+                    if (APChart.get("historyQueryCurveDiv_Id") != undefined) {
+                    	APChart.resize("historyQueryCurveDiv_Id");
                     }
                 }
             }
@@ -270,9 +234,9 @@ var historyQueryCenterTabPanelItems=[{
         					
         					
         					for(var i=0;i<containerChildren.length;i++){
-        						var chart = $("#"+containerChildren[i].id).highcharts(); 
+        						var chart = APChart.get(containerChildren[i].id); 
         						if(isNotVal(chart)){
-        							highchartsResize(containerChildren[i].id);
+        							APChart.resize(containerChildren[i].id);
         						}
         					}
         				}
@@ -329,9 +293,9 @@ var historyQueryCenterTabPanelItems=[{
         					}
         					
         					for(var i=0;i<containerChildren.length;i++){
-        						var chart = $("#"+containerChildren[i].id).highcharts(); 
+        						var chart = APChart.get(containerChildren[i].id); 
         						if(isNotVal(chart)){
-        							highchartsResize(containerChildren[i].id);
+        							APChart.resize(containerChildren[i].id);
         						}
         					}
         				}
@@ -387,9 +351,9 @@ var historyQueryCenterTabPanelItems=[{
         					}
         					
         					for(var i=0;i<containerChildren.length;i++){
-        						var chart = $("#"+containerChildren[i].id).highcharts(); 
+        						var chart = APChart.get(containerChildren[i].id); 
         						if(isNotVal(chart)){
-        							highchartsResize(containerChildren[i].id);
+        							APChart.resize(containerChildren[i].id);
         						}
         					}
         				}
@@ -479,8 +443,8 @@ var historyQueryCenterTabPanelItems=[{
                 html: '<div id="HistoryQueryOverlayDiv_Id" style="width:100%;height:100%;"></div>',
                 listeners: {
                     resize: function (abstractcomponent, adjWidth, adjHeight, options) {
-                        if ($("#HistoryQueryOverlayDiv_Id").highcharts() != undefined && $("#HistoryQueryOverlayDiv_Id").highcharts() != null) {
-                        	highchartsResize("HistoryQueryOverlayDiv_Id");
+                        if (APChart.get("HistoryQueryOverlayDiv_Id") != undefined) {
+                        	APChart.resize("HistoryQueryOverlayDiv_Id");
                         }
                     }
                 }
@@ -494,8 +458,8 @@ var historyQueryCenterTabPanelItems=[{
                 html: '<div id="HistoryQueryPowerOverlayDiv_Id" style="width:100%;height:100%;"></div>',
                 listeners: {
                     resize: function (abstractcomponent, adjWidth, adjHeight, options) {
-                        if ($("#HistoryQueryPowerOverlayDiv_Id").highcharts() != undefined && $("#HistoryQueryPowerOverlayDiv_Id").highcharts() != null) {
-                        	highchartsResize("HistoryQueryPowerOverlayDiv_Id");
+                        if (APChart.get("HistoryQueryPowerOverlayDiv_Id") != undefined) {
+                        	APChart.resize("HistoryQueryPowerOverlayDiv_Id");
                         }
                     }
                 }
@@ -509,8 +473,8 @@ var historyQueryCenterTabPanelItems=[{
                 html: '<div id="HistoryQueryCurrentOverlayDiv_Id" style="width:100%;height:100%;"></div>',
                 listeners: {
                     resize: function (abstractcomponent, adjWidth, adjHeight, options) {
-                        if ($("#HistoryQueryCurrentOverlayDiv_Id").highcharts() != undefined && $("#HistoryQueryCurrentOverlayDiv_Id").highcharts() != null) {
-                        	highchartsResize("HistoryQueryCurrentOverlayDiv_Id");
+                        if (APChart.get("HistoryQueryCurrentOverlayDiv_Id") != undefined) {
+                        	APChart.resize("HistoryQueryCurrentOverlayDiv_Id");
                         }
                     }
                 }

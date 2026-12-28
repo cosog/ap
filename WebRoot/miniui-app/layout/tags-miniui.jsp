@@ -54,17 +54,7 @@ if(browserLang == null) browserLang = "zh_CN";
 <% } else { %>
 <script type="text/javascript" src="<%=path%>/scripts/echarts/i18n/langZH.js?timestamp=<%=otherStaticResourceTimestamp%>"></script>
 <% } %>
-
-<!-- Highcharts -->
-<script src="<%=path%>/scripts/highcharts/highstock.js?timestamp=<%=otherStaticResourceTimestamp%>"></script>
-<script src="<%=path%>/scripts/highcharts/highcharts-more.js?timestamp=<%=otherStaticResourceTimestamp%>"></script>
-<script src="<%=path%>/scripts/highcharts/exporting.js?timestamp=<%=otherStaticResourceTimestamp%>"></script>
-<script src="<%=path%>/scripts/highcharts/export-data.js?timestamp=<%=otherStaticResourceTimestamp%>"></script>
-<script src="<%=path%>/scripts/highcharts/offline-exporting.js?timestamp=<%=otherStaticResourceTimestamp%>"></script>
-<script src="<%=path%>/scripts/highcharts/drilldown.js?timestamp=<%=otherStaticResourceTimestamp%>"></script>
-<% if(!"en".equalsIgnoreCase(browserLang)) { %>
-<script src="<%=path%>/scripts/highcharts/highcharts-<%=browserLang%>.js?timestamp=<%=otherStaticResourceTimestamp%>"></script>
-<% } %>
+<script type="text/javascript" src="<%=path%>/scripts/echarts/chart-adapter.js?timestamp=<%=otherStaticResourceTimestamp%>"></script>
 
 <!-- jspreadsheet CE v5 -->
 <script type="text/javascript" src="<%=path%>/scripts/jsuites/jsuites.min.js?timestamp=<%=otherStaticResourceTimestamp%>"></script>

@@ -85,7 +85,6 @@ var _tiledScrollHandlers = {};
 var _tiledTabsResizeObserver = null;
 
 var _overlayGridReault = {};
-var _overlayPendingTimer = null;
 var _overlaySkipPending = false;
 
 // ================================================================
@@ -1050,39 +1049,25 @@ function renderPieChart(divId, data, title, tabKey) {
 }
 
 function createPieChartInstance(divId, data, title, tabKey) {
-    return Highcharts.chart(divId, {
-        chart: {
-            type: 'pie',
-            plotBackgroundColor: null,
-            plotBorderWidth: null,
-            plotShadow: false,
-            zooming: { mouseWheel: { enabled: false } }
-        },
-        credits: { enabled: false },
-        title: { text: title || '', style: { fontSize: '13px' } },
-        tooltip: {
-            pointFormat: _loginUserLanguageResource.deviceCount + ': <b>{point.y}</b> '
-                + _loginUserLanguageResource.proportion + ': <b>{point.percentage:.1f}%</b>'
-        },
-        legend: {
-            align: 'center', verticalAlign: 'bottom',
-            layout: 'horizontal'
-        },
-        plotOptions: {
-            pie: {
-                allowPointSelect: true, cursor: 'pointer',
-                dataLabels: { enabled: true, format: '<b>{point.name}</b>: {point.y}' },
-                showInLegend: true,
-                events: {
-                    click: function (e) {
-                        handlePieClick(e, tabKey);
-                    }
-                }
+    var chart = APChart.render(divId, APChart.buildPieOption({
+        title: title || '',
+        data: data,
+        colors: [],
+        chartTitleFontSize: '13px'
+    }), { filename: title });
+    chart.on('click', function (p) {
+        var wasSelected = chart.togglePieSelected(p.dataIndex);
+        var e = {
+            point: {
+                name: p.name,
+                y: p.value,
+                level: p.data ? p.data.level : undefined,
+                selected: wasSelected
             }
-        },
-        exporting: { enabled: true, filename: title, fallbackToExportServer: false },
-        series: [{ type: 'pie', name: _loginUserLanguageResource.deviceCount, data: data }]
+        };
+        handlePieClick(e, tabKey);
     });
+    return chart;
 }
 
 function handlePieClick(e, tabKey) {
@@ -1507,7 +1492,7 @@ function loadHistoryCurve() {
 function initDeviceHistoryCurveChartFn(series, tickInterval, divId, title, subtitle, xtitle,
                                        yAxis, color, legend, timeFormat) {
     if ($("#" + divId).length === 0) return;
-    new Highcharts.Chart({
+    APChart.renderFromConfig({
         chart: {
             renderTo: divId, type: 'spline', animation: false,
             zoomType: 'xy', zooming: { mouseWheel: { enabled: false } }
@@ -1523,7 +1508,7 @@ function initDeviceHistoryCurveChartFn(series, tickInterval, divId, title, subti
             tickPixelInterval: 120,
             labels: {
                 formatter: function () {
-                    return this.axis.chart.time.dateFormat(timeFormat, this.value);
+                    return APChart.dateFormat(timeFormat, this.value);
                 },
                 rotation: -45
             }
@@ -1541,10 +1526,6 @@ function initDeviceHistoryCurveChartFn(series, tickInterval, divId, title, subti
                         'viewFullscreen', 'printChart',
                         'downloadPNG', 'downloadJPEG', 'downloadSVG',
                         'downloadCSV', 'downloadXLS',
-                        {
-                            text: _loginUserLanguageResource.diagramSet,
-                            onclick: function () { openCurveSetWindow(); }
-                        }
                     ]
                 }
             }
@@ -1561,6 +1542,11 @@ function initDeviceHistoryCurveChartFn(series, tickInterval, divId, title, subti
             enabled: legend !== false
         },
         series: series
+    }, divId, {
+        customButtons: [{
+            text: _loginUserLanguageResource.diagramSet,
+            onclick: function () { openCurveSetWindow(); }
+        }]
     });
 }
 
@@ -1583,11 +1569,48 @@ function openCurveSetWindow() {
         allowResize: true,
         onload: function () {
             var iframe = this.getIFrameEl();
-            iframe.contentWindow.setData(params);
-            iframe.contentWindow._parentLoadHistoryCurve = loadHistoryCurve;
+            if (!iframe || !iframe.contentWindow) return;
+            if (typeof iframe.contentWindow.setData === 'function') {
+                iframe.contentWindow.setData(params);
+            }
             iframe.contentWindow._parentShowAlert = window.showAlert;
         }
     });
+}
+
+// 按设置窗口里的曲线 y 轴最大/最小值，动态更新当前图表对应 y 轴（独立于保存请求）
+function updateHistoryCurveYAxisFromSet(curveData) {
+    if (!curveData || !curveData.length) return;
+    var chart = APChart.get('historyCurveContainer');
+    if (!chart) return;
+    var opt = chart.getOption();
+    var yAxes = (opt && opt.yAxis) || [];
+    var seriesArr = (opt && opt.series) || [];
+    for (var r = 0; r < curveData.length; r++) {
+        var row = curveData[r] || {};
+        var curveName = row.curveName;
+        if (!curveName) continue;
+        var maxValue = null, minValue = null;
+        if (isNotVal(row.yAxisMaxValue)) {
+            var mx = parseFloat(row.yAxisMaxValue);
+            if (!isNaN(mx)) maxValue = mx;
+        }
+        if (isNotVal(row.yAxisMinValue)) {
+            var mn = parseFloat(row.yAxisMinValue);
+            if (!isNaN(mn)) minValue = mn;
+        }
+        var baseName = String(curveName).replace('（', '(').split('(')[0];
+        for (var s = 0; s < seriesArr.length; s++) {
+            var serieName = seriesArr[s].name == null ? '' : String(seriesArr[s].name);
+            if (serieName === curveName || serieName.replace('（', '(').split('(')[0] === baseName) {
+                var axisIndex = seriesArr[s].yAxisIndex || 0;
+                if (axisIndex >= 0 && axisIndex < yAxes.length) {
+                    APChart.setYAxisRange('historyCurveContainer', axisIndex, maxValue, minValue);
+                }
+                break;
+            }
+        }
+    }
 }
 
 function showAlert(message, title) {
@@ -2049,7 +2072,7 @@ function resizeTiledCharts() {
         var child = children[i];
         child.style.width = chartWidth + 'px';
         child.style.height = chartHeight + 'px';
-        highchartsResize(child.id);
+        APChart.resize(child.id);
     }
 }
 
@@ -2226,7 +2249,13 @@ function onOverlayGridLoad(e) {
         grid.setColumns(columns);
     }
 
-    grid.selectAll();
+    // 程序化全选会逐行触发 select 事件，期间屏蔽逐行显隐同步，统一由下方全量渲染
+    _overlaySkipPending = true;
+    try {
+        grid.selectAll();
+    } finally {
+        _overlaySkipPending = false;
+    }
 
     showFSDiagramOverlayChart(_overlayGridReault, 'overlayFsChart', true, 0);
     showFSDiagramOverlayChart(_overlayGridReault, 'overlayPowerChart', true, 1);
@@ -2235,29 +2264,30 @@ function onOverlayGridLoad(e) {
 
 function onOverlayGridSelect(e) {
     if (_overlaySkipPending) return;
-    clearTimeout(_overlayPendingTimer);
-    _overlayPendingTimer = setTimeout(function () {
+    var grid = e.sender;
+    var index = grid.indexOf(e.record);
+    if (index < 0) return;
+    // 延迟到当前事件循环末尾执行：表头全选/取消全选会先逐行触发 select/deselect，
+    // 随后同步触发 checkall 重建图表并置 _overlaySkipPending，此处的逐行同步随之跳过
+    setTimeout(function () {
         if (_overlaySkipPending) return;
-        var grid = e.sender;
-        if (grid.getSelecteds().length === grid.getData().length) return;
-        setOverlaySeriesVisibility(grid.indexOf(e.record), true);
-    }, 50);
+        setOverlaySeriesVisibility(index, true);
+    }, 0);
 }
 
 function onOverlayGridDeselect(e) {
     if (_overlaySkipPending) return;
-    clearTimeout(_overlayPendingTimer);
-    _overlayPendingTimer = setTimeout(function () {
+    var grid = e.sender;
+    var index = grid.indexOf(e.record);
+    if (index < 0) return;
+    setTimeout(function () {
         if (_overlaySkipPending) return;
-        var grid = e.sender;
-        if (grid.getSelecteds().length === 0) return;
-        setOverlaySeriesVisibility(grid.indexOf(e.record), false);
-    }, 50);
+        setOverlaySeriesVisibility(index, false);
+    }, 0);
 }
 
 function onOverlayGridCheckAll(e) {
     _overlaySkipPending = true;
-    clearTimeout(_overlayPendingTimer);
 
     try {
         var grid = e.sender;
@@ -2275,14 +2305,9 @@ function onOverlayGridCheckAll(e) {
 function setOverlaySeriesVisibility(index, visible) {
     var chartIds = ['overlayFsChart', 'overlayPowerChart', 'overlayCurrentChart'];
     chartIds.forEach(function (chartId) {
-        var container = document.getElementById(chartId);
-        if (!container) return;
-        var chart = $(container).highcharts();
-        if (chart && chart.series && chart.series.length > index) {
-            var series = chart.series[index];
-            if (visible) series.show();
-            else series.hide();
-        }
+        if (!APChart.get(chartId)) return;
+        // 按索引切换系列显隐：隐藏时同步重算坐标轴范围
+        APChart.setSeriesVisible(chartId, index, visible);
     });
 }
 
@@ -2787,6 +2812,7 @@ window.doTiledQuery                     = doTiledQuery;
 window.doOverlayQuery                   = doOverlayQuery;
 window.exportDeviceList                 = exportDeviceList;
 window.openCurveSetWindow               = openCurveSetWindow;
+window.updateHistoryCurveYAxisFromSet   = updateHistoryCurveYAxisFromSet;
 window.showHistoryDetail                = showHistoryDetail;
 window.resetTrendCurveControls          = resetTrendCurveControls;
 window.resetTiledDiagramControls        = resetTiledDiagramControls;

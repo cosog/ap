@@ -3205,122 +3205,48 @@ function getOperationMaintenanceMonitorCurveData() {
     });
 }
 
-function initOperationMaintenanceMonitorCurveChartFn(series, tickInterval, divId, title, subtitle, xtitle, yAxis, color, legend, timeFormat) {
+function initOperationMaintenanceMonitorCurveChartFn(series, tickInterval, divId, title, subtitle, xtitle, yAxis, color,legend,timeFormat) {
     if ($("#" + divId) != undefined && $("#" + divId)[0] != undefined) {
-        if (operationMaintenanceMonitorCurveChart) {
-            operationMaintenanceMonitorCurveChart.destroy();
-        }
-
-        var isZooming = false;
-        var zoomTimer = null;
-        var panelId = "omMonitorCurvePanel";
-        var chartTitleFontSize = '16px'; // 如果没有全局定义，给定一个固定值
-
-        operationMaintenanceMonitorCurveChart = new Highcharts.Chart({
+        APChart.renderFromConfig({
             chart: {
-                renderTo: divId,
-                type: 'spline',
-                shadow: false,
-                borderWidth: 0,
-                zoomType: 'xy',
-                zooming: {
-                    mouseWheel: {
-                        enabled: false
-                    }
-                },
-                events: {
-                    redraw: function () {
-                        if (isZooming) {
-                            setTimeout(function () {
-                                mini.unmask(panelId);
-                                isZooming = false;
-                                if (zoomTimer) clearTimeout(zoomTimer);
-                            }, 300);
-                        }
-                    }
-                }
+                renderTo: divId, type: 'spline', animation: false,
+                zoomType: 'xy', zooming: { mouseWheel: { enabled: false } }
             },
-            time: {
-                timezoneOffset: new Date().getTimezoneOffset()
-            },
-            credits: {
-                enabled: false
-            },
+            time: { timezoneOffset: new Date().getTimezoneOffset() },
+            credits: { enabled: false },
             title: {
                 text: title,
-                style: {
-                    fontSize: chartTitleFontSize
-                }
+                style: { fontSize: (typeof chartTitleFontSize !== 'undefined' ? chartTitleFontSize : '16px') }
             },
-            subtitle: {
-                text: subtitle
-            },
+            subtitle: { text: subtitle },
             colors: color,
             xAxis: {
                 type: 'datetime',
-                title: {
-                    text: xtitle
-                },
+                title: { text: xtitle },
                 tickPixelInterval: tickInterval,
                 labels: {
                     formatter: function () {
-                        return this.axis.chart.time.dateFormat(timeFormat, this.value);
+                        return APChart.dateFormat(timeFormat, this.value);
                     },
                     autoRotation: true,
                     rotation: -45
-                },
-                events: {
-                    setExtremes: function (e) {
-                        var currentMin = this.min;
-                        var currentMax = this.max;
-                        var newMin = e.min;
-                        var newMax = e.max;
-                        if (currentMin === newMin && currentMax === newMax) return;
-                        if (!isZooming) {
-                            isZooming = true;
-                            mini.mask({
-                                el: panelId,
-                                cls: 'mini-mask-loading',
-                                html: _loginUserLanguageResource.loadingData
-                            });
-                        }
-                        if (zoomTimer) clearTimeout(zoomTimer);
-                        zoomTimer = setTimeout(function () {
-                            if (isZooming) {
-                                mini.unmask(panelId);
-                                isZooming = false;
-                            }
-                        }, 5000);
-                    }
                 }
             },
             yAxis: yAxis,
             tooltip: {
                 crosshairs: true,
                 shared: true,
-                style: {
-                    color: '#333333',
-                    fontSize: '12px',
-                    padding: '8px'
-                },
-                dateTimeLabelFormats: {
-                    millisecond: '%Y-%m-%d %H:%M:%S.%L',
-                    second: '%Y-%m-%d %H:%M:%S',
-                    minute: '%Y-%m-%d %H:%M',
-                    hour: '%Y-%m-%d %H',
-                    day: '%Y-%m-%d',
-                    week: '%m-%d',
-                    month: '%Y-%m',
-                    year: '%Y'
-                }
+                timeFormat: timeFormat,
+                style: { color: '#333333', fontSize: '12px', padding: '8px' }
+            },
+            exporting: {
+                enabled: true,
+                filename: title + '-' + subtitle
             },
             plotOptions: {
                 spline: {
                     fillOpacity: 0.3,
-                    shadow: true,
-                    events: {
-                        legendItemClick: function (e) {}
-                    }
+                    marker: { enabled: false }
                 }
             },
             legend: {
@@ -3328,38 +3254,10 @@ function initOperationMaintenanceMonitorCurveChartFn(series, tickInterval, divId
                 align: 'center',
                 verticalAlign: 'bottom',
                 enabled: legend,
-                borderWidth: 0,
-                itemHiddenStyle: {
-                    textDecoration: 'none'
-                }
+                borderWidth: 0
             },
-            series: series,
-            exporting: {
-                fallbackToExportServer: false,
-                filename: title + '-' + subtitle,
-                sourceWidth: $("#" + divId).width(),
-                sourceHeight: $("#" + divId).height(),
-                scale: 1,
-                error: function (err) {
-                    console.error('导出失败:', err);
-                },
-                buttons: {
-                    contextButton: {
-                        menuItems: [
-                         'viewFullscreen',
-                         'printChart',
-                         'separator',
-                         'downloadPNG',
-                         'downloadJPEG',
-                         'downloadSVG',
-                         'separator',
-                         'downloadCSV',
-                         'downloadXLS'
-                     ]
-                    }
-                }
-            }
-        });
+            series: series
+        }, divId);
     }
 }
 

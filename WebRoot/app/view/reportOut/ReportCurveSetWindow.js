@@ -110,7 +110,25 @@ Ext.define("AP.view.reportOut.ReportCurveSetWindow", {
                 		deviceId=Ext.getCmp(gridPanelId).getSelectionModel().getSelection()[0].data.id;
                 	}
                 	
-                	var chart = $("#"+divId).highcharts();
+                	var chart = APChart.get(divId);
+                	var chartOpt = chart ? chart.getOption() : null;
+                	var chartYAxis = (chartOpt && chartOpt.yAxis) || [];
+                	var chartSeries = (chartOpt && chartOpt.series) || [];
+                	var applyReportCurveYAxisRange = function (curveName, maxValue, minValue) {
+                		for (var i = 0; i < chartYAxis.length; i++) {
+                			var match = false;
+                			for (var j = 0; j < chartSeries.length; j++) {
+                				if ((chartSeries[j].yAxisIndex || 0) !== i) continue;
+                				var serieName = chartSeries[j].name;
+                				if (serieName == curveName || (serieName || '').replace('（','(').split('(')[0] == curveName.replace('（','(').split('(')[0]) {
+                					match = true;
+                					APChart.setYAxisRange(divId, i, maxValue, minValue);
+                					break;
+                				}
+                			}
+                			if (match) break;
+                		}
+                	};
                 	var curveSetData = deviceReportCurveSetJspreadsheetHelper.getData();
                 	var graphicSetData={};
                 	
@@ -125,23 +143,7 @@ Ext.define("AP.view.reportOut.ReportCurveSetWindow", {
                     		if(isNotVal(curveSetData[index][2])){
                     			minValue=parseFloat(curveSetData[index][2]);
                     		}
-                    		for(var i=0;i<chart.yAxis.length;i++){
-                    			var match=false;
-                    			if(chart.yAxis[i].series.length>0){
-                    				for(var j=0;j<chart.yAxis[i].series.length;j++){
-                    					var serieName=chart.yAxis[i].series[j].name;
-                    					if(serieName==curveSetData[index][0] || serieName.replace('（','(').split('(')[0]==curveSetData[index][0].replace('（','(').split('(')[0]){
-                    						match=true;
-                    						chart.yAxis[i].update({max: maxValue,min: minValue});
-                    						break;
-                    					}
-                    				}
-                    			}
-                    			
-                    			if(match){
-                    				break;
-                    			}
-                    		}
+                    		applyReportCurveYAxisRange(curveSetData[index][0], maxValue, minValue);
                     		
                     		var graphicInfo={};
                     		graphicInfo.yAxisMaxValue=isNotVal(curveSetData[index][1])?curveSetData[index][1]:"";
@@ -162,23 +164,7 @@ Ext.define("AP.view.reportOut.ReportCurveSetWindow", {
                     		if(isNotVal(curveSetData[index][2])){
                     			minValue=parseFloat(curveSetData[index][2]);
                     		}
-                    		for(var i=0;i<chart.yAxis.length;i++){
-                    			var match=false;
-                    			if(chart.yAxis[i].series.length>0){
-                    				for(var j=0;j<chart.yAxis[i].series.length;j++){
-                    					var serieName=chart.yAxis[i].series[j].name;
-                    					if(serieName==curveSetData[index][0] || serieName.replace('（','(').split('(')[0]==curveSetData[index][0].replace('（','(').split('(')[0]){
-                    						match=true;
-                    						chart.yAxis[i].update({max: maxValue,min: minValue});
-                    						break;
-                    					}
-                    				}
-                    			}
-                    			
-                    			if(match){
-                    				break;
-                    			}
-                    		}
+                    		applyReportCurveYAxisRange(curveSetData[index][0], maxValue, minValue);
                     		
                     		var graphicInfo={};
                     		graphicInfo.yAxisMaxValue=isNotVal(curveSetData[index][1])?curveSetData[index][1]:"";
@@ -199,23 +185,7 @@ Ext.define("AP.view.reportOut.ReportCurveSetWindow", {
                     		if(isNotVal(curveSetData[index][2])){
                     			minValue=parseFloat(curveSetData[index][2]);
                     		}
-                    		for(var i=0;i<chart.yAxis.length;i++){
-                    			var match=false;
-                    			if(chart.yAxis[i].series.length>0){
-                    				for(var j=0;j<chart.yAxis[i].series.length;j++){
-                    					var serieName=chart.yAxis[i].series[j].name;
-                    					if(serieName==curveSetData[index][0] || serieName.replace('（','(').split('(')[0]==curveSetData[index][0].replace('（','(').split('(')[0]){
-                    						match=true;
-                    						chart.yAxis[i].update({max: maxValue,min: minValue});
-                    						break;
-                    					}
-                    				}
-                    			}
-                    			
-                    			if(match){
-                    				break;
-                    			}
-                    		}
+                    		applyReportCurveYAxisRange(curveSetData[index][0], maxValue, minValue);
                     		
                     		var graphicInfo={};
                     		graphicInfo.yAxisMaxValue=isNotVal(curveSetData[index][1])?curveSetData[index][1]:"";

@@ -297,6 +297,17 @@ String path = request.getContextPath();
                 });
             });
 
+            // 独立于保存请求：立即按当前设置动态更新父页面曲线对应 y 轴的 max/min
+            // （与保存时直接更新对应 y 轴 max/min 的行为一致）
+            try {
+                if (window.parent && window.parent !== window
+                    && typeof window.parent.updateHistoryCurveYAxisFromSet === 'function') {
+                    window.parent.updateHistoryCurveYAxisFromSet(curveData);
+                }
+            } catch (e) {
+                console.warn('updateHistoryCurveYAxisFromSet failed', e);
+            }
+
             mini.mask({
                 el: document.body,
                 cls: 'mini-mask-loading',
@@ -317,12 +328,7 @@ String path = request.getContextPath();
                 success: function(result) {
                     mini.unmask(document.body);
                     if (result.success) {
-                    	// 1. 刷新父页面曲线
-                        if (typeof window._parentLoadHistoryCurve === 'function') {
-                            window._parentLoadHistoryCurve();
-                        }
-                        
-                        // 2. 让父页面弹出提示框（独立于子窗口）
+                        // 让父页面弹出提示框（独立于子窗口）
                         if (typeof window._parentShowAlert === 'function') {
                             window._parentShowAlert(_loginUserLanguageResource.savedSuccessfully, _loginUserLanguageResource.tip);
                         }

@@ -281,8 +281,8 @@ Ext.define("AP.view.reportOut.HydrologicalWellReportView", {
                             html: '<div id="HydrologicalWellReport1CurveDiv_Id" style="width:100%;height:100%;"></div>',
                             listeners: {
                                 resize: function (abstractcomponent, adjWidth, adjHeight, options) {
-                                    if ($("#HydrologicalWellReport1CurveDiv_Id").highcharts() != undefined) {
-                                    	highchartsResize("HydrologicalWellReport1CurveDiv_Id");
+                                    if (APChart.get("HydrologicalWellReport1CurveDiv_Id") != undefined) {
+                                    	APChart.resizeContainer("HydrologicalWellReport1CurveDiv_Id");
                                     }
                                 }
                             }
@@ -407,8 +407,8 @@ Ext.define("AP.view.reportOut.HydrologicalWellReportView", {
                         html: '<div id="HydrologicalWellReport2CurveDiv_Id" style="width:100%;height:100%;"></div>',
                         listeners: {
                             resize: function (abstractcomponent, adjWidth, adjHeight, options) {
-                                if ($("#HydrologicalWellReport2CurveDiv_Id").highcharts() != undefined) {
-                                	highchartsResize("HydrologicalWellReport2CurveDiv_Id");
+                                if (APChart.get("HydrologicalWellReport2CurveDiv_Id") != undefined) {
+                                	APChart.resizeContainer("HydrologicalWellReport2CurveDiv_Id");
                                 }
                             }
                         }
@@ -466,8 +466,8 @@ Ext.define("AP.view.reportOut.HydrologicalWellReportView", {
                         html: '<div id="HydrologicalWellReport3CurveDiv_Id" style="width:100%;height:100%;"></div>',
                         listeners: {
                             resize: function (abstractcomponent, adjWidth, adjHeight, options) {
-                                if ($("#HydrologicalWellReport3CurveDiv_Id").highcharts() != undefined) {
-                                	highchartsResize("HydrologicalWellReport3CurveDiv_Id");
+                                if (APChart.get("HydrologicalWellReport3CurveDiv_Id") != undefined) {
+                                	APChart.resizeContainer("HydrologicalWellReport3CurveDiv_Id");
                                 }
                             }
                         }
@@ -525,8 +525,8 @@ Ext.define("AP.view.reportOut.HydrologicalWellReportView", {
                         html: '<div id="HydrologicalWellReport4CurveDiv_Id" style="width:100%;height:100%;"></div>',
                         listeners: {
                             resize: function (abstractcomponent, adjWidth, adjHeight, options) {
-                                if ($("#HydrologicalWellReport4CurveDiv_Id").highcharts() != undefined) {
-                                	highchartsResize("HydrologicalWellReport4CurveDiv_Id");
+                                if (APChart.get("HydrologicalWellReport4CurveDiv_Id") != undefined) {
+                                	APChart.resizeContainer("HydrologicalWellReport4CurveDiv_Id");
                                 }
                             }
                         }
@@ -584,8 +584,8 @@ Ext.define("AP.view.reportOut.HydrologicalWellReportView", {
                         html: '<div id="HydrologicalWellReport5CurveDiv_Id" style="width:100%;height:100%;"></div>',
                         listeners: {
                             resize: function (abstractcomponent, adjWidth, adjHeight, options) {
-                                if ($("#HydrologicalWellReport5CurveDiv_Id").highcharts() != undefined) {
-                                	highchartsResize("HydrologicalWellReport5CurveDiv_Id");
+                                if (APChart.get("HydrologicalWellReport5CurveDiv_Id") != undefined) {
+                                	APChart.resizeContainer("HydrologicalWellReport5CurveDiv_Id");
                                 }
                             }
                         }
@@ -1511,150 +1511,68 @@ function CreateHydrologicalWellReportCurve(){
 };
 
 function initHydrologicalWellReportCurveChartFn(series, tickInterval, divId, title, subtitle, xtitle, yAxis, color,legend,timeFormat) {
-	if($("#"+divId)!=undefined && $("#"+divId)[0]!=undefined){
-//		Highcharts.setOptions({
-//	        global: {
-//	            useUTC: false
-//	        }
-//	    });
+	if($("#"+divId)==undefined || $("#"+divId)[0]==undefined) return;
+    var customButtons = [{
+        text: loginUserLanguageResource.diagramSet,
+        onclick: function () {
+            var win = Ext.create("AP.view.reportOut.ReportCurveSetWindow", {
+                title: loginUserLanguageResource.reportDiagramSet
+            });
+            win.show();
+        }
+    }];
 
-	    var mychart = new Highcharts.Chart({
-	        chart: {
-	            renderTo: divId,
-	            type: 'spline',
-	            shadow: false,
-	            borderWidth: 0,
-	            zoomType: 'xy',
-	            zooming: {
-                    mouseWheel: {
-                        enabled: false
-                    }
-                }
-	        },
-	        time: {
-	            timezoneOffset: new Date().getTimezoneOffset()   // 用户本地时区
-	        },
-	        credits: {
-	            enabled: false
-	        },
-	        title: {
-	            text: title,
-	            style: {
-	            	fontSize: chartTitleFontSize
-	            }
-	        },
-	        subtitle: {
-	            text: subtitle
-	        },
-	        colors: color,
-	        xAxis: {
-	            type: 'datetime',
-	            title: {
-	                text: xtitle
-	            },
-//	            tickInterval: tickInterval,
-	            tickPixelInterval:tickInterval,
-	            labels: {
-	                formatter: function () {
-	                	return this.axis.chart.time.dateFormat(timeFormat, this.value);
-	                },
-	                autoRotation:true,//自动旋转
-	                rotation: -45 //倾斜度，防止数量过多显示不全  
-//	                step: 2
-	            }
-	        },
-	        yAxis: yAxis,
-	        tooltip: {
-	            crosshairs: true, //十字准线
-	            shared: true,
-	            style: {
-	                color: '#333333',
-	                fontSize: '12px',
-	                padding: '8px'
-	            },
-	            dateTimeLabelFormats: {
-	                millisecond: '%Y-%m-%d %H:%M:%S.%L',
-	                second: '%Y-%m-%d %H:%M:%S',
-	                minute: '%Y-%m-%d %H:%M',
-	                hour: '%Y-%m-%d %H',
-	                day: '%Y-%m-%d',
-	                week: '%m-%d',
-	                month: '%Y-%m',
-	                year: '%Y'
-	            }
-	        },
-	        exporting: {
-	            enabled: true,
-	            filename: title,
-	            fallbackToExportServer: false,
-	            sourceWidth: $("#"+divId)[0].offsetWidth,
-	            sourceHeight: $("#"+divId)[0].offsetHeight,
-	            menuItemDefinitions: {
-	                chartConfig: {
-        				text: loginUserLanguageResource.diagramSet,
-        				onclick: function() {
-        					var window = Ext.create("AP.view.reportOut.ReportCurveSetWindow", {
-                                title: loginUserLanguageResource.reportDiagramSet
-                            });
-                            window.show();
-        				}
-        			}
-	            },
-	            buttons: {
-	    	    	contextButton: {
-	    	    		menuItems: [
-	    	    			'viewFullscreen',
-	    	    			'printChart',
-	    	    			'separator',
-	    	    			'downloadPNG',
-	    	    			'downloadJPEG',
-	    	    			'downloadSVG',
-	    	    			'separator',
-	    	    			'downloadXLS',
-	    	    			'separator',
-	    	    			'chartConfig'
-	    	    			]
-	    	    		}
-	    	    }
-	        },
-	        plotOptions: {
-	            spline: {
-//	                lineWidth: 1,
-	                fillOpacity: 0.3,
-	                marker: {
-	                    enabled: true,
-	                    radius: 3, //曲线点半径，默认是4
-	                    //                            symbol: 'triangle' ,//曲线点类型："circle", "square", "diamond", "triangle","triangle-down"，默认是"circle"
-	                    states: {
-	                        hover: {
-	                            enabled: true,
-	                            radius: 6
-	                        }
-	                    }
-	                },
-	                shadow: true,
-	                events: {
-	                	legendItemClick: function(e){
-//	                		alert("第"+this.index+"个图例被点击，是否可见："+!this.visible);
-//	                		return true;
-	                	}
-	                }
-	            }
-	        },
-	        legend: {
-	            layout: 'horizontal',//horizontal水平 vertical 垂直
-	            align: 'center',  //left，center 和 right
-	            verticalAlign: 'bottom',//top，middle 和 bottom
-	            enabled: legend,
-	            borderWidth: 0,
-	            itemHiddenStyle: {
-	                textDecoration: 'none'
-	            }
-	        },
-	        series: series
-	    });
-	}
-	
+    APChart.renderFromConfig({
+        chart: {
+            renderTo: divId, type: 'spline', animation: false,
+            zoomType: 'xy', zooming: { mouseWheel: { enabled: false } }
+        },
+        time: { timezoneOffset: new Date().getTimezoneOffset() },
+        credits: { enabled: false },
+        title: {
+            text: title,
+            style: { fontSize: (typeof chartTitleFontSize !== 'undefined' ? chartTitleFontSize : 14) }
+        },
+        subtitle: { text: subtitle },
+        colors: color,
+        xAxis: {
+            type: 'datetime',
+            title: { text: xtitle },
+            tickPixelInterval: tickInterval,
+            labels: {
+                formatter: function () {
+                    return APChart.dateFormat(timeFormat, this.value);
+                },
+                autoRotation: true,
+                rotation: -45
+            }
+        },
+        yAxis: yAxis,
+        tooltip: {
+            crosshairs: true,
+            shared: true,
+            timeFormat: timeFormat,
+            style: { color: '#333333', fontSize: '12px', padding: '8px' }
+        },
+        exporting: {
+            enabled: true,
+            filename: title
+        },
+        plotOptions: {
+            spline: {
+                fillOpacity: 0.3,
+                marker: { enabled: false }
+            }
+        },
+        legend: {
+            layout: 'horizontal',
+            align: 'center',
+            verticalAlign: 'bottom',
+            enabled: legend,
+            borderWidth: 0
+        },
+        series: series
+    }, divId, { customButtons: customButtons });
 };
 
 function ExportHydrologicalWellReportData(){

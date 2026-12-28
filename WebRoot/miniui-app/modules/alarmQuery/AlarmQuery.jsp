@@ -1361,192 +1361,37 @@ String moduleId = request.getParameter("moduleId");
     function showAlarmStatDrillDownChart(title, divId, subtitle, yAxisTitle, rawSeriesData, drilldownSeriesData) {
         var container = document.getElementById(divId);
         if (!container) return;
-        container.innerHTML = '';
         var isTypeChart = (divId === 'alarmTypeChartContainer');
-        Highcharts.chart(container, {
-            chart: {
-                type: 'column',
-                zooming: { mouseWheel: { enabled: false } },
-                events: {
-                    drilldown: function(e) {
-                        var point = e.point;
-                        var alarmType  = getPointField(point, 'alarmType');
-                        var alarmLevel = getPointField(point, 'alarmLevel');
-                        if (isTypeChart) {
-                            setSelectedAlarmFilter(alarmType, '', false, false);
-                        } else {
-                            setSelectedAlarmFilter('', alarmLevel, false, false);
-                        }
-                        refreshOverview();
-                        alarmStatDrillDownChartResetAllPoints(this);
-                    },
-                    drillup: function() {
-                        alarmStatDrillDownChartResetAllPoints(this);
-                        setSelectedAlarmFilter('', '', false, false);
-                        refreshOverview();
-                    }
-                }
-            },
-            title: { text: title, style: { fontSize: '13px' } },
-            subtitle: { text: subtitle },
-            xAxis: { type: 'category' },
-            yAxis: {
-                title: { text: yAxisTitle },
-                lineWidth: 1,
-                tickWidth: 1,
-                tickLength: 5,
-                allowDecimals: false
-            },
-            legend: { enabled: false },
-            credits: { enabled: false },
-            tooltip: {
-                headerFormat: '<b><span style="font-size:11px">{series.name}</span></b><br>',
-                pointFormat: '<b><span style="color:{point.color}">{point.name}</span></b>: {point.y}'
-            },
-            plotOptions: {
-                column: { maxPointWidth: 70 },
-                series: {
-                    borderWidth: 0,
-                    cursor: 'pointer',
-                    dataLabels: { enabled: true, format: '{point.y:.0f}' },
-                    point: {
-                        events: {
-                            mouseOver: function() {
-                                alarmStatDrillDownChartDimOtherPoints(this, this.series.chart);
-                            },
-                            mouseOut: function() {
-                                alarmStatDrillDownChartRestoreAllPointsOpacity(this.series.chart);
-                            },
-                            click: function(e) {
-                                var point = this;
-                                if (point.drilldown || (point.options && point.options.drilldown)) {
-                                    return true;
-                                }
-                                var alarmType  = getPointField(point, 'alarmType');
-                                var alarmLevel = getPointField(point, 'alarmLevel');
-                                var isSelected = point.selected;
-                                if (isSelected) {
-                                    if (!point.destroyed) {
-                                        point.select(false);
-                                        alarmStatDrillDownChartResetPointStyle(point);
-                                    }
-                                    if (isTypeChart) {
-                                        setSelectedAlarmFilter(undefined, '', true, false);
-                                    } else {
-                                        setSelectedAlarmFilter('', undefined, false, true);
-                                    }
-                                } else {
-                                    if (!point.destroyed) {
-                                        alarmStatDrillDownChartResetAllPoints(point.series.chart);
-                                        point.select(true);
-                                        alarmStatDrillDownChartApplyHighlightEffect(point);
-                                    }
-                                    if (isTypeChart) {
-                                        setSelectedAlarmFilter(undefined, alarmLevel, true, false);
-                                    } else {
-                                        setSelectedAlarmFilter(alarmType, undefined, false, true);
-                                    }
-                                }
-                                refreshOverview();
-                                e.stopPropagation();
-                                return false;
-                            }
-                        }
-                    },
-                    states: {
-                        select: {
-                            color: {
-                                linearGradient: { x1: 0, y1: 0, x2: 0, y2: 1 },
-                                stops: [[0, '#f59e0b'], [1, '#b45309']]
-                            },
-                            borderColor: '#ffffff',
-                            borderWidth: 2
-                        }
-                    }
-                }
-            },
-            exporting: {
-                enabled: true,
-                filename: title,
-                fallbackToExportServer: false,
-                sourceWidth: container.offsetWidth || null,
-                sourceHeight: container.offsetHeight || null,
-                buttons: {
-                    contextButton: {
-                        menuItems: [
-                            'viewFullscreen', 'printChart', 'separator',
-                            'downloadPNG', 'downloadJPEG', 'downloadSVG', 'separator',
-                            'downloadCSV', 'downloadXLS'
-                        ]
-                    }
-                }
-            },
-            series: [{ name: title, colorByPoint: true, data: rawSeriesData }],
-            drilldown: { breadcrumbs: { position: { align: 'right' } }, series: drilldownSeriesData }
-        });
-    }
-
-    // ===== 辅助函数（钻取图表） =====
-    function alarmStatDrillDownChartSafeForEachSeries(chart, callback) {
-        if (chart && chart.series && Array.isArray(chart.series)) {
-            for (var i = 0; i < chart.series.length; i++) {
-                callback(chart.series[i]);
-            }
-        }
-    }
-    function alarmStatDrillDownChartRestoreAllPointsOpacity(chart) {
-        alarmStatDrillDownChartSafeForEachSeries(chart, function(series) {
-            if (series.points && Array.isArray(series.points)) {
-                for (var i = 0; i < series.points.length; i++) {
-                    var point = series.points[i];
-                    if (point.graphic && point.graphic.element) {
-                        point.graphic.element.style.opacity = '';
-                    }
-                }
-            }
-        });
-    }
-    function alarmStatDrillDownChartDimOtherPoints(currentPoint, chart) {
-        alarmStatDrillDownChartSafeForEachSeries(chart, function(series) {
-            if (!series.points) return;
-            for (var i = 0; i < series.points.length; i++) {
-                var point = series.points[i];
-                var el = point.graphic && point.graphic.element;
-                if (!el) continue;
-                if (point === currentPoint || point.selected) {
-                    el.style.opacity = '';
+        APChart.renderDrilldownBar({
+            divId: divId,
+            title: title,
+            subtitle: subtitle,
+            yAxisTitle: yAxisTitle,
+            chartTitleFontSize: 13,
+            filename: title,
+            rawSeriesData: rawSeriesData,
+            drilldownSeriesData: drilldownSeriesData,
+            onDrilldown: function (point) {
+                if (isTypeChart) {
+                    setSelectedAlarmFilter(point.alarmType, '', false, false);
                 } else {
-                    el.style.opacity = '0.4';
+                    setSelectedAlarmFilter('', point.alarmLevel, false, false);
                 }
+                refreshOverview();
+            },
+            onDrillup: function () {
+                setSelectedAlarmFilter('', '', false, false);
+                refreshOverview();
+            },
+            onSelect: function (point, selected) {
+                if (isTypeChart) {
+                    setSelectedAlarmFilter(undefined, selected ? point.alarmLevel : '', true, false);
+                } else {
+                    setSelectedAlarmFilter(selected ? point.alarmType : '', undefined, false, true);
+                }
+                refreshOverview();
             }
         });
-    }
-    function alarmStatDrillDownChartResetAllPoints(chart) {
-        alarmStatDrillDownChartSafeForEachSeries(chart, function(series) {
-            if (!series.points) return;
-            for (var i = 0; i < series.points.length; i++) {
-                var point = series.points[i];
-                if (point.graphic && point.graphic.element) {
-                    point.graphic.element.style.transform = '';
-                    point.graphic.element.style.filter = '';
-                }
-                if (point.selected) {
-                    point.select(false);
-                }
-            }
-        });
-    }
-    function alarmStatDrillDownChartResetPointStyle(point) {
-        if (point && point.graphic && point.graphic.element) {
-            point.graphic.element.style.transform = '';
-            point.graphic.element.style.filter = '';
-        }
-    }
-    function alarmStatDrillDownChartApplyHighlightEffect(point) {
-        if (point && point.graphic && point.graphic.element) {
-            point.graphic.element.style.transform = 'translateY(-6px)';
-            point.graphic.element.style.filter = 'drop-shadow(0 4px 8px rgba(0,0,0,0.3))';
-        }
     }
 
     // ================================================================

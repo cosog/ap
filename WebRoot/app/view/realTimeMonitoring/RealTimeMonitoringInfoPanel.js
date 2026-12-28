@@ -19,19 +19,9 @@ var realtimeStatTabItems=[{
     	listeners: {
             resize: function (abstractcomponent, adjWidth, adjHeight, options) {
             	if(isNotVal($("#RealTimeMonitoringFESdiagramResultStatGraphPanelPieDiv_Id"))){
-            		if ($("#RealTimeMonitoringFESdiagramResultStatGraphPanelPieDiv_Id").highcharts() != undefined) {
-//            			highchartsResize("RealTimeMonitoringFESdiagramResultStatGraphPanelPieDiv_Id");
-            			var chart = $("#RealTimeMonitoringFESdiagramResultStatGraphPanelPieDiv_Id").highcharts();
-            			var series = chart.series[0];
-                        var data = series.data.map(function(point) {
-                        	return point.options;
-                        });
-                        var title = chart.title.textStr;
-                        var name = series.name;
-                        var colors = [];
-                        chart.destroy();
-                        ShowRealTimeMonitoringFESDiagramResultStatPieOrColChat(title, "RealTimeMonitoringFESdiagramResultStatGraphPanelPieDiv_Id", name, data, colors);
-                    }else{
+            		if (APChart.get("RealTimeMonitoringFESdiagramResultStatGraphPanelPieDiv_Id")) {
+            			APChart.resize("RealTimeMonitoringFESdiagramResultStatGraphPanelPieDiv_Id");
+            		}else{
                     	var toolTip=Ext.getCmp("RealTimeMonitoringFESdiagramResultStatGraphPanelPieToolTip_Id");
                     	if(!isNotVal(toolTip)){
                     		Ext.create('Ext.tip.ToolTip', {
@@ -62,20 +52,8 @@ var realtimeStatTabItems=[{
     	listeners: {
             resize: function (abstractcomponent, adjWidth, adjHeight, options) {
             	if(isNotVal($("#RealTimeMonitoringStatGraphPanelPieDiv_Id"))){
-            		if ($("#RealTimeMonitoringStatGraphPanelPieDiv_Id").highcharts() != undefined) {
-//            			highchartsResize("RealTimeMonitoringStatGraphPanelPieDiv_Id");
-            			
-            			
-            			var chart = $("#RealTimeMonitoringStatGraphPanelPieDiv_Id").highcharts();
-            			var series = chart.series[0];
-                        var data = series.data.map(function(point) {
-                        	return point.options;
-                        });
-                        var title = chart.title.textStr;
-                        var name = series.name;
-                        var colors = [];
-                        chart.destroy();
-                        ShowRealTimeMonitoringStatPieOrColChat(title, "RealTimeMonitoringStatGraphPanelPieDiv_Id", name, data, colors);
+            		if (APChart.get("RealTimeMonitoringStatGraphPanelPieDiv_Id")) {
+            			APChart.resize("RealTimeMonitoringStatGraphPanelPieDiv_Id");
             		}else{
                     	var toolTip=Ext.getCmp("RealTimeMonitoringStatGraphPanelPieToolTip_Id");
                     	if(!isNotVal(toolTip)){
@@ -106,19 +84,8 @@ var realtimeStatTabItems=[{
     	listeners: {
             resize: function (abstractcomponent, adjWidth, adjHeight, options) {
             	if(isNotVal($("#RealTimeMonitoringRunStatusStatGraphPanelPieDiv_Id"))){
-            		if ($("#RealTimeMonitoringRunStatusStatGraphPanelPieDiv_Id").highcharts() != undefined) {
-//            			highchartsResize("RealTimeMonitoringRunStatusStatGraphPanelPieDiv_Id");
-            			
-            			var chart = $("#RealTimeMonitoringRunStatusStatGraphPanelPieDiv_Id").highcharts();
-            			var series = chart.series[0];
-                        var data = series.data.map(function(point) {
-                        	return point.options;
-                        });
-                        var title = chart.title.textStr;
-                        var name = series.name;
-                        var colors = [];
-                        chart.destroy();
-                        ShowRealTimeMonitoringRunStatusStatPieOrColChat(title, "RealTimeMonitoringRunStatusStatGraphPanelPieDiv_Id", name, data, colors);
+            		if (APChart.get("RealTimeMonitoringRunStatusStatGraphPanelPieDiv_Id")) {
+            			APChart.resize("RealTimeMonitoringRunStatusStatGraphPanelPieDiv_Id");
             		}else{
                     	var toolTip=Ext.getCmp("RealTimeMonitoringRunStatusStatGraphPanelPieToolTip_Id");
                     	if(!isNotVal(toolTip)){
@@ -149,19 +116,8 @@ var realtimeStatTabItems=[{
     	listeners: {
             resize: function (abstractcomponent, adjWidth, adjHeight, options) {
             	if(isNotVal($("#RealTimeMonitoringNumStatusStatGraphPanelPieDiv_Id"))){
-            		if ($("#RealTimeMonitoringNumStatusStatGraphPanelPieDiv_Id").highcharts() != undefined) {
-//            			highchartsResize("RealTimeMonitoringNumStatusStatGraphPanelPieDiv_Id");
-            			
-            			var chart = $("#RealTimeMonitoringNumStatusStatGraphPanelPieDiv_Id").highcharts();
-            			var series = chart.series[0];
-                        var data = series.data.map(function(point) {
-                        	return point.options;
-                        });
-                        var title = chart.title.textStr;
-                        var name = series.name;
-                        var colors = [];
-                        chart.destroy();
-                        ShowRealTimeMonitoringNumStatusStatPieOrColChat(title, "RealTimeMonitoringNumStatusStatGraphPanelPieDiv_Id", name, data, colors);
+            		if (APChart.get("RealTimeMonitoringNumStatusStatGraphPanelPieDiv_Id")) {
+            			APChart.resize("RealTimeMonitoringNumStatusStatGraphPanelPieDiv_Id");
             		}else{
                     	var toolTip=Ext.getCmp("RealTimeMonitoringNumStatusStatGraphPanelPieDiv_Id");
                     	if(!isNotVal(toolTip)){
@@ -186,8 +142,8 @@ var realtimeStatTabItems=[{
 //	listeners: {
 //        resize: function (abstractcomponent, adjWidth, adjHeight, options) {
 //        	if(isNotVal($("#RealTimeMonitoringStatGraphPanelPieDiv_Id"))){
-//        		if ($("#RealTimeMonitoringDeviceTypeStatPieDiv_Id").highcharts() != undefined) {
-//        			highchartsResize("RealTimeMonitoringDeviceTypeStatPieDiv_Id");
+//        		if (APChart.get("RealTimeMonitoringDeviceTypeStatPieDiv_Id") != undefined) {
+//        			APChart.resize("RealTimeMonitoringDeviceTypeStatPieDiv_Id");
 //        		}else{
 //                	var toolTip=Ext.getCmp("RealTimeMonitoringDeviceTypeStatPieToolTip_Id");
 //                	if(!isNotVal(toolTip)){
@@ -252,8 +208,8 @@ var realtimeCurveAndTableTabPanelItems=[{
                 html: '<div id="FSDiagramAnalysisSingleWellboreDetailsDiv1_id" style="width:100%;height:100%;"></div>',
                 listeners: {
                     resize: function (abstractcomponent, adjWidth, adjHeight, options) {
-                        if ($("#FSDiagramAnalysisSingleWellboreDetailsDiv1_id").highcharts() != undefined) {
-                            highchartsResize("FSDiagramAnalysisSingleWellboreDetailsDiv1_id");
+                        if (APChart.get("FSDiagramAnalysisSingleWellboreDetailsDiv1_id") != undefined) {
+                            APChart.resize("FSDiagramAnalysisSingleWellboreDetailsDiv1_id");
                         }
                     }
                 }
@@ -266,8 +222,8 @@ var realtimeCurveAndTableTabPanelItems=[{
                 html: '<div id="FSDiagramAnalysisSingleWellboreDetailsDiv2_id" style="width:100%;height:100%;"></div>',
                 listeners: {
                     resize: function (abstractcomponent, adjWidth, adjHeight, options) {
-                        if ($("#FSDiagramAnalysisSingleWellboreDetailsDiv2_id").highcharts() != undefined) {
-                            highchartsResize("FSDiagramAnalysisSingleWellboreDetailsDiv2_id");
+                        if (APChart.get("FSDiagramAnalysisSingleWellboreDetailsDiv2_id") != undefined) {
+                            APChart.resize("FSDiagramAnalysisSingleWellboreDetailsDiv2_id");
                         }
                     }
                 }
@@ -293,8 +249,8 @@ var realtimeCurveAndTableTabPanelItems=[{
                 html: '<div id="FSDiagramAnalysisSingleWellboreDetailsDiv3_id" style="width:100%;height:100%;"></div>',
                 listeners: {
                     resize: function (abstractcomponent, adjWidth, adjHeight, options) {
-                        if ($("#FSDiagramAnalysisSingleWellboreDetailsDiv3_id").highcharts() != undefined) {
-                            highchartsResize("FSDiagramAnalysisSingleWellboreDetailsDiv3_id");
+                        if (APChart.get("FSDiagramAnalysisSingleWellboreDetailsDiv3_id") != undefined) {
+                            APChart.resize("FSDiagramAnalysisSingleWellboreDetailsDiv3_id");
                         }
                     }
                 }
@@ -307,8 +263,8 @@ var realtimeCurveAndTableTabPanelItems=[{
                 html: '<div id="FSDiagramAnalysisSingleWellboreDetailsDiv4_id" style="width:100%;height:100%;"></div>',
                 listeners: {
                     resize: function (abstractcomponent, adjWidth, adjHeight, options) {
-                        if ($("#FSDiagramAnalysisSingleWellboreDetailsDiv4_id").highcharts() != undefined) {
-                            highchartsResize("FSDiagramAnalysisSingleWellboreDetailsDiv4_id");
+                        if (APChart.get("FSDiagramAnalysisSingleWellboreDetailsDiv4_id") != undefined) {
+                            APChart.resize("FSDiagramAnalysisSingleWellboreDetailsDiv4_id");
                         }
                     }
                 }
@@ -359,8 +315,8 @@ var realtimeCurveAndTableTabPanelItems=[{
                 html: '<div id="FSDiagramAnalysisSingleSurfaceDetailsDiv1_id" style="width:100%;height:100%;"></div>',
                 listeners: {
                     resize: function (abstractcomponent, adjWidth, adjHeight, options) {
-                        if ($("#FSDiagramAnalysisSingleSurfaceDetailsDiv1_id").highcharts() != undefined) {
-                            highchartsResize("FSDiagramAnalysisSingleSurfaceDetailsDiv1_id");
+                        if (APChart.get("FSDiagramAnalysisSingleSurfaceDetailsDiv1_id") != undefined) {
+                            APChart.resize("FSDiagramAnalysisSingleSurfaceDetailsDiv1_id");
                         }
                     }
                 }
@@ -373,8 +329,8 @@ var realtimeCurveAndTableTabPanelItems=[{
                 html: '<div id="FSDiagramAnalysisSingleSurfaceDetailsDiv2_id" style="width:100%;height:100%;"></div>',
                 listeners: {
                     resize: function (abstractcomponent, adjWidth, adjHeight, options) {
-                        if ($("#FSDiagramAnalysisSingleSurfaceDetailsDiv2_id").highcharts() != undefined) {
-                            highchartsResize("FSDiagramAnalysisSingleSurfaceDetailsDiv2_id");
+                        if (APChart.get("FSDiagramAnalysisSingleSurfaceDetailsDiv2_id") != undefined) {
+                            APChart.resize("FSDiagramAnalysisSingleSurfaceDetailsDiv2_id");
                         }
                     }
                 }
@@ -399,8 +355,8 @@ var realtimeCurveAndTableTabPanelItems=[{
                 html: '<div id="FSDiagramAnalysisSingleSurfaceDetailsDiv3_id" style="width:100%;height:100%;"></div>',
                 listeners: {
                     resize: function (abstractcomponent, adjWidth, adjHeight, options) {
-                        if ($("#FSDiagramAnalysisSingleSurfaceDetailsDiv3_id").highcharts() != undefined) {
-                            highchartsResize("FSDiagramAnalysisSingleSurfaceDetailsDiv3_id");
+                        if (APChart.get("FSDiagramAnalysisSingleSurfaceDetailsDiv3_id") != undefined) {
+                            APChart.resize("FSDiagramAnalysisSingleSurfaceDetailsDiv3_id");
                         }
                     }
                 }
@@ -413,8 +369,8 @@ var realtimeCurveAndTableTabPanelItems=[{
                 html: '<div id="FSDiagramAnalysisSingleSurfaceDetailsDiv4_id" style="width:100%;height:100%;"></div>',
                 listeners: {
                     resize: function (abstractcomponent, adjWidth, adjHeight, options) {
-                        if ($("#FSDiagramAnalysisSingleSurfaceDetailsDiv4_id").highcharts() != undefined) {
-                            highchartsResize("FSDiagramAnalysisSingleSurfaceDetailsDiv4_id");
+                        if (APChart.get("FSDiagramAnalysisSingleSurfaceDetailsDiv4_id") != undefined) {
+                            APChart.resize("FSDiagramAnalysisSingleSurfaceDetailsDiv4_id");
                         }
                     }
                 }
@@ -440,10 +396,7 @@ var realtimeCurveAndTableTabPanelItems=[{
     				var containerChildren=container[0].children;
     				if(containerChildren!=undefined && containerChildren.length>0){
     					for(var i=0;i<containerChildren.length;i++){
-    						var chart = $("#"+containerChildren[i].id).highcharts(); 
-    						if(isNotVal(chart)){
-    							highchartsResize(containerChildren[i].id);
-    						}
+    						APChart.resize(containerChildren[i].id);
     					}
     				}
     			}

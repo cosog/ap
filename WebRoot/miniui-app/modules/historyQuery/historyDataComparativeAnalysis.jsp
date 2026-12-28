@@ -634,7 +634,7 @@
         
         function initComparativeAnalysisCurveChartFn(series, divId, title, subtitle, xtitle, yAxis,legend,timeFormat) {
         	if($("#"+divId)!=undefined && $("#"+divId)[0]!=undefined){
-        		_curveChart = new Highcharts.Chart({
+        		_curveChart = APChart.renderFromConfig({
         	        chart: {
         	            renderTo: divId, type: 'spline', shadow: false, borderWidth: 0, zoomType: 'xy',
         	            zooming: { mouseWheel: { enabled: false } }
@@ -646,7 +646,7 @@
         	        xAxis: {
         	            type: 'datetime', title: { text: xtitle },
         	            labels: {
-        	                formatter: function () { return this.axis.chart.time.dateFormat(timeFormat, this.value); },
+        	                formatter: function () { return APChart.dateFormat(timeFormat, this.value); },
         	                autoRotation:true, rotation: -45
         	            }
         	        },
@@ -676,7 +676,7 @@
         	            enabled: legend, borderWidth: 0, itemHiddenStyle: { textDecoration: 'none' }
         	        },
         	        series: series
-        	    });
+        	    }, divId);
         	}
         };
         

@@ -125,7 +125,7 @@ String path = request.getContextPath();
             // ★ 与主 JS 中的调用一字不差
             initDeviceRealtimeMonitoringStockChartFn(
                 series, undefined, 'curveContainer', title, '',
-                _loginUserLanguageResource.time, legendName[0], ['#7cb5ec'],
+                _loginUserLanguageResource.time, legendName[0], undefined,
                 false, true, false, '%H:%M', maxValue, minValue, false
             );
         }
@@ -137,112 +137,14 @@ String path = request.getContextPath();
                                                            xtitle, yTitle, color, legend, navigator,
                                                            scrollbar, timeFormat, maxValue, minValue, yAxisOpposite) {
             if ($("#" + divId).length === 0) return;
-            var lang = _loginUserLanguageResource || {};
-            var hourLabel = lang.hour;
-            var allLabel = lang.all;
-            var fontSize = chartTitleFontSize;
-
-            new Highcharts.stockChart({
-                chart: {
-                    renderTo: divId, type: 'spline', shadow: false, borderWidth: 0,
-                    zooming: { mouseWheel: { enabled: false } },
-                    zoomType: 'xy', animation: false
-                },
-                time: { timezoneOffset: new Date().getTimezoneOffset() },
-                credits: { enabled: false },
-                navigator: {
-                    enabled: navigator !== false,
-                    maskInside: true,
-                    series: {
-                        data: series[0].data,
-                        dataGrouping: { enabled: true, groupPixelWidth: 8, approximation: 'average' },
-                        turboThreshold: 5000, animation: false
-                    }
-                },
-                scrollbar: { enabled: scrollbar === true },
-                rangeSelector: {
-                    buttons: [
-                        { count: 1,  type: 'hour', text: '1'  + hourLabel },
-                        { count: 6,  type: 'hour', text: '6'  + hourLabel },
-                        { count: 12, type: 'hour', text: '12' + hourLabel },
-                        { count: 24, type: 'hour', text: '24' + hourLabel },
-                        { type: 'all', text: allLabel }
-                    ],
-                    buttonTheme: { width: getLabelWidth('24' + hourLabel) },
-                    dropdown: 'responsive', inputEnabled: false, selected: 0
-                },
-                title: { text: title, style: { fontSize: fontSize } },
-                subtitle: { text: subtitle },
-                colors: color,
-                xAxis: {
-                    type: 'datetime',
-                    title: { text: xtitle },
-                    tickPixelInterval: 120,
-                    minTickInterval: 5 * 60 * 1000,
-                    labels: {
-                        formatter: function () {
-                            var minTime = this.axis.min, maxTime = this.axis.max;
-                            var minDate = new Date(minTime), maxDate = new Date(maxTime);
-                            minDate.setHours(0, 0, 0, 0);
-                            maxDate.setHours(0, 0, 0, 0);
-                            return minDate.getTime() !== maxDate.getTime()
-                                ? this.axis.chart.time.dateFormat('%m-%d %H:%M', this.value)
-                                : this.axis.chart.time.dateFormat('%H:%M', this.value);
-                        },
-                        autoRotation: true, rotation: -45
-                    }
-                },
-                yAxis: {
-                    max: maxValue || null, min: minValue || null,
-                    lineWidth: 1, tickWidth: 1, tickLength: 5,
-                    title: { text: yTitle },
-                    opposite: yAxisOpposite || false
-                },
-                tooltip: {
-                    crosshairs: true, shared: true, valueDecimals: 2,
-                    style: { color: '#333333', fontSize: '12px', padding: '8px' },
-                    dateTimeLabelFormats: {
-                        millisecond: '%Y-%m-%d %H:%M:%S.%L',
-                        second: '%Y-%m-%d %H:%M:%S',
-                        minute: '%Y-%m-%d %H:%M',
-                        hour: '%Y-%m-%d %H',
-                        day: '%Y-%m-%d',
-                        week: '%m-%d',
-                        month: '%Y-%m',
-                        year: '%Y'
-                    }
-                },
-                exporting: {
-                    enabled: true, filename: title, fallbackToExportServer: false,
-                    sourceWidth: $("#" + divId)[0] ? $("#" + divId)[0].offsetWidth : null,
-                    sourceHeight: $("#" + divId)[0] ? $("#" + divId)[0].offsetHeight : null,
-                    buttons: {
-                        contextButton: {
-                            menuItems: ['viewFullscreen', 'printChart', 'separator',
-                                        'downloadPNG', 'downloadJPEG', 'downloadSVG',
-                                        'separator', 'downloadCSV', 'downloadXLS']
-                        }
-                    }
-                },
-                plotOptions: {
-                    spline: {
-                        lineWidth: 1, fillOpacity: 0.3,
-                        marker: {
-                            enabled: true, radius: 3,
-                            states: { hover: { enabled: true, radius: 6 } }
-                        },
-                        shadow: true,
-                        dataGrouping: { enabled: false, groupPixelWidth: 20, approximation: 'average' },
-                        turboThreshold: 5000, animation: false
-                    }
-                },
-                legend: {
-                    layout: 'horizontal', align: 'center', verticalAlign: 'bottom',
-                    enabled: legend || false, borderWidth: 0,
-                    itemHiddenStyle: { textDecoration: 'none' }
-                },
-                series: series
+            var option = APChart.buildBaseOption({
+                title: title, subtitle: subtitle, xtitle: xtitle, yTitle: yTitle,
+                colors: color, legend: legend, navigator: navigator !== false,
+                timeFormat: timeFormat, maxValue: maxValue || null, minValue: minValue || null,
+                yAxisOpposite: yAxisOpposite || false, series: series,
+                chartTitleFontSize: chartTitleFontSize
             });
+            APChart.render(divId, option, { filename: title, rangeButtons: navigator !== false });
         }
 
         // ================================================================

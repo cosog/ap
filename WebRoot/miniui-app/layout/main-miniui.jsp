@@ -912,20 +912,6 @@ request.setAttribute("browserLang", browserLang);
                     });
                 }
             }
-            // 上下游交互
-            else if (activeId === 'UpstreamAndDownstreamInteraction') {
-                if (funcCode === "SRPUPONLINEDATA" || funcCode === "SRPDOWNONLINEDATA") {
-                    forwardToIframe(activeId, {
-                        action: 'updateUpDownData',
-                        data: data
-                    });
-                } else if (funcCode === "ADEXITANDDEVICEOFFLINE_SRP") {
-                    forwardToIframe(activeId, {
-                        action: 'adExitAndDeviceOffline',
-                        data: data
-                    });
-                }
-            }
 
             //console.log('WebSocket 消息已转发到模块:', activeId, 'functionCode:', funcCode);
         } catch (e) {
@@ -1036,14 +1022,6 @@ request.setAttribute("browserLang", browserLang);
             }, 1000);
         }
         
-        $(window).resize(function() {
-            $('.highcharts-container').each(function() {
-                try {
-                    var chart = $(this).highcharts();
-                    if (chart) chart.reflow();
-                } catch(e) {}
-            });
-        });
         
      // ================================================================
      // 监听子模块的消息（iframe → 主界面）

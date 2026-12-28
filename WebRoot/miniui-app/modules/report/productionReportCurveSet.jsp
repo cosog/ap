@@ -272,6 +272,11 @@ String path = request.getContextPath();
                 }
             });
 
+            // 与保存请求独立：先按设置动态更新父页面对应曲线的 Y 轴最大/最小值
+            if (typeof window.updateReportCurveYAxisFromSet === 'function') {
+                window.updateReportCurveYAxisFromSet(curveData, reportType);
+            }
+
             mini.mask({
                 el: document.body,
                 cls: 'mini-mask-loading',
@@ -293,18 +298,14 @@ String path = request.getContextPath();
                 success: function (result) {
                     mini.unmask(document.body);
                     if (result && result.success) {
-                        // 1. 刷新父页面曲线
-                        if (typeof window._parentReloadCurve === 'function') {
-                            window._parentReloadCurve();
-                        }
-                        // 2. 父页面弹出提示（不受子窗口关闭影响）
+                        // 1. 父页面弹出提示（不受子窗口关闭影响）
                         if (typeof window._parentShowAlert === 'function') {
                             window._parentShowAlert(
                                 _loginUserLanguageResource.savedSuccessfully,
                                 _loginUserLanguageResource.tip
                             );
                         }
-                        // 3. 关闭子窗口
+                        // 2. 关闭子窗口
                         setTimeout(function () {
                             window.CloseOwnerWindow('ok');
                         }, 100);

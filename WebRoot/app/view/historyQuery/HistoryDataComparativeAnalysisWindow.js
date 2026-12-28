@@ -319,8 +319,8 @@ Ext.define("AP.view.historyQuery.HistoryDataComparativeAnalysisWindow", {
                 	html: '<div id="HistoryDataComparativeAnalysisCurveDiv_Id" style="width:100%;height:100%;"></div>',
                     listeners: {
                         resize: function () {
-                        	if ($("#HistoryDataComparativeAnalysisCurveDiv_Id").highcharts() != undefined) {
-                        		highchartsResize("HistoryDataComparativeAnalysisCurveDiv_Id");
+                        	if (APChart.get("HistoryDataComparativeAnalysisCurveDiv_Id") != undefined) {
+                        		APChart.resize("HistoryDataComparativeAnalysisCurveDiv_Id");
                         	}
                         }
                     }
@@ -531,7 +531,7 @@ function getComparativeAnalysisCurveData() {
 
 function initComparativeAnalysisCurveChartFn(series, divId, title, subtitle, xtitle, yAxis,legend,timeFormat) {
 	if($("#"+divId)!=undefined && $("#"+divId)[0]!=undefined){
-	    var mychart = new Highcharts.Chart({
+	    var mychart = APChart.renderFromConfig({
 	        chart: {
 	            renderTo: divId, type: 'spline', shadow: false, borderWidth: 0, zoomType: 'xy',
 	            zooming: { mouseWheel: { enabled: false } }
@@ -543,7 +543,7 @@ function initComparativeAnalysisCurveChartFn(series, divId, title, subtitle, xti
 	        xAxis: {
 	            type: 'datetime', title: { text: xtitle },
 	            labels: {
-	                formatter: function () { return this.axis.chart.time.dateFormat(timeFormat, this.value); },
+	                formatter: function () { return APChart.dateFormat(timeFormat, this.value); },
 	                autoRotation:true, rotation: -45
 	            }
 	        },
@@ -557,15 +557,6 @@ function initComparativeAnalysisCurveChartFn(series, divId, title, subtitle, xti
 	        },
 	        exporting: {
 	            enabled: true, fallbackToExportServer: false, filename: title,
-	            menuItemDefinitions: {
-	                chartConfig: {
-        				text: loginUserLanguageResource.diagramSet,
-        				onclick: function() {
-        					var window = Ext.create("AP.view.historyQuery.HistoryCurveSetWindow", { title: loginUserLanguageResource.historyDiagramSet });
-                            window.show();
-        				}
-        			}
-	            },
 	            buttons: {
 	    	    	contextButton: {
 	    	    		menuItems: ['viewFullscreen','printChart','separator','downloadPNG','downloadJPEG','downloadSVG','separator','downloadXLS']
@@ -582,6 +573,6 @@ function initComparativeAnalysisCurveChartFn(series, divId, title, subtitle, xti
 	            enabled: legend, borderWidth: 0, itemHiddenStyle: { textDecoration: 'none' }
 	        },
 	        series: series
-	    });
+	    }, divId);
 	}
 };

@@ -30,10 +30,10 @@ Ext.define('AP.store.realTimeMonitoring.SingleFESDiagramDetailsChartsStore', {
                 }
                 
                 if(activeId=="RealTimeMonitoringFSDiagramAnalysisTabPanel_Id"){
-                	showFSDiagramFromPumpcard(get_rawData, "FSDiagramAnalysisSingleWellboreDetailsDiv1_id"); // 调用画泵功图的函数
-                	showRodPress(get_rawData, "FSDiagramAnalysisSingleWellboreDetailsDiv2_id");    // 调用画杆柱应力的函数
-                	showPumpCard(get_rawData, "FSDiagramAnalysisSingleWellboreDetailsDiv3_id"); // 调用画泵功图的函数
-                	showPumpEfficiency(get_rawData, "FSDiagramAnalysisSingleWellboreDetailsDiv4_id");    // 调用画泵效组成的函数
+                	try { showFSDiagramFromPumpcard(get_rawData, "FSDiagramAnalysisSingleWellboreDetailsDiv1_id"); } catch (e) { console.error('wellboreChart1 render failed', e); } // 调用画泵功图的函数
+                	try { showRodPress(get_rawData, "FSDiagramAnalysisSingleWellboreDetailsDiv2_id"); } catch (e) { console.error('wellboreChart2 render failed', e); }    // 调用画杆柱应力的函数
+                	try { showPumpCard(get_rawData, "FSDiagramAnalysisSingleWellboreDetailsDiv3_id"); } catch (e) { console.error('wellboreChart3 render failed', e); } // 调用画泵功图的函数
+                	try { showPumpEfficiency(get_rawData, "FSDiagramAnalysisSingleWellboreDetailsDiv4_id"); } catch (e) { console.error('wellboreChart4 render failed', e); }    // 调用画泵效组成的函数
                 }else if(activeId=="RealTimeMonitoringFSDiagramAnalysisSurfaceTabPanel_Id"){
                 	var deltaRadius=parseFloat(get_rawData.deltaRadius);
                 	var expectedTorqueChartTitle=loginUserLanguageResource.torqueCurve;

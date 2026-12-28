@@ -7,6 +7,7 @@ var _reportLevel1Data = [];
 var _reportLevel2Data = [];
 var _reportCurrentLevel1 = null;
 var _reportCurrentLevel2 = null;
+var _reportCurveItemCodesMap = {};
 var _reportCurrentDeviceType = '';
 
 var _reportModuleRight = { viewFlag: 0, editFlag: 0, controlFlag: 0 };
@@ -1065,6 +1066,7 @@ function buildAndRenderCurve(result, divId, timeFormat, titleKey, graphicSetKey)
     var legendName     = result.curveItems || [];
     var curveConf      = result.curveConf || [];
     var curveItemCodes = result.curveItemCodes || [];
+    _reportCurveItemCodesMap[divId] = curveItemCodes.slice();
 
     var defaultColors = ['#7cb5ec', '#434348', '#90ed7d', '#f7a35c', '#8085e9',
                          '#f15c80', '#e4d354', '#2b908f', '#f45b5b', '#91e8e1'];
@@ -1111,7 +1113,7 @@ function buildAndRenderCurve(result, divId, timeFormat, titleKey, graphicSetKey)
             var calDate = (data[j].calDate || '').replace(/-/g, '/');
             var rawVal = data[j].data ? data[j].data[i] : null;
 
-            // 空字符串 / 非数字 → null（避免 Highcharts error #14）
+            // 空字符串 / 非数字 → null
             var numVal = null;
             if (rawVal !== '' && rawVal !== null && rawVal !== undefined) {
                 var parsed = parseFloat(rawVal);
@@ -1186,31 +1188,15 @@ function initSingleWellReportCurveChartFn(series, tickInterval, divId, title,
                                           subtitle, xtitle, yAxis, color, legend, timeFormat,
                                           enableChartConfig) {
     if ($('#' + divId) == undefined || $('#' + divId)[0] == undefined) return;
-    
-    // ★ 构造导出菜单项
-    var menuItems = ['viewFullscreen', 'printChart',
-                     'downloadPNG', 'downloadJPEG', 'downloadSVG',
-                     'downloadXLS'];
-    var menuItemDefinitions = {};
- // ★ 只有启用图形设置时才追加 "图形设置" 菜单
-    if (enableChartConfig) {
-        menuItems.push('chartConfig');
-        menuItemDefinitions.chartConfig = {
-            text: _loginUserLanguageResource.diagramSet,
-            onclick: function () {
-                openSingleWellCurveSetWindow();
-            }
-        };
-    }
+    var customButtons = enableChartConfig ? [{
+        text: _loginUserLanguageResource.diagramSet,
+        onclick: function () { openSingleWellCurveSetWindow(); }
+    }] : [];
 
-    new Highcharts.Chart({
+    APChart.renderFromConfig({
         chart: {
-            renderTo: divId,
-            type: 'spline',
-            shadow: false,
-            borderWidth: 0,
-            zoomType: 'xy',
-            zooming: { mouseWheel: { enabled: false } }
+            renderTo: divId, type: 'spline', animation: false,
+            zoomType: 'xy', zooming: { mouseWheel: { enabled: false } }
         },
         time: { timezoneOffset: new Date().getTimezoneOffset() },
         credits: { enabled: false },
@@ -1226,7 +1212,7 @@ function initSingleWellReportCurveChartFn(series, tickInterval, divId, title,
             tickPixelInterval: tickInterval,
             labels: {
                 formatter: function () {
-                    return this.axis.chart.time.dateFormat(timeFormat, this.value);
+                    return APChart.dateFormat(timeFormat, this.value);
                 },
                 autoRotation: true,
                 rotation: -45
@@ -1236,37 +1222,17 @@ function initSingleWellReportCurveChartFn(series, tickInterval, divId, title,
         tooltip: {
             crosshairs: true,
             shared: true,
-            style: { color: '#333333', fontSize: '12px', padding: '8px' },
-            dateTimeLabelFormats: {
-                millisecond: '%Y-%m-%d %H:%M:%S.%L',
-                second: '%Y-%m-%d %H:%M:%S',
-                minute: '%Y-%m-%d %H:%M',
-                hour: '%Y-%m-%d %H',
-                day: '%Y-%m-%d',
-                week: '%m-%d',
-                month: '%Y-%m',
-                year: '%Y'
-            }
+            timeFormat: timeFormat,
+            style: { color: '#333333', fontSize: '12px', padding: '8px' }
         },
         exporting: {
             enabled: true,
-            filename: title,
-            fallbackToExportServer: false,
-            menuItemDefinitions: menuItemDefinitions,
-            buttons: {
-                contextButton: {
-                    menuItems: menuItems
-                }
-            }
+            filename: title
         },
         plotOptions: {
             spline: {
                 fillOpacity: 0.3,
-                marker: {
-                    enabled: true, radius: 3,
-                    states: { hover: { enabled: true, radius: 6 } }
-                },
-                shadow: true
+                marker: { enabled: false }
             }
         },
         legend: {
@@ -1274,11 +1240,10 @@ function initSingleWellReportCurveChartFn(series, tickInterval, divId, title,
             align: 'center',
             verticalAlign: 'bottom',
             enabled: legend,
-            borderWidth: 0,
-            itemHiddenStyle: { textDecoration: 'none' }
+            borderWidth: 0
         },
         series: series
-    });
+    }, divId, { customButtons: customButtons });
 }
 
 //================================================================
@@ -1334,6 +1299,35 @@ function openSingleWellCurveSetWindow() {
 }
 
 // ================================================================
+// ================================================================
+//单井日报 - 图形配置保存时动态更新对应曲线的 Y 轴最大/最小值（与保存请求独立）
+// ================================================================
+function updateReportCurveYAxisFromSet(curveData, reportType) {
+    if (!curveData || !curveData.length) return;
+    var divId = (reportType === 2) ? 'swHourlyCurveDiv' : 'swRangeCurveDiv';
+    var wrap = APChart.get(divId);
+    if (!wrap) return;
+    var opt = wrap.getOption();
+    var series = opt && opt.series;
+    var codes = _reportCurveItemCodesMap[divId] || [];
+    if (!series || !series.length) return;
+    for (var i = 0; i < series.length; i++) {
+        var code = codes[i];
+        if (!code) continue;
+        for (var k = 0; k < curveData.length; k++) {
+            var g = curveData[k];
+            if (!g.itemCode || String(g.itemCode).toUpperCase() !== String(code).toUpperCase()) continue;
+            var maxVal = (g.yAxisMaxValue !== '' && g.yAxisMaxValue != null && !isNaN(parseFloat(g.yAxisMaxValue)))
+                ? parseFloat(g.yAxisMaxValue) : null;
+            var minVal = (g.yAxisMinValue !== '' && g.yAxisMinValue != null && !isNaN(parseFloat(g.yAxisMinValue)))
+                ? parseFloat(g.yAxisMinValue) : null;
+            var axisIndex = series[i].yAxisIndex || 0;
+            APChart.setYAxisRange(divId, axisIndex, maxVal, minVal);
+            break;
+        }
+    }
+}
+window.updateReportCurveYAxisFromSet = updateReportCurveYAxisFromSet;
 // 单井日报 - 清空
 // ================================================================
 function clearSingleWellReportContent() {

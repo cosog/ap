@@ -464,7 +464,7 @@ function handleBusinessMessage(data) {
                             var containerChildren = container[0].children;
                             if (containerChildren != undefined && containerChildren.length > 0) {
                                 for (var i = 0; i < containerChildren.length; i++) {
-                                    var chart = $("#" + containerChildren[i].id).highcharts();
+                                    var chart = APChart.get(containerChildren[i].id);
                                     if (isNotVal(chart)) {
                                         var series = chart.series[0];
                                         for (var j = 0; j < data.CellInfo.length; j++) {
@@ -493,14 +493,16 @@ function handleBusinessMessage(data) {
                     	if(data.wellBoreChartsData!=undefined 
 //                    			&& data.wellBoreChartsData.resultStatus==1
                     			){
-                    		if(isNotVal(data.wellBoreChartsData.pumpFSDiagramData)){
-                        		showFSDiagramFromPumpcard(data.wellBoreChartsData, "FSDiagramAnalysisSingleWellboreDetailsDiv1_id"); // 调用画泵功图的函数
-                        	}else{
-                        		showSurfaceCard(data.wellBoreChartsData, "FSDiagramAnalysisSingleWellboreDetailsDiv1_id");
-                        	}
-                            showRodPress(data.wellBoreChartsData, "FSDiagramAnalysisSingleWellboreDetailsDiv2_id"); // 调用画杆柱应力的函数
-                            showPumpCard(data.wellBoreChartsData, "FSDiagramAnalysisSingleWellboreDetailsDiv3_id"); // 调用画泵功图的函数
-                            showPumpEfficiency(data.wellBoreChartsData, "FSDiagramAnalysisSingleWellboreDetailsDiv4_id"); // 调用画泵效组成的函数
+                    		try {
+	                    		if(isNotVal(data.wellBoreChartsData.pumpFSDiagramData)){
+	                        		showFSDiagramFromPumpcard(data.wellBoreChartsData, "FSDiagramAnalysisSingleWellboreDetailsDiv1_id"); // 调用画泵功图的函数
+	                        	}else{
+	                        		showSurfaceCard(data.wellBoreChartsData, "FSDiagramAnalysisSingleWellboreDetailsDiv1_id");
+	                        	}
+                    		} catch (e) { console.error('wellboreChart1 render failed', e); }
+                            try { showRodPress(data.wellBoreChartsData, "FSDiagramAnalysisSingleWellboreDetailsDiv2_id"); } catch (e) { console.error('wellboreChart2 render failed', e); } // 调用画杆柱应力的函数
+                            try { showPumpCard(data.wellBoreChartsData, "FSDiagramAnalysisSingleWellboreDetailsDiv3_id"); } catch (e) { console.error('wellboreChart3 render failed', e); } // 调用画泵功图的函数
+                            try { showPumpEfficiency(data.wellBoreChartsData, "FSDiagramAnalysisSingleWellboreDetailsDiv4_id"); } catch (e) { console.error('wellboreChart4 render failed', e); } // 调用画泵效组成的函数
                     	}
                     } else if (activeId == "RealTimeMonitoringFSDiagramAnalysisSurfaceTabPanel_Id") {
                         //地面分析
@@ -573,29 +575,6 @@ function handleBusinessMessage(data) {
                 }
             } catch (e) {
                 // 静默失败，不影响主流程
-            }
-        } else if (activeId.toUpperCase() == "UpstreamAndDownstreamInteraction".toUpperCase()) {
-            var gridPanel = Ext.getCmp("UpstreamAndDownstreamInteractionDeviceListGridPanel_Id");
-            if (isNotVal(gridPanel)) {
-                var store = gridPanel.getStore();
-                //更新概览表
-                for (var i = 0; i < store.getCount(); i++) {
-                    var record = store.getAt(i);
-                    if (record.data.id == data.deviceId) {
-                        record.set("commStatusName", loginUserLanguageResource.online);
-                        record.set("commStatus", 1);
-                        record.commit();
-                        var selectedWellId = parseInt(Ext.getCmp("UpstreamAndDownstreamInteractionDeviceListSelectRow_Id").getValue());
-                        if (selectedWellId == record.data.id) { //如果选中的是更新的井
-                            if (parseInt(record.data.commStatus) == 0) {
-                                Ext.getCmp("UpstreamAndDownstreamInteractionSendBtn_Id").disable();
-                            } else {
-                                Ext.getCmp("UpstreamAndDownstreamInteractionSendBtn_Id").enable();
-                            }
-                        }
-                        break;
-                    }
-                }
             }
         }
     } else if (data.functionCode.toUpperCase() == "deviceRealTimeMonitoringStatusData".toUpperCase()) { //接收到推送的通信数据
@@ -720,29 +699,6 @@ function handleBusinessMessage(data) {
             } catch (e) {
             	
             }
-        } else if (activeId.toUpperCase() == "UpstreamAndDownstreamInteraction".toUpperCase()) {
-            var gridPanel = Ext.getCmp("UpstreamAndDownstreamInteractionDeviceListGridPanel_Id");
-            if (isNotVal(gridPanel)) {
-                var store = gridPanel.getStore();
-                //更新概览表
-                for (var i = 0; i < store.getCount(); i++) {
-                    var record = store.getAt(i);
-                    if (record.data.id == data.deviceId) {
-                        record.set("commStatusName", data.commStatusName);
-                        record.set("commStatus", data.commStatus);
-                        record.commit();
-                        var selectedWellId = parseInt(Ext.getCmp("UpstreamAndDownstreamInteractionDeviceListSelectRow_Id").getValue());
-                        if (selectedWellId == record.data.id) { //如果选中的是更新的井
-                            if (parseInt(record.data.commStatus) == 0) {
-                                Ext.getCmp("UpstreamAndDownstreamInteractionSendBtn_Id").disable();
-                            } else {
-                                Ext.getCmp("UpstreamAndDownstreamInteractionSendBtn_Id").enable();
-                            }
-                        }
-                        break;
-                    }
-                }
-            }
         }
     } else if (data.functionCode.toUpperCase() == "DBMonitoringData".toUpperCase()) {
         if (activeId.toUpperCase() == "DeviceRealTimeMonitoring".toUpperCase()) {
@@ -848,64 +804,6 @@ function handleBusinessMessage(data) {
                 }
             }
         }
-    } else if (data.functionCode.toUpperCase() == "srpUpOnlineData".toUpperCase()) { //接收到推送 uponline 数据
-        if (activeId.toUpperCase() == "UpstreamAndDownstreamInteraction".toUpperCase()) {
-            var gridPanel = Ext.getCmp("UpstreamAndDownstreamInteractionDeviceListGridPanel_Id");
-            if (isNotVal(gridPanel)) {
-                var store = gridPanel.getStore();
-                //更新概览表
-                for (var i = 0; i < store.getCount(); i++) {
-                    var record = store.getAt(i);
-                    if (record.data.signinId == data.signinId) {
-                        record.set("upCommStatusName", (data.commStatus == 1 ? loginUserLanguageResource.goOnline : "离线"));
-                        record.set("upCommStatus", data.commStatus);
-                        record.commit();
-                        var selectedWellId = parseInt(Ext.getCmp("UpstreamAndDownstreamInteractionDeviceListSelectRow_Id").getValue());
-                        if (selectedWellId == record.data.id) { //如果选中的是更新的井
-                            if (parseInt(record.data.downCommStatus) == 0) {
-                                Ext.getCmp("UpstreamAndDownstreamInteractionSendBtn_Id").disable();
-                            } else if (parseInt(record.data.downCommStatus) == 1) {
-                                Ext.getCmp("UpstreamAndDownstreamInteractionSendBtn_Id").enable();
-                            }
-                        }
-                    }
-                }
-            }
-        }
-    } else if (data.functionCode.toUpperCase() == "srpDownOnlineData".toUpperCase()) { //接收到推送 uponline 数据
-        if (activeId.toUpperCase() == "UpstreamAndDownstreamInteraction".toUpperCase()) {
-            var gridPanel = Ext.getCmp("UpstreamAndDownstreamInteractionDeviceListGridPanel_Id");
-            if (isNotVal(gridPanel)) {
-                var store = gridPanel.getStore();
-                //更新概览表
-                for (var i = 0; i < store.getCount(); i++) {
-                    var record = store.getAt(i);
-                    if (record.data.signinId == data.signinId) {
-                        record.set("downCommStatusName", (data.commStatus == 1 ? loginUserLanguageResource.goOnline : "离线"));
-                        record.set("downCommStatus", data.commStatus);
-                        record.commit();
-                        var selectedWellId = parseInt(Ext.getCmp("UpstreamAndDownstreamInteractionDeviceListSelectRow_Id").getValue());
-                        if (selectedWellId == record.data.id) { //如果选中的是更新的井
-                            if (parseInt(record.data.downCommStatus) == 0) {
-                                Ext.getCmp("UpstreamAndDownstreamInteractionSendBtn_Id").disable();
-                            } else if (parseInt(record.data.downCommStatus) == 1) {
-                                Ext.getCmp("UpstreamAndDownstreamInteractionSendBtn_Id").enable();
-                            }
-                        }
-                    }
-                }
-            }
-        }
-    } else if (data.functionCode.toUpperCase() == "adExitAndDeviceOffline_srp".toUpperCase()) {
-        if (activeId.toUpperCase() == "UpstreamAndDownstreamInteraction".toUpperCase()) {
-            Ext.getCmp('UpstreamAndDownstreamInteractionDeviceListComb_Id').setValue('');
-            Ext.getCmp('UpstreamAndDownstreamInteractionDeviceListComb_Id').setRawValue('');
-            var gridPanel = Ext.getCmp("UpstreamAndDownstreamInteractionDeviceListGridPanel_Id");
-            if (isNotVal(gridPanel)) {
-                gridPanel.getSelectionModel().deselectAll(true);
-                gridPanel.getStore().load();
-            }
-        }
     } else if (data.functionCode.toUpperCase() == "ALARMACKED") {
         if (typeof alarmAlert !== 'undefined' && alarmAlert) {
             try {
@@ -988,7 +886,7 @@ function getDeviceFESDiagramResultTotal() {
                 Ext.getCmp("AlarmShowStyle_Id").setValue(JSON.stringify(result.AlarmShowStyle));
 
                 if (isNotVal($("#RealTimeMonitoringFESdiagramResultStatGraphPanelPieDiv_Id"))) {
-                    var chart = $("#RealTimeMonitoringFESdiagramResultStatGraphPanelPieDiv_Id").highcharts();
+                    var chart = APChart.get("RealTimeMonitoringFESdiagramResultStatGraphPanelPieDiv_Id");
                     if (isNotVal(chart)) {
                         var series = chart.series[0];
                         var pieDataStr = "[";
@@ -1033,7 +931,7 @@ function getDeviceCommStatusTotal() {
                 var online = result.online;
                 var goOnline = result.goOnline;
                 var offline = result.offline;
-                var chart = $("#RealTimeMonitoringStatGraphPanelPieDiv_Id").highcharts();
+                var chart = APChart.get("RealTimeMonitoringStatGraphPanelPieDiv_Id");
 
                 if (isNotVal(chart)) {
                     var series = chart.series[0];
@@ -1087,7 +985,7 @@ function getDeviceRunStatusTotal() {
             success: function (response) {
                 var result = Ext.JSON.decode(response.responseText);
                 Ext.getCmp("AlarmShowStyle_Id").setValue(JSON.stringify(result.AlarmShowStyle));
-                var chart = $("#RealTimeMonitoringRunStatusStatGraphPanelPieDiv_Id").highcharts();
+                var chart = APChart.get("RealTimeMonitoringRunStatusStatGraphPanelPieDiv_Id");
 
                 if (isNotVal(chart)) {
                     var series = chart.series[0];
@@ -1145,7 +1043,7 @@ function getDeviceNumStatusTotal() {
             success: function (response) {
                 var result = Ext.JSON.decode(response.responseText);
                 Ext.getCmp("AlarmShowStyle_Id").setValue(JSON.stringify(result.AlarmShowStyle));
-                var chart = $("#RealTimeMonitoringNumStatusStatGraphPanelPieDiv_Id").highcharts();
+                var chart = APChart.get("RealTimeMonitoringNumStatusStatGraphPanelPieDiv_Id");
 
                 if (isNotVal(chart)) {
                     var series = chart.series[0];

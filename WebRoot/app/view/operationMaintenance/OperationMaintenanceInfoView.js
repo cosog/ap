@@ -1958,8 +1958,8 @@ Ext.define("AP.view.operationMaintenance.OperationMaintenanceInfoView", {
         		    html: '<div id="OperationMaintenanceMonitorCurveDiv_Id" style="width:100%;height:100%;"></div>',
         	        listeners: {
         	            resize: function (abstractcomponent, adjWidth, adjHeight, options) {
-        	                if ($("#OperationMaintenanceMonitorCurveDiv_Id").highcharts() != undefined) {
-        	                	highchartsResize("OperationMaintenanceMonitorCurveDiv_Id");
+        	                if (APChart.get("OperationMaintenanceMonitorCurveDiv_Id") != undefined) {
+        	                	APChart.resizeContainer("OperationMaintenanceMonitorCurveDiv_Id");
         	                }
         	            }
         	        }
@@ -4007,169 +4007,59 @@ function getOperationMaintenanceMonitorCurveData(){
 }
 
 function initOperationMaintenanceMonitorCurveChartFn(series, tickInterval, divId, title, subtitle, xtitle, yAxis, color,legend,timeFormat) {
-	if($("#"+divId)!=undefined && $("#"+divId)[0]!=undefined){
-		var isZooming = false;
-        var zoomTimer = null;
-        var $container = $("#" + divId);
-        var panelId = "OperationMaintenanceMonitorCurveTabPanel_Id";
-        
-        var mychart = new Highcharts.Chart({
-	        chart: {
-	            renderTo: divId,
-	            type: 'spline',
-	            shadow: false,
-	            borderWidth: 0,
-	            zoomType: 'xy',
-	            zooming: {
-                    mouseWheel: {
-                        enabled: false
-                    }
-                },
-	            events: {
-                    // 监听缩放完成事件
-                    redraw: function() {
-                        // 缩放完成后隐藏遮罩
-                        if (isZooming) {
-                            setTimeout(function() {
-                                Ext.getCmp(panelId).getEl().unmask();
-                                isZooming = false;
-                                if (zoomTimer) clearTimeout(zoomTimer);
-                            }, 300);
-                        }
-                    }
+    if ($("#" + divId) != undefined && $("#" + divId)[0] != undefined) {
+        APChart.renderFromConfig({
+            chart: {
+                renderTo: divId, type: 'spline', animation: false,
+                zoomType: 'xy', zooming: { mouseWheel: { enabled: false } }
+            },
+            time: { timezoneOffset: new Date().getTimezoneOffset() },
+            credits: { enabled: false },
+            title: {
+                text: title,
+                style: { fontSize: (typeof chartTitleFontSize !== 'undefined' ? chartTitleFontSize : 14) }
+            },
+            subtitle: { text: subtitle },
+            colors: color,
+            xAxis: {
+                type: 'datetime',
+                title: { text: xtitle },
+                tickPixelInterval: tickInterval,
+                labels: {
+                    formatter: function () {
+                        return APChart.dateFormat(timeFormat, this.value);
+                    },
+                    autoRotation: true,
+                    rotation: -45
                 }
-	        },
-	        time: {
-	            timezoneOffset: new Date().getTimezoneOffset()   // 用户本地时区
-	        },
-	        credits: {
-	            enabled: false
-	        },
-	        title: {
-	            text: title,
-	            style: {
-	            	fontSize: chartTitleFontSize
-	            }
-	        },
-	        subtitle: {
-	            text: subtitle
-	        },
-	        colors: color,
-	        xAxis: {
-	            type: 'datetime',
-	            title: {
-	                text: xtitle
-	            },
-	            tickPixelInterval:tickInterval,
-	            labels: {
-	                formatter: function () {
-	                	return this.axis.chart.time.dateFormat(timeFormat, this.value);
-	                },
-	                autoRotation:true,//自动旋转
-	                rotation: -45 //倾斜度，防止数量过多显示不全  
-	            },
-	            events: {
-                    // 当范围即将改变时触发（缩放前）
-                    setExtremes: function(e) {
-                        // 检查范围是否真的会改变
-                        var currentMin = this.min;
-                        var currentMax = this.max;
-                        var newMin = e.min;
-                        var newMax = e.max;
-                        
-                        // 如果范围没有实际变化，不显示遮罩
-                        if (currentMin === newMin && currentMax === newMax) {
-                            return;
-                        }
-                        
-                        // 实际发生了缩放，显示遮罩
-                        if (!isZooming) {
-                            isZooming = true;
-                            Ext.getCmp(panelId).el.mask(loginUserLanguageResource.loadingData).show();
-                        }
-                        
-                        // 设置超时保护
-                        if (zoomTimer) clearTimeout(zoomTimer);
-                        zoomTimer = setTimeout(function() {
-                            if (isZooming) {
-                                Ext.getCmp(panelId).getEl().unmask();
-                                isZooming = false;
-                            }
-                        }, 5000);
-                    }
+            },
+            yAxis: yAxis,
+            tooltip: {
+                crosshairs: true,
+                shared: true,
+                timeFormat: timeFormat,
+                style: { color: '#333333', fontSize: '12px', padding: '8px' }
+            },
+            exporting: {
+                enabled: true,
+                filename: title + '-' + subtitle
+            },
+            plotOptions: {
+                spline: {
+                    fillOpacity: 0.3,
+                    marker: { enabled: false }
                 }
-	        },
-	        yAxis: yAxis,
-	        tooltip: {
-	            crosshairs: true, //十字准线
-	            shared: true,
-	            style: {
-	                color: '#333333',
-	                fontSize: '12px',
-	                padding: '8px'
-	            },
-	            dateTimeLabelFormats: {
-	                millisecond: '%Y-%m-%d %H:%M:%S.%L',
-	                second: '%Y-%m-%d %H:%M:%S',
-	                minute: '%Y-%m-%d %H:%M',
-	                hour: '%Y-%m-%d %H',
-	                day: '%Y-%m-%d',
-	                week: '%m-%d',
-	                month: '%Y-%m',
-	                year: '%Y'
-	            }
-	        },
-	        plotOptions: {
-	            spline: {
-	                fillOpacity: 0.3,
-	                shadow: true,
-	                events: {
-	                	legendItemClick: function(e){
-	                	}
-	                }
-	            }
-	        },
-	        legend: {
-	            layout: 'horizontal',//horizontal水平 vertical 垂直
-	            align: 'center',  //left，center 和 right
-	            verticalAlign: 'bottom',//top，middle 和 bottom
-	            enabled: legend,
-	            borderWidth: 0,
-	            itemHiddenStyle: {
-	                textDecoration: 'none'
-	            }
-	        },
-	        series: series,
-	        exporting: {
-                fallbackToExportServer: false,   // 禁止回退到官方服务器
-                // 可选：自定义文件名
-                filename: title+'-'+subtitle,
-                sourceWidth: $("#" + divId).width(),   // 容器当前宽度(px)
-                sourceHeight: $("#" + divId).height(), // 容器当前高度(px)
-                // 可选：让导出的图片就是 sourceWidth/sourceHeight 的大小，不缩放
-                scale: 1,
-                // 可选：导出失败时的回调
-                error: function (err) {
-                    console.error('导出失败:', err);
-                },
-                buttons: {
-	    	    	contextButton: {
-	    	    		menuItems: [
-	    	    			'viewFullscreen',
-	    	    			'printChart',
-	    	    			'separator',
-	    	    			'downloadPNG',
-	    	    			'downloadJPEG',
-	    	    			'downloadSVG',
-	    	    			'separator',
-	    	    			'downloadCSV',
-	    	    			'downloadXLS'
-	    	    			]
-	    	    		}
-	    	    }
-            }
-	    });
-	}
+            },
+            legend: {
+                layout: 'horizontal',
+                align: 'center',
+                verticalAlign: 'bottom',
+                enabled: legend,
+                borderWidth: 0
+            },
+            series: series
+        }, divId);
+    }
 };
 
 function initDeviceTabManagerInstance(instanceId){

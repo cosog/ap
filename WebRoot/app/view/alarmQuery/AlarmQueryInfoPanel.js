@@ -257,11 +257,8 @@ Ext.define("AP.view.alarmQuery.AlarmQueryInfoPanel", {
                             	html: '<div id="AlarmLevelStatGraphPanelPieDiv_Id" style="width:100%;height:100%;"></div>',
                             	listeners: {
                                     resize: function (abstractcomponent, adjWidth, adjHeight, options) {
-                                    	if(isNotVal($("#AlarmLevelStatGraphPanelPieDiv_Id"))){
-                                    		if ($("#AlarmLevelStatGraphPanelPieDiv_Id").highcharts() != undefined) {
-                                    			highchartsResize("AlarmLevelStatGraphPanelPieDiv_Id");
-                                            }
-                                    	}
+                                    	var chart = APChart.get("AlarmLevelStatGraphPanelPieDiv_Id");
+                                    	if (chart) chart.resize();
                                     }
                                 }
                             }]
@@ -278,11 +275,8 @@ Ext.define("AP.view.alarmQuery.AlarmQueryInfoPanel", {
                             	html: '<div id="AlarmTypeStatGraphPanelPieDiv_Id" style="width:100%;height:100%;"></div>',
                             	listeners: {
                                     resize: function (abstractcomponent, adjWidth, adjHeight, options) {
-                                    	if(isNotVal($("#AlarmTypeStatGraphPanelPieDiv_Id"))){
-                                    		if ($("#AlarmTypeStatGraphPanelPieDiv_Id").highcharts() != undefined) {
-                                    			highchartsResize("AlarmTypeStatGraphPanelPieDiv_Id");
-                                            }
-                                    	}
+                                    	var chart = APChart.get("AlarmTypeStatGraphPanelPieDiv_Id");
+                                    	if (chart) chart.resize();
                                     }
                                 }
                             }]

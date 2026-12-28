@@ -943,7 +943,7 @@ if(otherStaticResourceTimestamp == null) otherStaticResourceTimestamp = "";
 		                </tr>
 		            </table>
 		        </div>
-		        <!-- Highcharts 容器 -->
+		        <!-- 曲线图容器 -->
 		        <div id="OperationMaintenanceMonitorCurveDiv_Id" class="hot-container" style="width:100%;height:100%;"></div>
 		    </div>
 		</div>

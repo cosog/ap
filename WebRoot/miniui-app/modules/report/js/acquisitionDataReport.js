@@ -812,7 +812,7 @@ function buildAndRenderCurve(result, divId, timeFormat, titleKey, graphicSetKey)
             var calDate = (data[j].calDate || '').replace(/-/g, '/');
             var rawVal = data[j].data ? data[j].data[i] : null;
 
-            // 空字符串 / 非数字 → null（避免 Highcharts error #14）
+            // 空字符串 / 非数字 → null
             var numVal = null;
             if (rawVal !== '' && rawVal !== null && rawVal !== undefined) {
                 var parsed = parseFloat(rawVal);
@@ -882,17 +882,14 @@ function buildAndRenderCurve(result, divId, timeFormat, titleKey, graphicSetKey)
 }
 
 function initAcquisitionReportCurveChartFn(series, tickInterval, divId, title,
-                                           subtitle, xtitle, yAxis, color, legend, timeFormat) {
+                                       subtitle, xtitle, yAxis, color, legend, timeFormat
+) {
     if ($('#' + divId) == undefined || $('#' + divId)[0] == undefined) return;
 
-    new Highcharts.Chart({
+    APChart.renderFromConfig({
         chart: {
-            renderTo: divId,
-            type: 'spline',
-            shadow: false,
-            borderWidth: 0,
-            zoomType: 'xy',
-            zooming: { mouseWheel: { enabled: false } }
+            renderTo: divId, type: 'spline', animation: false,
+            zoomType: 'xy', zooming: { mouseWheel: { enabled: false } }
         },
         time: { timezoneOffset: new Date().getTimezoneOffset() },
         credits: { enabled: false },
@@ -908,7 +905,7 @@ function initAcquisitionReportCurveChartFn(series, tickInterval, divId, title,
             tickPixelInterval: tickInterval,
             labels: {
                 formatter: function () {
-                    return this.axis.chart.time.dateFormat(timeFormat, this.value);
+                    return APChart.dateFormat(timeFormat, this.value);
                 },
                 autoRotation: true,
                 rotation: -45
@@ -918,45 +915,17 @@ function initAcquisitionReportCurveChartFn(series, tickInterval, divId, title,
         tooltip: {
             crosshairs: true,
             shared: true,
-            style: { color: '#333333', fontSize: '12px', padding: '8px' },
-            dateTimeLabelFormats: {
-                millisecond: '%Y-%m-%d %H:%M:%S.%L',
-                second: '%Y-%m-%d %H:%M:%S',
-                minute: '%Y-%m-%d %H:%M',
-                hour: '%Y-%m-%d %H',
-                day: '%Y-%m-%d',
-                week: '%m-%d',
-                month: '%Y-%m',
-                year: '%Y'
-            }
+            timeFormat: timeFormat,
+            style: { color: '#333333', fontSize: '12px', padding: '8px' }
         },
         exporting: {
             enabled: true,
-            filename: title,
-            fallbackToExportServer: false,
-            buttons: {
-                contextButton: {
-                    menuItems: [
-                        'viewFullscreen',
-                        'printChart',
-                        'separator',
-                        'downloadPNG',
-                        'downloadJPEG',
-                        'downloadSVG',
-                        'separator',
-                        'downloadXLS'
-                    ]
-                }
-            }
+            filename: title
         },
         plotOptions: {
             spline: {
                 fillOpacity: 0.3,
-                marker: {
-                    enabled: true, radius: 3,
-                    states: { hover: { enabled: true, radius: 6 } }
-                },
-                shadow: true
+                marker: { enabled: false }
             }
         },
         legend: {
@@ -964,11 +933,10 @@ function initAcquisitionReportCurveChartFn(series, tickInterval, divId, title,
             align: 'center',
             verticalAlign: 'bottom',
             enabled: legend,
-            borderWidth: 0,
-            itemHiddenStyle: { textDecoration: 'none' }
+            borderWidth: 0
         },
         series: series
-    });
+    }, divId);
 }
 
 // ================================================================

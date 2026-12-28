@@ -452,24 +452,6 @@
             
             
             
-            (function(H) {
-                if (H && H.wrap) {
-                    H.wrap(H.Chart.prototype, 'getDataRows', function(proceed, multiLevelHeaders) {
-                        var rows = proceed.call(this, multiLevelHeaders);
-                        var xAxis = this.xAxis && this.xAxis[0];
-                        if (xAxis && typeof xAxis.min === 'number' && typeof xAxis.max === 'number') {
-                            var min = xAxis.min, max = xAxis.max;
-                            rows = rows.filter(function(row, idx) {
-                                if (idx === 0) return true;
-                                var xVal = (row.x !== undefined) ? row.x : row[0];
-                                if (typeof xVal === 'string') xVal = Date.parse(xVal);
-                                return typeof xVal === 'number' && !isNaN(xVal) && xVal >= min && xVal <= max;
-                            });
-                        }
-                        return rows;
-                    });
-                }
-            })(Highcharts);
             
             
             // 报警声音默认静音，不在页面加载时强制唤醒 AudioContext；由用户点击报警窗口的静音按钮自行开启

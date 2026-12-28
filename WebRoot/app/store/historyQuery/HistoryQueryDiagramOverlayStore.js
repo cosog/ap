@@ -1,4 +1,11 @@
 var allCheck=false,allNotCheck=false;
+
+function toggleHistoryQueryOverlaySeries(divId, index, visible) {
+    // 按索引切换系列显隐并重算坐标轴
+    if (!APChart || typeof APChart.setSeriesVisible !== 'function') return;
+    APChart.setSeriesVisible(divId, index, visible);
+}
+
 Ext.define('AP.store.historyQuery.HistoryQueryDiagramOverlayStore', {
     extend: 'Ext.data.Store',
     alias: 'widget.historyQueryDiagramOverlayStore',
@@ -83,36 +90,22 @@ Ext.define('AP.store.historyQuery.HistoryQueryDiagramOverlayStore', {
                         	},
                         	afterlayout: function (t, o) {
                             },
-                            deselect: function (v, o, index, p) {
+deselect: function (v, o, index, p) {
                             	if(!allNotCheck){
                             		allCheck=false;
-                                	var chart = $("#HistoryQueryOverlayDiv_Id").highcharts(); 
-                                	var series=chart.series;
-                                	series[index].hide();
-                                	var powerchart = $("#HistoryQueryPowerOverlayDiv_Id").highcharts(); 
-                                	var powerseries=powerchart.series;
-                                	powerseries[index].hide();
-                                	
-                                	var currentchart = $("#HistoryQueryCurrentOverlayDiv_Id").highcharts(); 
-                                	var currentseries=currentchart.series;
-                                	currentseries[index].hide();
+                            		toggleHistoryQueryOverlaySeries("HistoryQueryOverlayDiv_Id", index, false);
+                            		toggleHistoryQueryOverlaySeries("HistoryQueryPowerOverlayDiv_Id", index, false);
+                            		toggleHistoryQueryOverlaySeries("HistoryQueryCurrentOverlayDiv_Id", index, false);
                             	}
                             },
                             select: function (v, o, index, p) {
                             	if(!allCheck){
                             		allNotCheck=false;
-                            		var chart = $("#HistoryQueryOverlayDiv_Id").highcharts(); 
-                                	var series=chart.series;
-                                	series[index].show();
-                                	var powerchart = $("#HistoryQueryPowerOverlayDiv_Id").highcharts(); 
-                                	var powerseries=powerchart.series;
-                                	powerseries[index].show();
-                                	
-                                	var currentchart = $("#HistoryQueryCurrentOverlayDiv_Id").highcharts(); 
-                                	var currentseries=currentchart.series;
-                                	currentseries[index].show();
+                            		toggleHistoryQueryOverlaySeries("HistoryQueryOverlayDiv_Id", index, true);
+                            		toggleHistoryQueryOverlaySeries("HistoryQueryPowerOverlayDiv_Id", index, true);
+                            		toggleHistoryQueryOverlaySeries("HistoryQueryCurrentOverlayDiv_Id", index, true);
                             	}
-                            }
+                            },
                         }
                     });
                     var HistoryQueryFSdiagramOverlayTable = Ext.getCmp("HistoryQueryFSdiagramOverlayTable_Id");

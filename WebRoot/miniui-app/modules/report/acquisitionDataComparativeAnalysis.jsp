@@ -573,10 +573,10 @@
 
         function initAcquisitionComparativeAnalysisCurveChartFn(series, divId, title, subtitle, xtitle, yAxis, legend, timeFormat) {
             if ($("#" + divId) != undefined && $("#" + divId)[0] != undefined) {
-                _curveChart = new Highcharts.Chart({
+                _curveChart = APChart.renderFromConfig({
                     chart: {
-                        renderTo: divId, type: 'spline', shadow: false, borderWidth: 0, zoomType: 'xy',
-                        zooming: { mouseWheel: { enabled: false } }
+                        renderTo: divId, type: 'spline', animation: false,
+                        zoomType: 'xy', zooming: { mouseWheel: { enabled: false } }
                     },
                     time: { timezoneOffset: new Date().getTimezoneOffset() },
                     credits: { enabled: false },
@@ -585,37 +585,28 @@
                     xAxis: {
                         type: 'datetime', title: { text: xtitle },
                         labels: {
-                            formatter: function () { return this.axis.chart.time.dateFormat(timeFormat, this.value); },
+                            formatter: function () { return APChart.dateFormat(timeFormat, this.value); },
                             autoRotation: true, rotation: -45
                         }
                     },
                     yAxis: yAxis,
                     tooltip: {
-                        crosshairs: true, shared: true, style: { color: '#333333', fontSize: '12px', padding: '8px' },
-                        dateTimeLabelFormats: {
-                            millisecond: '%Y-%m-%d %H:%M:%S.%L', second: '%Y-%m-%d %H:%M:%S', minute: '%Y-%m-%d %H:%M',
-                            hour: '%Y-%m-%d %H', day: '%Y-%m-%d', week: '%m-%d', month: '%Y-%m', year: '%Y'
-                        }
+                        crosshairs: true, shared: true,
+                        timeFormat: timeFormat,
+                        style: { color: '#333333', fontSize: '12px', padding: '8px' }
                     },
                     exporting: {
-                        enabled: true, fallbackToExportServer: false, filename: title,
-                        buttons: {
-                            contextButton: {
-                                menuItems: ['viewFullscreen', 'printChart', 'separator', 'downloadPNG', 'downloadJPEG', 'downloadSVG', 'separator', 'downloadXLS']
-                            }
-                        },
-                        sourceWidth: $("#" + divId)[0] != undefined ? $("#" + divId)[0].offsetWidth : null,
-                        sourceHeight: $("#" + divId)[0] != undefined ? $("#" + divId)[0].offsetHeight : null
+                        enabled: true, filename: title
                     },
                     plotOptions: {
-                        spline: { fillOpacity: 0.3, shadow: true }
+                        spline: { fillOpacity: 0.3, marker: { enabled: false } }
                     },
                     legend: {
                         layout: 'horizontal', align: 'center', verticalAlign: 'bottom',
-                        enabled: legend, borderWidth: 0, itemHiddenStyle: { textDecoration: 'none' }
+                        enabled: legend, borderWidth: 0
                     },
                     series: series
-                });
+                }, divId);
             }
         }
 

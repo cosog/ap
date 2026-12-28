@@ -238,8 +238,8 @@ Ext.define("AP.view.realTimeMonitoring.ResourceProbeHistoryCurveWindow", {
                     html: '<div id="ResourceProbeHistoryCurveDiv_Id" style="width:100%;height:100%;overflow:hidden;"></div>',
                     listeners: {
                         resize: function (abstractcomponent, adjWidth, adjHeight, options) {
-                            if ($("#ResourceProbeHistoryCurveDiv_Id").highcharts() != undefined) {
-                        	highchartsResize("ResourceProbeHistoryCurveDiv_Id");
+                            if (APChart.get("ResourceProbeHistoryCurveDiv_Id")) {
+                        	APChart.resize("ResourceProbeHistoryCurveDiv_Id");
                             }else{
                         	   Ext.create("AP.store.realTimeMonitoring.ResourceProbeHistoryCurveStore");
                             }

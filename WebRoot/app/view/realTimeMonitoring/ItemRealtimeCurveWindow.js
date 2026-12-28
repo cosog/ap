@@ -51,10 +51,10 @@ Ext.define("AP.view.realTimeMonitoring.ItemRealtimeCurveWindow", {
                 				var containerChildren=container[0].children;
                 				if(containerChildren!=undefined && containerChildren.length>0){
                 					for(var i=0;i<containerChildren.length;i++){
-                						var chart = $("#"+containerChildren[i].id).highcharts(); 
+                						var chart = APChart.get(containerChildren[i].id); 
                 						if(isNotVal(chart)){
                 							chartCreated=true;
-                							highchartsResize(containerChildren[i].id);
+                							APChart.resize(containerChildren[i].id);
                 						}
                 					}
                 				}
@@ -316,7 +316,7 @@ function getItemRealTimeCurveData(){
             }
 			
 			var result =  Ext.JSON.decode(response.responseText);
-			var defaultColors=["#7cb5ec", "#434348", "#90ed7d", "#f7a35c", "#8085e9", "#f15c80", "#e4d354", "#2b908f", "#f45b5b", "#91e8e1"];
+			var defaultColors=["#5070dd", "#b6d634", "#505372", "#ff994d", "#0ca8df", "#ffd10a", "#fb628b", "#785db0", "#3fbe95"];
 		    var data = result.list;
 		    var totals=result.curveCount;
 		    var legendName =result.curveItems;

@@ -676,7 +676,7 @@ onTreeEnterKeyDownFN = function(field, e, panelId) {
 var mychart = "";
 function initCurveChartFn(catagories, series, tickInterval, divId, title, ytitle, ytitle1) {
 	if($("#"+divId)!=undefined && $("#"+divId)[0]!=undefined){
-		mychart = new Highcharts.Chart({
+		mychart = APChart.renderFromConfig({
 			chart : {
 				type : 'spline',
 				renderTo : divId,
@@ -714,7 +714,7 @@ function initCurveChartFn(catagories, series, tickInterval, divId, title, ytitle
 						},
 						labels : {
 							formatter : function() {
-								return Highcharts.numberFormat(this.value,
+								return APChart.numberFormat(this.value,
 										2);
 							}
 						},
@@ -731,7 +731,7 @@ function initCurveChartFn(catagories, series, tickInterval, divId, title, ytitle
 						opposite : true,
 						labels : {
 							formatter : function() {
-								return Highcharts.numberFormat(this.value,
+								return APChart.numberFormat(this.value,
 										2);
 							}
 						},
@@ -802,12 +802,12 @@ function initCurveChartFn(catagories, series, tickInterval, divId, title, ytitle
 	            }
 			},
 			series : series
-		});
+		}, divId);
 	}
 }
 function initCurveChartFn1(catagories, series, tickInterval, divId, title, ytitle, ytitle1) {
 	if($("#"+divId)!=undefined && $("#"+divId)[0]!=undefined){
-		mychart = new Highcharts.Chart({
+		mychart = APChart.renderFromConfig({
 			chart : {
 				type : 'spline',
 				renderTo : divId,
@@ -845,7 +845,7 @@ function initCurveChartFn1(catagories, series, tickInterval, divId, title, ytitl
 						},
 						labels : {
 							formatter : function() {
-								return Highcharts.numberFormat(this.value,
+								return APChart.numberFormat(this.value,
 										2);
 							}
 						},
@@ -862,7 +862,7 @@ function initCurveChartFn1(catagories, series, tickInterval, divId, title, ytitl
 						opposite : true,
 						labels : {
 							formatter : function() {
-								return Highcharts.numberFormat(this.value,
+								return APChart.numberFormat(this.value,
 										2);
 							}
 						},
@@ -933,14 +933,14 @@ function initCurveChartFn1(catagories, series, tickInterval, divId, title, ytitl
 	            }
 			},
 			series : series
-		});
+		}, divId);
 	}
 }
 
 // 生产曲线初始化函数
 function initCurveChart(years, values, tickInterval, divId) {
 	if($("#"+divId)!=undefined && $("#"+divId)[0]!=undefined){
-		mychart = new Highcharts.Chart({
+		mychart = APChart.renderFromConfig({
 			chart : {
 				renderTo : divId,
 				type : 'spline',
@@ -986,7 +986,7 @@ function initCurveChart(years, values, tickInterval, divId) {
 						},
 						labels : {
 							formatter : function() {
-								return Highcharts.numberFormat(this.value,
+								return APChart.numberFormat(this.value,
 										2);
 							}
 						},
@@ -1003,7 +1003,7 @@ function initCurveChart(years, values, tickInterval, divId) {
 						opposite : true,
 						labels : {
 							formatter : function() {
-								return Highcharts.numberFormat(this.value,
+								return APChart.numberFormat(this.value,
 										2);
 							}
 						},
@@ -1075,7 +1075,7 @@ function initCurveChart(years, values, tickInterval, divId) {
 	            }
 			},
 			series : values
-		});
+		}, divId);
 	}
 }
 /**
@@ -2188,7 +2188,7 @@ function URLencode(sStr){
 
 function initContinuousDiagramChart(pointdata, divId,title,subtitle,xtext,ytext,color) {
 	if($("#"+divId)!=undefined && $("#"+divId)[0]!=undefined){
-		mychart = new Highcharts.Chart({
+		mychart = APChart.renderFromConfig({
 			chart: {                                                                             
 	            type: 'scatter',     // 散点图   
 	            renderTo : divId,
@@ -2308,26 +2308,8 @@ function initContinuousDiagramChart(pointdata, divId,title,subtitle,xtext,ytext,
 	            lineWidth:3,
 	            data:  pointdata                                                                                  
 	        }]
-		});
+		}, divId);
 	}
-}
-
-function SetEveryOnePointColor(chart) {      // 设置每一个数据点的颜色横向渐变
-	var colors = chart.options.colors;
-	var pointsList = chart.series[0].points;         //获得第一个序列的所有数据点
-    for (var i = 0; i < pointsList.length; i++) {    //遍历设置每一个数据点颜色
-        chart.series[0].points[i].update({
-            color: {
-                linearGradient: { x1: 0, y1: 0, x2: 1, y2: 0 },     //横向渐变效果 如果将x2和y2值交换将会变成纵向渐变效果
-                stops: [
-                            [0, Highcharts.color(colors[i*2]).setOpacity(1).get('rgba')],
-//                            [0.5, 'rgb(255, 255, 255)'],
-//                            [0.5, Highcharts.color(colors[i*2]).setOpacity(1).get('rgba')],
-                            [1, Highcharts.color(colors[i*2+1]).setOpacity(1).get('rgba')]
-                        ]  
-            }
-        });
-    }
 }
 
 function getScrollWidth() { // 获取系统滚动条的宽度
@@ -2668,13 +2650,9 @@ function getBaseUrl(){
 
 function initTimeAndDataCurveChartFn(series, tickInterval, divId, title, subtitle, xtitle, ytitle, color,legend,timeFormat) {
 	if($("#"+divId)!=undefined && $("#"+divId)[0]!=undefined){
-	    Highcharts.setOptions({
-	        global: {
-	            useUTC: false
-	        }
-	    });
+	    
 
-	    var mychart = new Highcharts.Chart({
+	    var mychart = APChart.renderFromConfig({
 	        chart: {
 	            renderTo: divId,
 	            type: 'spline',
@@ -2708,7 +2686,7 @@ function initTimeAndDataCurveChartFn(series, tickInterval, divId, title, subtitl
 	            tickPixelInterval: tickInterval,
 	            labels: {
 	                formatter: function () {
-	                    return Highcharts.dateFormat(timeFormat, this.value);
+	                    return APChart.dateFormat(timeFormat, this.value);
 	                },
 	                rotation: 0, //倾斜度，防止数量过多显示不全  
 	                step: 2
@@ -2728,7 +2706,7 @@ function initTimeAndDataCurveChartFn(series, tickInterval, divId, title, subtitl
 	            },
 	            labels: {
 	                formatter: function () {
-	                    return Highcharts.numberFormat(this.value, 2);
+	                    return APChart.numberFormat(this.value, 2);
 	                }
 	            }
 	      }],
@@ -2801,7 +2779,7 @@ function initTimeAndDataCurveChartFn(series, tickInterval, divId, title, subtitl
 	            }
 	        },
 	        series: series
-	    });
+	    }, divId);
 }
 };
 
@@ -3123,7 +3101,7 @@ function initSurfaceCardChart(pointdata, gtdata, divId, yAxisMin) {
     var pointFormat=loginUserLanguageResource.displacement+': {point.x} m <br/> '+loginUserLanguageResource.load+': {point.y} kN'
     
     if($("#"+divId)!=undefined && $("#"+divId)[0]!=undefined){
-    	var chart = new Highcharts.Chart({
+    	var chart = APChart.renderFromConfig({
 			chart: {
 	            renderTo : divId,
 	            zoomType: 'xy',
@@ -3273,7 +3251,7 @@ function initSurfaceCardChart(pointdata, gtdata, divId, yAxisMin) {
 	            lineWidth:3,
 	            data:  pointdata                                                                                  
 	        }]
-    	});
+    	}, divId);
     }
 }
 
@@ -3327,7 +3305,7 @@ showRodPress = function(result, divId) {
 		showRodStressRange=false;
 	}
 	
-	if( !(showRodStressRange || showRodStressRange) ){
+	if( !(showMaxRodStress || showRodStressRange) ){
 		showMaxRodStress=true;
 	}
 	
@@ -3375,7 +3353,7 @@ function initRodPressChart(categories_X, seriesData1,seriesData2, deviceName, ac
 				break;
 			}
 		}
-		var rodStressChart = new Highcharts.Chart({
+		var rodStressChart = APChart.renderFromConfig({
 					chart: {                                                                             
 			            type: 'column',                      // 柱状图
 			            renderTo : divId,                    // 图形放置的位置
@@ -3518,7 +3496,7 @@ function initRodPressChart(categories_X, seriesData1,seriesData2, deviceName, ac
 			                }
 			            }
 			        }] 
-		});
+		}, divId);
 		SetRodStressEveryOnePointColor(rodStressChart);           //设置每一个数据点的颜色值
 	}
 }
@@ -3544,8 +3522,8 @@ function SetRodStressEveryOnePointColor(chart) {      // 设置每一个数据�
 		            color: {
 		                linearGradient: { x1: 0, y1: 0, x2: 1, y2: 0 },     //横向渐变效果 如果将x2和y2值交换将会变成纵向渐变效果
 		                stops: [
-		                            [0, Highcharts.color(colors[seriesStartColorIndex]).setOpacity(1).get('rgba')],
-		                            [1, Highcharts.color(colors[seriesEndColorIndex]).setOpacity(1).get('rgba')]
+		                            [0, APChart.rgba(colors[seriesStartColorIndex] || APChart.DEFAULT_COLORS[(seriesStartColorIndex) % 9], 1)],
+		                            [1, APChart.rgba(colors[seriesEndColorIndex] || APChart.DEFAULT_COLORS[(seriesEndColorIndex) % 9], 1)]
 		                        ]  
 		            }
 		        });
@@ -3556,54 +3534,29 @@ function SetRodStressEveryOnePointColor(chart) {      // 设置每一个数据�
 	}
 }
 
-function SetEveryOnePointColor(chart) {      // 设置每一个数据点的颜色横向渐变
-	var colors = chart.options.colors;
-	
-	for(var s=0;s<chart.series.length;s++){
-		var pointsList = chart.series[s].points;         //获得第一个序列的所有数据点
-	    for (var i = 0; i < pointsList.length; i++) {    //遍历设置每一个数据点颜色
-	        chart.series[s].points[i].update({
-	            color: {
-	                linearGradient: { x1: 0, y1: 0, x2: 1, y2: 0 },     //横向渐变效果 如果将x2和y2值交换将会变成纵向渐变效果
-	                stops: [
-	                            [0, Highcharts.color(colors[i*2]).setOpacity(1).get('rgba')],
-	                            [1, Highcharts.color(colors[i*2+1]).setOpacity(1).get('rgba')]
-	                        ]  
-	            }
-	        });
-	    }
-	}
-}
-
 showPumpCard = function(result,divId) {
 	var color=new Array("#00ff00","#ff0000","#ff8000","#ff06c5","#0000ff"); // 线条颜色
 	var deviceName=result.deviceName;                        // 井名
 	var acqTime=result.acqTime;                    // 时间
 	var resultCode=result.resultCode;
-	var pumpFSDiagramData=result.pumpFSDiagramData.split("#");       // 图形数据
-	var series = "[";
+	var pumpFSDiagramData=result.pumpFSDiagramData ? String(result.pumpFSDiagramData).split("#") : [];       // 图形数据
+	var pointdata = [];
 	if(pumpFSDiagramData.length>0&&resultCode!=1232){
-		series+="{";
 		for (var i =0; i < pumpFSDiagramData.length; i++){
+			if(!pumpFSDiagramData[i]) continue;
 			var everyDiagramData = pumpFSDiagramData[i].split(",");
-			var data = "[";
-			for (var j=0; j <= everyDiagramData.length; j+=2) {
-				if(j<everyDiagramData.length){
-					data += "[" + everyDiagramData[j] + ","+everyDiagramData[j+1]+"],";
-				}else{
-					data += "[" + everyDiagramData[0] + ","+everyDiagramData[1]+"]";//将图形的第一个点拼到最后面，使图形闭合
-				}
+			var data = [];
+			for (var j=0; j+1 < everyDiagramData.length; j+=2) {
+				var x = parseFloat(everyDiagramData[j]);
+				var y = parseFloat(everyDiagramData[j+1]);
+				if(!isNaN(x) && !isNaN(y)) data.push([x, y]);
 			}
-			data+="]";
-			if(i<(pumpFSDiagramData.length-1)){
-				series+="name: ''," + "color: '" + color[i] + " ' , " + "lineWidth:3," + "data:" + data + "},{";
-			}else{
-				series+="name: ''," + "color: '" + color[i] + " ' , " + "lineWidth:3," + "data:" + data + "}";
+			if(data.length>0){
+				data.push([data[0][0], data[0][1]]);//将图形的第一个点拼到最后面，使图形闭合
+				pointdata.push({name: '', color: color[i % color.length], lineWidth: 3, data: data});
 			}
 		}
 	}
-	series+="]";
-	var pointdata = Ext.JSON.decode(series);
 	
 	var yAxisMax=null;
 	var yAxisMin=null;
@@ -3619,7 +3572,7 @@ showPumpCard = function(result,divId) {
 
 function initMultiSurfaceCardChart(series, title, deviceName, acqTime, divId,yAxisMax,yAxisMin,upperLoadLine,lowerLoadLine) {
 	if($("#"+divId)!=undefined && $("#"+divId)[0]!=undefined){
-		mychart = new Highcharts.Chart({
+		mychart = APChart.renderFromConfig({
 			chart: {                                                                             
 	            type: 'scatter',
 	            renderTo : divId,
@@ -3755,7 +3708,7 @@ function initMultiSurfaceCardChart(series, title, deviceName, acqTime, divId,yAx
 	            }                                                                                
 	        }, 
 	        series: series 
-		});
+		}, divId);
 	}
 }
 
@@ -3790,7 +3743,7 @@ function initPumpEfficiencyChart(ydata, deviceName, acqTime, divId, title, yname
 		}
 	}
 	
-	$('#'+divId).highcharts({
+	APChart.renderFromConfig({
 				chart: {                                                                             
 		            type: 'column',      
 		            borderWidth : 0,
@@ -3881,9 +3834,7 @@ function initPumpEfficiencyChart(ydata, deviceName, acqTime, divId, title, yname
 		            }
 		        }]
 		        
-	}, function (chart) {
-        SetEveryOnePointColor(chart);
-    });
+	}, divId);
 }
 
 showPSDiagram = function(result, divId,title) {
@@ -3987,7 +3938,7 @@ function initPSDiagramChart(upStrokePointdata,downStrokePointdata, gtdata, divId
 	if($("#"+divId)!=undefined && $("#"+divId)[0]!=undefined){
 		var deviceName=gtdata.deviceName;         // 井名
 		var acqTime=gtdata.acqTime;     // 采集时间
-		mychart = new Highcharts.Chart({
+		mychart = APChart.renderFromConfig({
 					chart: {                                                                             
 			            type: 'scatter',     // 散点图   
 			            renderTo : divId,
@@ -4112,7 +4063,7 @@ function initPSDiagramChart(upStrokePointdata,downStrokePointdata, gtdata, divId
 			            lineWidth:3,
 			            data:  downStrokePointdata                                                                                  
 			        }]
-		});
+		}, divId);
 	}
 }
 
@@ -4216,7 +4167,7 @@ function initASDiagramChart(upStrokePointdata,downStrokePointdata, gtdata, divId
 	if($("#"+divId)!=undefined && $("#"+divId)[0]!=undefined){
 		var deviceName=gtdata.deviceName;         // 井名
 		var acqTime=gtdata.acqTime;     // 采集时间
-		mychart = new Highcharts.Chart({
+		mychart = APChart.renderFromConfig({
 					chart: {                                                                             
 			            type: 'scatter',     // 散点图   
 			            renderTo : divId,
@@ -4341,7 +4292,7 @@ function initASDiagramChart(upStrokePointdata,downStrokePointdata, gtdata, divId
 			            lineWidth:3,
 			            data:  downStrokePointdata                                                                                  
 			        }]
-		});
+		}, divId);
 	}
 }
 
@@ -4391,7 +4342,7 @@ showBalanceAnalysisCurveChart = function(crankAngle,loadRorque,crankTorque,balan
 }
 
 function initBalanceCurveChart(catagories,series,divId,title,deviceName,acqTime,ytext,xtext) {
-	$('#'+divId).highcharts({
+	APChart.renderFromConfig({
 				chart : {
 //					renderTo : divId,
 					type : 'spline',
@@ -4469,7 +4420,7 @@ function initBalanceCurveChart(catagories,series,divId,title,deviceName,acqTime,
 					},
 					labels : {
 						formatter : function() {
-//							return Highcharts.numberFormat(this.value, 2);
+//							return APChart.numberFormat(this.value, 2);
 							return this.value;
 						}
 					},
@@ -4523,7 +4474,7 @@ function initBalanceCurveChart(catagories,series,divId,title,deviceName,acqTime,
 		            }
 				},
 				series : series
-			});
+			}, divId);
 }
 
 showBalanceAnalysisMotionCurveChart = function(crankAngle,position,polishrodV,polishrodA,title,subtitle,divId,type) {
@@ -4572,7 +4523,7 @@ showBalanceAnalysisMotionCurveChart = function(crankAngle,position,polishrodV,po
 }
 
 function initBalanceCurveChartThreeY(catagories,series,divId,titletext,subtitle,ytext,xtext) {
-	$('#'+divId).highcharts({
+	APChart.renderFromConfig({
 				chart : {
 //					renderTo : divId,
 					type : 'spline',
@@ -4626,7 +4577,7 @@ function initBalanceCurveChartThreeY(catagories,series,divId,titletext,subtitle,
 					},
 					labels : {
 						formatter : function() {
-//							return Highcharts.numberFormat(this.value, 2);
+//							return APChart.numberFormat(this.value, 2);
 							return this.value;
 						}
 					},
@@ -4650,7 +4601,7 @@ function initBalanceCurveChartThreeY(catagories,series,divId,titletext,subtitle,
 					},
 					labels : {
 						formatter : function() {
-//							return Highcharts.numberFormat(this.value, 2);
+//							return APChart.numberFormat(this.value, 2);
 							return this.value;
 						}
 					},
@@ -4674,7 +4625,7 @@ function initBalanceCurveChartThreeY(catagories,series,divId,titletext,subtitle,
 					},
 					labels : {
 						formatter : function() {
-//							return Highcharts.numberFormat(this.value, 2);
+//							return APChart.numberFormat(this.value, 2);
 							return this.value;
 						}
 					},
@@ -4726,11 +4677,11 @@ function initBalanceCurveChartThreeY(catagories,series,divId,titletext,subtitle,
 		            }
 				},
 				series : series
-			});
+			}, divId);
 }
 
 function initBalanceCurveChartTowY(catagories,series,divId,titletext,subtitle,ytext,xtext) {
-	$('#'+divId).highcharts({
+	APChart.renderFromConfig({
 				chart : {
 //					renderTo : divId,
 					type : 'spline',
@@ -4784,7 +4735,7 @@ function initBalanceCurveChartTowY(catagories,series,divId,titletext,subtitle,yt
 					},
 					labels : {
 						formatter : function() {
-//							return Highcharts.numberFormat(this.value, 2);
+//							return APChart.numberFormat(this.value, 2);
 							return this.value;
 						}
 					},
@@ -4809,7 +4760,7 @@ function initBalanceCurveChartTowY(catagories,series,divId,titletext,subtitle,yt
 					},
 					labels : {
 						formatter : function() {
-//							return Highcharts.numberFormat(this.value, 2);
+//							return APChart.numberFormat(this.value, 2);
 							return this.value;
 						}
 					},
@@ -4861,7 +4812,7 @@ function initBalanceCurveChartTowY(catagories,series,divId,titletext,subtitle,yt
 		            }
 				},
 				series : series
-			});
+			}, divId);
 }
 
 /* 
@@ -4969,14 +4920,14 @@ showFSDiagramOverlayChart = function(get_rawData,divId,visible,diagramType) {
 		
 		data+="]";
 		if(list.length==1){
-			    series+="{name: '"+list[i].id+"',visible:"+visible + ",color: '" + color[1] + " ' , " + "lineWidth:2," + "data:" + data + "}";
+			    series+="{name: '"+list[i].id+"',visible:"+visible + ",color: '" + color[1] + "', " + "lineWidth:2," + "data:" + data + "}";
 		}else{
 			if(i==0){
-				series+="{name: '"+list[i].id+"',visible:"+visible + ",color: '" + color[1] + " ' , " + "lineWidth:2," + "data:" + data + "},";
+				series+="{name: '"+list[i].id+"',visible:"+visible + ",color: '" + color[1] + "', " + "lineWidth:2," + "data:" + data + "},";
 			}else if((i>0)&&(i<(list.length-1))){
-	            series+="{name: '"+list[i].id+"',visible:"+visible + ",color: '" + color[1] + " ' , " + "lineWidth:2," + "data:" + data + "},";
+	            series+="{name: '"+list[i].id+"',visible:"+visible + ",color: '" + color[1] + "', " + "lineWidth:2," + "data:" + data + "},";
 	        }else{
-				series+="{name: '"+list[i].id+"',visible:"+visible + ",color: '" + color[1] + " ' , " + "lineWidth:2," + "data:" + data + "}";
+				series+="{name: '"+list[i].id+"',visible:"+visible + ",color: '" + color[1] + "', " + "lineWidth:2," + "data:" + data + "}";
 			}
 		}
 	}
@@ -5028,7 +4979,7 @@ showFSDiagramOverlayChart = function(get_rawData,divId,visible,diagramType) {
 
 function initFSDiagramOverlayChart(series, title,subtitle,ytext, deviceName, acqTime, divId,upperLoadLine,lowerLoadLine,upperlimit,underlimit,strokeMax,xAxisMin,yAxisMin,pointFormat) {
 	if($("#"+divId)!=undefined && $("#"+divId)[0]!=undefined){
-		mychart = new Highcharts.Chart({
+		mychart = APChart.renderFromConfig({
 			chart: {                                                                             
 	            type: 'scatter',      // 散点图   
 	            renderTo : divId,
@@ -5143,13 +5094,13 @@ function initFSDiagramOverlayChart(series, title,subtitle,ytext, deviceName, acq
 	            }                                                                                
 	        }, 
 	        series: series 
-		});
+		}, divId);
 	}
 }
 
 function initPSDiagramOverlayChart(series, title,subtitle,ytext, deviceName, acqTime, divId,xAxisMin,yAxisMin,pointFormat) {
 	if($("#"+divId)!=undefined && $("#"+divId)[0]!=undefined){
-		mychart = new Highcharts.Chart({
+		mychart = APChart.renderFromConfig({
 			chart: {                                                                             
 	            type: 'scatter',      // 散点图   
 	            renderTo : divId,
@@ -5253,7 +5204,7 @@ function initPSDiagramOverlayChart(series, title,subtitle,ytext, deviceName, acq
 	            }                                                                                
 	        }, 
 	        series: series 
-		});
+		}, divId);
 	}
 };
 
@@ -5404,21 +5355,6 @@ function getBrowserType2(){
 
 function isBrowserFullScreen(){
 	return document.fullScreen || document.mozFullScreen || document.webkitIsFullScreen;
-}
-
-function highchartsResize(divId){
-	if(isNotVal($("#"+divId))){
-		var charts=$("#"+divId).highcharts();
-		if(charts!=undefined){
-			var isFullScreen = isBrowserFullScreen();
-			var browserType=getBrowserType();
-			if(browserType==5||(!isFullScreen)){
-				charts.setSize($("#"+divId).offsetWidth, $("#"+divId).offsetHeight,true);
-//				charts.reflow();
-//				charts.redraw();
-			}
-		}
-	}
 }
 
 let _refreshRealtimeRequestId = 0;

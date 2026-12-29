@@ -3096,6 +3096,13 @@ function initSurfaceCardChart(pointdata, gtdata, divId, yAxisMin) {
     }
     if(isNaN(upperlimit)){
     	upperlimit=null;
+    } else if(upperlimit>0){
+    	// 理论载荷线/实际载荷曲线上方至少留 10kN，并向上对齐 1/2/5 整刻度，避免曲线贴顶
+    	var stepBase=upperlimit/7;
+    	var stepPow=Math.pow(10,Math.floor(Math.log(stepBase)/Math.LN10));
+    	var stepFrac=stepBase/stepPow;
+    	var niceStep=(stepFrac<=1?1:(stepFrac<=2?2:(stepFrac<=5?5:10)))*stepPow;
+    	upperlimit=Number((Math.ceil(upperlimit/niceStep-1e-9)*niceStep).toPrecision(12));
     }
     
     var pointFormat=loginUserLanguageResource.displacement+': {point.x} m <br/> '+loginUserLanguageResource.load+': {point.y} kN'
@@ -3150,7 +3157,8 @@ function initSurfaceCardChart(pointdata, gtdata, divId, yAxisMin) {
                 tickLength: 5,     // 刻度线长度（可选）
 	            allowDecimals: false,    // 刻度值是否为小数
 	            minorTickInterval: '',   // 不显示次刻度线
-	            min: yAxisMin                  // 最小值
+	            min: yAxisMin,                 // 最小值
+	            max: upperlimit                // 按理论/实际载荷留顶部余量，避免曲线贴顶
 	        },
 	        exporting:{
                 enabled:true, 
@@ -3558,7 +3566,9 @@ showPumpCard = function(result,divId) {
 		}
 	}
 	
-	var yAxisMax=null;
+	// 有数据时上限交给 ECharts 原生自适应（约 0~60），不显式传 null，
+	// 避免触发适配层为泵效组成图保留的「至少留一格」上限规则（53 会被推到 75，导致曲线整体偏下）
+	var yAxisMax;
 	var yAxisMin=null;
 	if(pointdata.length==0){
 		pointdata.push({});
@@ -3734,8 +3744,10 @@ function initPumpEfficiencyChart(ydata, deviceName, acqTime, divId, title, yname
 	var yAxisMax=100;
 	var dataLabelsEnable=false;
 	for(var i=0;i<ydata.length;i++){
-		if(parseFloat(ydata[i])>=100){
-			yAxisMax=null;
+		// 柱子接近 100（>=95）时按 Highcharts 自适应结果放宽到 125，
+		// 避免四个柱子都在 98~99 时顶到 100 上限、柱顶数值无空间显示
+		if(parseFloat(ydata[i])>=95){
+			yAxisMax=125;
 		}
 		
 		if(parseFloat(ydata[i])>0){
@@ -3777,11 +3789,12 @@ function initPumpEfficiencyChart(ydata, deviceName, acqTime, divId, title, yname
 		        	gridLineWidth: 0
 		        }, 
 		        tooltip: {
-		            enabled: false
+		            enabled: true
 		        },
 		        yAxis: {    
 		        	min: 0,
 		        	max: yAxisMax,
+		        	tickInterval: yAxisMax===125?25:undefined,
 		        	lineWidth: 1,
 		        	tickWidth: 1,      // 刻度线宽度
 	                tickLength: 5,     // 刻度线长度（可选）
@@ -3818,6 +3831,11 @@ function initPumpEfficiencyChart(ydata, deviceName, acqTime, divId, title, yname
 		                textDecoration: 'none'
 		            }
 		        },  
+		        plotOptions: {
+		        	column: {
+		        		maxPointWidth: 40
+				        }
+					},
 		        series: [{
 		            data: ydata,
 		            dataLabels: {
@@ -3834,7 +3852,27 @@ function initPumpEfficiencyChart(ydata, deviceName, acqTime, divId, title, yname
 		            }
 		        }]
 		        
-	}, divId);
+	}, divId, {}, function (chart) {
+		SetEveryOnePointColor(chart);
+	});
+}
+
+function SetEveryOnePointColor(chart) {      // 设置每一个数据点的颜色横向渐变
+	var colors = chart.options.colors;
+	var pointsList = chart.series[0].points;         //获得第一个序列的所有数据点
+	for (var i = 0; i < pointsList.length; i++) {    //遍历设置每一个数据点颜色
+		var startColor = colors[i * 2] || APChart.DEFAULT_COLORS[(i * 2) % APChart.DEFAULT_COLORS.length];
+		var endColor = colors[i * 2 + 1] || APChart.DEFAULT_COLORS[(i * 2 + 1) % APChart.DEFAULT_COLORS.length];
+		chart.series[0].points[i].update({
+			color: {
+				linearGradient: { x1: 0, y1: 0, x2: 1, y2: 0 },     //横向渐变效果
+				stops: [
+					[0, APChart.rgba(startColor, 1)],
+					[1, APChart.rgba(endColor, 1)]
+				]
+			}
+		});
+	}
 }
 
 showPSDiagram = function(result, divId,title) {
@@ -4217,7 +4255,8 @@ function initASDiagramChart(upStrokePointdata,downStrokePointdata, gtdata, divId
 	    	        	tickWidth: 1,      // 刻度线宽度
 	                    tickLength: 5,     // 刻度线长度（可选）
 			            allowDecimals: false,    // 刻度值是否为小数
-			            minorTickInterval: ''   // 不显示次刻度线
+			            minorTickInterval: '',  // 不显示次刻度线
+			            scale: true,            // 不强制包含 0，按数据自适应
 //			            min: 0                  // 最小值
 			        },
 			        exporting:{
@@ -5148,6 +5187,7 @@ function initPSDiagramOverlayChart(series, title,subtitle,ytext, deviceName, acq
 	        	tickWidth: 1,      // 刻度线宽度
                 tickLength: 5,     // 刻度线长度（可选）
 	            allowDecimals: false,    // 刻度值是否为小数
+	            scale: true,             // 不强制包含 0，按数据自适应
 	            //endOnTick: false,        //是否强制轴线在标线处结束   
 	            minorTickInterval: ''    // 不显示次刻度线
 	        },

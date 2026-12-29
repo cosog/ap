@@ -14,6 +14,9 @@
     var REGISTRY = {};
     var RESIZE_OBSERVER = null;
     var RESIZE_TIMERS = {};
+    // 供 pointFormat 系列 tooltip 选取「距离鼠标最近的系列」（Highcharts shared:false 语义）
+    var TOOLTIP_MOUSE_Y = null;
+    var TOOLTIP_CHART = null;
 
     // ECharts 6.1.0 默认色板（业务未显式指定颜色时直接使用）
     var DEFAULT_COLORS = [
@@ -88,7 +91,7 @@
     }
 
     /** 坐标轴 tooltip 格式化：时间 + 颜色圆点 + 系列名 + 千分位数值 */
-    function axisTooltipFormatter(timeFormat) {
+    function axisTooltipFormatter(timeFormat, categoryMode) {
         return function (params) {
             var list = Array.isArray(params) ? params : [params];
             var res = '';
@@ -99,17 +102,59 @@
                 var x = Array.isArray(val) ? val[0]
                     : (p.axisValue !== undefined ? p.axisValue : p.name);
                 if (i === 0) {
-                    var timeText = (x === null || x === undefined || x === '')
-                        ? (p.axisValueLabel !== undefined ? p.axisValueLabel : (p.name || ''))
-                        : dateFormat(timeFormat || '%Y-%m-%d %H:%M:%S', x);
-                    res += timeText + '<br/>';
+                    if (categoryMode && p.seriesName) {
+                        // Highcharts 类目柱图（如杆柱应力图）：首行显示杆级别等类目名
+                        var cat = p.axisValueLabel !== undefined ? p.axisValueLabel
+                            : (p.name || (p.axisValue !== undefined ? p.axisValue : ''));
+                        if (cat !== '' && cat !== null && cat !== undefined) res += cat + '<br/>';
+                    } else if (timeFormat || (typeof x === 'number' && x >= 1e11)) {
+                        var timeText = (x === null || x === undefined || x === '')
+                            ? (p.axisValueLabel !== undefined ? p.axisValueLabel : (p.name || ''))
+                            : dateFormat(timeFormat || '%Y-%m-%d %H:%M:%S', x);
+                        res += timeText + '<br/>';
+                    }
                 }
-                var dot = '<span style="display:inline-block;margin-right:5px;border-radius:10px;'
-                    + 'width:10px;height:10px;background-color:' + (p.color || '#5070dd') + ';"></span>';
-                res += dot + (p.seriesName || '') + '：' + formatTooltipValue(y) + '<br/>';
+                if (p.seriesName) {
+                    var dot = '<span style="display:inline-block;margin-right:5px;border-radius:10px;'
+                        + 'width:10px;height:10px;background-color:' + (p.color || '#5070dd') + ';"></span>';
+                    var isTimeRow = !!(timeFormat || (typeof x === 'number' && x >= 1e11));
+                    res += dot + p.seriesName + (categoryMode && !isTimeRow ? ': ' : '：')
+                        + formatTooltipValue(y) + '<br/>';
+                } else {
+                    // 单系列无名称柱图（如泵效组成图）：直接显示「类目：数值」
+                    res += (x !== null && x !== undefined && x !== '' ? x + '：' : '')
+                        + formatTooltipValue(y) + '<br/>';
+                }
             }
             return res;
         };
+    }
+
+    /** Highcharts max:null 自适应上界：按 1/2/2.5/5/10 刻度向上取整并留出一格余量 */
+    function highchartsAutoMax() {
+        return function (ext) {
+            if (!ext || !isFinite(ext.max)) return null;
+            var lo = Math.min(0, isFinite(ext.min) ? ext.min : 0);
+            var span = ext.max - lo;
+            if (!(span > 0)) return null;
+            var step = niceStepForAutoMax(span / 5);
+            var max = (Math.floor(ext.max / step) + 1) * step;
+            if (max <= ext.max) max += step;
+            return max;
+        };
+    }
+
+    function niceStepForAutoMax(range) {
+        if (!(range > 0)) return 1;
+        var exp = Math.floor(Math.log(range) / Math.LN10);
+        var pow = Math.pow(10, exp);
+        var frac = range / pow;
+        var nice;
+        if (frac <= 1) nice = 1;
+        else if (frac <= 2.5) nice = 2.5;
+        else if (frac <= 5) nice = 5;
+        else nice = 10;
+        return nice * pow;
     }
 
     function rgba(hex, alpha) {
@@ -599,6 +644,16 @@
         return out;
     }
 
+    // 按 1/2/5 × 10^n 序列取向上整刻度步长（支持 0.2 等小数刻度）
+    function niceAxisStep(range) {
+        if (!(range > 0)) return 1;
+        var exp = Math.floor(Math.log(range) / Math.LN10);
+        var pow = Math.pow(10, exp);
+        var frac = range / pow;
+        var nice = frac <= 1 ? 1 : (frac <= 2 ? 2 : (frac <= 5 ? 5 : 10));
+        return nice * pow;
+    }
+
     function buildBaseOption(cfg) {
         var title = cfg.title || '';
         var opt = {
@@ -612,7 +667,7 @@
                 subtextStyle: { fontSize: 11 }
             },
             grid: {
-                left: 62, right: 30, top: cfg.subtitle ? 54 : 40, bottom: 56, containLabel: true
+                left: 40, right: 30, top: cfg.subtitle ? 54 : 40, bottom: 56, containLabel: true
             },
             tooltip: {
                 trigger: 'axis',
@@ -620,7 +675,8 @@
                 backgroundColor: 'rgba(255,255,255,0.96)',
                 borderColor: '#d0d7de',
                 textStyle: { color: '#333333', fontSize: 12 },
-                formatter: axisTooltipFormatter(cfg.timeFormat)
+                // X 轴刻度用 cfg.timeFormat（如 %H:%M）保持简洁，提示框固定显示完整日期+时间
+                formatter: axisTooltipFormatter('%Y-%m-%d %H:%M:%S')
             },
             legend: {
                 show: !!cfg.legend,
@@ -631,6 +687,9 @@
             },
             xAxis: {
                 type: 'time',
+                // ECharts time 轴默认 splitNumber=10，1 小时窗口会切成 5 分钟一格（13 个刻度）过密；
+                // 设为 5 后 1 小时窗口为 10 分钟一格（约 7 个），拉宽到 8 小时为 1 小时一格（约 9 个），密度均衡。
+                splitNumber: 5,
                 name: cfg.xtitle || '',
                 nameLocation: 'middle',
                 nameGap: 28,
@@ -654,12 +713,27 @@
             yAxis: {
                 type: 'value',
                 name: cfg.yTitle || '',
-                nameLocation: 'middle',
-                nameGap: 30,
-                nameRotate: 90,
-                nameTextStyle: { fontSize: 11 },
+            nameLocation: 'middle',
+            nameGap: 34,
+            nameRotate: 90,
+            nameTextStyle: { fontSize: 11 },
                 min: cfg.minValue === undefined ? null : cfg.minValue,
-                max: cfg.maxValue === undefined ? null : cfg.maxValue,
+                // 业务未固定上限时，ECharts 默认 nice 只会刚好包住数据最大值（如 38→40、76→80、0.98→1），
+                // 曲线会紧贴图表顶部。这里按 Highcharts 的顶部留白语义增加约 15% 余量并向上对齐整刻度，
+                // 使平稳曲线落在绘图区约 3/4 高度处，既不顶格也保留原有刻度可读性。
+                max: (cfg.maxValue === undefined || cfg.maxValue === null)
+                    ? function (ext) {
+                        var dataMax = ext && ext.max;
+                        if (!isFinite(dataMax) || dataMax <= 0) return null;
+                        var baseMin = (cfg.minValue !== undefined && cfg.minValue !== null) ? cfg.minValue : 0;
+                        var span = Math.abs(dataMax - baseMin);
+                        if (!(span > 0)) return null;
+                        var padded = dataMax + span * 0.15;
+                        var step = Number(niceAxisStep(padded / 7).toPrecision(12));
+                        var bound = Number((Math.ceil(padded / step - 1e-9) * step).toPrecision(12));
+                        return bound > dataMax ? bound : null;
+                    }
+                    : cfg.maxValue,
                 position: cfg.yAxisOpposite ? 'right' : 'left',
                 axisLine: { lineWidth: 1 },
                 axisTick: { lineWidth: 1, length: 5 },
@@ -668,24 +742,48 @@
             series: normalizeSeries(cfg.series)
         };
         if (cfg.navigator) {
-            opt.dataZoom = [
-                { type: 'inside', xAxisIndex: 0, filterMode: 'none', zoomOnMouseWheel: false, moveOnMouseWheel: false },
-                { type: 'slider', xAxisIndex: 0, height: 22, bottom: cfg.legend ? 26 : 6,
-                  filterMode: 'none', start: 0, end: 100,
-                  fillerColor: 'rgba(167,183,204,0.2)',
-                  borderColor: '#d2dbee80',
-                  handleStyle: { color: '#5070dd' },
-                  dataBackground: {
-                      lineStyle: { color: '#8ea9db' },
-                      areaStyle: { color: 'rgba(80,112,221,0.12)' }
-                  },
-                  selectedDataBackground: {
-                      lineStyle: { color: '#5070dd' },
-                      areaStyle: { color: 'rgba(80,112,221,0.22)' }
-                  }
+            // 原 Highcharts rangeSelector.selected=0（1小时），默认只展示最新 1 小时数据；
+            // 缩略图仍保留全量曲线供拖动查看，蓝色选中区与主图对齐到最右侧 1 小时。
+            var firstT = null, lastT = null;
+            var navData = (opt.series[0] && opt.series[0].data) || [];
+            for (var ni = 0; ni < navData.length; ni++) {
+                var nt = navData[ni] && navData[ni][0];
+                if (typeof nt === 'number' && isFinite(nt)) {
+                    if (firstT === null) firstT = nt;
+                    lastT = nt;
                 }
-            ];
-            opt.grid.bottom = cfg.legend ? 62 : 42;
+            }
+            // inside 与 slider 必须同时设置默认窗口，否则 inside 的默认 0~100 会覆盖 slider
+            var navRange = {};
+            if (firstT !== null && lastT > firstT) {
+                navRange.startValue = Math.max(firstT, lastT - NAV_WINDOW_MS);
+                navRange.endValue = lastT;
+            }
+            var insideCfg = {
+                type: 'inside', xAxisIndex: 0, filterMode: 'none',
+                zoomOnMouseWheel: false, moveOnMouseWheel: false
+            };
+            var sliderCfg = {
+                type: 'slider', xAxisIndex: 0, height: 28, bottom: cfg.legend ? 30 : 6,
+                filterMode: 'none',
+                fillerColor: 'rgba(167,183,204,0.2)',
+                borderColor: '#d2dbee80',
+                handleStyle: { color: '#5070dd' },
+                dataBackground: {
+                    lineStyle: { color: '#8ea9db', width: 1 },
+                    areaStyle: { color: 'rgba(80,112,221,0.12)' }
+                },
+                selectedDataBackground: {
+                    lineStyle: { color: '#5070dd', width: 1 },
+                    areaStyle: { color: 'rgba(80,112,221,0.22)' }
+                }
+            };
+            if (navRange.startValue !== undefined) {
+                insideCfg.startValue = sliderCfg.startValue = navRange.startValue;
+                insideCfg.endValue = sliderCfg.endValue = navRange.endValue;
+            }
+            opt.dataZoom = [insideCfg, sliderCfg];
+            opt.grid.bottom = cfg.legend ? 70 : 48;
         }
         if (cfg.colors && cfg.colors.length) opt.color = cfg.colors;
         return opt;
@@ -739,6 +837,82 @@
         return opt;
     }
 
+    // 按系列索引生成 setOption 补丁：前面的系列必须用 {} 占位，
+    // 否则稀疏数组会让 ECharts 把补丁错误合并到 series[0]
+    function seriesPatch(index, props) {
+        var list = [];
+        for (var i = 0; i <= index; i++) list.push(i === index ? props : {});
+        return { series: list };
+    }
+
+    // navigator 默认时间窗口跨度：1 小时（对应原 Highcharts rangeSelector.selected = 0）
+    var NAV_WINDOW_MS = 3600000;
+
+    function itemTime(item) {
+        if (item === null || item === undefined) return null;
+        if (Array.isArray(item)) {
+            return typeof item[0] === 'number' && isFinite(item[0]) ? item[0] : null;
+        }
+        if (typeof item === 'number') return isFinite(item) ? item : null;
+        if (typeof item === 'object') {
+            if (typeof item.x === 'number' && isFinite(item.x)) return item.x;
+            if (Array.isArray(item.value) && typeof item.value[0] === 'number' && isFinite(item.value[0])) {
+                return item.value[0];
+            }
+        }
+        return null;
+    }
+
+    function dataTimeBounds(data) {
+        var first = null, last = null;
+        var arr = data || [];
+        for (var i = 0; i < arr.length; i++) {
+            var t = itemTime(arr[i]);
+            if (t !== null) {
+                if (first === null) first = t;
+                last = t;
+            }
+        }
+        return { first: first, last: last };
+    }
+
+    // 追加数据时同步移动 navigator 窗口：
+    // 仅当窗口原本贴在最新数据右端时跟随右移（保留当前窗口跨度，默认 1 小时）；
+    // 用户拖到历史区间查看时不抢回视野，拖回最右端后自动恢复跟随。
+    function navigatorFollowPatch(dzList, oldData, newData) {
+        if (!dzList || !dzList.length) return null;
+        var newBounds = dataTimeBounds(newData);
+        if (newBounds.last === null) return null;
+        var oldBounds = dataTimeBounds(oldData);
+        // 时间倒序/重复到达时不让窗口回退
+        if (oldBounds.last !== null && newBounds.last <= oldBounds.last) return null;
+        var dz = dzList[0] || {};
+        var hasEnd = typeof dz.endValue === 'number' && isFinite(dz.endValue);
+        var hasStart = typeof dz.startValue === 'number' && isFinite(dz.startValue);
+        var span = NAV_WINDOW_MS;
+        if (oldBounds.last !== null && hasEnd && hasStart) {
+            var curSpan = dz.endValue - dz.startValue;
+            if (!(curSpan > 0)) curSpan = NAV_WINDOW_MS;
+            // 允许少量像素/取整误差，仍视作贴住最右端
+            var tol = Math.max(1000, curSpan * 0.02);
+            if (dz.endValue < oldBounds.last - tol) return null;
+            // 初始数据不足 1 小时时窗口跨度等于数据时长，继续按 1 小时目标跨度计算，
+            // 保证数据增长未满 1 小时前始终从首点显示到最新点
+            span = (dz.startValue <= oldBounds.first + tol && curSpan < NAV_WINDOW_MS)
+                ? NAV_WINDOW_MS : curSpan;
+        }
+        var newEnd = newBounds.last;
+        var newStart = (newBounds.first !== null && newBounds.first < newEnd)
+            ? Math.max(newBounds.first, newEnd - span)
+            : newEnd - span;
+        if (hasStart && hasEnd && newStart === dz.startValue && newEnd === dz.endValue) return null;
+        var patchDz = [];
+        for (var i = 0; i < dzList.length; i++) {
+            patchDz.push({ startValue: newStart, endValue: newEnd });
+        }
+        return patchDz;
+    }
+
     function createSeriesWrapper(inst, index) {
         var wrapper = {
             name: '',
@@ -778,7 +952,11 @@
                         var item = arr[idx];
                         pts.push({
                             name: item && item.name,
-                            y: item && item.value !== undefined ? item.value : (item ? item.y : undefined),
+                            y: (typeof item === 'number' || typeof item === 'string') ? item
+                                : (Array.isArray(item) ? item[1]
+                                    : (item && item.value !== undefined
+                                        ? (Array.isArray(item.value) ? item.value[1] : item.value)
+                                        : (item ? item.y : undefined))),
                             color: item && item.itemStyle ? item.itemStyle.color : undefined,
                             selected: !!(item && item.selected),
                             options: item,
@@ -787,19 +965,18 @@
                                 var cs = cur && cur.series && cur.series[index];
                                 var data = (cs && cs.data || []).slice();
                                 if (data[idx] === undefined || data[idx] === null) return;
-                                var entry = Array.isArray(data[idx])
-                                    ? { value: data[idx] }
-                                    : Object.assign({}, data[idx]);
+                                var raw = data[idx];
+                                var entry;
+                                if (Array.isArray(raw)) entry = { value: raw };
+                                else if (raw !== null && typeof raw === 'object') entry = Object.assign({}, raw);
+                                else entry = { value: raw };
                                 if (props && props.color !== undefined) {
                                     entry.itemStyle = Object.assign({}, entry.itemStyle, {
                                         color: toEchartsColor(props.color)
                                     });
                                 }
-                                var patch = {};
-                                patch.series = [];
-                                patch.series[index] = { data: data };
-                                patch.series[index].data[idx] = entry;
-                                inst.setOption(patch);
+                                data[idx] = entry;
+                                inst.setOption(seriesPatch(index, { data: data }));
                             }
                         });
                     })(i);
@@ -810,12 +987,13 @@
         wrapper.addPoint = function (point, redraw, shift) {
             var opt = inst.getOption();
             var s = opt && opt.series && opt.series[index];
-            var arr = s && s.data ? s.data.slice() : [];
+            var oldArr = s && s.data ? s.data.slice() : [];
+            var arr = oldArr.slice();
             if (shift && arr.length > 100) arr.shift();
             arr.push(point);
-            var patch = {};
-            patch.series = [];
-            patch.series[index] = { data: arr };
+            var patch = seriesPatch(index, { data: arr });
+            var dzPatch = navigatorFollowPatch(opt && opt.dataZoom, oldArr, arr);
+            if (dzPatch) patch.dataZoom = dzPatch;
             inst.setOption(patch, { lazyUpdate: redraw === false });
         };
         wrapper.setData = function (data) {
@@ -829,10 +1007,7 @@
                 if (d.level !== undefined) item.level = d.level;
                 list.push(item);
             }
-            var patch = {};
-            patch.series = [];
-            patch.series[index] = { data: list };
-            inst.setOption(patch);
+            inst.setOption(seriesPatch(index, { data: list }));
         };
         return wrapper;
     }
@@ -1006,6 +1181,18 @@
         var inst = global.echarts.init(dom, null, { locale: getLocale(), renderer: 'canvas' });
         try {
             inst.setOption(option, true);
+            // 记录鼠标纵坐标，供多系列 pointFormat tooltip 选取离光标最近的系列
+            TOOLTIP_CHART = inst;
+            TOOLTIP_MOUSE_Y = null;
+            try {
+                inst.getZr().on('mousemove', function (e) {
+                    TOOLTIP_MOUSE_Y = e.offsetY;
+                    TOOLTIP_CHART = inst;
+                });
+                inst.getZr().on('globalout', function () {
+                    TOOLTIP_MOUSE_Y = null;
+                });
+            } catch (e) {}
         } catch (e) {
             try { inst.dispose(); } catch (e2) {}
             throw e;
@@ -1047,13 +1234,14 @@
         var opt = rec.inst.getOption();
         var list = opt.series || [];
         if (!list[seriesIndex]) return;
-        var arr = (list[seriesIndex].data || []).slice();
+        var oldArr = (list[seriesIndex].data || []).slice();
+        var arr = oldArr.slice();
         var limit = maxPoints || 101;
         if (arr.length >= limit) arr = arr.slice(arr.length - limit + 1);
         arr.push(point);
-        var patch = {};
-        patch.series = [];
-        patch.series[seriesIndex] = { data: arr };
+        var patch = seriesPatch(seriesIndex, { data: arr });
+        var dzPatch = navigatorFollowPatch(opt.dataZoom, oldArr, arr);
+        if (dzPatch) patch.dataZoom = dzPatch;
         rec.inst.setOption(patch, { lazyUpdate: true });
     }
 
@@ -1074,6 +1262,39 @@
         };
     }
 
+    /** 粗略估算文本宽度：中文按字号，西文按 0.58 倍字号 */
+    function approxTextWidth(text, fontSize) {
+        var str = String(text === undefined || text === null ? '' : text);
+        var w = 0;
+        for (var i = 0; i < str.length; i++) {
+            w += str.charCodeAt(i) > 255 ? fontSize : fontSize * 0.58;
+        }
+        return w;
+    }
+
+    /** 估算 x 轴刻度标签（含旋转）所占的垂直高度，用于给轴名称和图例留出空间 */
+    function estimateXLabelHeight(axisOpt, axisRaw, isCategory) {
+        var lbl = axisOpt.axisLabel || {};
+        var fs = lbl.fontSize || 11;
+        var rot = Math.abs(Number(lbl.rotate) || 0);
+        if (!rot) return fs + 4;
+        var maxW = fs * 4;
+        if (isCategory && axisRaw.categories && axisRaw.categories.length) {
+            var cats = axisRaw.categories;
+            var step = Math.max(1, Math.ceil(cats.length / 30));
+            for (var i = 0; i < cats.length; i += step) {
+                maxW = Math.max(maxW, approxTextWidth(cats[i], fs));
+            }
+        } else if (typeof lbl.formatter === 'function') {
+            try {
+                var sample = lbl.formatter(Date.now());
+                if (sample) maxW = Math.max(maxW, approxTextWidth(sample, fs));
+            } catch (e) { /* 忽略自定义格式化器异常 */ }
+        }
+        var rad = rot * Math.PI / 180;
+        return Math.ceil(maxW * Math.sin(rad) + fs * Math.cos(rad) + 4);
+    }
+
     function adaptAxis(axis, isCategory) {
         axis = axis || {};
         var title = axis.title || {};
@@ -1081,14 +1302,21 @@
             type: isCategory ? 'category' : (axis.type === 'datetime' ? 'time' : 'value'),
             name: title.enabled === false ? '' : stripHtml(title.text),
             nameLocation: 'middle',
-            nameGap: 30,
+            nameGap: 34,
             nameTextStyle: { fontSize: 11 },
             min: axis.min !== undefined ? axis.min : null,
-            max: axis.max !== undefined ? axis.max : null,
+            // Highcharts 中显式 max:null 表示「不固定上限、按数据自适应并留出刻度余量」，
+            // 而 ECharts 数值轴在 min:0、scale:false 下还会停在 100 顶格，需按 Highcharts 规则补足上界
+            max: axis.max === null ? highchartsAutoMax()
+                : (axis.max !== undefined ? axis.max : null),
+            scale: axis.scale,
             precision: axis.allowDecimals === false ? 0 : undefined,
-            axisLine: { show: axis.lineWidth !== 0, lineStyle: { width: axis.lineWidth || 1 } },
+            // Highcharts 的坐标轴始终固定在绘图区边缘；ECharts 默认 onZero=true 会在
+            // 另一数值轴含 0（如泵功图位移出现负值）时把 y 轴挪到 x=0 处，导致轴刻度缩进图内
+            axisLine: { show: axis.lineWidth !== 0, onZero: false, lineStyle: { width: axis.lineWidth || 1 } },
             axisTick: {
                 show: axis.tickWidth !== 0, length: axis.tickLength || 5,
+                inside: axis.tickPosition === 'inside',
                 lineStyle: { width: axis.tickWidth || 1 }
             },
             splitLine: { show: axis.gridLineWidth !== 0, lineStyle: { color: '#e8e8e8', type: 'dashed' } },
@@ -1099,10 +1327,33 @@
             res.axisLabel.color = axis.labels.style.color;
         }
         if (title.style && title.style.color) {
-            res.nameTextStyle = { fontSize: 11, color: title.style.color };
+            res.nameTextStyle = { fontSize: 11, color: title.style.color, lineHeight: 15 };
+        } else {
+            res.nameTextStyle.lineHeight = 15;
         }
         if (isCategory) res.data = axis.categories || [];
-        if (res.type === 'value' && axis.startOnTick === false) res.boundaryGap = ['0%', '0%'];
+        if (res.type === 'value' && axis.tickInterval !== undefined && axis.tickInterval !== null) {
+            res.interval = Number(axis.tickInterval);
+        }
+        if (res.type === 'value' && axis.startOnTick === false) {
+            // Highcharts 的 startOnTick:false/endOnTick:false 表示轴范围贴合数据、不强制对齐整刻度；
+            // ECharts 默认 scale:false 会强制包含 0 并向外 nice 出整格空白（如泵功图位移 -1 ~ 0 空档），
+            // 使固定左边缘的 y 轴与曲线起点隔开一格。这里按数据范围贴合并留 2% 余量。
+            res.scale = true;
+            if (axis.min === undefined) {
+                res.min = function (ext) {
+                    var pad = (ext.max - ext.min) * 0.02;
+                    return ext.min - pad;
+                };
+            }
+            if (axis.endOnTick === false && axis.max === undefined) {
+                res.max = function (ext) {
+                    var pad = (ext.max - ext.min) * 0.02;
+                    return ext.max + pad;
+                };
+            }
+            res.boundaryGap = ['0%', '0%'];
+        }
         return res;
     }
 
@@ -1119,8 +1370,23 @@
                 if (typeof plVal === 'number' && !isFinite(plVal)) continue;
                 var item = {};
                 item[axisKey] = plVal;
-                if (pl.color || pl.width) {
-                    item.lineStyle = { color: pl.color || '#808080', width: pl.width || 1, type: 'solid' };
+                item.lineStyle = {
+                    color: pl.color || '#808080',
+                    width: pl.width || 1,
+                    type: DASH_STYLE_MAP[pl.dashStyle] || 'solid'
+                };
+                // 透传 plotLines.label（如泵功图上下理论载荷线数值），并用 IIFE 捕获当次文本
+                if (pl.label && pl.label.text !== undefined && pl.label.text !== null && pl.label.text !== '') {
+                    (function (text, plLabel, lineColor) {
+                        item.label = {
+                            show: true,
+                            formatter: function () { return String(text); },
+                            position: plLabel.align === 'right' ? 'insideEndTop' : 'insideStartTop',
+                            color: lineColor || '#808080',
+                            fontSize: 11,
+                            distance: 4
+                        };
+                    })(pl.label.text, pl.label, pl.color);
                 }
                 out.push(item);
             }
@@ -1128,12 +1394,12 @@
         return out;
     }
 
-    function adaptTooltip(cfg, pointFormat) {
+    function adaptTooltip(cfg, pointFormat, headerFormat, categoryMode) {
         var t = cfg.tooltip || {};
         if (t.enabled === false) return { show: false };
         var res = {
             trigger: 'axis',
-            axisPointer: { type: 'cross', lineStyle: { type: 'dashed', color: '#999999' } },
+            axisPointer: { type: 'cross', snap: true, lineStyle: { type: 'dashed', color: '#999999' } },
             backgroundColor: 'rgba(255,255,255,0.96)',
             borderColor: '#d0d7de',
             textStyle: { color: t.style && t.style.color ? t.style.color : '#333333', fontSize: 12 }
@@ -1147,34 +1413,62 @@
                 var y = Array.isArray(val) ? val[1] : val;
                 var x = Array.isArray(val) ? val[0]
                     : (p.axisValue !== undefined ? p.axisValue : p.name);
+                var safeX = isValidTooltipValue(x) ? x : (p.axisValueLabel !== undefined ? p.axisValueLabel : (p.name || ''));
                 var safeY = isValidTooltipValue(y) ? y : '--';
                 try {
                     return fn.call({
-                        x: x, y: safeY,
+                        x: safeX, y: safeY,
                         series: { name: p.seriesName },
-                        point: { x: x, y: safeY, name: p.name },
+                        // 兼容原 Highcharts formatter 中的 this.point.category（如扭矩图曲柄转角）
+                        point: { x: safeX, y: safeY, name: p.name, category: safeX },
                         color: p.color
                     });
                 } catch (e) { return String(safeY); }
             };
-        } else if (pointFormat && pointFormat !== '{point.x}, {point.y}') {
-            res.trigger = 'item';
+        } else if (pointFormat && pointFormat !== '{point.x}, {point.y}' && pointFormat !== '{point.x},{point.y}') {
+            // 功图类散点配置 marker.radius:0（点不可见），item 触发永远命不中；
+            // 改用 axis + snap 按最近点显示，并复刻 Highcharts shared:false（多系列取离鼠标最近者）
             var fmtMatch = /\{point\.y:\.(\d+)f\}/.exec(String(pointFormat));
             var fixedDecimals = fmtMatch ? parseInt(fmtMatch[1], 10) : undefined;
-            res.formatter = function (p) {
+            res.formatter = function (params) {
+                var list = Array.isArray(params) ? params : [params];
+                if (!list.length || !list[0]) return '';
+                var p = list[0];
+                if (list.length > 1 && TOOLTIP_MOUSE_Y !== null && TOOLTIP_CHART) {
+                    var best = null, bestDist = Infinity;
+                    for (var i = 0; i < list.length; i++) {
+                        var item = list[i];
+                        var v = item.value;
+                        var yv = Array.isArray(v) ? v[1] : v;
+                        try {
+                            var py = TOOLTIP_CHART.convertToPixel({ yAxisIndex: item.yAxisIndex || 0 }, yv);
+                            var dist = Math.abs(py - TOOLTIP_MOUSE_Y);
+                            if (dist < bestDist) { bestDist = dist; best = item; }
+                        } catch (e) {}
+                    }
+                    if (best) p = best;
+                }
                 var val = p.value;
-                var x = Array.isArray(val) ? val[0] : (p.name !== undefined ? p.name : '');
+                var x = Array.isArray(val) ? val[0]
+                    : (p.name !== undefined ? p.name : (p.axisValue !== undefined ? p.axisValue : ''));
                 var y = Array.isArray(val) ? val[1] : val;
+                var xText = isValidTooltipValue(x) ? formatTooltipValue(x) : String(x === null || x === undefined ? '' : x);
                 var yText = formatTooltipValue(y, fixedDecimals);
-                return String(pointFormat)
-                    .replace(/\{point\.y:\.\d+f\}/g, yText)
-                    .replace(/\{point\.x\}/g, x)
-                    .replace(/\{point\.y\}/g, yText)
-                    .replace(/\{point\.name\}/g, p.name || '')
-                    .replace(/\{series\.name\}/g, p.seriesName || '');
+                function applyTokens(str) {
+                    return String(str)
+                        .replace(/\{point\.y:\.\d+f\}/g, yText)
+                        .replace(/\{point\.x\}/g, xText)
+                        .replace(/\{point\.y\}/g, yText)
+                        .replace(/\{point\.name\}/g, p.name || '')
+                        .replace(/\{series\.name\}/g, p.seriesName || '');
+                }
+                var out = headerFormat ? applyTokens(headerFormat) : '';
+                return out + applyTokens(pointFormat);
             };
         } else {
-            res.formatter = axisTooltipFormatter(t.timeFormat);
+            // t.timeFormat（如 %m-%d / %H:%M）只用于 xAxis 刻度标签，不能被 tooltip 首行复用，
+            // 否则提示框会只显示月日或时分而缺少完整日期时间；与 buildBaseOption 保持一致
+            res.formatter = axisTooltipFormatter(null, categoryMode);
         }
         return res;
     }
@@ -1232,8 +1526,10 @@
             color: dl.color || '#333333',
             fontSize: dl.style && dl.style.fontSize ? parseInt(dl.style.fontSize, 10) : 12,
             fontFamily: dl.style && dl.style.fontFamily ? dl.style.fontFamily : undefined,
-            position: dl.align === 'center' ? 'inside' : 'top',
-            distance: 4
+            // Highcharts 中 dataLabels.align:'center' 仅表示水平居中，柱图标签默认仍在柱顶外部上方，
+            // 不能等同于 ECharts 的 position:'inside'（杆柱应力图/泵效组成图数值应显示在柱子上方）
+            position: 'top',
+            distance: 6
         };
     }
 
@@ -1252,9 +1548,9 @@
         if (legend.floating && (va === 'top' || va === 'middle')) {
             res.orient = legend.layout === 'vertical' ? 'vertical' : 'horizontal';
             if (legend.y !== undefined || va === 'top') {
-                // legacy y 为相对绘图区顶部偏移，原值偏大导致图例落在图内中部，压缩后更贴近右上角
-                var topOffset = legend.y !== undefined ? Math.round(legend.y * 0.35) : 4;
-                res.top = grid.top + topOffset;
+                // 浮动顶部图例（电功图/电流图等）置于绘图区右上内侧、略低于绘图区顶边，
+                // 既避开顶部标题/菜单，又避免压到中部峰值曲线
+                res.top = grid.top + 10;
             } else {
                 res.top = 'middle';
             }
@@ -1284,9 +1580,15 @@
         var subText = stripHtml(cfg.subtitle && cfg.subtitle.text);
         var titleFontSize = (cfg.title && cfg.title.style && parseInt(cfg.title.style.fontSize, 10))
             || global.chartTitleFontSize || 13;
-        var pointFormat = (plot.scatter && plot.scatter.tooltip && plot.scatter.tooltip.pointFormat)
-            || (plot.series && plot.series.tooltip && plot.series.tooltip.pointFormat);
-        var gridCfg = { left: 62, right: 30, top: subText ? 56 : 38, bottom: 56, containLabel: true };
+        var legacyTooltip = (plot.scatter && plot.scatter.tooltip)
+            || (plot.series && plot.series.tooltip)
+            || (plot.line && plot.line.tooltip)
+            || (plot.spline && plot.spline.tooltip) || {};
+        var pointFormat = legacyTooltip.pointFormat;
+        var headerFormat = legacyTooltip.headerFormat;
+        // 左侧留白按「轴标题 + 刻度标签 + 轴线」紧凑预留：containLabel:true 会在 left 之外
+        // 再叠加刻度标签宽度，故 left 取 40 即可让 Y 轴线落在约 60~70px（原 62 会推到 ~85px）
+        var gridCfg = { left: 40, right: 30, top: subText ? 56 : 38, bottom: 56, containLabel: true };
         var legendOpt = adaptLegacyLegend(cfg.legend, gridCfg);
         var opt = {
             animation: false,
@@ -1298,7 +1600,8 @@
                 subtextStyle: { fontSize: 11 }
             },
             grid: gridCfg,
-            tooltip: adaptTooltip(cfg, pointFormat),
+            tooltip: adaptTooltip(cfg, pointFormat, headerFormat,
+                isCategory && mapSeriesType(defaultType) === 'bar'),
             legend: legendOpt,
             xAxis: [],
             yAxis: [],
@@ -1322,14 +1625,6 @@
                 }
             }
         }
-        // 底部图例 + 多行 x 轴名称时，动态加大底部留白，避免二者叠加
-        var xNameLines = 0;
-        if (opt.xAxis[0] && opt.xAxis[0].name) {
-            xNameLines = String(opt.xAxis[0].name).split('\n').length;
-        }
-        var legendAtBottom = legendOpt.show && legendOpt.bottom !== undefined;
-        if (xNameLines > 2) gridCfg.bottom += (xNameLines - 2) * 15;
-        if (legendAtBottom && xNameLines > 0) gridCfg.bottom += 12;
         var leftAxisCount = 0, rightAxisCount = 0;
         var leftMaxOffset = 0, rightMaxOffset = 0;
         for (var yi = 0; yi < yAxisList.length; yi++) {
@@ -1345,6 +1640,10 @@
             }
             opt.yAxis.push(yOpt);
         }
+        // 空轴兜底：无曲线配置（如采集报表单井曲线接口返回 curveCount:0 / list:[]）时
+        // yAxis 为空数组，ECharts 渲染会抛 "Cannot read properties of undefined (reading 'group')"
+        if (!opt.xAxis.length) opt.xAxis.push(adaptAxis({}, isCategory));
+        if (!opt.yAxis.length) opt.yAxis.push(adaptAxis({}, false));
         // ECharts 原生支持多 Y 轴（yAxis 数组 + offset），但同侧多轴不会自动错开。
         // 更关键的是 containLabel:true 会按「当前刻度标签宽度」动态推挤轴线和轴标题：
         // 无数据时标签为空、标题贴边，有数据时标签变宽、标题被整体右推几十像素，
@@ -1354,10 +1653,26 @@
         // 左右完全对称，轴标题位置只取决于刻度数字位数，不再受有/无数据影响。
         if (leftAxisCount > 1 || rightAxisCount > 1) {
             gridCfg.containLabel = false;
-            var sideBase = 100;
+            var sideBase = 80;
             if (leftAxisCount > 0) opt.grid.left = Math.max(opt.grid.left, sideBase + leftMaxOffset);
             if (rightAxisCount > 0) opt.grid.right = Math.max(opt.grid.right, sideBase + rightMaxOffset);
         }
+        // 底部留白精确分配：旋转刻度标签 -> x 轴名称 -> 底部图例。
+        // ECharts 中轴名称块顶边位于 axisLine + nameGap，行高已固定为 15(nameTextStyle.lineHeight)；
+        // containLabel:true 时刻度标签由 ECharts 自行在 grid.bottom 之外叠加，无需重复预留。
+        var xa0 = opt.xAxis[0];
+        var labelH = estimateXLabelHeight(xa0, xAxisList[0], isCategory);
+        var nameH = 0;
+        if (xa0 && xa0.name) {
+            var nameLh = (xa0.nameTextStyle && xa0.nameTextStyle.lineHeight) || 15;
+            nameH = String(xa0.name).split('\n').length * nameLh;
+            xa0.nameGap = Math.ceil(labelH + 8);
+        }
+        var legendAtBottom = legendOpt.show && legendOpt.bottom !== undefined;
+        var bottomNeed = (gridCfg.containLabel ? 0 : labelH)
+            + (nameH ? 8 + nameH : 0)
+            + 6 + (legendAtBottom ? 24 : 4);
+        gridCfg.bottom = Math.max(12, Math.ceil(bottomNeed));
         if (xAxisList[0].type === 'datetime') opt.xAxis[0].axisLabel.hideOverlap = true;
         var markData = collectPlotLines(yAxisList, 'yAxis').concat(collectPlotLines(xAxisList, 'xAxis'));
         var list = cfg.series || [];
@@ -1370,8 +1685,10 @@
             if (s.visible === false) {
                 hiddenSeriesNames.push(s.name || '');
             }
-            var type = mapSeriesType(s.type, defaultType);
-            var po = plot[type] || plot.spline || plot.line || {};
+            var rawType = String(s.type || defaultType || 'line').toLowerCase();
+            var type = mapSeriesType(rawType);
+            // legacy 的 column 会映射为 ECharts 的 bar，这里需回退读取 plotOptions.column
+            var po = plot[type] || plot[rawType] || plot.spline || plot.line || {};
             var ser = {
                 name: s.name || '',
                 type: type,
@@ -1509,7 +1826,7 @@
         function buildYAxisOption(list) {
             var opt = {
                 type: 'value', name: yAxisTitle,
-                nameLocation: 'middle', nameGap: 30, nameRotate: 90,
+                nameLocation: 'middle', nameGap: 34, nameRotate: 90,
                 nameTextStyle: { fontSize: 11 },
                 minInterval: 1,
                 axisLine: { lineWidth: 1 },
@@ -1550,7 +1867,7 @@
                     subtextStyle: { fontSize: 11 }
                 },
                 grid: {
-                    left: 62, right: 30, top: subtitle ? 54 : 40, bottom: 42, containLabel: true
+                    left: 40, right: 30, top: subtitle ? 54 : 40, bottom: 42, containLabel: true
                 },
                 tooltip: {
                     trigger: 'item',

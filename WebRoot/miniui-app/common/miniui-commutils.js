@@ -4194,6 +4194,14 @@ showFSDiagramOverlayChart = function(get_rawData, divId, visible, diagramType) {
     if (underlimit < 0) underlimit = 0;
     underlimit = 0; // 原逻辑强制为0，保留
     if (isNaN(upperlimit)) upperlimit = null;
+    else if (upperlimit > 0) {
+        // 曲线/理论上载荷上方留出余量，并向上对齐 1/2/5 整刻度，避免叠加功图贴顶
+        var stepBase = upperlimit / 7;
+        var stepPow = Math.pow(10, Math.floor(Math.log(stepBase) / Math.LN10));
+        var stepFrac = stepBase / stepPow;
+        var niceStep = (stepFrac <= 1 ? 1 : (stepFrac <= 2 ? 2 : (stepFrac <= 5 ? 5 : 10))) * stepPow;
+        upperlimit = Number((Math.ceil(upperlimit / niceStep - 1e-9) * niceStep).toPrecision(12));
+    }
 
     if (minYValue < 0) yAxisMin = null;
     if (minXValue < 0) xAxisMin = null;
@@ -4291,7 +4299,8 @@ function initFSDiagramOverlayChart(series, title,subtitle,ytext, deviceName, acq
 	            allowDecimals: false,    // 刻度值是否为小数
 	            //endOnTick: false,        //是否强制轴线在标线处结束   
 	            minorTickInterval: '',    // 不显示次刻度线
-	            min:yAxisMin
+	            min:yAxisMin,
+	            max:upperlimit
 	        },
 	        exporting:{    
                 enabled:true,    

@@ -832,313 +832,70 @@ Ext.define("AP.view.operationMaintenance.OperationMaintenanceInfoView", {
 	    					}
 	    				}
 	    			}
-        		},{
-        			title: loginUserLanguageResource.oemConfig,
-        			id:'OperationMaintenanceOEMInfoTabPanel_Id',
-        			layout: 'border',
-        			hidden: true,
-        		    bodyStyle: 'background-color:#ffffff;',
-        		    tbar: ['->',{
-    	                xtype: 'button',
-    	                text: loginUserLanguageResource.save,
-    	                disabled:loginUserOperationMaintenanceModuleRight.editFlag!=1,
-    	                iconCls: 'save',
-    	                hidden:false,
-    	                handler: function (v, o) {
-				        	var OperationMaintenanceOEMInfoSubForm = Ext.getCmp("OperationMaintenanceOEMInfoTabPanel_Id").down('form');
-				        	if (OperationMaintenanceOEMInfoSubForm.isValid()) {
-				        		
-				        	}
-				        }
-    	    		}],
-        		    items: [{
-        		    	region: 'center',
-        		        height: '1500px',
-        		        xtype: 'form',
-        		        border: false,
-        		        id: "OperationMaintenanceOEMInfoSubFormId",
-        		        bodyPadding: 10,
-        		        items: [{
-        		        	xtype: 'form',
-        		            bodyPadding: 10,
-        		            fieldDefaults: {
-        		                labelAlign: 'right',
-//        		                labelWidth: 100,
-        		                msgTarget: 'side'
-        		            },
-        		            items: [{
-        		            	xtype: 'fieldset',
-        	                    title: '项目名称及简介',
-        	                    layout: 'column',
-        	                    defaults: {
-        	                        layout: 'form',
-        	                        xtype: 'container',
-        	                        defaultType: 'textfield',
-        	                        width: '100%'
-        	                    },
-        	                    items: [{
-        	                    	columnWidth: 1,
-        	                    	items: [{
-        	                    		fieldLabel: '项目名称'+ '<font color=red>*</font>',
-    	                                name: 'operationMaintenance.databaseMaintenanceProjectName',
-    	                                id: 'operationMaintenance_OEM_ProjectName_Id',
-    	                                anchor: '100%',
-    	                                allowBlank: false
-        	                    	},{
-        	                    		fieldLabel: '项目简介'+ '<font color=red>*</font>',
-        	                    		xtype: 'textarea',
-        	                    		width: '100%',
-        	                    		anchor: '100%',
-    	                                name: 'operationMaintenance.databaseMaintenanceProjectProfile',
-    	                                id: 'operationMaintenance_OEM_ProjectProfile_Id',
-    	                                allowBlank: false
-        	                    	}]
-        	                    }]
-        		            },{
-        		            	xtype: 'fieldset',
-        	                    title: '背景及图标',
-        	                    layout: 'column',
-        	                    defaults: {
-        	                        layout: 'form',
-        	                        xtype: 'container',
-        	                        defaultType: 'textfield',
-        	                        width: '100%'
-        	                    },
-        	                    items: [{
-        	                    	columnWidth: 1,
-        	                    	items: [
-//        	                    		{
-//        	                    		xtype: 'filefield',
-//        	                            emptyText: '请选择项目logo...',
-//        	                            fieldLabel: '项目logo',
-//        	                            name: 'operationMaintenance.databaseMaintenanceProjectLogo',
-//        	                            buttonText: '上传',
-//        	                            buttonConfig: {
-//        	                                iconCls: 'file-uploads-image-add'
-//        	                            }
-//        	                    	},
-        	                    	{
-        	                    	    xtype: 'fieldcontainer',
-        	                    	    fieldLabel: '项目logo',
-        	                    	    layout: 'hbox',
-        	                    	    items: [{
-        	                    	        xtype: 'filefield',
-        	                    	        name: 'operationMaintenance.databaseMaintenanceProjectLogo',
-        	                    	        id: 'operationMaintenance_OEM_ProjectLogo_Id',
-//        	                    	        flex: 1,
-        	                    	        width:500,
-        	                    	        margin: '0 5 0 0',
-        	                    	        buttonText: '上传', // filefield自带的按钮文字
-        	                    	        emptyText: '请选择项目logo...',
-        	                    	        buttonConfig: {
-        	                    	            // 可以自定义filefield按钮的样式
-        	                    	            cls: 'x-btn-default'
-        	                    	        }
-        	                    	    }, {
-        	                    	        xtype: 'button',
-        	                    	        text: '修改',
-//        	                    	        width: 60,
-        	                    	        cls: 'x-btn-default', // 确保样式一致
-        	                    	        style: {
-        	                    	            // 如果需要更精确的样式匹配，可以添加一些调整
-        	                    	            'margin-top': '0px'
-        	                    	        },
-        	                    	        handler: function() {
-        	                    	            console.log('浏览按钮被点击');
-        	                    	            // 这里可以触发自定义的文件浏览逻辑
-        	                    	        }
-        	                    	    }]
-        	                    	},{
-        	                    	    xtype: 'fieldcontainer',
-        	                    	    fieldLabel: '网页logo',
-        	                    	    layout: 'hbox',
-        	                    	    items: [{
-        	                    	        xtype: 'filefield',
-        	                    	        name: 'operationMaintenance.databaseMaintenanceProjectFavicon',
-        	                    	        id: 'operationMaintenance_OEM_ProjectFavicon_Id',
-//        	                    	        flex: 1,
-        	                    	        width:500,
-        	                    	        margin: '0 5 0 0',
-        	                    	        buttonText: '上传', // filefield自带的按钮文字
-        	                    	        emptyText: '请选择网页logo...',
-        	                    	        buttonConfig: {
-        	                    	            // 可以自定义filefield按钮的样式
-        	                    	            cls: 'x-btn-default'
-        	                    	        }
-        	                    	    }, {
-        	                    	        xtype: 'button',
-        	                    	        text: '修改',
-//        	                    	        width: 60,
-        	                    	        cls: 'x-btn-default', // 确保样式一致
-        	                    	        style: {
-        	                    	            // 如果需要更精确的样式匹配，可以添加一些调整
-        	                    	            'margin-top': '0px'
-        	                    	        },
-        	                    	        handler: function() {
-        	                    	            console.log('浏览按钮被点击');
-        	                    	            // 这里可以触发自定义的文件浏览逻辑
-        	                    	        }
-        	                    	    }]
-        	                    	},{
-        	                    	    xtype: 'fieldcontainer',
-        	                    	    fieldLabel: '登录界面背景图',
-        	                    	    layout: 'hbox',
-        	                    	    items: [{
-        	                    	        xtype: 'filefield',
-        	                    	        name: 'operationMaintenance.databaseMaintenanceLoginBackgroundImage',
-        	                    	        id: 'operationMaintenance_OEM_ProjectLoginBackgroundImage_Id',
-//        	                    	        flex: 1,
-        	                    	        width:500,
-        	                    	        margin: '0 5 0 0',
-        	                    	        buttonText: '上传', // filefield自带的按钮文字
-        	                    	        emptyText: '请选择图片...',
-        	                    	        buttonConfig: {
-        	                    	            // 可以自定义filefield按钮的样式
-        	                    	            cls: 'x-btn-default'
-        	                    	        }
-        	                    	    }, {
-        	                    	        xtype: 'button',
-        	                    	        text: '修改',
-//        	                    	        width: 60,
-        	                    	        cls: 'x-btn-default', // 确保样式一致
-        	                    	        style: {
-        	                    	            // 如果需要更精确的样式匹配，可以添加一些调整
-        	                    	            'margin-top': '0px'
-        	                    	        },
-        	                    	        handler: function() {
-        	                    	            console.log('浏览按钮被点击');
-        	                    	            // 这里可以触发自定义的文件浏览逻辑
-        	                    	        }
-        	                    	    }]
-        	                    	},{
-        	                    	    xtype: 'fieldcontainer',
-        	                    	    fieldLabel: '帮助按钮图标',
-        	                    	    layout: 'hbox',
-        	                    	    items: [{
-        	                    	        xtype: 'filefield',
-        	                    	        name: 'operationMaintenance.databaseMaintenanceHelpButtonIcon',
-        	                    	        id: 'operationMaintenance_OEM_HelpButtonIcon_Id',
-//        	                    	        flex: 1,
-        	                    	        width:500,
-        	                    	        margin: '0 5 0 0',
-        	                    	        buttonText: '上传', // filefield自带的按钮文字
-        	                    	        emptyText: '请选择图片...',
-        	                    	        buttonConfig: {
-        	                    	            // 可以自定义filefield按钮的样式
-        	                    	            cls: 'x-btn-default'
-        	                    	        }
-        	                    	    }, {
-        	                    	        xtype: 'button',
-        	                    	        text: '修改',
-//        	                    	        width: 60,
-        	                    	        cls: 'x-btn-default', // 确保样式一致
-        	                    	        style: {
-        	                    	            // 如果需要更精确的样式匹配，可以添加一些调整
-        	                    	            'margin-top': '0px'
-        	                    	        },
-        	                    	        handler: function() {
-        	                    	            console.log('浏览按钮被点击');
-        	                    	            // 这里可以触发自定义的文件浏览逻辑
-        	                    	        }
-        	                    	    }]
-        	                    	},{
-        	                    	    xtype: 'fieldcontainer',
-        	                    	    fieldLabel: '退出按钮图标',
-        	                    	    layout: 'hbox',
-        	                    	    items: [{
-        	                    	        xtype: 'filefield',
-        	                    	        name: 'operationMaintenance.databaseMaintenanceExitButtonIcon',
-        	                    	        id: 'operationMaintenance_OEM_ExitButtonIcon_Id',
-//        	                    	        flex: 1,
-        	                    	        width:500,
-        	                    	        margin: '0 5 0 0',
-        	                    	        buttonText: '上传', // filefield自带的按钮文字
-        	                    	        emptyText: '请选择图片...',
-        	                    	        buttonConfig: {
-        	                    	            // 可以自定义filefield按钮的样式
-        	                    	            cls: 'x-btn-default'
-        	                    	        }
-        	                    	    }, {
-        	                    	        xtype: 'button',
-        	                    	        text: '修改',
-//        	                    	        width: 60,
-        	                    	        cls: 'x-btn-default', // 确保样式一致
-        	                    	        style: {
-        	                    	            // 如果需要更精确的样式匹配，可以添加一些调整
-        	                    	            'margin-top': '0px'
-        	                    	        },
-        	                    	        handler: function() {
-        	                    	            console.log('浏览按钮被点击');
-        	                    	            // 这里可以触发自定义的文件浏览逻辑
-        	                    	        }
-        	                    	    }]
-        	                    	},{
-        	                    	    xtype: 'fieldcontainer',
-        	                    	    fieldLabel: '语言切换按钮图标',
-        	                    	    layout: 'hbox',
-        	                    	    items: [{
-        	                    	        xtype: 'filefield',
-        	                    	        name: 'operationMaintenance.databaseMaintenanceSwitchButtonIcon',
-        	                    	        id: 'operationMaintenance_OEM_SwitchButtonIcon_Id',
-//        	                    	        flex: 1,
-        	                    	        width:500,
-        	                    	        margin: '0 5 0 0',
-        	                    	        buttonText: '上传', // filefield自带的按钮文字
-        	                    	        emptyText: '请选择图片...',
-        	                    	        buttonConfig: {
-        	                    	            // 可以自定义filefield按钮的样式
-        	                    	            cls: 'x-btn-default'
-        	                    	        }
-        	                    	    }, {
-        	                    	        xtype: 'button',
-        	                    	        text: '修改',
-//        	                    	        width: 60,
-        	                    	        cls: 'x-btn-default', // 确保样式一致
-        	                    	        style: {
-        	                    	            // 如果需要更精确的样式匹配，可以添加一些调整
-        	                    	            'margin-top': '0px'
-        	                    	        },
-        	                    	        handler: function() {
-        	                    	            console.log('浏览按钮被点击');
-        	                    	            // 这里可以触发自定义的文件浏览逻辑
-        	                    	        }
-        	                    	    }]
-        	                    	},{
-        	                    	    xtype: 'fieldcontainer',
-        	                    	    fieldLabel: '禁用语言切换按钮图标',
-        	                    	    layout: 'hbox',
-        	                    	    items: [{
-        	                    	        xtype: 'filefield',
-        	                    	        name: 'operationMaintenance.databaseMaintenanceSwitchDisabledButtonIcon',
-        	                    	        id: 'operationMaintenance_OEM_SwitchDisabledButtonIcon_Id',
-//        	                    	        flex: 1,
-        	                    	        width:500,
-        	                    	        margin: '0 5 0 0',
-        	                    	        buttonText: '上传', // filefield自带的按钮文字
-        	                    	        emptyText: '请选择图片...',
-        	                    	        buttonConfig: {
-        	                    	            // 可以自定义filefield按钮的样式
-        	                    	            cls: 'x-btn-default'
-        	                    	        }
-        	                    	    }, {
-        	                    	        xtype: 'button',
-        	                    	        text: '修改',
-//        	                    	        width: 60,
-        	                    	        cls: 'x-btn-default', // 确保样式一致
-        	                    	        style: {
-        	                    	            // 如果需要更精确的样式匹配，可以添加一些调整
-        	                    	            'margin-top': '0px'
-        	                    	        },
-        	                    	        handler: function() {
-        	                    	            console.log('浏览按钮被点击');
-        	                    	            // 这里可以触发自定义的文件浏览逻辑
-        	                    	        }
-        	                    	    }]
-        	                    	}]
-        	                    }]
-        		            }]
-        		        }]
-        		    }]
+        },{
+            title: loginUserLanguageResource.oemConfig,
+            id:'OperationMaintenanceOEMInfoTabPanel_Id',
+            layout: 'border',
+            hidden: false,
+            bodyStyle: 'background-color:#ffffff;',
+            tbar: ['->',{
+                xtype: 'button',
+                text: loginUserLanguageResource.save,
+                disabled:loginUserOperationMaintenanceModuleRight.editFlag!=1,
+                iconCls: 'save',
+                hidden:false,
+                handler: saveOemCustomizationInfo
+            }],
+            items: [{
+                region: 'center',
+                xtype: 'form',
+                border: false,
+                id: "OperationMaintenanceOEMInfoSubFormId",
+                bodyPadding: 14,
+                defaults: { labelAlign: 'right', labelWidth: 130, msgTarget: 'side' },
+                items: [{
+                    xtype: 'container',
+                    html: '<div style="padding:6px 10px;margin-bottom:10px;background:#f4f8fc;border:1px solid #d9e8f7;color:#336699;">'
+                        + '<span id="operationMaintenance_OEM_LanguageTip_Id"></span> &nbsp; '
+                        + loginUserLanguageResource.oemEffectiveHint + '</div>'
+                },{
+                    xtype: 'fieldset',
+                    title: loginUserLanguageResource.oemProjectInfo,
+                    defaults: { width: '100%', labelAlign: 'right', labelWidth: 130, msgTarget: 'side' },
+                    items: [{
+                        xtype: 'textfield',
+                        fieldLabel: loginUserLanguageResource.oemProjectName + '<font color=red>*</font>',
+                        name: 'operationMaintenance.oem.projectName',
+                        id: 'operationMaintenance_OEM_ProjectName_Id',
+                        anchor: '100%',
+                        allowBlank: false
+                    },{
+                        xtype: 'textarea',
+                        fieldLabel: loginUserLanguageResource.oemProjectProfile + '<font color=red>*</font>',
+                        name: 'operationMaintenance.oem.projectProfile',
+                        id: 'operationMaintenance_OEM_ProjectProfile_Id',
+                        anchor: '100%',
+                        height: 90,
+                        allowBlank: false
+                    },{
+                        xtype: 'textfield',
+                        fieldLabel: loginUserLanguageResource.oemLoginInterfaceProjectName + '<font color=red>*</font>',
+                        name: 'operationMaintenance.oem.loginInterfaceProjectName',
+                        id: 'operationMaintenance_OEM_LoginInterfaceProjectName_Id',
+                        anchor: '100%',
+                        allowBlank: false
+                    }]
+                },{
+                    xtype: 'fieldset',
+                    title: loginUserLanguageResource.oemBackgroundIcon,
+                    defaults: { labelAlign: 'right', labelWidth: 130 },
+                    items: [
+                        buildOemImageField('logo'),
+                        buildOemImageField('favicon'),
+                        buildOemImageField('loginBackgroundImage')
+                    ]
+                }]
+            }]
         		},{
         			title: loginUserLanguageResource.tagManagement,
         			id:'OperationMaintenanceTabManagerTabPanel_Id',
@@ -2226,7 +1983,7 @@ function loadOemConfigInfo(){
 			var data=Ext.JSON.decode(response.responseText);
 			if (data.success) {
 				var configFile=data.configFile;
-				initOemConfigInfo(configFile);
+				initOemConfigInfo(configFile, data.language);
 			} else {
 				Ext.MessageBox.alert(loginUserLanguageResource.tip,loginUserLanguageResource.requestFailed);
 			}
@@ -2243,18 +2000,205 @@ function loadOemConfigInfo(){
 	});
 }
 
-function initOemConfigInfo(configFile){
-	Ext.getCmp('operationMaintenance_OEM_ProjectName_Id').setValue(loginUserLanguageResource.projectName);
-	Ext.getCmp('operationMaintenance_OEM_ProjectProfile_Id').setValue(loginUserLanguageResource.projectProfile);
-	Ext.getCmp('operationMaintenance_OEM_ProjectLogo_Id').setRawValue(configFile.oem.logo);
-	Ext.getCmp('operationMaintenance_OEM_ProjectFavicon_Id').setRawValue(configFile.oem.favicon);
-	Ext.getCmp('operationMaintenance_OEM_ProjectLoginBackgroundImage_Id').setRawValue(configFile.oem.loginBackgroundImage);
-	
-	Ext.getCmp('operationMaintenance_OEM_HelpButtonIcon_Id').setRawValue(configFile.oem.helpButtonIcon);
-	Ext.getCmp('operationMaintenance_OEM_ExitButtonIcon_Id').setRawValue(configFile.oem.exitButtonIcon);
-	
-	Ext.getCmp('operationMaintenance_OEM_SwitchButtonIcon_Id').setRawValue(configFile.oem.switchButtonIcon);
-	Ext.getCmp('operationMaintenance_OEM_SwitchDisabledButtonIcon_Id').setRawValue(configFile.oem.switchDisabledButtonIcon);
+function buildOemImageField(type) {
+    var R = loginUserLanguageResource;
+    var labels = {
+        logo: R.oemProjectLogo,
+        favicon: R.oemProjectFavicon,
+        loginBackgroundImage: R.oemLoginBackgroundImage
+    };
+    var ids = {
+        logo: 'operationMaintenance_OEM_ProjectLogo',
+        favicon: 'operationMaintenance_OEM_ProjectFavicon',
+        loginBackgroundImage: 'operationMaintenance_OEM_ProjectLoginBackgroundImage'
+    };
+    return {
+        xtype: 'container',
+        layout: { type: 'hbox', align: 'middle' },
+        margin: '6 0',
+        items: [{
+            xtype: 'box',
+            width: 130,
+            html: '<div style="height:22px;line-height:18px;text-align:right;padding-right:5px;">' + labels[type] + ':</div>'
+        },{
+            xtype: 'displayfield',
+            id: ids[type] + '_Path_Id',
+            width: 260,
+            margin: '0 10 0 0'
+        },{
+            xtype: 'box',
+            id: ids[type] + '_Preview_Id',
+            width: 70,
+            height: 40,
+            margin: '0 10 0 0',
+            html: ''
+        },{
+            xtype: 'filefield',
+            id: ids[type] + '_File_Id',
+            buttonText: R.oemChooseImage,
+            width: 180,
+            allowBlank: true,
+            listeners: {
+                afterrender: function (field) {
+                    var input = field.fileInputEl && field.fileInputEl.dom;
+                    if (input) input.setAttribute('title', ' ');
+                },
+                change: function (field) {
+                    var input = field.fileInputEl && field.fileInputEl.dom;
+                    if (input) uploadOemImageFile(type, input);
+                }
+            }
+        }]
+    };
+}
+
+function oemImageUrl(path, timestamp) {
+    if (!path) return '';
+    var p = path.indexOf('/') >= 0 ? path.substring(path.indexOf('/')) : path;
+    return context + p + '?timestamp=' + (timestamp || '');
+}
+
+function setOemImageField(type, path, timestamp) {
+    var ids = {
+        logo: 'operationMaintenance_OEM_ProjectLogo',
+        favicon: 'operationMaintenance_OEM_ProjectFavicon',
+        loginBackgroundImage: 'operationMaintenance_OEM_ProjectLoginBackgroundImage'
+    };
+    var pathCmp = Ext.getCmp(ids[type] + '_Path_Id');
+    if (pathCmp) pathCmp.setValue(path || '');
+    var previewCmp = Ext.getCmp(ids[type] + '_Preview_Id');
+    if (previewCmp) {
+        var html = path ? '<div style="height:40px;line-height:40px;text-align:center;">'
+            + '<img src="' + oemImageUrl(path, timestamp) + '" style="max-width:70px;max-height:38px;vertical-align:middle;" />'
+            + '</div>' : '';
+        previewCmp.update(html);
+    }
+}
+
+function applyOemTimestamp(timestamp) {
+    if (!timestamp) return;
+    var ts = String(timestamp);
+    if (typeof configFile === 'object' && configFile && configFile.ap && configFile.ap.oem) {
+        configFile.ap.oem.staticResourceTimestamp = ts;
+    }
+    if (typeof oemStaticResourceTimestamp !== 'undefined') {
+        try { oemStaticResourceTimestamp = ts; } catch (e) { /* ignore */ }
+    }
+    var logoImg = document.getElementById('bannerLogoImg');
+    if (logoImg && logoImg.getAttribute('src')) {
+        var src = logoImg.getAttribute('src').split('?timestamp=')[0];
+        logoImg.setAttribute('src', src + '?timestamp=' + ts);
+    }
+    var links = document.getElementsByTagName('link');
+    for (var i = 0; i < links.length; i++) {
+        var rel = (links[i].rel || '').toLowerCase();
+        if (rel === 'icon' || rel === 'shortcut icon' || rel === 'bookmark') {
+            var href = links[i].getAttribute('href');
+            if (href) links[i].setAttribute('href', href.split('?timestamp=')[0] + '?timestamp=' + ts);
+        }
+    }
+}
+
+function applyOemLanguageResource(data) {
+    if (!data) return;
+    var R = loginUserLanguageResource;
+    var RL = typeof loginUserLanguageResourceFirstLower === 'object' ? loginUserLanguageResourceFirstLower : null;
+    if (typeof R === 'object' && R) {
+        R.projectName = data.projectName;
+        R.projectProfile = data.projectProfile;
+        R.loginInterfaceProjectName = data.loginInterfaceProjectName;
+    }
+    if (RL) {
+        RL.projectName = data.projectName;
+        RL.projectProfile = data.projectProfile;
+        RL.loginInterfaceProjectName = data.loginInterfaceProjectName;
+    }
+    var bannerTitle = document.getElementById('bannerTitle');
+    if (bannerTitle) bannerTitle.innerHTML = data.projectName;
+    var loginTitle = document.getElementById('login_title');
+    if (loginTitle) loginTitle.innerHTML = data.loginInterfaceProjectName;
+    var loginInfo = document.getElementById('login_loginInfo');
+    if (loginInfo) loginInfo.innerHTML = data.projectProfile;
+}
+
+function initOemConfigInfo(configFile, language) {
+    var R = loginUserLanguageResource;
+    Ext.getCmp('operationMaintenance_OEM_ProjectName_Id').setValue(R.projectName || '');
+    Ext.getCmp('operationMaintenance_OEM_ProjectProfile_Id').setValue(R.projectProfile || '');
+    Ext.getCmp('operationMaintenance_OEM_LoginInterfaceProjectName_Id').setValue(R.loginInterfaceProjectName || '');
+    var langName = language === 'en' ? R.language_en : (language === 'ru' ? R.language_ru : R.language_zh_CN);
+    var tipEl = document.getElementById('operationMaintenance_OEM_LanguageTip_Id');
+    if (tipEl) tipEl.innerHTML = R.oemCurrentLanguage + '：' + (langName || language || 'zh_CN');
+
+    var oem = (configFile && configFile.oem) || {};
+    var ts = oem.staticResourceTimestamp || '';
+    setOemImageField('logo', oem.logo, ts);
+    setOemImageField('favicon', oem.favicon, ts);
+    setOemImageField('loginBackgroundImage', oem.loginBackgroundImage, ts);
+}
+
+function saveOemCustomizationInfo() {
+    var form = Ext.getCmp('OperationMaintenanceOEMInfoSubFormId');
+    if (!form || !form.isValid()) return;
+    var R = loginUserLanguageResource;
+    var panel = Ext.getCmp('OperationMaintenanceOEMInfoTabPanel_Id');
+    var params = {
+        projectName: Ext.getCmp('operationMaintenance_OEM_ProjectName_Id').getValue(),
+        projectProfile: Ext.getCmp('operationMaintenance_OEM_ProjectProfile_Id').getValue(),
+        loginInterfaceProjectName: Ext.getCmp('operationMaintenance_OEM_LoginInterfaceProjectName_Id').getValue()
+    };
+    if (panel) panel.el.mask(R.updateWait + '...').show();
+    Ext.Ajax.request({
+        method: 'POST',
+        url: context + '/operationMaintenanceController/saveOemCustomization',
+        params: params,
+        success: function (response) {
+            if (panel) panel.getEl().unmask();
+            var data = Ext.JSON.decode(response.responseText);
+            if (data.success) {
+                applyOemLanguageResource(data);
+                applyOemTimestamp(data.staticResourceTimestamp);
+                Ext.MessageBox.alert(R.tip, R.savedSuccessfully);
+            } else {
+                Ext.MessageBox.alert(R.tip, R.saveFailed + (data.message ? ' (' + data.message + ')' : ''));
+            }
+        },
+        failure: function () {
+            if (panel) panel.getEl().unmask();
+            Ext.MessageBox.alert(R.tip, R.requestFailed);
+        }
+    });
+}
+
+function uploadOemImageFile(type, input) {
+    if (!input || !input.files || !input.files.length) return;
+    var R = loginUserLanguageResource;
+    var fd = new FormData();
+    fd.append('type', type);
+    fd.append('file', input.files[0]);
+    var panel = Ext.getCmp('OperationMaintenanceOEMInfoTabPanel_Id');
+    var xhr = new XMLHttpRequest();
+    xhr.open('POST', context + '/operationMaintenanceController/uploadOemImage', true);
+    xhr.onreadystatechange = function () {
+        if (xhr.readyState !== 4) return;
+        if (panel) panel.getEl().unmask();
+        input.value = '';
+        var data;
+        try { data = Ext.JSON.decode(xhr.responseText); } catch (e) { data = { success: false }; }
+        if (!data.success) {
+            var msg = R.uploadFail;
+            if (data.message && data.message.indexOf('file too large') >= 0) msg = R.uploadFileTooLarge;
+            else if (data.message && data.message.indexOf('extension') >= 0) msg = R.uploadDataError;
+            Ext.MessageBox.alert(R.tip, msg);
+            return;
+        }
+        applyOemTimestamp(data.staticResourceTimestamp);
+        var oem = (typeof configFile === 'object' && configFile && configFile.ap && configFile.ap.oem) || {};
+        setOemImageField(type, oem[type], data.staticResourceTimestamp);
+        Ext.MessageBox.alert(R.tip, R.savedSuccessfully);
+    };
+    if (panel) panel.el.mask(R.uploadingFile + '...').show();
+    xhr.send(fd);
 }
 
 function initOemOperationConfigInfo(configFile){

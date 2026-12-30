@@ -611,7 +611,7 @@
         'LongDashDot': [14, 4, 2, 4], 'LongDashDotDot': [14, 4, 2, 4, 2, 4]
     };
 
-    function normalizeSeries(seriesList) {
+    function normalizeSeries(seriesList, defaultWidth) {
         var out = [];
         for (var i = 0; i < (seriesList || []).length; i++) {
             var s = seriesList[i];
@@ -630,7 +630,7 @@
                 showSymbol: false,
                 symbolSize: 5,
                 lineStyle: {
-                    width: s.lineWidth || 1,
+                    width: s.lineWidth || defaultWidth || 1,
                     type: DASH_STYLE_MAP[s.dashStyle] || 'solid',
                     color: s.color || undefined
                 },
@@ -735,11 +735,11 @@
                     }
                     : cfg.maxValue,
                 position: cfg.yAxisOpposite ? 'right' : 'left',
-                axisLine: { lineWidth: 1 },
-                axisTick: { lineWidth: 1, length: 5 },
+                axisLine: { show: true, lineStyle: { width: 1 } },
+                axisTick: { show: true, length: 5, lineStyle: { width: 1 } },
                 splitLine: { lineStyle: { type: 'dashed', color: '#e8e8e8' } }
             },
-            series: normalizeSeries(cfg.series)
+            series: normalizeSeries(cfg.series, cfg.lineWidth)
         };
         if (cfg.navigator) {
             // 原 Highcharts rangeSelector.selected=0（1小时），默认只展示最新 1 小时数据；
@@ -1070,11 +1070,11 @@
             RESIZE_OBSERVER = new global.ResizeObserver(function (entries) {
                 for (var i = 0; i < entries.length; i++) {
                     var id = entries[i].target.id;
-                    if (!id || !REGISTRY[id]) continue;
+                    if (!id || !validRecord(id)) continue;
                     if (RESIZE_TIMERS[id]) clearTimeout(RESIZE_TIMERS[id]);
                     RESIZE_TIMERS[id] = setTimeout(function (key) {
                         return function () {
-                            var rec = REGISTRY[key];
+                            var rec = validRecord(key);
                             if (rec && rec.inst && rec.inst.getDom()) rec.inst.resize();
                             delete RESIZE_TIMERS[key];
                         };
@@ -1086,7 +1086,8 @@
             RESIZE_OBSERVER.observe(dom);
         }
         var onWinResize = function () {
-            if (REGISTRY[divId] && REGISTRY[divId].inst) REGISTRY[divId].inst.resize();
+            var rec = validRecord(divId);
+            if (rec) rec.inst.resize();
         };
         global.addEventListener('resize', onWinResize);
         var rec = REGISTRY[divId];
@@ -1113,7 +1114,7 @@
     }
 
     function setSeriesVisible(divId, index, visible) {
-        var rec = REGISTRY[divId];
+        var rec = validRecord(divId);
         if (!rec || !rec.inst) return false;
         var opt = rec.inst.getOption();
         var series = opt && opt.series;
@@ -1132,7 +1133,7 @@
     // 注意：setOption 的 yAxis 数组补丁必须为每个轴保留占位对象，不能留稀疏空洞，
     // 否则 ECharts 会把补丁前移应用到错误的下标；max/min 传 null 表示恢复自动计算
     function setYAxisRange(divId, index, max, min) {
-        var rec = REGISTRY[divId];
+        var rec = validRecord(divId);
         if (!rec || !rec.inst) return false;
         var opt = rec.inst.getOption();
         var axes = opt && opt.yAxis;
@@ -1151,8 +1152,23 @@
         return true;
     }
 
-    function get(divId) {
+    // 校验 REGISTRY 中的实例是否仍绑定在当前 DOM 上。
+    // 弹窗关闭再打开时，ExtJS 会销毁旧容器并重建同 id 的 div，REGISTRY 中残留的旧实例
+    // 绑定的已是脱离文档的旧 DOM；若业务侧 APChart.get() 仍返回旧 wrapper，就会误判为
+    // “图表已存在”而只做 resize、跳过重新加载数据与渲染，导致新窗口空白。
+    function validRecord(divId) {
         var rec = REGISTRY[divId];
+        if (!rec || !rec.inst) return undefined;
+        var dom = document.getElementById(divId);
+        if (!dom || dom !== rec.dom) {
+            dispose(divId);
+            return undefined;
+        }
+        return rec;
+    }
+
+    function get(divId) {
+        var rec = validRecord(divId);
         return rec ? rec.wrapper : undefined;
     }
 
@@ -1205,7 +1221,7 @@
     }
 
     function resize(divId) {
-        var rec = REGISTRY[divId];
+        var rec = validRecord(divId);
         if (rec && rec.inst) rec.inst.resize();
     }
 
@@ -1218,7 +1234,7 @@
     // 按容器实际尺寸重绘，保留浏览器全屏状态下的抑制判断
     function resizeContainer(divId) {
         var dom = document.getElementById(divId);
-        var rec = REGISTRY[divId];
+        var rec = validRecord(divId);
         if (!dom || !rec || !rec.inst) return false;
         var isFullScreen = global.isBrowserFullScreen ? global.isBrowserFullScreen() : false;
         var browserType = global.getBrowserType ? global.getBrowserType() : 0;
@@ -1229,7 +1245,7 @@
     }
 
     function appendPoint(divId, seriesIndex, point, maxPoints) {
-        var rec = REGISTRY[divId];
+        var rec = validRecord(divId);
         if (!rec || !rec.inst) return;
         var opt = rec.inst.getOption();
         var list = opt.series || [];
@@ -1829,8 +1845,8 @@
                 nameLocation: 'middle', nameGap: 34, nameRotate: 90,
                 nameTextStyle: { fontSize: 11 },
                 minInterval: 1,
-                axisLine: { lineWidth: 1 },
-                axisTick: { lineWidth: 1, length: 5 },
+                axisLine: { show: true, lineStyle: { width: 1 } },
+                axisTick: { show: true, length: 5, lineStyle: { width: 1 } },
                 splitLine: { lineStyle: { type: 'dashed', color: '#e8e8e8' } }
             };
             var bound = calcBarYBound(list);
@@ -1877,8 +1893,16 @@
                     formatter: function (p) {
                         var c = p.color;
                         if (c && typeof c === 'object' && c.colorStops) c = c.colorStops[0].color;
+                        var nameHtml = '<b><span style="color:' + (c || '#333333') + '">' + (p.name || '') + '</span></b>';
+                        // 根级（报警级别 / 报警类型统计）：名称换行 + 设备数（国际化词条由业务通过 yAxisTitle 传入）
+                        // 下钻层保持原有「系列名 换行 名称: 数值」格式
+                        if (state.level === 0) {
+                            var label = yAxisTitle || getText('deviceCount', '设备数');
+                            var sep = getLocale() === 'ZH' ? '：' : ': ';
+                            return nameHtml + '<br/>' + label + sep + p.value;
+                        }
                         return '<b><span style="font-size:11px">' + (p.seriesName || '') + '</span></b><br/>'
-                            + '<b><span style="color:' + (c || '#333333') + '">' + (p.name || '') + '</span></b>: ' + p.value;
+                            + nameHtml + ': ' + p.value;
                     }
                 },
                 xAxis: {
@@ -1918,7 +1942,7 @@
         if (cfg.customButtons) renderCfg.customButtons = cfg.customButtons;
         var wrapper = render(divId, buildOption(), renderCfg);
         if (!wrapper) return undefined;
-        var rec = REGISTRY[divId];
+        var rec = validRecord(divId);
         var inst = rec && rec.inst;
         if (!inst) return wrapper;
 

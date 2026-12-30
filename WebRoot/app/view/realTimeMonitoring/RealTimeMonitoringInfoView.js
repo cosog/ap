@@ -1006,7 +1006,7 @@ function initResourceProbeHistoryCurveChartFn(series, tickInterval, divId, title
         var option = APChart.buildBaseOption({
             title: title, subtitle: subtitle, xtitle: xtitle, yTitle: ytitle,
             colors: color, legend: legend, navigator: false,
-            timeFormat: timeFormat, series: series,
+            timeFormat: timeFormat, series: series, lineWidth: 2,
             chartTitleFontSize: chartTitleFontSize
         });
         option.dataZoom = [{ type: 'inside', xAxisIndex: 0, filterMode: 'none', zoomOnMouseWheel: false }];

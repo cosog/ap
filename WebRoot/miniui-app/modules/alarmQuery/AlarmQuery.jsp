@@ -1741,7 +1741,7 @@ String moduleId = request.getParameter("moduleId");
         if (overviewCombo) overviewCombo.setEmptyText('--' + _loginUserLanguageResource.all + '--');
 
         document.getElementById('statRangeTypeLabel').textContent = _loginUserLanguageResource.statisticsType + '：';
-        document.getElementById('overviewDeviceCountLabel').textContent = _loginUserLanguageResource.deviceCount + '：';
+        document.getElementById('overviewDeviceCountLabel').textContent = _loginUserLanguageResource.alarmDeviceCount + '：';
         document.getElementById('overviewAlarmCountLabel').textContent = _loginUserLanguageResource.alarmCount + '：';
 
         var statTabs = mini.get('statTabs');

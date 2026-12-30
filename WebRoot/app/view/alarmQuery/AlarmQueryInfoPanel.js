@@ -215,7 +215,7 @@ Ext.define("AP.view.alarmQuery.AlarmQueryInfoPanel", {
             				items:['->',{
                                 id: 'AlarmQueryDeviceTotalCount_Id',
                                 xtype: 'component',
-                                tpl: loginUserLanguageResource.deviceCount + ': {count}', // 总记录数
+                                tpl: loginUserLanguageResource.alarmDeviceCount + ': {count}', // 总记录数
                                 hidden: false,
                                 style: 'margin-right:10px'
                             },{

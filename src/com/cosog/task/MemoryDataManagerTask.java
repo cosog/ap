@@ -6180,23 +6180,8 @@ public class MemoryDataManagerTask {
 	}
 	
 	public static String getLanguageResourceStr(String language){
-		StringBuffer result_json = new StringBuffer();
 		Map<String,String> languageMap=getLanguageResource(language);
-		result_json.append("{");
-		if(languageMap!=null){
-			Iterator<Map.Entry<String, String>> iterator = languageMap.entrySet().iterator();
-			while (iterator.hasNext()) {
-			    Map.Entry<String, String> entry = iterator.next();
-			    String key = entry.getKey();
-			    String value = entry.getValue();
-			    result_json.append("\""+key+"\":\""+value+"\",");
-			}
-		}
-		if(result_json.toString().endsWith(",")){
-			result_json.deleteCharAt(result_json.length() - 1);
-		}
-		result_json.append("}");
-		return result_json.toString();
+		return new Gson().toJson(languageMap);
 	}
 	
 	
@@ -6254,6 +6239,42 @@ public class MemoryDataManagerTask {
 			languageMap=(Map<String, String>) dataModelMap.get(key);
 		}
 		return languageMap;
+	}
+	
+	/**
+	 * 直接更新内存中的语言资源 map（不重新解析整份 Excel），用于 OEM 项目名称/简介/登录页标题保存后的即时生效。
+	 */
+	@SuppressWarnings("unchecked")
+	public static void updateOemLanguageResource(String language, Map<String,String> texts){
+		if(texts==null || texts.isEmpty()){
+			return;
+		}
+		language=language.toLowerCase().replace("zh_cn", "zh_CN");
+		Map<String, Object> dataModelMap=DataModelMap.getMapObject();
+		String key="languageResource-"+language;
+		String lowerKey="languageResource_FirstLetterLowercase-"+language;
+		synchronized(MemoryDataManagerTask.class){
+			if(!dataModelMap.containsKey(key)){
+				loadLanguageResource(language);
+			}
+			Map<String,String> languageMap=new LinkedHashMap<>();
+			Object oldMap=dataModelMap.get(key);
+			if(oldMap instanceof Map){
+				languageMap.putAll((Map<String,String>)oldMap);
+			}
+			Map<String,String> lowerMap=new LinkedHashMap<>();
+			Object oldLower=dataModelMap.get(lowerKey);
+			if(oldLower instanceof Map){
+				lowerMap.putAll((Map<String,String>)oldLower);
+			}
+			for(Map.Entry<String,String> entry:texts.entrySet()){
+				String value=entry.getValue()==null?"":entry.getValue();
+				languageMap.put(entry.getKey(), value);
+				lowerMap.put(entry.getKey(), StringManagerUtils.stringFormat2(value));
+			}
+			dataModelMap.put(key, languageMap);
+			dataModelMap.put(lowerKey, lowerMap);
+		}
 	}
 	
 	

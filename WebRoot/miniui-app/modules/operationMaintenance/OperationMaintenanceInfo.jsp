@@ -562,23 +562,30 @@ if(otherStaticResourceTimestamp == null) otherStaticResourceTimestamp = "";
                     </table>
                 </div>
                 <div class="om-tab-content">
+                    <div id="omOemLanguageTip" style="padding:6px 10px;margin-bottom:10px;background:#f4f8fc;border:1px solid #d9e8f7;color:#336699;"></div>
                     <fieldset class="mini-fieldset">
                         <legend id="omLegendProjectInfo"></legend>
                         <table class="om-form-table">
                             <colgroup>
-                                <col style="width:11%;"/>
-                                <col style="width:89%;"/>
+                                <col style="width:16%;"/>
+                                <col style="width:84%;"/>
                             </colgroup>
                             <tr>
                                 <td class="label" id="omLblProjectName"></td>
                                 <td class="input-cell">
-                                    <input id="om_oem_projectName" class="mini-textbox" required="true" />
+                                    <input id="om_oem_projectName" class="mini-textbox" required="true" style="width:100%;" />
                                 </td>
                             </tr>
                             <tr>
                                 <td class="label" id="omLblProjectProfile"></td>
                                 <td class="input-cell">
-                                    <input id="om_oem_projectProfile" class="mini-textarea" required="true" />
+                                    <input id="om_oem_projectProfile" class="mini-textarea" required="true" style="width:100%;height:80px;" />
+                                </td>
+                            </tr>
+                            <tr>
+                                <td class="label" id="omLblLoginInterfaceProjectName"></td>
+                                <td class="input-cell">
+                                    <input id="om_oem_loginInterfaceProjectName" class="mini-textbox" required="true" style="width:100%;" />
                                 </td>
                             </tr>
                         </table>
@@ -588,56 +595,34 @@ if(otherStaticResourceTimestamp == null) otherStaticResourceTimestamp = "";
                         <legend id="omLegendBackgroundIcon"></legend>
                         <table class="om-form-table">
                             <colgroup>
-                                <col style="width:11%;"/>
-                                <col style="width:89%;"/>
+                                <col style="width:16%;"/>
+                                <col style="width:84%;"/>
                             </colgroup>
                             <tr>
                                 <td class="label" id="omLblProjectLogo"></td>
                                 <td class="input-cell">
-                                    <input id="om_oem_projectLogo" class="mini-textbox" style="width:70%;" />
-                                    <button class="mini-button"  plain="true" iconCls="upload" onclick="onOmUpload('logo')"></button>
+                                    <input id="om_oem_projectLogo" class="mini-textbox" readOnly="true" style="width:45%;" />
+                                    <img id="om_oem_projectLogoPreview" style="max-width:70px;max-height:38px;vertical-align:middle;margin:0 10px;" />
+                                    <input type="file" id="om_oem_projectLogoFile" style="display:none;" onchange="onOmOemFileChange('logo', this)" />
+                                    <button id="omOemUploadLogoBtn" class="mini-button" plain="true" iconCls="upload" onclick="onOmUpload('logo')"></button>
                                 </td>
                             </tr>
                             <tr>
                                 <td class="label" id="omLblProjectFavicon"></td>
                                 <td class="input-cell">
-                                    <input id="om_oem_projectFavicon" class="mini-textbox" style="width:70%;" />
-                                    <button class="mini-button"  plain="true" iconCls="upload" onclick="onOmUpload('favicon')"></button>
+                                    <input id="om_oem_projectFavicon" class="mini-textbox" readOnly="true" style="width:45%;" />
+                                    <img id="om_oem_projectFaviconPreview" style="max-width:70px;max-height:38px;vertical-align:middle;margin:0 10px;" />
+                                    <input type="file" id="om_oem_projectFaviconFile" style="display:none;" onchange="onOmOemFileChange('favicon', this)" />
+                                    <button id="omOemUploadFaviconBtn" class="mini-button" plain="true" iconCls="upload" onclick="onOmUpload('favicon')"></button>
                                 </td>
                             </tr>
                             <tr>
                                 <td class="label" id="omLblLoginBackgroundImage"></td>
                                 <td class="input-cell">
-                                    <input id="om_oem_loginBackgroundImage" class="mini-textbox" style="width:70%;" />
-                                    <button class="mini-button"  plain="true" iconCls="upload" onclick="onOmUpload('loginBg')"></button>
-                                </td>
-                            </tr>
-                            <tr>
-                                <td class="label" id="omLblHelpButtonIcon"></td>
-                                <td class="input-cell">
-                                    <input id="om_oem_helpButtonIcon" class="mini-textbox" style="width:70%;" />
-                                    <button class="mini-button"  plain="true" iconCls="upload" onclick="onOmUpload('help')"></button>
-                                </td>
-                            </tr>
-                            <tr>
-                                <td class="label" id="omLblExitButtonIcon"></td>
-                                <td class="input-cell">
-                                    <input id="om_oem_exitButtonIcon" class="mini-textbox" style="width:70%;" />
-                                    <button class="mini-button"  plain="true" iconCls="upload" onclick="onOmUpload('exit')"></button>
-                                </td>
-                            </tr>
-                            <tr>
-                                <td class="label" id="omLblSwitchButtonIcon"></td>
-                                <td class="input-cell">
-                                    <input id="om_oem_switchButtonIcon" class="mini-textbox" style="width:70%;" />
-                                    <button class="mini-button"  plain="true" iconCls="upload" onclick="onOmUpload('switch')"></button>
-                                </td>
-                            </tr>
-                            <tr>
-                                <td class="label" id="omLblSwitchDisabledButtonIcon"></td>
-                                <td class="input-cell">
-                                    <input id="om_oem_switchDisabledButtonIcon" class="mini-textbox" style="width:70%;" />
-                                    <button class="mini-button"  plain="true" iconCls="upload" onclick="onOmUpload('switchDisabled')"></button>
+                                    <input id="om_oem_loginBackgroundImage" class="mini-textbox" readOnly="true" style="width:45%;" />
+                                    <img id="om_oem_loginBackgroundImagePreview" style="max-width:70px;max-height:38px;vertical-align:middle;margin:0 10px;" />
+                                    <input type="file" id="om_oem_loginBackgroundImageFile" style="display:none;" onchange="onOmOemFileChange('loginBackgroundImage', this)" />
+                                    <button id="omOemUploadLoginBgBtn" class="mini-button" plain="true" iconCls="upload" onclick="onOmUpload('loginBackgroundImage')"></button>
                                 </td>
                             </tr>
                         </table>

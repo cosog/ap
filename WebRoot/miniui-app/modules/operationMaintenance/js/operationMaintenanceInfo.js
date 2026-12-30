@@ -243,7 +243,7 @@ function loadOemOperationConfigInfo() {
         success: function (data) {
             mini.unmask(maskEl);
             if (data && data.success) {
-                initOemOperationConfigInfo(data.configFile);
+                initOemOperationConfigInfo(data.configFile, data.language);
             } else {
                 mini.alert(_loginUserLanguageResource.requestFailed, _loginUserLanguageResource.tip);
             }
@@ -258,7 +258,7 @@ function loadOemOperationConfigInfo() {
 // ================================================================
 // 回填自动化运维管理配置
 // ================================================================
-function initOemOperationConfigInfo(configFile) {
+function initOemOperationConfigInfo(configFile, language) {
     if (!configFile) return;
 
     var others = configFile.others || {};
@@ -333,6 +333,7 @@ function initOemOperationConfigInfo(configFile) {
 
     var saveBtn = mini.get('omBasicSaveBtn');
     if (saveBtn) saveBtn.setEnabled(_omModuleRight.editFlag == 1);
+    initOemOemConfigInfo(configFile, language);
 }
 
 function getOmDbRelatedIds() {
@@ -401,7 +402,7 @@ function initOmTabTitles() {
                 title: R.backupAndRecovery
             });
             mainTabs.updateTab(tabs[2], {
-                title: R.oemConfig
+                title: getOmText(R, 'oemConfig')
             });
             mainTabs.updateTab(tabs[3], {
                 title: R.tagManagement
@@ -467,6 +468,10 @@ function initOmPanelTitles() {
     if (deviceTabContentPanel) deviceTabContentPanel.setTitle(R.displayContentConfig);
 }
 
+function getOmText(R, key) {
+    return (R && R[key]) || '';
+}
+
 // ================================================================
 // 初始化 FieldSet Legend
 // ================================================================
@@ -477,8 +482,8 @@ function initOmFieldSetLegends() {
         'omLegendHistoricalData': 'historicalDataMaintenance',
         'omLegendDataVacuate': 'dataSparseness',
         'omLegendReportConfig': 'reportConfig',
-        'omLegendProjectInfo': '项目名称及简介',
-        'omLegendBackgroundIcon': '背景及图标',
+        'omLegendProjectInfo': 'oemProjectInfo',
+        'omLegendBackgroundIcon': 'oemBackgroundIcon',
         'omLegendRealtimeMonitoring': 'realtimeMonitoringModule',
         'omLegendHistoryQuery': 'historyQueryModule',
         'omLegendAlarmQuery': 'alarmQueryModule',
@@ -490,11 +495,7 @@ function initOmFieldSetLegends() {
         var el = document.getElementById(id);
         if (!el) continue;
         var key = legendMap[id];
-        if (R[key]) {
-            el.textContent = R[key];
-        } else {
-            el.textContent = '';
-        }
+        el.textContent = getOmText(R, key);
     }
 }
 
@@ -558,15 +559,12 @@ function initOmLabels() {
         'omLblVacuateThreshold': 'vacuateThreshold',
         'omLblReportOffsetHour': 'offsetTime',
         'omLblReportInterval': 'deviceHourlyReportInterval',
-        'omLblProjectName': '项目名称',
-        'omLblProjectProfile': '项目简介',
-        'omLblProjectLogo': '项目logo',
-        'omLblProjectFavicon': '网页logo',
-        'omLblLoginBackgroundImage': '登录界面背景图',
-        'omLblHelpButtonIcon': '帮助按钮图标',
-        'omLblExitButtonIcon': '退出按钮图标',
-        'omLblSwitchButtonIcon': '语言切换按钮图标',
-        'omLblSwitchDisabledButtonIcon': '禁用语言切换按钮图标',
+        'omLblProjectName': 'oemProjectName',
+        'omLblProjectProfile': 'oemProjectProfile',
+        'omLblLoginInterfaceProjectName': 'oemLoginInterfaceProjectName',
+        'omLblProjectLogo': 'oemProjectLogo',
+        'omLblProjectFavicon': 'oemProjectFavicon',
+        'omLblLoginBackgroundImage': 'oemLoginBackgroundImage',
         'omLblFESDiagramStatPie': 'FESDiagramStatPie',
         'omLblCommStatusStatPie': 'CommStatusStatPie',
         'omLblRunStatusStatPie': 'RunStatusStatPie',
@@ -613,8 +611,9 @@ function initOmLabels() {
         if (!el) continue;
         var key = labelMap[id];
         if (R[key]) {
+            var text = getOmText(R, key);
             if (id == 'omLblSendCycle') {
-                el.textContent = R[key] + '(s)：';
+                el.textContent = text + '(s)：';
             } else if (id == 'omLblDbCycle' ||
                 id == 'omLblAcqdataHistRetention' ||
                 id == 'omLblAcqrawdataRetention' ||
@@ -624,15 +623,15 @@ function initOmLabels() {
                 id == 'omLblTimingCalcRetention' ||
                 id == 'omLblTimingRecordRetention' ||
                 id == 'omLblAcqdataVacuateRetention') {
-                el.textContent = R[key] + '(' + R.day + '): ';
+                el.textContent = text + '(' + R.day + '): ';
             } else if (id == 'omLblVacuateSaveInterval' || id == 'omLblVacuateSaveIntervalWaveRange') {
-                el.textContent = R[key] + '(' + R.minute + '): ';
+                el.textContent = text + '(' + R.minute + '): ';
             } else if (id == 'omLblVacuateThreshold') {
-                el.textContent = R[key] + '(' + R.recordsGreaterThan + '): ';
+                el.textContent = text + '(' + R.recordsGreaterThan + '): ';
             } else if (id == 'omLblReportOffsetHour' || id == 'omLblReportInterval') {
-                el.textContent = R[key] + '(' + R.hour + '): ';
+                el.textContent = text + '(' + R.hour + '): ';
             } else {
-                el.textContent = R[key] + '：';
+                el.textContent = text + '：';
             }
         } else {
             el.textContent = '：';
@@ -655,6 +654,9 @@ function initOmButtons() {
         'omImportSaveBtn': 'save',
         'omImportNextBtn': 'nextStep',
         'omOemSaveBtn': 'save',
+        'omOemUploadLogoBtn': 'oemUploadImage',
+        'omOemUploadFaviconBtn': 'oemUploadImage',
+        'omOemUploadLoginBgBtn': 'oemUploadImage',
         'omProjectTagRefreshBtn': 'refresh',
         'omProjectTagSaveBtn': 'save',
         'omDeviceTagRefreshBtn': 'refresh',
@@ -672,7 +674,7 @@ function initOmButtons() {
     };
     for (var id in btnMap) {
         var btn = mini.get(id);
-        if (btn) btn.setText(R[btnMap[id]]);
+        if (btn) btn.setText(getOmText(R, btnMap[id]));
     }
 }
 
@@ -3042,12 +3044,176 @@ function onOmDeviceTagSave() {
 // ================================================================
 // 事件占位
 // ================================================================
-function onOmOemSave() {
+function oemOmImageUrl(path, timestamp) {
+    if (!path) return '';
+    var p = path.indexOf('/') >= 0 ? path.substring(path.indexOf('/')) : path;
+    return _context + p + '?timestamp=' + (timestamp || '');
+}
 
+function setOmOemImageField(type, path, timestamp) {
+    var ids = {
+        logo: ['om_oem_projectLogo', 'om_oem_projectLogoPreview'],
+        favicon: ['om_oem_projectFavicon', 'om_oem_projectFaviconPreview'],
+        loginBackgroundImage: ['om_oem_loginBackgroundImage', 'om_oem_loginBackgroundImagePreview']
+    };
+    var pair = ids[type];
+    if (!pair) return;
+    var pathCtrl = mini.get(pair[0]);
+    if (pathCtrl) pathCtrl.setValue(path || '');
+    var img = document.getElementById(pair[1]);
+    if (img) img.src = path ? oemOmImageUrl(path, timestamp) : '';
+}
+
+function applyOmOemTimestamp(timestamp) {
+    if (!timestamp) return;
+    var ts = String(timestamp);
+    if (typeof configFile === 'object' && configFile && configFile.ap && configFile.ap.oem) {
+        configFile.ap.oem.staticResourceTimestamp = ts;
+    }
+    if (typeof oem === 'object' && oem && oem.staticResourceTimestamp !== undefined) {
+        oem.staticResourceTimestamp = ts;
+    }
+    var logoImg = document.getElementById('bannerLogoImg');
+    if (logoImg && logoImg.getAttribute('src')) {
+        logoImg.setAttribute('src', logoImg.getAttribute('src').split('?timestamp=')[0] + '?timestamp=' + ts);
+    }
+    var links = document.getElementsByTagName('link');
+    for (var i = 0; i < links.length; i++) {
+        var rel = (links[i].rel || '').toLowerCase();
+        if (rel === 'icon' || rel === 'shortcut icon' || rel === 'bookmark') {
+            var href = links[i].getAttribute('href');
+            if (href) links[i].setAttribute('href', href.split('?timestamp=')[0] + '?timestamp=' + ts);
+        }
+    }
+}
+
+function applyOmOemLanguageResource(data) {
+    if (!data) return;
+    var R = _loginUserLanguageResource;
+    var RL = _loginUserLanguageResourceFirstLower;
+    R.projectName = data.projectName;
+    R.projectProfile = data.projectProfile;
+    R.loginInterfaceProjectName = data.loginInterfaceProjectName;
+    if (RL && typeof RL === 'object') {
+        RL.projectName = data.projectName;
+        RL.projectProfile = data.projectProfile;
+        RL.loginInterfaceProjectName = data.loginInterfaceProjectName;
+    }
+    if (window.parent && window.parent.loginUserLanguageResource) {
+        window.parent.loginUserLanguageResource.projectName = data.projectName;
+        window.parent.loginUserLanguageResource.projectProfile = data.projectProfile;
+        window.parent.loginUserLanguageResource.loginInterfaceProjectName = data.loginInterfaceProjectName;
+    }
+    var bannerTitle = document.getElementById('bannerTitle');
+    if (bannerTitle) bannerTitle.innerHTML = data.projectName;
+    var loginTitle = document.getElementById('login_title');
+    if (loginTitle) loginTitle.innerHTML = data.loginInterfaceProjectName;
+    var loginInfo = document.getElementById('login_loginInfo');
+    if (loginInfo) loginInfo.innerHTML = data.projectProfile;
+}
+
+function initOemOemConfigInfo(configFile, language) {
+    var R = _loginUserLanguageResource;
+    setOmControlValue('om_oem_projectName', R.projectName || '');
+    setOmControlValue('om_oem_projectProfile', R.projectProfile || '');
+    setOmControlValue('om_oem_loginInterfaceProjectName', R.loginInterfaceProjectName || '');
+    var langName = language === 'en' ? R.language_en : (language === 'ru' ? R.language_ru : R.language_zh_CN);
+    var tip = document.getElementById('omOemLanguageTip');
+    if (tip) {
+        tip.innerHTML = getOmText(R, 'oemCurrentLanguage') + '：' + (langName || language || 'zh_CN')
+            + ' &nbsp; ' + getOmText(R, 'oemEffectiveHint');
+    }
+    var oemCfg = (configFile && configFile.oem) || {};
+    var ts = oemCfg.staticResourceTimestamp || '';
+    setOmOemImageField('logo', oemCfg.logo, ts);
+    setOmOemImageField('favicon', oemCfg.favicon, ts);
+    setOmOemImageField('loginBackgroundImage', oemCfg.loginBackgroundImage, ts);
+    var saveBtn = mini.get('omOemSaveBtn');
+    if (saveBtn) saveBtn.setEnabled(_omModuleRight.editFlag == 1);
+}
+
+function onOmOemSave() {
+    var R = _loginUserLanguageResource;
+    var nameCtrl = mini.get('om_oem_projectName');
+    var profileCtrl = mini.get('om_oem_projectProfile');
+    var loginTitleCtrl = mini.get('om_oem_loginInterfaceProjectName');
+    if (!nameCtrl || !profileCtrl || !loginTitleCtrl
+            || !nameCtrl.getValue() || !profileCtrl.getValue() || !loginTitleCtrl.getValue()) {
+        mini.alert(getOmText(R, 'oemProjectName') + ' / ' + getOmText(R, 'oemProjectProfile') + ' / ' + getOmText(R, 'oemLoginInterfaceProjectName'), R.tip);
+        return;
+    }
+    mini.mask({ el: 'omOemPanel', cls: 'mini-mask-loading', html: R.submittingData });
+    $.ajax({
+        url: _context + '/operationMaintenanceController/saveOemCustomization',
+        type: 'POST',
+        data: {
+            projectName: nameCtrl.getValue(),
+            projectProfile: profileCtrl.getValue(),
+            loginInterfaceProjectName: loginTitleCtrl.getValue()
+        },
+        dataType: 'json',
+        success: function (data) {
+            mini.unmask('omOemPanel');
+            if (data && data.success) {
+                applyOmOemLanguageResource(data);
+                applyOmOemTimestamp(data.staticResourceTimestamp);
+                mini.alert(R.savedSuccessfully, R.tip);
+            } else {
+                mini.alert('<font color="red">' + R.saveFailed + '</font>', R.tip);
+            }
+        },
+        error: function () {
+            mini.unmask('omOemPanel');
+            mini.alert('【<font color="red">' + R.exceptionThrow + '</font>】：' + R.contactAdmin, R.tip);
+        }
+    });
 }
 
 function onOmUpload(type) {
+    var fileIds = {
+        logo: 'om_oem_projectLogoFile',
+        favicon: 'om_oem_projectFaviconFile',
+        loginBackgroundImage: 'om_oem_loginBackgroundImageFile'
+    };
+    var el = document.getElementById(fileIds[type]);
+    if (el) el.click();
+}
 
+function onOmOemFileChange(type, input) {
+    if (!input || !input.files || !input.files.length) return;
+    var R = _loginUserLanguageResource;
+    var fd = new FormData();
+    fd.append('type', type);
+    fd.append('file', input.files[0]);
+    mini.mask({ el: 'omOemPanel', cls: 'mini-mask-loading', html: R.uploadingFile });
+    $.ajax({
+        url: _context + '/operationMaintenanceController/uploadOemImage',
+        type: 'POST',
+        data: fd,
+        processData: false,
+        contentType: false,
+        dataType: 'json',
+        success: function (data) {
+            mini.unmask('omOemPanel');
+            input.value = '';
+            if (data && data.success) {
+                applyOmOemTimestamp(data.staticResourceTimestamp);
+                var oemCfg = (typeof configFile === 'object' && configFile && configFile.ap && configFile.ap.oem) || {};
+                setOmOemImageField(type, oemCfg[type], data.staticResourceTimestamp);
+                mini.alert(R.savedSuccessfully, R.tip);
+            } else {
+                var msg = R.uploadFail;
+                if (data && data.message && data.message.indexOf('file too large') >= 0) msg = R.uploadFileTooLarge;
+                else if (data && data.message && data.message.indexOf('extension') >= 0) msg = R.uploadDataError;
+                mini.alert(msg, R.tip);
+            }
+        },
+        error: function () {
+            mini.unmask('omOemPanel');
+            input.value = '';
+            mini.alert(R.uploadFail, R.tip);
+        }
+    });
 }
 
 //================================================================

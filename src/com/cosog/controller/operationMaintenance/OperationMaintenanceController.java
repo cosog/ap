@@ -21,6 +21,8 @@ import org.springframework.web.bind.WebDataBinder;
 import org.springframework.web.bind.annotation.InitBinder;
 import org.springframework.web.bind.annotation.ModelAttribute;
 import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RequestParam;
+import org.springframework.web.multipart.MultipartFile;
 
 import com.cosog.controller.base.BaseController;
 import com.cosog.model.DeviceTabManager;
@@ -40,6 +42,7 @@ import com.cosog.utils.Config;
 import com.cosog.utils.Constants;
 import com.cosog.utils.DeviceTypeInfoRecursion;
 import com.cosog.utils.OEMConfigFile;
+import com.cosog.utils.OemResourceManager;
 import com.cosog.utils.Page;
 import com.cosog.utils.PagingConstants;
 import com.cosog.utils.ParamUtils;
@@ -83,7 +86,7 @@ public class OperationMaintenanceController  extends BaseController {
 		}
 		OEMConfigFile configFile=Config.getInstance().oemConfigFile;
 		if(configFile!=null){
-			json="{\"success\":true,\"configFile\":"+gson.toJson(configFile)+"}";
+			json="{\"success\":true,\"language\":"+gson.toJson(OemResourceManager.normalizeLanguage(language))+",\"configFile\":"+gson.toJson(configFile)+"}";
 		}else{
 			json="{\"success\":false}";
 		}
@@ -244,6 +247,83 @@ public class OperationMaintenanceController  extends BaseController {
 		return null;
 	}
 	
+	/**
+	 * 保存 OEM 项目名称/简介/登录页标题（仅当前登录语言），同步刷新内存及当前 session。
+	 */
+	@RequestMapping("/saveOemCustomization")
+	public String saveOemCustomization() throws Exception {
+		Gson gson = new Gson();
+		HttpSession session = request.getSession();
+		User user = (User) session.getAttribute("userLogin");
+		String json;
+		try {
+			if (user == null) throw new Exception("not logged in");
+			String projectName = ParamUtils.getParameter(request, "projectName");
+			String projectProfile = ParamUtils.getParameter(request, "projectProfile");
+			String loginInterfaceProjectName = ParamUtils.getParameter(request, "loginInterfaceProjectName");
+			if (!StringManagerUtils.isNotNull(projectName)
+					|| !StringManagerUtils.isNotNull(projectProfile)
+					|| !StringManagerUtils.isNotNull(loginInterfaceProjectName)) {
+				throw new Exception("required fields cannot be empty");
+			}
+			projectName = projectName.trim();
+			projectProfile = projectProfile.trim();
+			loginInterfaceProjectName = loginInterfaceProjectName.trim();
+			Map<String, String> texts = new HashMap<String, String>();
+			texts.put("projectName", projectName);
+			texts.put("projectProfile", projectProfile);
+			texts.put("loginInterfaceProjectName", loginInterfaceProjectName);
+			OemResourceManager.updateOemTexts(user.getLanguageName(), texts);
+			Map<String, Object> refreshed = OemResourceManager.refreshSession(session);
+			json = "{\"success\":true,\"language\":" + gson.toJson(refreshed.get("language"))
+					+ ",\"projectName\":" + gson.toJson(projectName)
+					+ ",\"projectProfile\":" + gson.toJson(projectProfile)
+					+ ",\"loginInterfaceProjectName\":" + gson.toJson(loginInterfaceProjectName)
+					+ ",\"staticResourceTimestamp\":" + gson.toJson(refreshed.get("staticResourceTimestamp")) + "}";
+		} catch (Exception e) {
+			log.error("saveOemCustomization failed", e);
+			json = "{\"success\":false,\"message\":" + gson.toJson(e.getMessage()) + "}";
+		}
+		writeOemResponse(json);
+		return null;
+	}
+
+	/**
+	 * 按原路径同名覆盖 favicon / logo / 登录背景图，并刷新时间戳与当前 session。
+	 */
+	@RequestMapping("/uploadOemImage")
+	public String uploadOemImage(@RequestParam(value = "file", required = false) MultipartFile file) throws Exception {
+		Gson gson = new Gson();
+		HttpSession session = request.getSession();
+		User user = (User) session.getAttribute("userLogin");
+		String json;
+		try {
+			if (user == null) throw new Exception("not logged in");
+			String type = ParamUtils.getParameter(request, "type");
+			if (file == null || file.isEmpty()) throw new Exception("empty file");
+			if (file.getSize() > 10L * 1024 * 1024) throw new Exception("file too large");
+			String timestamp = OemResourceManager.uploadOemImage(type, file);
+			Map<String, Object> refreshed = OemResourceManager.refreshSession(session);
+			json = "{\"success\":true,\"type\":" + gson.toJson(type)
+					+ ",\"staticResourceTimestamp\":" + gson.toJson(timestamp)
+					+ ",\"language\":" + gson.toJson(refreshed.get("language")) + "}";
+		} catch (Exception e) {
+			log.error("uploadOemImage failed", e);
+			json = "{\"success\":false,\"message\":" + gson.toJson(e.getMessage()) + "}";
+		}
+		writeOemResponse(json);
+		return null;
+	}
+
+	private void writeOemResponse(String json) throws Exception {
+		response.setContentType("application/json;charset=" + Constants.ENCODING_UTF8);
+		response.setHeader("Cache-Control", "no-cache");
+		PrintWriter pw = response.getWriter();
+		pw.print(json);
+		pw.flush();
+		pw.close();
+	}
+
 	@RequestMapping("/batchExportModuleList")
 	public String batchExportModuleList() throws IOException {
 		HttpSession session=request.getSession();

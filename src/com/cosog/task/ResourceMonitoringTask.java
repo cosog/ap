@@ -18,6 +18,7 @@ import org.springframework.context.annotation.Bean;
 import org.springframework.scheduling.annotation.Scheduled;
 import org.springframework.stereotype.Component;
 
+import com.cosog.common.lifecycle.AppLifecycle;
 import com.cosog.model.calculate.AppRunStatusProbeResonanceData;
 import com.cosog.model.calculate.CPUProbeResponseData;
 import com.cosog.model.calculate.DeviceInfo;
@@ -79,6 +80,7 @@ public class ResourceMonitoringTask {
 //    @Scheduled(fixedRate = 1000*60*60*24*365*100)
 	@Scheduled(cron = "0 30 23 * * ?")
 	public void checkAndSendDBMonitoring(){
+		if(!AppLifecycle.isReady()){ return; }
     	tableSpaceInfo=new TableSpaceInfo("","",0, 0, 0, 0, 0,0,new ArrayList<>(),new HashMap<>(),"",0,0,0);
 		try{
 			tableSpaceInfo= getTableSpaceInfo();
@@ -178,9 +180,23 @@ public class ResourceMonitoringTask {
 		}
     }
     
+	/** 上次因 DB/Redis 恢复而重新加载内存数据的时间；启动后 120s 内不重复触发（避免首次巡检重复加载） */
+	private static volatile long lastMemoryDataReloadAt = 0L;
+	private static final long MEMORY_DATA_RELOAD_INTERVAL_MS = 120000L;
+
+	private static boolean shouldReloadMemoryData(){
+		if(!AppLifecycle.isReady()){ return false; }
+		long now = System.currentTimeMillis();
+		long base = lastMemoryDataReloadAt > 0L ? lastMemoryDataReloadAt : AppLifecycle.getResetAtMillis();
+		if(now - base < MEMORY_DATA_RELOAD_INTERVAL_MS){ return false; }
+		lastMemoryDataReloadAt = now;
+		return true;
+	}
+
 	@SuppressWarnings({ "static-access", "unused" })
 	 @Scheduled(cron = "0/2 * * * * ?")
 	public void checkAndSendResourceMonitoring(){
+		if(!AppLifecycle.isReady()){ return; }
 		String timeStr=StringManagerUtils.getCurrentTime("yyyy-MM-dd HH:mm:ss");
 		StringManagerUtils stringManagerUtils=new StringManagerUtils();
 		String probeMemUrl=Config.getInstance().configFile.getAd().getProbe().getMem();
@@ -201,7 +217,7 @@ public class ResourceMonitoringTask {
 		
 		int currentDataBaseStatus=getDataBaseStatus();
 		if(currentDataBaseStatus==1){
-			if(dataBaseStatus==0){
+			if(dataBaseStatus==0 && shouldReloadMemoryData()){
 				MemoryDataManagerTask.loadMemoryData();
 			}
 		}
@@ -247,7 +263,7 @@ public class ResourceMonitoringTask {
 			}catch(Exception e){
 				e.printStackTrace();
 			}
-			if(redisStatus==0){
+			if(redisStatus==0 && shouldReloadMemoryData()){
 				MemoryDataManagerTask.loadMemoryData();
 			}
 		}else{
@@ -282,7 +298,7 @@ public class ResourceMonitoringTask {
 		adLicense=0;
 		if(Config.getInstance().configFile.getAp().getOthers().getIot() ){
 			try{
-				String adStatusProbeResponseDataStr=StringManagerUtils.sendPostMethod(adStatusUrl, "","utf-8",10,0);
+				String adStatusProbeResponseDataStr=StringManagerUtils.sendPostMethod(adStatusUrl, "","utf-8",10,5);
 				type = new TypeToken<AppRunStatusProbeResonanceData>() {}.getType();
 				AppRunStatusProbeResonanceData adStatusProbeResonanceData=gson.fromJson(adStatusProbeResponseDataStr, type);
 				if(adStatusProbeResonanceData!=null){
@@ -307,8 +323,8 @@ public class ResourceMonitoringTask {
 		if( ((!Config.getInstance().configFile.getAp().getOthers().getIot()) && acRunStatus==1)
 				|| (Config.getInstance().configFile.getAp().getOthers().getIot() && adRunStatus==1) 
 				){
-			String CPUProbeResponseDataStr=StringManagerUtils.sendPostMethod(probeCPUUrl, "","utf-8",10,0);
-			String MemoryProbeResponseDataStr=StringManagerUtils.sendPostMethod(probeMemUrl, "","utf-8",10,0);
+			String CPUProbeResponseDataStr=StringManagerUtils.sendPostMethod(probeCPUUrl, "","utf-8",10,5);
+			String MemoryProbeResponseDataStr=StringManagerUtils.sendPostMethod(probeMemUrl, "","utf-8",10,5);
 			type = new TypeToken<CPUProbeResponseData>() {}.getType();
 			CPUProbeResponseData cpuProbeResponseData=gson.fromJson(CPUProbeResponseDataStr, type);
 			type = new TypeToken<MemoryProbeResponseData>() {}.getType();
@@ -365,6 +381,7 @@ public class ResourceMonitoringTask {
 		long JVMNonHeapMemory=AdvancedMemoryMonitorUtils.getJVMNonHeapMemory();
 		
 		long oraclePhysicalMemory=getOraclePhysicalMemory();
+		if(!AppLifecycle.isRunning()){ return; }
 		
 		boolean save=false;
 		int save_cycle=Config.getInstance().configFile.getAp().getOthers().getResourceMonitoringSaveCycle();
@@ -965,6 +982,10 @@ public class ResourceMonitoringTask {
 	            return -1;
 	        }
 	        
+	    } catch (InterruptedException e) {
+	        // 停机或任务取消打断探测命令时安静退出：恢复中断标记并返回，不打印异常栈
+	        Thread.currentThread().interrupt();
+	        return -1;
 	    } catch (Exception e) {
 	        e.printStackTrace();
 	        return -1;

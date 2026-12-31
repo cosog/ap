@@ -48,6 +48,8 @@ import com.cosog.service.base.CommonDataService;
 import com.cosog.task.MemoryDataManagerTask;
 import com.cosog.thread.calculate.ThreadPool;
 import com.cosog.thread.calculate.TimingTotalCalculateThread;
+import com.cosog.common.lifecycle.AppLifecycle;
+import com.cosog.common.lifecycle.ShutdownAbortException;
 import com.cosog.utils.AlarmInfoMap;
 import com.cosog.utils.CalculateUtils;
 import com.cosog.utils.Config;
@@ -1415,12 +1417,14 @@ public class CalculateDataService<T> extends BaseService<T> {
 		}
 		
 		while (!executor.isCompletedByTaskCount()) {
+			if(!AppLifecycle.isRunning()){ throw new ShutdownAbortException("application is stopping, abort waiting"); }
 			try {
 				Thread.sleep(1000*1);
 			} catch (InterruptedException e) {
-				e.printStackTrace();
+				Thread.currentThread().interrupt();
+				throw new ShutdownAbortException("waiting interrupted during shutdown");
 			}
-	    }
+		    }
 		
 		return null;
 	}
@@ -1458,12 +1462,14 @@ public class CalculateDataService<T> extends BaseService<T> {
 		}
 		
 		while (!executor.isCompletedByTaskCount()) {
+			if(!AppLifecycle.isRunning()){ throw new ShutdownAbortException("application is stopping, abort waiting"); }
 			try {
 				Thread.sleep(1000*1);
 			} catch (InterruptedException e) {
-				e.printStackTrace();
+				Thread.currentThread().interrupt();
+				throw new ShutdownAbortException("waiting interrupted during shutdown");
 			}
-	    }
+		    }
 		
 		return null;
 	}
@@ -1504,12 +1510,14 @@ public class CalculateDataService<T> extends BaseService<T> {
 		}
 		
 		while (!executor.isCompletedByTaskCount()) {
+			if(!AppLifecycle.isRunning()){ throw new ShutdownAbortException("application is stopping, abort waiting"); }
 			try {
 				Thread.sleep(1000*1);
 			} catch (InterruptedException e) {
-				e.printStackTrace();
+				Thread.currentThread().interrupt();
+				throw new ShutdownAbortException("waiting interrupted during shutdown");
 			}
-	    }
+		    }
 		
 		return null;
 	}
@@ -1851,12 +1859,14 @@ public class CalculateDataService<T> extends BaseService<T> {
 		}
 		
 		while (!executor.isCompletedByTaskCount()) {
+			if(!AppLifecycle.isRunning()){ throw new ShutdownAbortException("application is stopping, abort waiting"); }
 			try {
 				Thread.sleep(1000*1);
 			} catch (InterruptedException e) {
-				e.printStackTrace();
+				Thread.currentThread().interrupt();
+				throw new ShutdownAbortException("waiting interrupted during shutdown");
 			}
-	    }
+		    }
 		
 		return null;
 	}

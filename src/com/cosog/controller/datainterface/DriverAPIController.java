@@ -9,7 +9,6 @@ import java.util.Iterator;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
-import java.util.concurrent.ScheduledExecutorService;
 import java.util.concurrent.TimeUnit;
 
 import javax.servlet.ServletInputStream;
@@ -69,6 +68,7 @@ import com.cosog.thread.calculate.ThreadPool;
 import com.cosog.utils.CalculateUtils;
 import com.cosog.utils.Config;
 import com.cosog.utils.CounterUtils;
+import com.cosog.common.lifecycle.TimerHandle;
 import com.cosog.utils.DeviceAlarmInfo;
 import com.cosog.utils.DeviceAlarmInfoMap;
 import com.cosog.utils.DeviceTypeInfoRecursion;
@@ -375,7 +375,7 @@ public class DriverAPIController extends BaseController{
 									deviceAlarmInfo.setAlarmInfoMap(new HashMap<String,AlarmInfo>());
 								}
 								if(deviceAlarmInfo.getAlarmInfoTimerMap()==null){
-									deviceAlarmInfo.setAlarmInfoTimerMap(new HashMap<String,ScheduledExecutorService>());
+									deviceAlarmInfo.setAlarmInfoTimerMap(new HashMap<String,TimerHandle>());
 								}
 								String alarmKey=deviceInfo.getId()+"_"+column+"_"+(acqOnline.getStatus()?2:0);
 								boolean existAlarm=deviceAlarmInfo.getAlarmInfoMap().containsKey(alarmKey);
@@ -888,7 +888,7 @@ public class DriverAPIController extends BaseController{
 									deviceAlarmInfo.setAlarmInfoMap(new HashMap<String,AlarmInfo>());
 								}
 								if(deviceAlarmInfo.getAlarmInfoTimerMap()==null){
-									deviceAlarmInfo.setAlarmInfoTimerMap(new HashMap<String,ScheduledExecutorService>());
+									deviceAlarmInfo.setAlarmInfoTimerMap(new HashMap<String,TimerHandle>());
 								}
 								String alarmKey=deviceInfo.getId()+"_"+column+"_"+(acqOnline.getStatus()?2:0);
 								boolean existAlarm=deviceAlarmInfo.getAlarmInfoMap().containsKey(alarmKey);
@@ -1497,7 +1497,7 @@ public class DriverAPIController extends BaseController{
 	        deviceAlarmInfo.setAlarmInfoMap(new HashMap<String,AlarmInfo>());
 	    }
 	    if(deviceAlarmInfo.getAlarmInfoTimerMap()==null){
-	        deviceAlarmInfo.setAlarmInfoTimerMap(new HashMap<String,ScheduledExecutorService>());
+	        deviceAlarmInfo.setAlarmInfoTimerMap(new HashMap<String,TimerHandle>());
 	    }
 	    
 	    for(int i=0;i<protocolItemResolutionDataList.size();i++){
@@ -1906,7 +1906,7 @@ public class DriverAPIController extends BaseController{
 	        deviceAlarmInfo.setAlarmInfoMap(new HashMap<String,AlarmInfo>());
 	    }
 	    if(deviceAlarmInfo.getAlarmInfoTimerMap()==null){
-	        deviceAlarmInfo.setAlarmInfoTimerMap(new HashMap<String,ScheduledExecutorService>());
+	        deviceAlarmInfo.setAlarmInfoTimerMap(new HashMap<String,TimerHandle>());
 	    }
 	    
 	    WorkType workType=null;
@@ -2060,7 +2060,7 @@ public class DriverAPIController extends BaseController{
 	                        deviceAlarmInfo.getAlarmInfoMap().remove(ck);
 	                    }
 	                    if (deviceAlarmInfo.getAlarmInfoTimerMap().containsKey(ck)) {
-	                        java.util.concurrent.ScheduledExecutorService _t = deviceAlarmInfo.getAlarmInfoTimerMap().get(ck);
+	                        TimerHandle _t = deviceAlarmInfo.getAlarmInfoTimerMap().get(ck);
 	                        if (_t != null && !_t.isShutdown()) _t.shutdownNow();
 	                        deviceAlarmInfo.getAlarmInfoTimerMap().remove(ck);
 	                    }

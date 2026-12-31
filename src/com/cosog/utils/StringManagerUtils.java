@@ -141,6 +141,11 @@ import net.sf.json.JSONObject;
     "unused"
 })
 public class StringManagerUtils {
+
+    /** 未显式指定超时时的默认连接超时（秒） */
+    private static final int DEFAULT_CONNECT_TIMEOUT_SECONDS = 5;
+    /** 未显式指定超时时的默认读取超时（秒） */
+    private static final int DEFAULT_READ_TIMEOUT_SECONDS = 60;
     private final static String DATEPATTERN = "yyyy-MM-dd";
     private static Log log = LogFactory.getLog(StringManagerUtils.class);
     // 产生唯一键
@@ -2105,13 +2110,11 @@ public class StringManagerUtils {
             conn.setRequestProperty("accept", "*/*");
             conn.setRequestProperty("connection", "Keep-Alive");
             conn.setRequestProperty("user-agent", "Mozilla/4.0 (compatible; MSIE 6.0; Windows NT 5.1;SV1)");
-            //超时设置
-            if (connectTimeout > 0) {
-                conn.setConnectTimeout(1000 * connectTimeout); //连接主机超时设置
-            }
-            if (readTimeout > 0) {
-                conn.setReadTimeout(1000 * readTimeout); //从主机读取数据超时设置
-            }
+            //超时设置：未显式指定（<=0）时使用有限默认值，避免远端无响应导致工作线程永久阻塞、停机无法退出
+            int effectiveConnectTimeout = connectTimeout > 0 ? connectTimeout : DEFAULT_CONNECT_TIMEOUT_SECONDS;
+            int effectiveReadTimeout = readTimeout > 0 ? readTimeout : DEFAULT_READ_TIMEOUT_SECONDS;
+            conn.setConnectTimeout(1000 * effectiveConnectTimeout); //连接主机超时设置
+            conn.setReadTimeout(1000 * effectiveReadTimeout); //从主机读取数据超时设置
 
             // 发送POST请求必须设置如下两行
             conn.setDoOutput(true);
@@ -2185,13 +2188,11 @@ public class StringManagerUtils {
             conn.setRequestProperty("accept", "*/*");
             conn.setRequestProperty("connection", "Keep-Alive");
             conn.setRequestProperty("user-agent", "Mozilla/4.0 (compatible; MSIE 6.0; Windows NT 5.1;SV1)");
-            //超时设置
-            if (connectTimeout > 0) {
-                conn.setConnectTimeout(1000 * connectTimeout); //连接主机超时设置
-            }
-            if (readTimeout > 0) {
-                conn.setReadTimeout(1000 * readTimeout); //从主机读取数据超时设置
-            }
+            //超时设置：未显式指定（<=0）时使用有限默认值，避免远端无响应导致工作线程永久阻塞、停机无法退出
+            int effectiveConnectTimeout = connectTimeout > 0 ? connectTimeout : DEFAULT_CONNECT_TIMEOUT_SECONDS;
+            int effectiveReadTimeout = readTimeout > 0 ? readTimeout : DEFAULT_READ_TIMEOUT_SECONDS;
+            conn.setConnectTimeout(1000 * effectiveConnectTimeout); //连接主机超时设置
+            conn.setReadTimeout(1000 * effectiveReadTimeout); //从主机读取数据超时设置
             os = new OutputStreamWriter(conn.getOutputStream(), encoding);
             out = new PrintWriter(os);
             out.print(param);

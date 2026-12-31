@@ -26,6 +26,8 @@ import com.cosog.model.calculate.CommResponseData;
 import com.cosog.model.calculate.DeviceInfo;
 import com.cosog.model.calculate.DeviceInfo.DailyTotalItem;
 import com.cosog.model.drive.ModbusProtocolConfig;
+import com.cosog.common.lifecycle.AppExecutors;
+import com.cosog.common.lifecycle.AppLifecycle;
 import com.cosog.utils.Config;
 import com.cosog.utils.OracleJdbcUtis;
 import com.cosog.utils.StringManagerUtils;
@@ -48,6 +50,9 @@ public class CalculateDataManagerTask {
 	
 	@Scheduled(fixedRate = 1000*60*60*24*365*100)
 	public void timer(){
+		if (!AppLifecycle.isRunning()) {
+			return;
+		}
 		long time=StringManagerUtils.stringToTimeStamp("2024-05-14 12:00:00", "yyyy-MM-dd HH:mm:ss");
 		//报表初始化
 		timingInitDailyReportData();
@@ -67,6 +72,9 @@ public class CalculateDataManagerTask {
 	@SuppressWarnings("static-access")
 	@Scheduled(cron = "0/1 * * * * ?")
 	public void checkAndSendCalculateRequset() throws SQLException, UnsupportedEncodingException, ParseException{
+		if (!AppLifecycle.isReady()) {
+			return;
+		}
 		//判断AC程序是否启动
 		if(ResourceMonitoringTask.getAcRunStatus()==1){
 			String sql="select count(1) from tbl_srpacqdata_hist t "
@@ -89,6 +97,9 @@ public class CalculateDataManagerTask {
 	@SuppressWarnings("static-access")
 	@Scheduled(cron = "0/1 * * * * ?")
 	public void checkAndSendPCPCalculateRequset() throws SQLException, UnsupportedEncodingException, ParseException{
+		if (!AppLifecycle.isReady()) {
+			return;
+		}
 		//判断AC程序是否启动
 		if(ResourceMonitoringTask.getAcRunStatus()==1){
 			String sql="select count(1) from tbl_pcpacqdata_hist t where  t.productiondata is not null and t.rpm is not null and resultstatus =2";
@@ -111,7 +122,10 @@ public class CalculateDataManagerTask {
 	}
 	
 	public static void AcquisitionDataTotalCalculation(){
-		AcquisitionDataTotalCalculationExecutor = Executors.newScheduledThreadPool(1);
+		if (AcquisitionDataTotalCalculationExecutor != null && !AcquisitionDataTotalCalculationExecutor.isShutdown()) {
+			return;
+		}
+		AcquisitionDataTotalCalculationExecutor = AppExecutors.newScheduled("calc-acq-total", 1);
 		long interval=24 * 60 * 60 * 1000;
 		long initDelay = StringManagerUtils.getTimeMillis(Config.getInstance().configFile.getAp().getReport().getOffsetHour()+":00:00")+ Config.getInstance().configFile.getAp().getReport().getDelay() * 60 * 1000 - System.currentTimeMillis();
 		while(initDelay<0){
@@ -139,7 +153,10 @@ public class CalculateDataManagerTask {
 	}
 	//抽油机井跨天汇总
 	public static void SRPTotalCalculation(){
-		SRPTotalCalculationExecutor = Executors.newScheduledThreadPool(1);
+		if (SRPTotalCalculationExecutor != null && !SRPTotalCalculationExecutor.isShutdown()) {
+			return;
+		}
+		SRPTotalCalculationExecutor = AppExecutors.newScheduled("calc-srp-total", 1);
 		long interval=24 * 60 * 60 * 1000;
 		long initDelay = StringManagerUtils.getTimeMillis(Config.getInstance().configFile.getAp().getReport().getOffsetHour()+":00:00")+ Config.getInstance().configFile.getAp().getReport().getDelay() * 60 * 1000 - System.currentTimeMillis();
 		while(initDelay<0){
@@ -185,7 +202,10 @@ public class CalculateDataManagerTask {
 	
 	//螺杆泵井跨天汇总
 	public static void PCPTotalCalculation(){
-		PCPTotalCalculationExecutor = Executors.newScheduledThreadPool(1);
+		if (PCPTotalCalculationExecutor != null && !PCPTotalCalculationExecutor.isShutdown()) {
+			return;
+		}
+		PCPTotalCalculationExecutor = AppExecutors.newScheduled("calc-pcp-total", 1);
 		long interval=24 * 60 * 60 * 1000;
 		long initDelay = StringManagerUtils.getTimeMillis(Config.getInstance().configFile.getAp().getReport().getOffsetHour()+":00:00")+ Config.getInstance().configFile.getAp().getReport().getDelay() * 60 * 1000 - System.currentTimeMillis();
 		while(initDelay<0){
@@ -229,7 +249,10 @@ public class CalculateDataManagerTask {
 	
 	//跨天初始化报表
 	public static void timingInitDailyReportData(){
-		timingInitDailyReportDataExecutor = Executors.newScheduledThreadPool(1);
+		if (timingInitDailyReportDataExecutor != null && !timingInitDailyReportDataExecutor.isShutdown()) {
+			return;
+		}
+		timingInitDailyReportDataExecutor = AppExecutors.newScheduled("calc-report-init", 1);
 		long interval=24 * 60 * 60 * 1000;
 		long initDelay = StringManagerUtils.getTimeMillis(Config.getInstance().configFile.getAp().getReport().getOffsetHour()+":00:00")+ 1 * 60 * 1000 - System.currentTimeMillis();
 		while(initDelay<0){
@@ -249,7 +272,10 @@ public class CalculateDataManagerTask {
 	}
 	
 	public static void AcquisitionTimingCalculate() {
-		AcquisitionTimingCalculateExecutor = Executors.newScheduledThreadPool(1);
+		if (AcquisitionTimingCalculateExecutor != null && !AcquisitionTimingCalculateExecutor.isShutdown()) {
+			return;
+		}
+		AcquisitionTimingCalculateExecutor = AppExecutors.newScheduled("calc-acq-timing", 1);
         long interval = Config.getInstance().configFile.getAp().getReport().getInterval() * 60 * 60 * 1000;
         long initDelay = StringManagerUtils.getTimeMillis(Config.getInstance().configFile.getAp().getReport().getOffsetHour()+":00:00") - System.currentTimeMillis();
         while(initDelay<0){
@@ -269,7 +295,10 @@ public class CalculateDataManagerTask {
     }
 	
 	public static void SRPTimingCalculate() {
-		SRPTimingCalculateExecutor = Executors.newScheduledThreadPool(1);
+		if (SRPTimingCalculateExecutor != null && !SRPTimingCalculateExecutor.isShutdown()) {
+			return;
+		}
+		SRPTimingCalculateExecutor = AppExecutors.newScheduled("calc-srp-timing", 1);
         long interval = Config.getInstance().configFile.getAp().getReport().getInterval() * 60 * 60 * 1000;
 //        interval=5 * 60 * 1000;
         long initDelay = StringManagerUtils.getTimeMillis(Config.getInstance().configFile.getAp().getReport().getOffsetHour()+":00:00") - System.currentTimeMillis();
@@ -292,7 +321,10 @@ public class CalculateDataManagerTask {
     }
 	
 	public static void PCPTimingCalculate() {
-		PCPTimingCalculateExecutor = Executors.newScheduledThreadPool(1);
+		if (PCPTimingCalculateExecutor != null && !PCPTimingCalculateExecutor.isShutdown()) {
+			return;
+		}
+		PCPTimingCalculateExecutor = AppExecutors.newScheduled("calc-pcp-timing", 1);
         long interval = Config.getInstance().configFile.getAp().getReport().getInterval() * 60 * 60 * 1000;
 //        interval=5 * 60 * 1000;
         long initDelay = StringManagerUtils.getTimeMillis(Config.getInstance().configFile.getAp().getReport().getOffsetHour()+":00:00") - System.currentTimeMillis();
@@ -663,7 +695,10 @@ public class CalculateDataManagerTask {
 	}
 	
 	public static void AcquisitionTimingRecord() {
-		AcquisitionTimingRecordExecutor = Executors.newScheduledThreadPool(1);
+		if (AcquisitionTimingRecordExecutor != null && !AcquisitionTimingRecordExecutor.isShutdown()) {
+			return;
+		}
+		AcquisitionTimingRecordExecutor = AppExecutors.newScheduled("calc-acq-record", 1);
         long interval = 5 * 60 * 1000;
         long initDelay = StringManagerUtils.getTimeMillis("00:00:00") - System.currentTimeMillis();
         while(initDelay<0){

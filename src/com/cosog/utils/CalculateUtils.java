@@ -214,7 +214,7 @@ public class CalculateUtils {
 	public static AppRunStatusProbeResonanceData appProbe(String requestDataStr,int timeOut){
 		Gson gson=new Gson();
 		java.lang.reflect.Type type=null;
-		String responseDataStr=StringManagerUtils.sendPostMethod(appProbe, requestDataStr,"utf-8",timeOut,0);
+		String responseDataStr=StringManagerUtils.sendPostMethod(appProbe, requestDataStr,"utf-8",(timeOut>0?timeOut:3),5);
 		type = new TypeToken<AppRunStatusProbeResonanceData>() {}.getType();
 		AppRunStatusProbeResonanceData responseData=gson.fromJson(responseDataStr, type);
 		return responseData;
@@ -223,7 +223,7 @@ public class CalculateUtils {
 	public static MemoryProbeResponseData memProbe(String requestDataStr){
 		Gson gson=new Gson();
 		java.lang.reflect.Type type=null;
-		String responseDataStr=StringManagerUtils.sendPostMethod(memProbe, requestDataStr,"utf-8",0,0);
+		String responseDataStr=StringManagerUtils.sendPostMethod(memProbe, requestDataStr,"utf-8",3,5);
 		type = new TypeToken<MemoryProbeResponseData>() {}.getType();
 		MemoryProbeResponseData responseData=gson.fromJson(responseDataStr, type);
 		return responseData;
@@ -232,7 +232,7 @@ public class CalculateUtils {
 	public static DiskProbeResponseData diskProbe(String requestDataStr){
 		Gson gson=new Gson();
 		java.lang.reflect.Type type=null;
-		String responseDataStr=StringManagerUtils.sendPostMethod(diskProbe, requestDataStr,"utf-8",0,0);
+		String responseDataStr=StringManagerUtils.sendPostMethod(diskProbe, requestDataStr,"utf-8",3,5);
 		type = new TypeToken<DiskProbeResponseData>() {}.getType();
 		DiskProbeResponseData responseData=gson.fromJson(responseDataStr, type);
 		return responseData;

@@ -55,6 +55,8 @@ import com.cosog.task.MemoryDataManagerTask.CalItem;
 import com.cosog.thread.calculate.CalculateThread;
 import com.cosog.thread.calculate.ThreadPool;
 import com.cosog.thread.calculate.TotalCalculateThread;
+import com.cosog.common.lifecycle.AppLifecycle;
+import com.cosog.common.lifecycle.ShutdownAbortException;
 import com.cosog.utils.CalculateUtils;
 import com.cosog.utils.Config;
 import com.cosog.utils.ConfigFile;
@@ -1643,8 +1645,9 @@ public class CalculateManagerService<T> extends BaseService<T> {
 				executor.execute(new TotalCalculateThread(StringManagerUtils.stringToInteger(recordId),StringManagerUtils.stringToInteger(deviceId),deviceName,calDate,deviceType,service));
 			}
 			while (!executor.isCompletedByTaskCount()) {
+				if(!AppLifecycle.isRunning()){ throw new ShutdownAbortException("application is stopping, abort waiting"); }
 				Thread.sleep(1000*1);
-		    }
+			    }
 		}
 		return json;
 	}
@@ -1669,8 +1672,9 @@ public class CalculateManagerService<T> extends BaseService<T> {
 				executor.execute(new TotalCalculateThread(StringManagerUtils.stringToInteger(recordId),StringManagerUtils.stringToInteger(deviceId),deviceName,calDate,deviceType,service));
 			}
 			while (!executor.isCompletedByTaskCount()) {
+				if(!AppLifecycle.isRunning()){ throw new ShutdownAbortException("application is stopping, abort waiting"); }
 				Thread.sleep(1000*1);
-		    }
+			    }
 		}
 		return json;
 	}

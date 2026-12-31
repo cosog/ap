@@ -1,8 +1,5 @@
 package com.cosog.common.listener;
 
-import java.util.concurrent.Executors;
-import java.util.concurrent.ScheduledExecutorService;
-
 import javax.servlet.ServletContext;
 import javax.servlet.ServletContextEvent;
 import javax.servlet.ServletContextListener;
@@ -10,9 +7,8 @@ import javax.servlet.ServletContextListener;
 import org.springframework.context.ApplicationContext;
 import org.springframework.web.context.support.WebApplicationContextUtils;
 
+import com.cosog.common.lifecycle.AppLifecycle;
 import com.cosog.controller.base.BaseController;
-import com.cosog.task.CalculateDataManagerTask;
-import com.cosog.task.DatabaseMaintenanceTask;
 import com.cosog.utils.Config;
 import com.cosog.utils.StringManagerUtils;
 
@@ -26,11 +22,10 @@ public class DataDictInitializeListener implements ServletContextListener {
 	 private boolean cache=true;
 	public void contextDestroyed(ServletContextEvent event) { 
 		ServletContext context = event.getServletContext();
-		CalculateDataManagerTask.scheduledDestory();
-		DatabaseMaintenanceTask.scheduledDestory();
-        
-		StringManagerUtils.printLog("context game over ",0);
+		StringManagerUtils.printLog("context game over, begin lifecycle shutdown",0);
 		context.log("context game over ", new Throwable());
+		// 统一由生命周期框架分级、有界关闭（幂等）；AppResourceCleanupListener.contextDestroyed 再执行 finishShutdown
+		AppLifecycle.beginShutdown();
 	}
 
 	public void contextInitialized(ServletContextEvent event) {

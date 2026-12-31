@@ -69,5 +69,5 @@ if(browserLang == null) browserLang = "zh_CN";
 <script src="<%=path%>/miniui-app/common/miniui-ajaxfilter.js?timestamp=<%=otherStaticResourceTimestamp%>"></script>
 
 <!-- canvas-select -->
-<script type="text/javascript" src="<%=path%>/scripts/canvas-select/js/canvas-select.min.js?timestamp=<%=otherStaticResourceTimestamp%>"></script>
+<script type="text/javascript" src="<%=path%>/scripts/canvas-select/js/canvas-select.min.js?timestamp=<%=otherStaticResourceTimestamp%>&_v=20261231"></script>
 <script src="<%=path%>/scripts/miniui/third-party/spectrum/spectrum.js?timestamp=<%=otherStaticResourceTimestamp%>"></script>

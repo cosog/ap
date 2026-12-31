@@ -4,6 +4,9 @@ import java.io.Serializable;
 import java.util.ArrayList;
 import java.util.List;
 
+import com.cosog.common.lifecycle.AppLifecycle;
+import com.cosog.common.lifecycle.Registration;
+
 import redis.clients.jedis.Jedis;
 import redis.clients.jedis.JedisPool;
 import redis.clients.jedis.JedisPoolConfig;
@@ -44,6 +47,7 @@ public class RedisUtil implements Serializable{
 //    public static Jedis jedis;//非切片额客户端连接
     
     public static JedisPool jedisPool;//非切片连接池
+    private static volatile Registration jedisPoolReg = null;
     
     static{
     	try {
@@ -56,6 +60,14 @@ public class RedisUtil implements Serializable{
     
     private static void initialPool() 
     { 
+        // 若已存在旧连接池（afterPropertiesSet 可能被重复调用），先注销并关闭，避免泄漏
+        if(jedisPool != null){
+            Registration old = jedisPoolReg;
+            jedisPoolReg = null;
+            try { jedisPool.close(); } catch (Exception ignore) {}
+            if(old != null){ old.unregister(); }
+            jedisPool = null;
+        }
         // 池基本配置 
         JedisPoolConfig config = new JedisPoolConfig();
         config.setMaxTotal(maxActive); 
@@ -69,6 +81,7 @@ public class RedisUtil implements Serializable{
         }else{
         	jedisPool = new JedisPool(config, addr, port,timeOut);
         }
+        jedisPoolReg = AppLifecycle.registerCloseable("redis:pool", AppLifecycle.Phase.POOLS, jedisPool);
     }
 
     public  static void afterPropertiesSet(){

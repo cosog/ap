@@ -1,14 +1,16 @@
 package com.cosog.utils;
 
 import java.util.Map;
-import java.util.Timer;
-import java.util.TimerTask;
 import java.util.concurrent.CountDownLatch;
 import java.util.concurrent.atomic.LongAdder;
 
 import org.apache.log4j.Logger;
 
+import com.cosog.common.lifecycle.AppTimers;
+import com.cosog.common.lifecycle.TimerHandle;
+
 public class DatabaseMaintenanceCounterUtils {
+	private static volatile TimerHandle speedTimer = null;
 	public static LongAdder acqDataCount = new LongAdder();
 	public static LongAdder acqRawDataCount = new LongAdder();
 	public static LongAdder alarmDataCount = new LongAdder();
@@ -192,18 +194,25 @@ public class DatabaseMaintenanceCounterUtils {
     }
     
     public static void await() throws InterruptedException{
-    	countDownLatch.await();
+    	while(countDownLatch != null && countDownLatch.getCount() > 0){
+    		if(!com.cosog.common.lifecycle.AppLifecycle.isRunning()){
+    			throw new InterruptedException("application is stopping");
+    		}
+    		if(countDownLatch.await(1, java.util.concurrent.TimeUnit.SECONDS)){
+    			break;
+    		}
+    	}
     }
     
     public static void calculateSpeedTimer(){
-    	Timer timer = new Timer();
-        // 创建定时器任务
-        TimerTask timerTask = new TimerTask() {
+        if(speedTimer != null){
+            speedTimer.cancel();
+        }
+        speedTimer = AppTimers.scheduleWithFixedDelay("dbmaint-sync-speed", 2000L, 60000L, java.util.concurrent.TimeUnit.MILLISECONDS, new Runnable() {
             @Override
             public void run() {
             	
             }
-        };
-        timer.schedule(timerTask, 1000*2, 1000*60); // 两秒后每分钟执行一次
+        });
     }
 }

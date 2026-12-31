@@ -322,6 +322,7 @@ public class ExternalLoginController extends BaseController {
      */
     @Scheduled(fixedDelay = 60000) // 每分钟执行一次
     public void cleanExpiredTokens() {
+        if(!com.cosog.common.lifecycle.AppLifecycle.isReady()){ return; }
         int beforeSize = tokenCache.size();
         long now = System.currentTimeMillis();
         tokenCache.entrySet().removeIf(entry -> entry.getValue().isExpired());

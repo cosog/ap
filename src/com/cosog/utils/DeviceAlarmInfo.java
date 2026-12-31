@@ -8,10 +8,11 @@ import java.sql.SQLException;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
-import java.util.concurrent.Executors;
-import java.util.concurrent.ScheduledExecutorService;
+import java.util.HashMap;
 import java.util.concurrent.TimeUnit;
 
+import com.cosog.common.lifecycle.AppTimers;
+import com.cosog.common.lifecycle.TimerHandle;
 import com.cosog.model.drive.AcquisitionItemInfo;
 
 public class DeviceAlarmInfo {
@@ -38,11 +39,13 @@ public class DeviceAlarmInfo {
 	
 	public Map<String,AlarmInfo> alarmInfoMap;
 	
-	public Map<String,ScheduledExecutorService> alarmInfoTimerMap;
+	public Map<String,TimerHandle> alarmInfoTimerMap;
 	
-	public void addTimer(String alarmKey, int delay, AlarmInfo alarmInfo, String acqTime){
-	    ScheduledExecutorService executorService = Executors.newScheduledThreadPool(1);
-	    executorService.schedule(new Thread(new Runnable() {
+	public void addTimer(final String alarmKey, int delay, AlarmInfo alarmInfo, String acqTime){
+		if(alarmInfoTimerMap==null){
+			alarmInfoTimerMap = new HashMap<String, TimerHandle>();
+		}
+	    TimerHandle handle = AppTimers.schedule("alarm-delay-"+deviceId+"-"+alarmKey, delay, TimeUnit.SECONDS, new Runnable() {
 	        @Override
 	        public void run() {
 	        	// ★ 定时器只负责"计时到期"这个信号（清理 timerMap），
@@ -60,19 +63,16 @@ public class DeviceAlarmInfo {
 	            //   再由 DataProcessing 完成入库 + WebSocket 推送 + 前端弹窗响铃。
 	            //
 	            // 参数说明：alarmInfo、acqTime 保留以兼容调用方签名，但不再使用。
-	        	try {
-	                if(!executorService.isShutdown()){
-	                    executorService.shutdown();
-	                }
-	                if(alarmInfoTimerMap!=null){
-	                    alarmInfoTimerMap.remove(alarmKey);
-	                }
-	            } catch (Exception e) {
-	                e.printStackTrace();
-	            }
+            try {
+                if(alarmInfoTimerMap!=null){
+                    alarmInfoTimerMap.remove(alarmKey);
+                }
+            } catch (Exception e) {
+                e.printStackTrace();
+            }
 	        }
-	    }), delay, TimeUnit.SECONDS);
-	    alarmInfoTimerMap.put(alarmKey, executorService);
+	    });
+	    alarmInfoTimerMap.put(alarmKey, handle);
 	}
 	
 	public void sendAlarmSMS(String deviceName,String deviceType,String deviceTypeName,boolean isSendSMS,boolean isSendMail,String SMSContent,String EMailContent) throws SQLException{
@@ -462,11 +462,11 @@ public class DeviceAlarmInfo {
 		this.alarmInfoMap = alarmInfoMap;
 	}
 
-	public Map<String, ScheduledExecutorService> getAlarmInfoTimerMap() {
+	public Map<String, TimerHandle> getAlarmInfoTimerMap() {
 		return alarmInfoTimerMap;
 	}
 
-	public void setAlarmInfoTimerMap(Map<String, ScheduledExecutorService> alarmInfoTimerMap) {
+	public void setAlarmInfoTimerMap(Map<String, TimerHandle> alarmInfoTimerMap) {
 		this.alarmInfoTimerMap = alarmInfoTimerMap;
 	}
 

@@ -15,6 +15,8 @@ import com.cosog.task.ResourceMonitoringTask.TableSpaceInfo;
 import com.cosog.thread.calculate.DatabaseHistoryDataDeleteThread;
 import com.cosog.thread.calculate.FBHistoryDataSyncThread;
 import com.cosog.thread.calculate.ThreadPool;
+import com.cosog.common.lifecycle.AppExecutors;
+import com.cosog.common.lifecycle.AppLifecycle;
 import com.cosog.utils.Config;
 import com.cosog.utils.DatabaseMaintenanceCounterUtils;
 import com.cosog.utils.FeiZhouCounterUtils;
@@ -31,6 +33,9 @@ public class DatabaseMaintenanceTask {
 	@SuppressWarnings("static-access")
 	@Scheduled(fixedRate = 1000*60*60*24*365*100)
 	public void timer(){
+		if(!AppLifecycle.isRunning()){
+			return;
+		}
 		int cycle=Config.getInstance().configFile.getAp().getDatabaseMaintenance().getCycle();
 		if(cycle>0){
 			timingDatabaseMaintenance();
@@ -90,7 +95,10 @@ public class DatabaseMaintenanceTask {
         	initDelay=interval + initDelay;
         }
 		
-		executor = Executors.newScheduledThreadPool(1);
+		if(executor != null && !executor.isShutdown()){
+			return;
+		}
+		executor = AppExecutors.newScheduled("db-maint-delete", 1);
 		
 		executor.scheduleAtFixedRate(new Thread(new Runnable() {
             @Override
@@ -144,8 +152,8 @@ public class DatabaseMaintenanceTask {
 			try {
 				DatabaseMaintenanceCounterUtils.await();//等待所有线程执行完毕
 			} catch (InterruptedException e) {
-				// TODO Auto-generated catch block
-				e.printStackTrace();
+				Thread.currentThread().interrupt();
+				return;
 			}
 			long t2=System.nanoTime();
 			System.out.println(StringManagerUtils.getCurrentTime("yyyy-MM-dd HH:mm:ss")+",timingDeleteDatabaseHistoryData finished!"+"耗时:"+StringManagerUtils.getTimeDiff(t1, t2));
@@ -214,7 +222,10 @@ public class DatabaseMaintenanceTask {
         	initDelay=interval + initDelay;
         }
 		
-		endExecutor = Executors.newScheduledThreadPool(1);
+		if(endExecutor != null && !endExecutor.isShutdown()){
+			return;
+		}
+		endExecutor = AppExecutors.newScheduled("db-maint-end", 1);
 		endExecutor.scheduleAtFixedRate(new Thread(new Runnable() {
             @Override
             public void run() {
@@ -245,8 +256,7 @@ public class DatabaseMaintenanceTask {
 			try {
 				DatabaseMaintenanceCounterUtils.await();//等待所有线程执行完毕
 			} catch (InterruptedException e) {
-				// TODO Auto-generated catch block
-				e.printStackTrace();
+				Thread.currentThread().interrupt();
 			}
 			
 			threadPoolexecutor.removeThreadPoolExecutor("timingDeleteDatabaseHistoryData");

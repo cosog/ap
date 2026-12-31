@@ -14,7 +14,6 @@ import java.sql.Statement;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Properties;
-import java.util.concurrent.Executors;
 import java.util.concurrent.ScheduledExecutorService;
 import java.util.concurrent.TimeUnit;
 import java.util.concurrent.atomic.AtomicBoolean;
@@ -22,6 +21,9 @@ import java.util.concurrent.atomic.AtomicBoolean;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
+import com.cosog.common.lifecycle.AppExecutors;
+import com.cosog.common.lifecycle.AppLifecycle;
+import com.cosog.common.lifecycle.Registration;
 import com.cosog.model.DataSourceConfig;
 import com.cosog.model.DataWriteBackConfig;
 import com.cosog.task.MemoryDataManagerTask;
@@ -58,6 +60,10 @@ public class OracleJdbcUtis {
 
     // 健康检查调度器（可选）
     private static volatile ScheduledExecutorService healthCheckScheduler = null;
+    // 连接池停机登记句柄（动态重建时先注销旧句柄再重新登记）
+    private static volatile Registration dataSourceReg = null;
+    private static volatile Registration outerDataSourceReg = null;
+    private static volatile Registration writeBackDataSourceReg = null;
     private static final AtomicBoolean resetting = new AtomicBoolean(false);
 
     static {
@@ -68,6 +74,12 @@ public class OracleJdbcUtis {
         }
     }
     
+    /** 把 Hikari 连接池登记到生命周期 POOLS 阶段，停机时由 AppLifecycle 统一关闭。 */
+    private static Registration registerPool(String name, HikariDataSource ds) {
+        if (ds == null) { return null; }
+        return AppLifecycle.registerCloseable(name, AppLifecycle.Phase.POOLS, ds);
+    }
+
     // ---------- 初始化内部数据源（HikariCP 3.4.5）----------
     private static void initDataSource() {
         try {
@@ -110,6 +122,7 @@ public class OracleJdbcUtis {
             config.setAutoCommit(true);
 
             dataSource = new HikariDataSource(config);
+            dataSourceReg = registerPool("hikari:main", dataSource);
             logger.info("HikariCP 3.x data source initialized successfully. Url: {}, MaxPoolSize: {}",
                     url, DEFAULT_MAX_POOL_SIZE);
         } catch (Exception e) {
@@ -148,6 +161,7 @@ public class OracleJdbcUtis {
             config.setRegisterMbeans(true);
 
             outerDataSource = new HikariDataSource(config);
+            outerDataSourceReg = registerPool("hikari:outer", outerDataSource);
             logger.info("Outer HikariCP data source initialized. Url: {}", url);
         }
     }
@@ -182,6 +196,7 @@ public class OracleJdbcUtis {
             config.setRegisterMbeans(true);
 
             outerDataWriteBackDataSource = new HikariDataSource(config);
+            writeBackDataSourceReg = registerPool("hikari:writeback", outerDataWriteBackDataSource);
             logger.info("Data write-back HikariCP data source initialized. Url: {}", url);
         }
     }
@@ -237,8 +252,8 @@ public class OracleJdbcUtis {
                     try {
 						Thread.sleep(RETRY_DELAY_MS);
 					} catch (InterruptedException e1) {
-						// TODO Auto-generated catch block
-						e1.printStackTrace();
+						Thread.currentThread().interrupt();
+						break;
 					}
                     continue;
                 }
@@ -275,13 +290,17 @@ public class OracleJdbcUtis {
         if (resetting.compareAndSet(false, true)) {
             try {
                 if (dataSource != null) {
+                    Registration oldReg = dataSourceReg;
+                    dataSourceReg = null;
+                    HikariDataSource old = dataSource;
+                    dataSource = null;
                     try {
-                        dataSource.close();
+                        old.close();
                         logger.info("HikariCP DataSource closed and will be reinitialized on next request");
                     } catch (Exception e) {
                         logger.error("Error closing data source", e);
                     } finally {
-                        dataSource = null;
+                        if (oldReg != null) { oldReg.unregister(); }
                     }
                 }
             } finally {
@@ -297,11 +316,7 @@ public class OracleJdbcUtis {
         if (healthCheckScheduler == null) {
             synchronized (OracleJdbcUtis.class) {
                 if (healthCheckScheduler == null) {
-                    healthCheckScheduler = Executors.newSingleThreadScheduledExecutor(r -> {
-                        Thread t = new Thread(r, "DB-HealthCheck");
-                        t.setDaemon(true);
-                        return t;
-                    });
+                    healthCheckScheduler = AppExecutors.newSingleScheduled("oracle-healthcheck");
                     healthCheckScheduler.scheduleAtFixedRate(() -> {
                         try (Connection conn = getConnection();
                              Statement st = conn.createStatement();

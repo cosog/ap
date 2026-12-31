@@ -30,7 +30,16 @@
    	</context:component-scan> -->
    	<!-- 开启这个配置，spring才能识别@Scheduled注解   -->  
     <task:annotation-driven scheduler="qbScheduler" mode="proxy"/>  
-    <task:scheduler id="qbScheduler" pool-size="10"/>  
+    <!-- 使用 daemon 版调度器：@Scheduled 线程全部为 daemon，停机时有界等待，避免阻塞 JVM 退出 -->
+    <bean id="qbScheduler" class="com.cosog.common.lifecycle.DaemonThreadPoolTaskScheduler">
+        <property name="poolSize" value="10"/>
+        <property name="threadNamePrefix" value="qbScheduler-"/>
+        <property name="removeOnCancelPolicy" value="true"/>
+        <property name="waitForTasksToCompleteOnShutdown" value="false"/>
+        <property name="awaitTerminationSeconds" value="5"/>
+        <property name="continueExistingPeriodicTasksAfterShutdownPolicy" value="false"/>
+        <property name="executeExistingDelayedTasksAfterShutdownPolicy" value="false"/>
+    </bean>
     <!--
 	<beanclass="org.springframework.beans.factory.config.PropertyPlaceholderConfigurer">
 		<property name="locations"><value>classpath:config/config.properties</value></property>

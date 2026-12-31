@@ -17,7 +17,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.Set;
 import java.util.TreeMap;
-import java.util.concurrent.ScheduledExecutorService;
+import java.util.concurrent.atomic.AtomicBoolean;
 
 import org.apache.commons.lang.StringUtils;
 import org.springframework.scheduling.annotation.Scheduled;
@@ -61,6 +61,8 @@ import com.cosog.model.calculate.SRPCalculateResponseData;
 import com.cosog.model.calculate.SRPDeviceInfo;
 import com.cosog.model.calculate.SRPDeviceTodayData;
 import com.cosog.model.calculate.UserInfo;
+import com.cosog.common.lifecycle.AppLifecycle;
+import com.cosog.common.lifecycle.TimerHandle;
 import com.cosog.utils.Config;
 import com.cosog.utils.DataModelMap;
 import com.cosog.utils.DeviceAlarmInfo;
@@ -82,6 +84,8 @@ public class MemoryDataManagerTask {
 	private static MemoryDataManagerTask instance=new MemoryDataManagerTask();
 	
 	private static List<String> languageList=null;
+
+	private static final AtomicBoolean memoryDataLoading = new AtomicBoolean(false);
 	
 	public static MemoryDataManagerTask getInstance(){
 		return instance;
@@ -90,6 +94,7 @@ public class MemoryDataManagerTask {
 	//跨天清理非最新一天的采集数据
 	@Scheduled(cron = "1 0 0 * * ?")
     public void cleanRealtimeAcqData() {
+		if(!AppLifecycle.isReady()){ return; }
 		String date=StringManagerUtils.getCurrentTime();
 		List<DeviceInfo> deviceInfoList = MemoryDataManagerTask.getDeviceInfo();
 		if(deviceInfoList!=null){
@@ -101,47 +106,56 @@ public class MemoryDataManagerTask {
 	
 //	@Scheduled(fixedRate = 1000*60*60*24*365*100)
 	public static void loadMemoryData(){
-		System.out.println(StringManagerUtils.getCurrentTime("yyyy-MM-dd HH:mm:ss")+":"+"开始加载内存数据");
-		MemoryDataManagerTask.loadLanguageResource();
-		System.out.println(StringManagerUtils.getCurrentTime("yyyy-MM-dd HH:mm:ss")+":"+"语言包完成");
+		if(!AppLifecycle.isRunning()){ return; }
+		if(!memoryDataLoading.compareAndSet(false, true)){
+			System.out.println(StringManagerUtils.getCurrentTime("yyyy-MM-dd HH:mm:ss")+":已有内存数据加载任务在执行，跳过本次加载");
+			return;
+		}
+		try{
+			System.out.println(StringManagerUtils.getCurrentTime("yyyy-MM-dd HH:mm:ss")+":"+"开始加载内存数据");
+			MemoryDataManagerTask.loadLanguageResource();
+			System.out.println(StringManagerUtils.getCurrentTime("yyyy-MM-dd HH:mm:ss")+":"+"语言包完成");
 		
-		cleanData();
+			cleanData();
 		
-		loadUserInfo(null,0,"update");
-		System.out.println(StringManagerUtils.getCurrentTime("yyyy-MM-dd HH:mm:ss")+":"+"加载用户完成");
+			loadUserInfo(null,0,"update");
+			System.out.println(StringManagerUtils.getCurrentTime("yyyy-MM-dd HH:mm:ss")+":"+"加载用户完成");
 		
-		loadProtocolConfig("","");
-		System.out.println(StringManagerUtils.getCurrentTime("yyyy-MM-dd HH:mm:ss")+":"+"加载协议完成");
+			loadProtocolConfig("","");
+			System.out.println(StringManagerUtils.getCurrentTime("yyyy-MM-dd HH:mm:ss")+":"+"加载协议完成");
 		
-		loadProtocolRunStatusConfig();
-		System.out.println(StringManagerUtils.getCurrentTime("yyyy-MM-dd HH:mm:ss")+":"+"加载协议运行状态配置完成");
+			loadProtocolRunStatusConfig();
+			System.out.println(StringManagerUtils.getCurrentTime("yyyy-MM-dd HH:mm:ss")+":"+"加载协议运行状态配置完成");
 		
-		loadProtocolCalculateColumnConfig("");
-		System.out.println(StringManagerUtils.getCurrentTime("yyyy-MM-dd HH:mm:ss")+":"+"加载协议计算字段配置完成");
+			loadProtocolCalculateColumnConfig("");
+			System.out.println(StringManagerUtils.getCurrentTime("yyyy-MM-dd HH:mm:ss")+":"+"加载协议计算字段配置完成");
 		
-		loadReportTemplateConfig();
-		System.out.println(StringManagerUtils.getCurrentTime("yyyy-MM-dd HH:mm:ss")+":"+"加载报表模板完成");
+			loadReportTemplateConfig();
+			System.out.println(StringManagerUtils.getCurrentTime("yyyy-MM-dd HH:mm:ss")+":"+"加载报表模板完成");
 		
-		loadAcqInstanceOwnItemById("","update");
-		System.out.println(StringManagerUtils.getCurrentTime("yyyy-MM-dd HH:mm:ss")+":"+"加载采控实例信息完成");
-		loadAlarmInstanceOwnItemById("","update");
-		System.out.println(StringManagerUtils.getCurrentTime("yyyy-MM-dd HH:mm:ss")+":"+"加载报警实例信息完成");
-		loadDisplayInstanceOwnItemById("","update");
-		System.out.println(StringManagerUtils.getCurrentTime("yyyy-MM-dd HH:mm:ss")+":"+"加载显示实例信息完成");
+			loadAcqInstanceOwnItemById("","update");
+			System.out.println(StringManagerUtils.getCurrentTime("yyyy-MM-dd HH:mm:ss")+":"+"加载采控实例信息完成");
+			loadAlarmInstanceOwnItemById("","update");
+			System.out.println(StringManagerUtils.getCurrentTime("yyyy-MM-dd HH:mm:ss")+":"+"加载报警实例信息完成");
+			loadDisplayInstanceOwnItemById("","update");
+			System.out.println(StringManagerUtils.getCurrentTime("yyyy-MM-dd HH:mm:ss")+":"+"加载显示实例信息完成");
 		
-		loadDeviceInfo(null,0,"update");
-		System.out.println(StringManagerUtils.getCurrentTime("yyyy-MM-dd HH:mm:ss")+":"+"加载设备信息完成");
+			loadDeviceInfo(null,0,"update");
+			System.out.println(StringManagerUtils.getCurrentTime("yyyy-MM-dd HH:mm:ss")+":"+"加载设备信息完成");
 		
-		MemoryDataManagerTask.loadDeviceRealtimeTotalData(null,0);
-		System.out.println(StringManagerUtils.getCurrentTime("yyyy-MM-dd HH:mm:ss")+":"+"加载实时汇总数据完成");
+			MemoryDataManagerTask.loadDeviceRealtimeTotalData(null,0);
+			System.out.println(StringManagerUtils.getCurrentTime("yyyy-MM-dd HH:mm:ss")+":"+"加载实时汇总数据完成");
 		
-		loadTodayFESDiagram(null,0);
-		System.out.println(StringManagerUtils.getCurrentTime("yyyy-MM-dd HH:mm:ss")+":"+"加载设备当天功图数据完成");
-		loadTodayRPMData(null,0);
-		System.out.println(StringManagerUtils.getCurrentTime("yyyy-MM-dd HH:mm:ss")+":"+"加载设备当天转速数据完成");
+			loadTodayFESDiagram(null,0);
+			System.out.println(StringManagerUtils.getCurrentTime("yyyy-MM-dd HH:mm:ss")+":"+"加载设备当天功图数据完成");
+			loadTodayRPMData(null,0);
+			System.out.println(StringManagerUtils.getCurrentTime("yyyy-MM-dd HH:mm:ss")+":"+"加载设备当天转速数据完成");
 		
-		 MemoryDataManagerTask.loadPendingAlarmsToMemory();
-		 System.out.println(StringManagerUtils.getCurrentTime("yyyy-MM-dd HH:mm:ss")+":"+"加载报警内存状态完成");
+			 MemoryDataManagerTask.loadPendingAlarmsToMemory();
+			 System.out.println(StringManagerUtils.getCurrentTime("yyyy-MM-dd HH:mm:ss")+":"+"加载报警内存状态完成");
+		}finally{
+			memoryDataLoading.set(false);
+		}
 	}
 	
 	public static String getMemoryUsage(String key){
@@ -7439,7 +7453,7 @@ public class MemoryDataManagerTask {
 	                deviceAlarmInfo.setDeviceName(deviceName);
 	                deviceAlarmInfo.setDeviceType(deviceType);
 	                deviceAlarmInfo.setAlarmInfoMap(new HashMap<String, DeviceAlarmInfo.AlarmInfo>());
-	                deviceAlarmInfo.setAlarmInfoTimerMap(new HashMap<String, ScheduledExecutorService>());
+	                deviceAlarmInfo.setAlarmInfoTimerMap(new HashMap<String, TimerHandle>());
 	            }
 
 	            DeviceAlarmInfo.AlarmInfo ai = new DeviceAlarmInfo.AlarmInfo();

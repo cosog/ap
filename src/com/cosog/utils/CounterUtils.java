@@ -1,12 +1,13 @@
 package com.cosog.utils;
 
 import java.util.Map;
-import java.util.Timer;
-import java.util.TimerTask;
 import java.util.concurrent.CountDownLatch;
 import java.util.concurrent.atomic.LongAdder;
 
 import org.apache.log4j.Logger;
+
+import com.cosog.common.lifecycle.AppTimers;
+import com.cosog.common.lifecycle.TimerHandle;
 
 import com.cosog.task.MemoryDataManagerTask;
 import com.cosog.task.MemoryDataManagerTask.RedisInfo;
@@ -16,7 +17,7 @@ public class CounterUtils {
 	public static LongAdder exceptionCalCount = new LongAdder();
 	public static CountDownLatch countDownLatch;
 	private static final Logger logger = Logger.getLogger(CounterUtils.class.getName());
-	private static Timer timer=null;
+	private static volatile TimerHandle timer=null;
     public static void incr() {
         count.increment();
     }
@@ -49,16 +50,21 @@ public class CounterUtils {
     }
     
     public static void await() throws InterruptedException{
-    	countDownLatch.await();
+    	while(countDownLatch != null && countDownLatch.getCount() > 0){
+    		if(!com.cosog.common.lifecycle.AppLifecycle.isRunning()){
+    			throw new InterruptedException("application is stopping");
+    		}
+    		if(countDownLatch.await(1, java.util.concurrent.TimeUnit.SECONDS)){
+    			break;
+    		}
+    	}
     }
     
     public static void timer(){
     	if(timer!=null){
     		timer.cancel();
     	}
-    	timer = new Timer();
-        // 创建定时器任务
-        TimerTask timerTask = new TimerTask() {
+    	timer = AppTimers.scheduleWithFixedDelay("counter-acq-log", 2000L, 60000L, java.util.concurrent.TimeUnit.MILLISECONDS, new Runnable() {
             @Override
             public void run() {
             	String log=StringManagerUtils.getCurrentTime("yyyy-MM-dd HH:mm:ss")+":正在处理的采集组数据记录-"+CounterUtils.sum();
@@ -68,7 +74,6 @@ public class CounterUtils {
             	}
             	StringManagerUtils.printLog(log,0);
             }
-        };
-        timer.schedule(timerTask, 1000*2, 1000*60); // 两秒后每分钟执行一次
+        });
     }
 }

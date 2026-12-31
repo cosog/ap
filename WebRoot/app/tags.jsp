@@ -47,6 +47,29 @@ request.setAttribute("showVideo", showVideo);
 	//默认后台分页数据量
 	var defaultPageRecordNum = 25;
 </script>
+<!-- 兼容层：Chrome 已废弃 window 的 unload 事件，ExtJS 内部仍注册 unload（控制台报 Permissions policy violation）。
+     在加载 ext-all.js 之前把 window 上的 unload 监听透明映射为 pagehide，避免控制台报错且保留清理语义。 -->
+<script type="text/javascript">
+(function(){
+    try {
+        var proto = window.EventTarget && window.EventTarget.prototype;
+        if (!proto || !proto.addEventListener || proto.addEventListener.__unloadShim) { return; }
+        var rawAdd = proto.addEventListener;
+        var rawRemove = proto.removeEventListener;
+        var wrapAdd = function(type, listener, options) {
+            if (this === window && type === "unload") { type = "pagehide"; }
+            return rawAdd.call(this, type, listener, options);
+        };
+        var wrapRemove = function(type, listener, options) {
+            if (this === window && type === "unload") { type = "pagehide"; }
+            return rawRemove.call(this, type, listener, options);
+        };
+        wrapAdd.__unloadShim = true;
+        proto.addEventListener = wrapAdd;
+        proto.removeEventListener = wrapRemove;
+    } catch (e) {}
+})();
+</script>
 <!-- Extjs 核心脚本-->
 <script type="text/javascript" src="<%=path%>/scripts/extjs/ext-all.js?timestamp=<%=otherStaticResourceTimestamp%>"></script>
 <!--
@@ -97,5 +120,5 @@ request.setAttribute("showVideo", showVideo);
 <script type="text/javascript" src="<%=path%>/scripts/reconnecting-websocket/reconnecting-websocket.js?timestamp=<%=otherStaticResourceTimestamp%>"></script>
 
 <!-- canvas-select -->
-<script type="text/javascript" src="<%=path%>/scripts/canvas-select/js/canvas-select.min.js?timestamp=<%=otherStaticResourceTimestamp%>"></script>
+<script type="text/javascript" src="<%=path%>/scripts/canvas-select/js/canvas-select.min.js?timestamp=<%=otherStaticResourceTimestamp%>&_v=20261231"></script>
 <!-- JavaScript （结束） -->

@@ -14,7 +14,6 @@ import java.sql.Statement;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Properties;
-import java.util.concurrent.Executors;
 import java.util.concurrent.ScheduledExecutorService;
 import java.util.concurrent.TimeUnit;
 import java.util.concurrent.atomic.AtomicBoolean;
@@ -287,11 +286,7 @@ public class OracleJdbcUtis3 {
         if (healthCheckScheduler == null) {
             synchronized (OracleJdbcUtis.class) {
                 if (healthCheckScheduler == null) {
-                    healthCheckScheduler = Executors.newSingleThreadScheduledExecutor(r -> {
-                        Thread t = new Thread(r, "DB-HealthCheck");
-                        t.setDaemon(true);
-                        return t;
-                    });
+                    healthCheckScheduler = com.cosog.common.lifecycle.AppExecutors.newSingleScheduled("oracle-healthcheck3");
                     healthCheckScheduler.scheduleAtFixedRate(() -> {
                         try (Connection conn = getConnection();
                              Statement st = conn.createStatement();

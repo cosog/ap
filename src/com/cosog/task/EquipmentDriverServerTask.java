@@ -19,6 +19,8 @@ import java.util.concurrent.TimeUnit;
 import org.springframework.scheduling.annotation.Scheduled;
 import org.springframework.stereotype.Component;
 
+import com.cosog.common.lifecycle.AppLifecycle;
+import com.cosog.common.lifecycle.ManagedThread;
 import com.cosog.model.DataMapping;
 import com.cosog.model.calculate.AdOnlineProbeResponseData;
 import com.cosog.model.calculate.AppRunStatusProbeResonanceData;
@@ -61,6 +63,7 @@ public class EquipmentDriverServerTask {
 	@SuppressWarnings({ "static-access", "unused" })
 	@Scheduled(fixedRate = 1000*60*60*24*365*100)
 	public void driveServerTast(){
+		if(!AppLifecycle.isRunning()){ return; }
 		CounterUtils.reset();
 		CounterUtils.timer();
 		
@@ -83,13 +86,15 @@ public class EquipmentDriverServerTask {
 		} catch (MalformedURLException e) {
 			e.printStackTrace();
 		} catch (InterruptedException e) {
-			e.printStackTrace();
+			Thread.currentThread().interrupt();
 		}
+		// 内存数据、AD 配置同步与初始化线程池均已就绪，打开对外服务门闩
+		AppLifecycle.markReady();
 		
 		if(Config.getInstance().configFile.getAp().getOthers().getIot()){
 			boolean sendMsg=false;
 			exampleDataManage();
-			do{
+			while(AppLifecycle.isRunning()){
 				DriverProbeResponse driverProbeResponse=adInitProbe();
 				String Ver="";
 				if(driverProbeResponse!=null){
@@ -127,7 +132,7 @@ public class EquipmentDriverServerTask {
 					}
 					
 					if(driverProbeResponse!=null && !driverProbeResponse.getInstanceInitStatus()){
-						while(driverProbeResponse!=null && ( (!driverProbeResponse.getProtocolInitStatus())||(!driverProbeResponse.getInstanceInitStatus()) )){
+						while(AppLifecycle.isRunning() && driverProbeResponse!=null && ( (!driverProbeResponse.getProtocolInitStatus())||(!driverProbeResponse.getInstanceInitStatus()) )){
 							driverProbeResponse=adInitProbe();
 							if(!driverProbeResponse.getProtocolInitStatus()){
 								initProtocolConfig("","","");
@@ -168,7 +173,7 @@ public class EquipmentDriverServerTask {
 					}
 					
 					if(!( driverProbeResponse.getIDInitStatus() || driverProbeResponse.getIPPortInitStatus() )){
-						while(driverProbeResponse!=null 
+						while(AppLifecycle.isRunning() && driverProbeResponse!=null 
 								&& ( 
 										(!driverProbeResponse.getProtocolInitStatus())
 										||(!driverProbeResponse.getInstanceInitStatus()) 
@@ -222,9 +227,10 @@ public class EquipmentDriverServerTask {
 				try {
 					Thread.sleep(1000*1);
 				} catch (InterruptedException e) {
-					e.printStackTrace();
+					Thread.currentThread().interrupt();
+					break;
 				}
-			}while(true);
+			}
 		}
 	}
 	
@@ -252,12 +258,15 @@ public class EquipmentDriverServerTask {
 							TimeUnit.SECONDS, 
 							Config.getInstance().configFile.getAp().getThreadPool().getInitIdAndIpPort().getWattingCount());
 					while (!executor.isCompletedByTaskCount()) {
+						if(!AppLifecycle.isRunning()){ throw new InterruptedException("application is stopping"); }
 						StringManagerUtils.printLog(executor.getExecutor().getTaskCount()+","+executor.getExecutor().getCompletedTaskCount(),0);
 						Thread.sleep(1000*1);
 				    }
 					StringManagerUtils.printLog("线程池任务执行完毕！",0);
 				}
 			}
+		}catch(InterruptedException e){
+			throw e;
 		}catch(Exception e){
 			e.printStackTrace();
 		}
@@ -269,7 +278,7 @@ public class EquipmentDriverServerTask {
 		Gson gson = new Gson();
 		java.lang.reflect.Type type=null;
 		String probeUrl=Config.getInstance().configFile.getAd().getProbe().getInit();
-		String responseData=StringManagerUtils.sendPostMethod(probeUrl, "","utf-8",0,0);
+		String responseData=StringManagerUtils.sendPostMethod(probeUrl, "","utf-8",3000,5000);
 		type = new TypeToken<DriverProbeResponse>() {}.getType();
 		DriverProbeResponse driverProbeResponse=gson.fromJson(responseData, type);
 		return driverProbeResponse;
@@ -279,29 +288,29 @@ public class EquipmentDriverServerTask {
 		Gson gson = new Gson();
 		java.lang.reflect.Type type=null;
 		String probeUrl=Config.getInstance().configFile.getAd().getProbe().getOnline();
-		String responseData=StringManagerUtils.sendPostMethod(probeUrl, "","utf-8",0,0);
+		String responseData=StringManagerUtils.sendPostMethod(probeUrl, "","utf-8",3000,5000);
 		type = new TypeToken<AdOnlineProbeResponseData>() {}.getType();
 		AdOnlineProbeResponseData adOnlineProbeResponseData=gson.fromJson(responseData, type);
 		return adOnlineProbeResponseData;
 	}
 	
 	
-	public static class ExampleDataManageThread extends Thread{
+	public static class ExampleDataManageThread extends ManagedThread{
 		private String deviceName;
 		private int cycle;
 		private int wait;
 		private String language;
 		public ExampleDataManageThread(String deviceName,int cycle,int wait,String language) {
-			super();
+			super("example-"+deviceName+"-"+language);
 			this.deviceName = deviceName;
 			this.cycle = cycle;
 			this.wait = wait;
 			this.language = language;
 		}
 		@SuppressWarnings("static-access")
-		public void run(){
+		public void runTask() throws Exception {
 			try {
-				Thread.currentThread().sleep(1000*wait);
+				Thread.sleep(1000*wait);
 				StringManagerUtils stringManagerUtils=new StringManagerUtils();
 				String url=Config.getInstance().configFile.getAd().getInit().getServer().getContent().getIdAcqGroupDataPushURL();
 				
@@ -348,7 +357,7 @@ public class EquipmentDriverServerTask {
 				
 				
 				int i=0;
-				while(true){
+				while(AppLifecycle.isRunning()){
 					try {
 						if("srp01".equalsIgnoreCase(deviceName)){
 							int index=i%30+1;
@@ -386,19 +395,21 @@ public class EquipmentDriverServerTask {
 					Thread.sleep(1000*cycle);
 				}
 			} catch (InterruptedException e) {
-				e.printStackTrace();
+				Thread.currentThread().interrupt();
 			}
 		}
 	}
 	
 	@SuppressWarnings("static-access")
 	public static void exampleDataManage(){
+		if(!AppLifecycle.isRunning()){ return; }
 		if(Config.getInstance().configFile.getAp().getOthers().getSimulateAcqEnable()){
 			try {
 				try {
 					Thread.sleep(1000*60);
-				} catch (Exception e) {
-					e.printStackTrace();
+				} catch (InterruptedException e) {
+					Thread.currentThread().interrupt();
+					return;
 				}
 				
 				int sendCycle=Config.getInstance().configFile.getAp().getOthers().getSendCycle();

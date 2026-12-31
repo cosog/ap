@@ -25,6 +25,10 @@
     <param-name>contextConfigLocation</param-name>
     <param-value>classpath*:/config/applicationContext.xml</param-value>
   </context-param>
+  <!-- 生命周期接线监听器：必须声明在所有监听器最前面（最早初始化、最后销毁） -->
+  <listener>
+    <listener-class>com.cosog.common.listener.AppResourceCleanupListener</listener-class>
+  </listener>
   <listener>
     <listener-class>org.springframework.web.context.ContextLoaderListener</listener-class>
   </listener>
@@ -97,6 +101,15 @@
   </filter>
   <filter-mapping>
     <filter-name>corsFilter</filter-name>
+    <url-pattern>/*</url-pattern>
+  </filter-mapping>
+  <!-- 启动就绪门闩：STARTING 阶段对非静态请求返回 503 维护页，READY 后放行 -->
+  <filter>
+    <filter-name>appReadyFilter</filter-name>
+    <filter-class>com.cosog.common.filter.AppReadyFilter</filter-class>
+  </filter>
+  <filter-mapping>
+    <filter-name>appReadyFilter</filter-name>
     <url-pattern>/*</url-pattern>
   </filter-mapping>
   <!-- 外部 Token 验证过滤器（仅对入口路径有效） -->

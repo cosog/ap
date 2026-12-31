@@ -11,6 +11,7 @@ import java.util.concurrent.TimeUnit;
 import org.springframework.scheduling.annotation.Scheduled;
 import org.springframework.stereotype.Component;
 
+import com.cosog.common.lifecycle.AppLifecycle;
 import com.cosog.model.DataSourceConfig;
 import com.cosog.model.DataWriteBackConfig;
 import com.cosog.model.WorkType;
@@ -37,6 +38,7 @@ private static OuterDatabaseSyncTask instance=new OuterDatabaseSyncTask();
 	
 	@Scheduled(fixedRate = 1000*60*60*24*365*100)
 	public static void SRPWellDataSync(){
+		if(!AppLifecycle.isRunning()){ return; }
 		DataSourceConfig dataSourceConfig=MemoryDataManagerTask.getDataSourceConfig();
 		if(dataSourceConfig!=null && dataSourceConfig.isEnable()){
 
@@ -57,7 +59,7 @@ private static OuterDatabaseSyncTask instance=new OuterDatabaseSyncTask();
 			}
 			if(conn!=null){
 				try {
-					do{
+					while(AppLifecycle.isRunning()){
 						pstmt = conn.prepareStatement(sql);
 						rs=pstmt.executeQuery();
 						ThreadPool executor = new ThreadPool("SRPWellDataSyncThreadPool",
@@ -73,22 +75,26 @@ private static OuterDatabaseSyncTask instance=new OuterDatabaseSyncTask();
 							executor.execute(new SRPWellDataSyncThread(wellName, acqtime, fesdiagramacqtime));
 						}
 						while (!executor.isCompletedByTaskCount()) {
+							if(!AppLifecycle.isRunning()){ break; }
 							try {
 								Thread.sleep(1000*1);
-							}catch (Exception e) {
-								e.printStackTrace();
+							}catch (InterruptedException e) {
+								Thread.currentThread().interrupt();
+								break;
 							}
 					    }
+					    if(!AppLifecycle.isRunning()){ break; }
 						if(pstmt!=null)
 		            		pstmt.close();  
 		            	if(rs!=null)
 		            		rs.close();
 						try {
 							Thread.sleep(1000*1);
-						}catch (Exception e) {
-							e.printStackTrace();
+						}catch (InterruptedException e) {
+							Thread.currentThread().interrupt();
+							break;
 						}
-					}while(true);
+					}
 				}catch (Exception e) {
 					e.printStackTrace();
 				} finally{

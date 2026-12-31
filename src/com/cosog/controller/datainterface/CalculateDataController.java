@@ -52,6 +52,8 @@ import com.cosog.task.EquipmentDriverServerTask;
 import com.cosog.task.MemoryDataManagerTask;
 import com.cosog.thread.calculate.CalculateThread;
 import com.cosog.thread.calculate.ThreadPool;
+import com.cosog.common.lifecycle.AppLifecycle;
+import com.cosog.common.lifecycle.ShutdownAbortException;
 import com.cosog.utils.AdvancedMemoryMonitorUtils;
 import com.cosog.utils.CalculateUtils;
 import com.cosog.utils.Config;
@@ -117,8 +119,9 @@ public class CalculateDataController extends BaseController{
 					StringManagerUtils.stringToInteger(obj[0]+""),obj[1]+"",1,calculateDataService));
 		}
 		while (!executor.isCompletedByTaskCount()) {
+			if(!AppLifecycle.isRunning()){ throw new ShutdownAbortException("application is stopping, abort waiting"); }
 			Thread.sleep(1000*1);
-	    }
+		    }
 		
 		endTime=new Date().getTime();
 		allTime=endTime-startTime;
@@ -165,8 +168,9 @@ public class CalculateDataController extends BaseController{
 					StringManagerUtils.stringToInteger(obj[0]+""),obj[1]+"",2,calculateDataService));
 		}
 		while (!executor.isCompletedByTaskCount()) {
+			if(!AppLifecycle.isRunning()){ throw new ShutdownAbortException("application is stopping, abort waiting"); }
 			Thread.sleep(1000*1);
-	    }
+		    }
 		endTime=new Date().getTime();
 		allTime=endTime-startTime;
 		json="计算完成，共用时:"+allTime+"毫秒";

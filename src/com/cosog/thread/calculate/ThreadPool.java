@@ -1,15 +1,31 @@
 package com.cosog.thread.calculate;
 
+import java.util.ArrayList;
 import java.util.Hashtable;
 import java.util.List;
 import java.util.Map;
 import java.util.concurrent.BlockingQueue;
 import java.util.concurrent.LinkedBlockingQueue;
+import java.util.concurrent.RejectedExecutionException;
 import java.util.concurrent.ThreadPoolExecutor;
 import java.util.concurrent.TimeUnit;
 
+import com.cosog.common.lifecycle.AppExecutors;
+import com.cosog.common.lifecycle.AppLifecycle;
+import com.cosog.common.lifecycle.AppThreadFactory;
+import com.cosog.common.lifecycle.Registration;
+
+/**
+ * 业务线程池（兼容旧 API）。
+ *
+ * <p>改造点：底层 ThreadPoolExecutor 使用 AppThreadFactory（线程名 ap-pool-&lt;name&gt;-N、daemon），
+ * 创建即登记到 AppLifecycle 的 EXECUTORS 阶段，停机时自动有界关闭；停机过程中再创建/提交任务
+ * 直接忽略，等待循环（isCompletedByTaskCount/checkQueneSize）立刻退出。</p>
+ */
 public class ThreadPool {
-	private static Map<String, Object> map = new Hashtable<>();
+	private static final Map<String, ThreadPoolExecutor> map = new Hashtable<String, ThreadPoolExecutor>();
+	private static final Map<String, Registration> registrations = new Hashtable<String, Registration>();
+
 	private ThreadPoolExecutor executor;
 	/**
 	* 阻塞任务队列数
@@ -18,165 +34,137 @@ public class ThreadPool {
 	/**
 	* 线程池的名字，e.g:子系统的包名(com.tool.me)
 	*/
-	@SuppressWarnings("unused")
 	private String name;
-	
-	/**
-	* 创建线程池
-	*
-	* @param name
-	* 线程池的名字，eg:子系统的包名(com.tool.me)
-	* @param corePoolSize
-	* 核心线程池大小 the number of threads to keep in the pool, even if
-	* they are idle, unless {@code allowCoreThreadTimeOut} is set
-	* @param maximumPoolSize
-	* 最大线程池大小 the maximum number of threads to allow in the pool
-	* @param keepAliveTime
-	* 线程池中超过corePoolSize数目的空闲线程最大存活时间 when the number of threads is
-	* greater than the core, this is the maximum time that excess
-	* idle threads will wait for new tasks before terminating.
-	* @param unit
-	* keepAliveTime时间单位 the time unit for the {@code keepAliveTime}
-	* argument
-	* @param workQueue
-	* 阻塞任务队列 the queue to use for holding tasks before they are
-	* executed. This queue will hold only the {@code Runnable} tasks
-	* submitted by the {@code execute} method.
-	*/
+
 	@SuppressWarnings("rawtypes")
-	public ThreadPool(String name, int corePoolSize, int maximumPoolSize, long keepAliveTime, TimeUnit unit,BlockingQueue workQueue) {
+	public ThreadPool(String name, int corePoolSize, int maximumPoolSize, long keepAliveTime, TimeUnit unit, BlockingQueue workQueue) {
 		synchronized (map) {
 			this.name = name;
-			this.wattingCount = workQueue.size();
-			String key=this.name;
-//			String key = buildKey(name, corePoolSize, maximumPoolSize, keepAliveTime, unit, workQueue.size(), "#");
-			if (map.containsKey(key)) {
-				executor = (ThreadPoolExecutor) map.get(key);
+			this.wattingCount = workQueue != null ? workQueue.size() : 0;
+			if (this.wattingCount <= 0) {
+				this.wattingCount = Integer.MAX_VALUE;
+			}
+			String key = this.name;
+			if (!AppLifecycle.isRunning()) {
+				this.executor = null;
+				return;
+			}
+			ThreadPoolExecutor existing = map.get(key);
+			if (existing != null && !existing.isShutdown()) {
+				executor = existing;
 			} else {
-				executor = new ThreadPoolExecutor(corePoolSize, maximumPoolSize, keepAliveTime, unit, workQueue);
-				map.put(key, executor);
+				ThreadPoolExecutor created = createExecutor(key, corePoolSize, maximumPoolSize, keepAliveTime, unit, workQueue);
+				map.put(key, created);
+				executor = created;
 			}
 		}
 	}
-	
-	/**
-	* 创建线程池
-	*
-	* @param name
-	* 线程池的名字，eg:子系统的包名(com.tool.me)
-	* @param corePoolSize
-	* 核心线程池大小 the number of threads to keep in the pool, even if
-	* they are idle, unless {@code allowCoreThreadTimeOut} is set
-	* @param maximumPoolSize
-	* 最大线程池大小 the maximum number of threads to allow in the pool
-	* @param keepAliveTime
-	* 线程池中超过corePoolSize数目的空闲线程最大存活时间 when the number of threads is
-	* greater than the core, this is the maximum time that excess
-	* idle threads will wait for new tasks before terminating.
-	* @param unit
-	* keepAliveTime时间单位 the time unit for the {@code keepAliveTime}
-	* argument
-	* @param wattingCount
-	* 阻塞任务队列数
-	*/
+
 	@SuppressWarnings({ "rawtypes", "unchecked" })
-	public ThreadPool(String name, int corePoolSize, int maximumPoolSize, long keepAliveTime, TimeUnit unit,int wattingCount) {
+	public ThreadPool(String name, int corePoolSize, int maximumPoolSize, long keepAliveTime, TimeUnit unit, int wattingCount) {
 		synchronized (map) {
 			this.name = name;
 			this.wattingCount = (int) (wattingCount * 1.5);
-			if(this.wattingCount<=0){
-				this.wattingCount=Integer.MAX_VALUE;
+			if (this.wattingCount <= 0) {
+				this.wattingCount = Integer.MAX_VALUE;
 			}
-			String key=this.name;
-//			String key = buildKey(name, corePoolSize, maximumPoolSize, keepAliveTime, unit, wattingCount, "#");
-			if (map.containsKey(key)) {
-				executor = (ThreadPoolExecutor) map.get(key);
+			String key = this.name;
+			if (!AppLifecycle.isRunning()) {
+				this.executor = null;
+				return;
+			}
+			ThreadPoolExecutor existing = map.get(key);
+			if (existing != null && !existing.isShutdown()) {
+				executor = existing;
 			} else {
-				LinkedBlockingQueue linkedBlockingQueue=new LinkedBlockingQueue<>(this.wattingCount);
-				executor = new ThreadPoolExecutor(corePoolSize, maximumPoolSize, keepAliveTime, unit,linkedBlockingQueue);
-				map.put(key, executor);
+				LinkedBlockingQueue linkedBlockingQueue = new LinkedBlockingQueue<>(this.wattingCount);
+				ThreadPoolExecutor created = createExecutor(key, corePoolSize, maximumPoolSize, keepAliveTime, unit, linkedBlockingQueue);
+				map.put(key, created);
+				executor = created;
 			}
 		}
 	}
-	
-	/**
-	* 组装map中的key
-	* @param name
-	* 线程池的名字，eg:子系统的包名(com.tool.me)
-	* @param corePoolSize
-	* 核心线程池大小 the number of threads to keep in the pool, even if
-	* they are idle, unless {@code allowCoreThreadTimeOut} is set
-	* @param maximumPoolSize
-	* 最大线程池大小 the maximum number of threads to allow in the pool
-	* @param keepAliveTime
-	* 线程池中超过corePoolSize数目的空闲线程最大存活时间 when the number of threads is
-	* greater than the core, this is the maximum time that excess
-	* idle threads will wait for new tasks before terminating.
-	* @param unit
-	* keepAliveTime时间单位 the time unit for the {@code keepAliveTime}
-	* argument
-	* @param workQueue
-	* 阻塞任务队列 the queue to use for holding tasks before they are
-	* executed. This queue will hold only the {@code Runnable} tasks
-	* submitted by the {@code execute} method.
-	* @param delimiter
-	* 分割符
-	*/
-	private String buildKey(String name, int corePoolSize, int maximumPoolSize, long keepAliveTime, TimeUnit unit,int wattingCount, String delimiter) {
-		StringBuilder result = new StringBuilder();
-		result.append(name).append(delimiter);
-		result.append(corePoolSize).append(delimiter);
-		result.append(maximumPoolSize).append(delimiter);
-		result.append(keepAliveTime).append(delimiter);
-		result.append(unit.toString()).append(delimiter);
-		result.append(wattingCount);
-		return result.toString();
+
+	private static ThreadPoolExecutor createExecutor(final String key, int corePoolSize, int maximumPoolSize,
+			long keepAliveTime, TimeUnit unit, BlockingQueue<Runnable> workQueue) {
+		final ThreadPoolExecutor created = new ThreadPoolExecutor(corePoolSize, maximumPoolSize, keepAliveTime, unit,
+				workQueue, new AppThreadFactory("pool-" + key));
+		Registration reg = AppLifecycle.register("pool:" + key, AppLifecycle.Phase.EXECUTORS, new AppLifecycle.CloseAction() {
+			public void close() {
+				AppExecutors.shutdownBounded(created, 3000L, 2000L);
+			}
+		});
+		registrations.put(key, reg);
+		return created;
 	}
-	
-	public void removeThreadPoolExecutor(String key){
-		if (map.containsKey(key)) {
-			map.remove(key);
-			this.executor = null;
+
+	public void removeThreadPoolExecutor(String key) {
+		synchronized (map) {
+			if (map.containsKey(key)) {
+				ThreadPoolExecutor old = map.remove(key);
+				Registration reg = registrations.remove(key);
+				if (reg != null) {
+					reg.unregister();
+				}
+				if (old != null && !old.isShutdown()) {
+					old.shutdownNow();
+				}
+				this.executor = null;
+			}
 		}
-	} 
-	
+	}
+
 	/**
 	* 添加任务到线程池(execute)中
 	* @param runnable the task to execute
 	*/
-
 	public void execute(Runnable runnable) {
+		if (runnable == null || executor == null || AppLifecycle.isStopping() || executor.isShutdown()) {
+			return;
+		}
 		checkQueneSize();
-		executor.execute(runnable);
-//		executor.submit(runnable);
-	}
-
-	private void checkQueneSize() {
-		while (getTaskSzie() >= wattingCount) {//如果线程池中的阻塞队列数 > wattingCount 则继续等待
-			try {
-				Thread.sleep(100);
-			} catch (InterruptedException e) {
-				e.printStackTrace();
+		if (executor == null || AppLifecycle.isStopping() || executor.isShutdown()) {
+			return;
+		}
+		try {
+			executor.execute(runnable);
+		} catch (RejectedExecutionException e) {
+			if (!AppLifecycle.isStopping()) {
+				throw e;
 			}
 		}
 	}
-	
+
+	private void checkQueneSize() {
+		while (executor != null && getTaskSzie() >= wattingCount) {
+			if (!AppLifecycle.isRunning() || executor.isShutdown()) {
+				return;
+			}
+			try {
+				Thread.sleep(100);
+			} catch (InterruptedException e) {
+				Thread.currentThread().interrupt();
+				return;
+			}
+		}
+	}
+
 	/**
-	 * 判断线程池的所有任务是否执行完
+	 * 判断线程池的所有任务是否执行完。
+	 * 停机阶段直接返回 true，让等待循环尽快退出（调用方不应把此结果当作"业务计算完成"落库）。
 	 */
 	public boolean isCompletedByTaskCount() {
-	    return executor.getTaskCount() == executor.getCompletedTaskCount();
+		if (executor == null) {
+			return true;
+		}
+		if (AppLifecycle.isStopping()) {
+			return true;
+		}
+		return executor.getTaskCount() == executor.getCompletedTaskCount();
 	}
-	
-	/**
-	* Returns the number of elements in this collection. If this collection
-	* contains more than Integer.MAX_VALUE elements, returns
-	* Integer.MAX_VALUE.
-	*
-	* @return the number of elements in this collection
-	*/
-	public int getTaskSzie(){
-		return executor.getQueue().size();
+
+	public int getTaskSzie() {
+		return executor == null ? 0 : executor.getQueue().size();
 	}
 
 	public ThreadPoolExecutor getExecutor() {
@@ -186,8 +174,11 @@ public class ThreadPool {
 	public void setExecutor(ThreadPoolExecutor executor) {
 		this.executor = executor;
 	}
-	
+
 	public List<Runnable> shutdown() {
+		if (this.executor == null) {
+			return new ArrayList<Runnable>();
+		}
 		return this.executor.shutdownNow();
 	}
 }

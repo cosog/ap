@@ -13,6 +13,7 @@ import java.util.concurrent.TimeUnit;
 import org.springframework.scheduling.annotation.Scheduled;
 import org.springframework.stereotype.Component;
 
+import com.cosog.common.lifecycle.AppLifecycle;
 import com.cosog.model.DataMapping;
 import com.cosog.model.KeyValue;
 import com.cosog.thread.calculate.FBHistoryDataSyncThread;
@@ -188,7 +189,7 @@ public class SyncFBDataTast {
 				0);
 		FeiZhouCounterUtils.reset();//加法计数器清零
 		FeiZhouCounterUtils.calculateSpeedTimer();//创建统计计算速度计时器
-		do{
+		while(AppLifecycle.isRunning()){
 			List<Object[]> deviceList=OracleJdbcUtis.query(sql);
 			FeiZhouCounterUtils.initCountDownLatch(deviceList.size());
 			
@@ -202,13 +203,13 @@ public class SyncFBDataTast {
 			try {
 				FeiZhouCounterUtils.await();//等待所有线程执行完毕
 			} catch (InterruptedException e) {
-				// TODO Auto-generated catch block
-				e.printStackTrace();
+				Thread.currentThread().interrupt();
+				return;
 			}
 			long calculateEndTime=System.nanoTime();
 			long sum2=FeiZhouCounterUtils.sum();
 			StringManagerUtils.printLog("Thread complete，execute count:"+(sum2-sum1)+",time:"+StringManagerUtils.getTimeDiff(calculateStartTime, calculateEndTime),0);
-		}while(true);
+		}
 		
 		
 		

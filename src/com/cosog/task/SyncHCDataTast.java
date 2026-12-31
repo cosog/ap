@@ -13,6 +13,7 @@ import java.util.concurrent.TimeUnit;
 import org.springframework.scheduling.annotation.Scheduled;
 import org.springframework.stereotype.Component;
 
+import com.cosog.common.lifecycle.AppLifecycle;
 import com.cosog.model.DataMapping;
 import com.cosog.model.KeyValue;
 import com.cosog.thread.calculate.HCHistoryDataSyncThread;
@@ -187,7 +188,7 @@ public class SyncHCDataTast {
 				0);
 		HeiChaoCounterUtils.reset();//加法计数器清零
 		HeiChaoCounterUtils.calculateSpeedTimer();//创建统计计算速度计时器
-		do{
+		while(AppLifecycle.isRunning()){
 			List<Object[]> deviceList=OracleJdbcUtis.query(sql);
 			HeiChaoCounterUtils.initCountDownLatch(deviceList.size());
 			
@@ -202,13 +203,13 @@ public class SyncHCDataTast {
 			try {
 				HeiChaoCounterUtils.await();//等待所有线程执行完毕
 			} catch (InterruptedException e) {
-				// TODO Auto-generated catch block
-				e.printStackTrace();
+				Thread.currentThread().interrupt();
+				return;
 			}
 			long calculateEndTime=System.nanoTime();
 			long sum2=HeiChaoCounterUtils.sum();
 			System.out.println(StringManagerUtils.getCurrentTime("yyyy-MM-dd HH:mm:ss")+":Thread complete，execute count:"+(sum2-sum1)+",time:"+StringManagerUtils.getTimeDiff(calculateStartTime, calculateEndTime));
-		}while(true);
+		}
 	}
 	
 	
@@ -227,7 +228,7 @@ public class SyncHCDataTast {
 				0);
 		HeiChaoCounterUtils.reset();//加法计数器清零
 		HeiChaoCounterUtils.calculateSpeedTimer();//创建统计计算速度计时器
-		do{
+		while(AppLifecycle.isRunning()){
 			List<Object[]> deviceList=OracleJdbcUtis.query(sql);
 			HeiChaoCounterUtils.initCountDownLatch(deviceList.size());
 			
@@ -242,13 +243,13 @@ public class SyncHCDataTast {
 			try {
 				HeiChaoCounterUtils.await();//等待所有线程执行完毕
 			} catch (InterruptedException e) {
-				// TODO Auto-generated catch block
-				e.printStackTrace();
+				Thread.currentThread().interrupt();
+				return;
 			}
 			long calculateEndTime=System.nanoTime();
 			long sum2=HeiChaoCounterUtils.sum();
 			System.out.println(StringManagerUtils.getCurrentTime("yyyy-MM-dd HH:mm:ss")+":Thread complete，execute count:"+(sum2-sum1)+",time:"+StringManagerUtils.getTimeDiff(calculateStartTime, calculateEndTime));
-		}while(true);
+		}
 	}
 	
 	public static void syncTimingTotalData(){
@@ -267,7 +268,7 @@ public class SyncHCDataTast {
 				0);
 		HeiChaoCounterUtils.reset();//加法计数器清零
 		HeiChaoCounterUtils.calculateSpeedTimer();//创建统计计算速度计时器
-		do{
+		while(AppLifecycle.isRunning()){
 			List<Object[]> deviceList=OracleJdbcUtis.query(sql);
 			HeiChaoCounterUtils.initCountDownLatch(deviceList.size());
 			
@@ -282,13 +283,13 @@ public class SyncHCDataTast {
 			try {
 				HeiChaoCounterUtils.await();//等待所有线程执行完毕
 			} catch (InterruptedException e) {
-				// TODO Auto-generated catch block
-				e.printStackTrace();
+				Thread.currentThread().interrupt();
+				return;
 			}
 			long calculateEndTime=System.nanoTime();
 			long sum2=HeiChaoCounterUtils.sum();
 			System.out.println(StringManagerUtils.getCurrentTime("yyyy-MM-dd HH:mm:ss")+":Thread complete，execute count:"+(sum2-sum1)+",time:"+StringManagerUtils.getTimeDiff(calculateStartTime, calculateEndTime));
-		}while(true);
+		}
 	}
 	
 	public static List<String > getTableColumn(String tableName,String driver,String url,String username,String password,String key){
